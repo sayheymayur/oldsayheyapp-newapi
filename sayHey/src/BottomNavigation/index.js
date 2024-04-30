@@ -1,0 +1,172 @@
+import React, { useState, useEffect } from 'react';
+import {
+  View,
+  Image,
+  Text,
+  Dimensions,
+  Platform,
+  StyleSheet,
+  AsyncStorage,
+} from 'react-native';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import {
+  icons,
+  fontName,
+  fontSize,
+  colorName,
+  commonText,
+  screenName,
+} from '../theme';
+import { AsynstorageKey } from '../services';
+
+const Tab = createBottomTabNavigator();
+
+const screenWidth = Dimensions.get('screen').width;
+
+import Dashboard from '../Screen/Home/dashboard';
+import ListenerScreen from '../Screen/ListenerScreen';
+import JournalDashboard from '../Screen/Journal/journal_dashboard';
+import ProileSetting from '../Screen/Profile/profile_setting';
+import UserMobileRegister from '../Screen/UserRegister/user_mobile';
+
+var BottomBar_Icon_height_width = 20;
+
+const BottomNavigation = props => {
+  const [_userToken, _setUserToken] = useState('');
+
+  useEffect(() => {
+    GetLocalData(props.route.params?.walletNavigation);
+  }, []);
+
+  // ================================== GetLocalData Function ==================================
+  // get user Local Data function
+
+  const GetLocalData = async walletNavigation => {
+    try {
+      const _userToken = await AsyncStorage.getItem('accessToken');
+      _setUserToken(await AsyncStorage.getItem(AsynstorageKey.userToken));
+      // console.log(
+      //   'AsynstorageKey.userToken---',
+      //   await AsyncStorage.getItem(AsynstorageKey.userToken),
+      // );
+
+      setTimeout(() => {
+        if (walletNavigation == 1) {
+          props.navigation.navigate(screenName.WalletScreen);
+        }
+      }, 2000);
+    } catch (e) {
+      // error reading value
+    }
+  };
+
+  return (
+    <Tab.Navigator
+      screenOptions={{
+        tabBarActiveTintColor: colorName.yellowColor,
+        tabBarInactiveTintColor: colorName.activeBtmColor,
+        tabBarActiveBackgroundColor: colorName.primaryColor,
+        tabBarInactiveBackgroundColor: colorName.primaryColor,
+        tabBarShowLabel: false,
+        tabBarStyle: {
+          height: Platform.OS == 'ios' ? '10%' : '8%',
+        },
+      }}>
+      <Tab.Screen
+        name={'SayHey'}
+        options={{
+          headerShown: false,
+          tabBarLabel: 'Home',
+          tabBarIcon: ({ color, size }) => (
+            <CustomIcon color={color} icon={icons.icHome} title={'Home'} />
+          ),
+        }}
+        component={Dashboard}
+      />
+
+      <Tab.Screen
+        name={screenName.ListenerScreen}
+        options={{
+          headerShown: false,
+          tabBarLabel: 'Listener',
+          tabBarIcon: ({ color, size }) => (
+            <CustomIcon
+              color={color}
+              icon={icons.icListener}
+              title={'Listener'}
+            />
+          ),
+        }}
+        component={_userToken == null ? UserMobileRegister : ListenerScreen}
+      />
+
+      <Tab.Screen
+        name={'JournalDashboard'}
+        options={{
+          headerShown: false,
+          tabBarLabel: 'Journal',
+          tabBarIcon: ({ color, size }) => (
+            <CustomIcon
+              color={color}
+              icon={icons.icJournal}
+              title={'Journal'}
+            />
+          ),
+        }}
+        component={_userToken == null ? UserMobileRegister : JournalDashboard}
+      />
+
+      <Tab.Screen
+        name={'ProileSetting'}
+        options={{
+          headerShown: false,
+          tabBarLabel: 'Profile',
+          tabBarIcon: ({ color, size }) => (
+            <CustomIcon
+              color={color}
+              icon={icons.icViewProfile}
+              title={'Profile'}
+            />
+          ),
+        }}
+        component={_userToken == null ? UserMobileRegister : ProileSetting}
+      />
+    </Tab.Navigator>
+  );
+};
+
+export default BottomNavigation;
+
+// Custom tab bar icon & Label Component
+const CustomIcon = props => {
+  const { color, icon, title } = props;
+
+  return (
+    <View>
+      <Image
+        source={icon}
+        resizeMode="contain"
+        style={{
+          width: BottomBar_Icon_height_width,
+          height: BottomBar_Icon_height_width,
+          alignSelf: 'center',
+          tintColor: color,
+          marginTop: 0,
+        }}
+      />
+
+      <Text style={[styles.lableTextStyle, { color: color }]}>{title}</Text>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  // Bottom Label text Style
+  lableTextStyle: {
+    textAlign: 'center',
+    fontFamily: fontName.Nunito_Bold,
+    color: colorName.whiteColor,
+    fontSize: fontSize.font_1_4,
+    paddingTop: '3%',
+  },
+});

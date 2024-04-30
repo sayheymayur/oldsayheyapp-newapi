@@ -1,0 +1,157 @@
+import { StyleSheet, Dimensions } from 'react-native';
+const { width, height } = Dimensions.get('window');
+
+const styles = StyleSheet.create({
+    safeAreaViewConainer: {
+        flex: 1,
+        width: width,
+        height: height,
+        backgroundColor: '#fff',
+        alignContent: 'flex-start',
+        alignItems: 'flex-start',
+        alignSelf: 'flex-start',
+    },
+    userMobileRegisterImageBg: {
+        width: width,
+        height: 455,
+    },
+    ViewHeaderContainer: {
+        flexDirection: "row",
+        justifyContent: "center",
+        width: width,
+        alignContent: 'center',
+        alignItems: 'center',
+        alignSelf: 'center',
+        height: 80,
+    },
+    backImageTag: {
+        justifyContent: 'flex-start',
+        width: 30,
+        height: 30,
+        marginLeft: 10,
+        marginTop: 6
+    },
+    editProfileBackImageTag: {
+        justifyContent: 'flex-start',
+        width: 20,
+        height: 20,
+        marginLeft: 10,
+        marginTop: 6
+    },
+    headerMenuIconView: {
+        justifyContent: 'center',
+        flexDirection: 'row',
+        width: 40,
+        alignContent: 'center',
+        alignItems: 'flex-start'
+    },
+    HeaderTitleTextTag: {
+        textAlign: 'left',
+        alignSelf: 'center',
+        justifyContent: 'flex-start',
+        fontSize: 20,
+        marginLeft: 10,
+        flex: 1,
+        fontFamily: 'Nunito-SemiBold',
+        color: '#fff',
+    },
+    userRegisterCardView: {
+        flexDirection: 'column',
+        backgroundColor: 'white',
+        // flex: 1,
+        // marginTop: 30,
+        height: height
+    },
+    postCountColumnView: {
+        marginLeft: 40,
+        alignContent: 'center',
+        alignItems: 'center',
+        alignSelf: 'center',
+        flexDirection: 'column',
+    },
+    aboutMeProfilePicImageBg: {
+        height: width / 4,
+        width: width / 4,
+        alignContent: 'center',
+        alignItems: 'center',
+        alignSelf: 'center',
+        justifyContent: 'center',
+        marginTop: 50
+    },
+    sayheyTitleText: {
+        textAlign: 'center',
+        alignSelf: 'center',
+        justifyContent: 'center',
+        fontSize: 20,
+        marginTop: 20,
+        fontFamily: 'Nunito-SemiBold',
+        color: '#3229BF',
+    },
+    feedbackSubTitleText: {
+        textAlign: 'center',
+        alignSelf: 'center',
+        marginTop: 15,
+        justifyContent: 'center',
+        fontSize: 15,
+        fontFamily: 'Nunito-Regular',
+        color: 'black',
+    },
+    userEditProfileButton: {
+        width: width - 120,
+        height: 50,
+        backgroundColor: '#FFE600',
+        alignContent: 'center',
+        alignItems: 'center',
+        alignSelf: 'center',
+        justifyContent: 'center',
+        borderRadius: 30,
+        marginTop: 30,
+    },
+    userEditProfileText: {
+        fontFamily: 'Nunito-SemiBold',
+        fontSize: 16,
+        color: 'black'
+    },
+    maybeLaterTitleText: {
+        fontFamily: 'Nunito-SemiBold',
+        fontSize: 16,
+        marginTop: 20,
+        color: '#3229BF',
+        textAlign: 'center'
+    },
+    userRegisterView: {
+        width: width - 120,
+        height: 100,
+        flexDirection: 'row',
+        justifyContent: 'flex-start',
+        alignItems: 'flex-start',
+        alignContent: 'flex-start',
+        alignSelf: 'center',
+        borderRadius: 10,
+        borderWidth: 1,
+        backgroundColor: '#fff',
+        borderColor: "#e5e5e5",
+        marginTop: 40,
+    },
+    userMobileRegisterTextInput: {
+        top: 0,
+        fontFamily: 'Nunito-Regular',
+        color: "#121212",
+        height: 100,
+        borderRadius: 5,
+        borderWidth: 0,
+        borderColor: "#000000",
+        textAlign: "left",
+        alignContent: "flex-start",
+        alignItems: 'flex-start',
+        alignSelf: 'flex-start',
+        textAlignVertical: 'top',
+        backgroundColor: 'transparent',
+        lineHeight: 14,
+        fontSize: 14,
+        left: 10,
+        right: 20,
+        marginRight: 20,
+    },
+})
+export default styles;

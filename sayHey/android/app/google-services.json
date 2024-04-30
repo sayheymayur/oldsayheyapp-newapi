@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "581410365650",
+    "project_id": "kmr-and-friends",
+    "storage_bucket": "kmr-and-friends.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:581410365650:android:7f75ea6de1c5215a7dcd0b",
+        "android_client_info": {
+          "package_name": "com.sayhey"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "118116752206704505590",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD3H1Hk8YnFLp4556hGseqZMddIluhW6dU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "118116752206704505590",
+              "client_type": 3
+            },
+            {
+              "client_id": "581410365650-9i2qamestfpqhav16bajgrva7mg15f6o.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "in.co.sayheyapp",
+                "app_store_id": "1673720181"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
