@@ -177,8 +177,8 @@ export default class SaveUserMood extends React.Component {
             this.setState({
               showAlert: false,
             });
-            this.props.navigation.replace('JournalDashboard');
-            // this.back_Button_Press();
+            // this.props.navigation.replace('JournalDashboard');
+            this.back_Button_Press();
           }
         })
         .catch(err => {

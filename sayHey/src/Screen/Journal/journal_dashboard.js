@@ -136,6 +136,14 @@ export default class JournalDashboard extends React.Component {
         this.getJounralList(session, month, year);
       });
     });
+
+    this._unsubscribe = this.props.navigation.addListener('focus', () => {
+      this.getJounralList(
+        this.state.sessionId,
+        this.state.month,
+        this.state.year,
+      );
+    });
   }
 
   showAlert = () => {
@@ -155,6 +163,8 @@ export default class JournalDashboard extends React.Component {
       'hardwareBackPress',
       this.back_Button_Press,
     );
+
+    this._unsubscribe();
   }
 
   componentDidCatch() {}
