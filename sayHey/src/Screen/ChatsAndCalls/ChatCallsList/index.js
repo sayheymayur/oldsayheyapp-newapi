@@ -228,7 +228,7 @@ const ChatCallsList = props => {
             style={LrFlatlistStyle.payTextStyle}
             numberOfLines={1}
             ellipsizeMode="tail">
-            ₹ {listenerData.userRate} / min
+            ₹ {listenerData.userRate} / mixn
           </Text>
         </TouchableOpacity>
       )}

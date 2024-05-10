@@ -97,6 +97,7 @@ import AddHelpAndSupportScreen from '../Screen/HelpAndSupport/AddHelpAndSupportS
 import ListenerBookScreen from '../Screen/ListenerBookScreen';
 import ListenerRatingReviewScreen from '../Screen/ListenerRatingReviewScreen';
 import BottomNavigation from '../BottomNavigation';
+import ListenerChatScreen from '../Screen/ListenerChatScreen';
 
 // const Tab = createBottomTabNavigator();
 const MyTheme = {
@@ -494,6 +495,7 @@ function MainNavigator() {
         component={ListenerScreen}
         options={{ headerShown: false }}
       />
+
       <Stack.Screen
         name={screenName.PaymentScreen}
         component={PaymentScreen}
@@ -517,6 +519,11 @@ function MainNavigator() {
       <Stack.Screen
         name={screenName.ListenerBookScreen}
         component={ListenerBookScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={screenName.ListenerChatScreen}
+        component={ListenerChatScreen}
         options={{ headerShown: false }}
       />
       <Stack.Screen

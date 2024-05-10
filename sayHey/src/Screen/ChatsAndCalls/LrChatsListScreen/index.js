@@ -68,6 +68,7 @@ const LrChatsListScreen = props => {
 
             const chatList = [];
             response.data.data.map(listener => {
+              console.log(response.data.data);
               if (listener.availStatus === 1 || listener.availStatus === 2) {
                 chatList.push(listener);
               }

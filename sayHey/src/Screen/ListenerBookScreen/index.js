@@ -20,6 +20,8 @@ import styles from './style';
 import LrCommonStyle from '../../style/LrCommonStyle';
 import LrCustomButton from '../../component/Button/LrCustomButton';
 
+import { useNavigation, useIsFocused } from '@react-navigation/native';
+
 import UserProfileView from '../../component/common/UserProfileView';
 import CallRequestModel from '../../component/common/CallRequestModel';
 import {
@@ -52,6 +54,9 @@ const ListenerBookScreen = props => {
   const [_minuteSecond, _setMinuteSecond] = useState(null);
 
   const [_rating, _setRating] = useState(0);
+
+  const navigation = useNavigation();
+  const isFocused = useIsFocused();
 
   useEffect(() => {
     BackHandler.addEventListener('hardwareBackPress', OnClickPageBack);
@@ -124,6 +129,7 @@ const ListenerBookScreen = props => {
     try {
       _setUserToken(await AsyncStorage.getItem('accessToken'));
       _setListnerDetails(listenerDetails);
+      console.log('BOOK SCREEN : ' + listenerDetails);
 
       if (sessionId == null) {
         _setAlreadyReq(true);
@@ -260,6 +266,18 @@ const ListenerBookScreen = props => {
     _setCallReqVisibile(false);
   };
 
+  // ================================== OnClick StartChat  ==================================
+
+  const OnClickChatStart = item => {
+    console.log(_listnerDetails);
+    navigation.navigate(screenName.ListenerChatScreen, {
+      listenerDetails: _listnerDetails,
+      sessionId: _sessionId,
+    });
+
+    // GetUserWalletApiCall(item.userRate * 10, item.userId);
+  };
+
   return (
     <SafeAreaView>
       <View style={[LrCommonStyle.mainViewStyle, LrCommonStyle.uIViewStyle]}>
@@ -379,6 +397,11 @@ const ListenerBookScreen = props => {
                 <LrCustomButton
                   title={commonText.startCall + ' ' + _listnerDetails?.fullName}
                   Onclick={OnClickCallStart}
+                />
+                <Text>OR</Text>
+                <LrCustomButton
+                  title={commonText.startChat + ' ' + _listnerDetails?.fullName}
+                  Onclick={OnClickChatStart}
                 />
               </View>
             ) : null

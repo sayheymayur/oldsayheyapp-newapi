@@ -245,6 +245,8 @@ export const screenName = {
   HelpAndSupportScreen: 'HelpAndSupportScreen',
   AddHelpAndSupportScreen: 'AddHelpAndSupportScreen',
   ListenerBookScreen: 'ListenerBookScreen',
+  ListenerChatScreen: 'ListenerChatScreen',
+
   ListenerRatingReviewScreen: 'ListenerRatingReviewScreen',
   BottomNavigation: 'BottomNavigation',
 };
@@ -257,6 +259,7 @@ export const commonText = {
   listener: 'Listener',
   bookingListener: 'Booking Listener',
   startCall: 'Start call with',
+  startChat: 'Start chat with',
 
   payment: 'Payment',
 
