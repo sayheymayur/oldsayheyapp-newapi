@@ -40,6 +40,7 @@ const PaymentScreen = props => {
   const [_razorPayKey, _setRazorPayKey] = useState('');
 
   useEffect(() => {
+    console.log('payment props',props)
     BackHandler.addEventListener('hardwareBackPress', OnClickBack);
 
     GetLocalData(props.route.params?._rechargeAmount);
@@ -82,8 +83,12 @@ const PaymentScreen = props => {
 
     _setGstAmount(gstAmount);
 
-    const payableAmount00 = parseInt(baseAmount, 10) * 100;
-    _setPayableAmount(parseInt(baseAmount, 10) + parseInt(gstAmount, 10));
+    let payableAmount00 = parseInt(baseAmount, 10)+parseInt(gstAmount, 10)
+    _setPayableAmount(payableAmount00);
+    payableAmount00=payableAmount00*100
+  
+
+console.log('payableAmount00,baseAmount,gstAmount',payableAmount00,baseAmount,gstAmount)
 
     GetGenerateRazorPayOrderApiCall(
       _userToken,
@@ -140,6 +145,7 @@ const PaymentScreen = props => {
     let finalAmount = _payableAmount * 100;
 
     var options = {
+      order_id:_orderId,
       description: 'Sayhey',
       image: 'https://sayhey.co.in/img/audio-call-icon.png',
       currency: 'INR',
@@ -154,6 +160,8 @@ const PaymentScreen = props => {
       },
       theme: { color: colorName.bgPurpleColor },
     };
+
+    console.log('order details',options)
     RazorpayCheckout.open(options)
       .then(data => {
         // handle success
