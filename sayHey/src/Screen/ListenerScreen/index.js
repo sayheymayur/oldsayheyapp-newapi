@@ -195,11 +195,11 @@ const ListenerScreen = props => {
         </View>
 
         <View style={[LrCommonStyle.roundUIViewStyle, { height: '90%' }]}>
-          <View style={styles.btnTabMainViewStyle}>
+          {/* <View style={styles.btnTabMainViewStyle}>
             <View style={styles.btnTabRowViewStyle}>
               {/* comment by rahul patel 2023-11-20 Future ma chat avse manav Sir*/}
 
-              {/*    <TouchableOpacity
+          {/*    <TouchableOpacity
                 style={
                   _activeInactiveTab == 0
                     ? styles.btnActiveTabStyle
@@ -230,7 +230,7 @@ const ListenerScreen = props => {
                   ]}>
                   {commonText.chats}
                 </Text>
-              </TouchableOpacity> */}
+              </TouchableOpacity> }
 
               <TouchableOpacity
                 style={
@@ -277,7 +277,8 @@ const ListenerScreen = props => {
               highPrice={_highPrice}
               selectLanguage={_selectLanguage}
             />
-          ) : null}
+          ) : null*/}
+          <LrCallsListScreen />
         </View>
 
         {_filterVisibile == true ? (

@@ -1,5 +1,6 @@
 import { StyleSheet, Dimensions, Platform } from 'react-native';
 import { fontSize, fontName, sizeMmatters, colorName } from '../theme';
+import { icChatWait } from '../theme/icons';
 
 const screenWidth = Dimensions.get('screen').width;
 const screenHeight = Dimensions.get('screen').height;
@@ -193,23 +194,24 @@ const LrChatScreenStyle = StyleSheet.create({
   },
 
   msgWarningStyle: {
-    padding: 16,
+    margin: 3,
+    borderRadius: 7,
+    padding: 14,
     position: 'absolute',
     bottom: 105,
     backgroundColor: '#F5B70033',
     borderRadius: 7,
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    zIndex: 1,
+    alignItems: 'flex-start',
+    width: '98%',
     alignSelf: 'center',
-    margin: 5,
-    width: '100%',
+    flex: 1,
   },
 
   msgWarningTextStyle: {
     fontWeight: '500',
     color: '#2E1730',
-    marginLeft: 5,
+    margin: 5,
   },
 
   msgWarningIconStyle: {
@@ -219,8 +221,46 @@ const LrChatScreenStyle = StyleSheet.create({
   },
 
   msgRateUsStyle: {
-    backgroundColor: '#FFFFFF',
-    marginBottom: 5,
+    margin: 3,
+    borderRadius: 7,
+    padding: 9,
+    backgroundColor: 'white',
+    position: 'absolute',
+    bottom: 15,
+    flexDirection: 'row',
+
+    width: '98%',
+    alignSelf: 'center',
+    flex: 1,
+  },
+
+  msgRateUsTextStyle: {
+    fontSize: 15,
+    fontWeight: '400',
+    color: '#2E1730',
+    marginTop: 2,
+  },
+
+  msgRateUsStarContainerStyle: {
+    flexDirection: 'row',
+    alignContent: 'center',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    justifyContent: 'center',
+    marginTop: 10,
+  },
+
+  msgRateUsStarButtonStyle: {
+    width: 33,
+    height: 33,
+    justifyContent: 'center',
+  },
+
+  msgRateUsStarStyle: {
+    width: 30,
+    height: 30,
+    alignContent: 'center',
+    alignItems: 'center',
   },
 
   chatStartMsgStyle: {
@@ -237,6 +277,75 @@ const LrChatScreenStyle = StyleSheet.create({
   chatStartMsgTextStyle: {
     color: '#2E1730',
     fontWeight: '400',
+  },
+
+  hurryUpStyle: {
+    margin: 10,
+    padding: 14,
+    position: 'absolute',
+    top: '30%',
+    backgroundColor: 'white',
+    borderRadius: 15,
+    paddingHorizontal: 35,
+    alignSelf: 'center',
+
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 20,
+      height: 20,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 5,
+  },
+
+  hurryUpIconStyle: {
+    width: 80,
+    height: 80,
+    alignSelf: 'center',
+  },
+
+  hurryUpButtonStyle: {
+    padding: 10,
+    backgroundColor: '#2E1730',
+    margin: 4,
+    borderRadius: 8,
+  },
+
+  startSoonStyle: {
+    margin: 3,
+    borderRadius: 7,
+    padding: 15,
+    backgroundColor: 'white',
+    position: 'absolute',
+    bottom: 15,
+    flexDirection: 'row',
+    alignItems: 'space-between',
+    width: '98%',
+    alignSelf: 'center',
+    flex: 1,
+  },
+
+  startSoonTextStyle: {
+    color: '#2E1730',
+    width: '80%',
+    fontWeight: '500',
+    fontSize: 14,
+  },
+
+  startSoonTimeText: {
+    backgroundColor: '#2E1730',
+    color: 'white',
+    padding: 12,
+    flexWrap: 'wrap',
+    borderRadius: 6,
+  },
+
+  icChatWaitStyle: {
+    width: 300,
+    height: 300,
+    alignSelf: 'center',
+    marginTop: '30%',
   },
 });
 

@@ -3,6 +3,8 @@ export const icChat = require('../../assets/icons/icChat.png');
 export const icChatBlack = require('../../assets/icons/ic_chat_send.png');
 
 export const icChatIcon = require('../../assets/icons/ic_chat_icon.png');
+export const icChatWait = require('../../assets/icons/icChatWait.png');
+
 export const icVerifiedTick = require('../../assets/icons/icVerifiedTick.png');
 export const icStarFill = require('../../assets/icons/icStarFill.png');
 export const icStarUnFill = require('../../assets/icons/icStarUnFill.png');
@@ -29,10 +31,12 @@ export const icHome = require('../../assets/icons/ic_home.png');
 export const icJournal = require('../../assets/icons/ic_journal.png');
 export const icViewProfile = require('../../assets/icons/ic_view_profile_down.png');
 export const icWarning = require('../../assets/icons/ic_warning.png');
+export const icExpiring = require('../../assets/icons/icExpiring.png');
 
 export default {
   icCall,
   icChat,
+  icChatWait,
   icChatBlack,
   icChatIcon,
   icVerifiedTick,
@@ -61,4 +65,5 @@ export default {
   icJournal,
   icViewProfile,
   icWarning,
+  icExpiring,
 };

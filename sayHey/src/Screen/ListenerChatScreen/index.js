@@ -10,6 +10,7 @@ import {
   AsyncStorage,
   TextInput,
   ScrollView,
+  Modal,
 } from 'react-native';
 import axios from 'axios';
 
@@ -20,6 +21,9 @@ import LrCommonStyle from '../../style/LrCommonStyle';
 import LrChatScreenStyle from '../../style/LrChatScreenStyle';
 
 import { commonText, icons } from '../../theme';
+
+import messaging from '@react-native-firebase/messaging';
+import PushNotification from 'react-native-push-notification';
 
 import { db } from '../../../firebase';
 import {
@@ -46,9 +50,10 @@ const ListenerChatScreen = props => {
   const [_listnerDetails, _setListnerDetails] = useState(null);
 
   const [total_chat_duration, _setTotalChatDuration] = useState(5);
-  const [show_popup_at, _setShowPopupAt] = useState(
-    total_chat_duration * (20 / 100),
+  const [show_popup_after, _setShowPopupAfter] = useState(
+    Math.floor(total_chat_duration - total_chat_duration * (20 / 100)),
   );
+  const [expiresSoonPopup, _setExpireSoonPopup] = useState(false);
 
   const [_chatStarted, _setChatStarted] = useState(false);
   const [_chatExpired, _setChatExpired] = useState(false);
@@ -57,6 +62,8 @@ const ListenerChatScreen = props => {
   const [_userId, _setUserId] = useState(null);
   const [_msgInput, _setMsgInput] = useState('');
   const [_chatInitialized, _setChatInitialized] = useState(false);
+
+  const [_targetFcmToken, _setTargetFcmToken] = useState(null);
 
   const [_minuteSecond, _setMinuteSecond] = useState(null);
 
@@ -68,18 +75,17 @@ const ListenerChatScreen = props => {
 
   const [_messages, _setMessages] = useState([]);
 
-  /*
-  Message {
-    sender: string,
-    receiver:string,
-    time: firestore.Timestamp,
-    text: string,
-    type: string | Media,
-    id: string
-   }
-  */
-
   const [_rating, _setRating] = useState(0);
+  messaging().setBackgroundMessageHandler(async remoteMessage => {
+    console.log('Message handled in the background!', remoteMessage);
+  });
+  useEffect(() => {
+    const unsubscribe = messaging().onMessage(async remoteMessage => {
+      console.log('A new FCM message arrived!' + JSON.stringify(remoteMessage));
+    });
+
+    return unsubscribe;
+  }, []);
 
   useEffect(() => {
     BackHandler.addEventListener('hardwareBackPress', OnClickPageBack);
@@ -92,10 +98,53 @@ const ListenerChatScreen = props => {
     };
   }, []);
 
+  async function updateFcmToken(user) {
+    const userRef = doc(db, 'users', user.userId.toString());
+    let token = await messaging().getToken();
+    console.log(token);
+    try {
+      setDoc(userRef, { fcmToken: token });
+    } catch (e) {
+      console.log(e);
+    }
+  }
+
+  async function getTargetFcmToken(target) {
+    const docRef = doc(db, 'users', target.userId.toString());
+    const docSnap = await getDoc(docRef);
+    if (docSnap.exists()) {
+      _setTargetFcmToken(docSnap.data().fcmToken);
+    }
+    console.log(_targetFcmToken);
+  }
+
   const initializeChat = listenersDetails => {
     if (_chatInitialized || _messages.length) return;
     console.log('Initializing chat');
     getUser().then(async user => {
+      //Setup fcmToken of the user in firestore database
+      try {
+        updateFcmToken(user);
+        getTargetFcmToken(listenersDetails);
+      } catch (e) {
+        console.log(e);
+      }
+
+      const payload = {
+        notification: {
+          title: `Test Title`,
+          body: 'testing the test text',
+        },
+      };
+      try {
+        const response = await messaging().sendToDevice(
+          _targetFcmToken,
+          payload,
+        );
+      } catch (e) {
+        console.log(e);
+      }
+
       let listenerID = listenersDetails.userId;
 
       let chatId = listenerID + '@' + user.userId;
@@ -103,6 +152,50 @@ const ListenerChatScreen = props => {
       _setUserId(user.userId);
       const docRef = doc(db, 'chats', chatId, 'messages', 'init');
       const docSnap = await getDoc(docRef);
+
+      const userRef = doc(
+        db,
+        'users',
+        user.userId.toString(),
+        'chats',
+        listenerID.toString(),
+      );
+      const userSnap = await getDoc(userRef);
+
+      const targetRef = doc(
+        db,
+        'users',
+        listenerID.toString(),
+        'chats',
+        user.userId.toString(),
+      );
+      const targetSnap = await getDoc(targetRef);
+
+      console.log(listenersDetails);
+      let data = {
+        name: listenersDetails.fullName,
+        id: listenerID,
+        lastUpdated: new Date(),
+        chatId: chatId,
+      };
+      setDoc(userRef, data)
+        .then(a => {})
+        .catch(e => {
+          throw new Error(e);
+        });
+
+      let data2 = {
+        name: user.fullName,
+        id: user.userId,
+        lastUpdated: new Date(),
+        chatId: chatId,
+      };
+      setDoc(targetRef, data2)
+        .then(a => {})
+        .catch(e => {
+          throw new Error(e);
+        });
+
       console.log(docSnap.exists());
 
       if (!docSnap.exists()) {
@@ -149,14 +242,14 @@ const ListenerChatScreen = props => {
     });
 
     // SETUP AND START THE TIMER
-    if (!_chatStarted) {
+    if (_chatStarted) {
       console.log('TIMER STARTED');
       let timePassed = 0; //@TODO - FETCH TIME PASSED FROM DATABASE
       let totalSeconds = total_chat_duration * 60;
       let timer = setInterval(checkTimer, 1000);
       function checkTimer() {
         timePassed += 1;
-        if (timePassed == show_popup_at * 60) console.log('POPUP'); //@TODO - ADD POPUP UI
+        if (timePassed == show_popup_after * 60) _setExpireSoonPopup(true);
         if (timePassed == total_chat_duration * 60) {
           clearInterval(timer);
           _setChatExpired(true);
@@ -164,7 +257,7 @@ const ListenerChatScreen = props => {
 
         secondsToMinutes(totalSeconds - timePassed);
       }
-      _setChatStarted(true);
+      //  _setChatStarted(true);
     }
   };
 
@@ -227,6 +320,91 @@ const ListenerChatScreen = props => {
 
   let scrollViewRef = useRef();
 
+  const hideExpireSoonPopup = () => _setExpireSoonPopup(false);
+
+  const expiresSoon = () => {
+    return (
+      <Modal visible={expiresSoonPopup} transparent>
+        <View style={LrChatScreenStyle.hurryUpStyle}>
+          <Text
+            style={{
+              fontSize: 14,
+              fontWeight: '500',
+              color: '#616161',
+              alignSelf: 'center',
+              marginBottom: 14,
+            }}>
+            {' '}
+            Hurry Up!
+          </Text>
+          <Image
+            style={LrChatScreenStyle.hurryUpIconStyle}
+            source={icons.icExpiring}
+            resizeMode={'contain'}
+          />
+          <Text
+            style={{
+              fontSize: 16,
+              fontWeight: '700',
+              color: 'black',
+              alignSelf: 'center',
+              marginTop: 14,
+              marginBottom: 14,
+            }}>
+            {' '}
+            Only {total_chat_duration - show_popup_after} Minute Left!
+          </Text>
+          <TouchableOpacity style={LrChatScreenStyle.hurryUpButtonStyle}>
+            <Text
+              style={{
+                color: 'white',
+                fontSize: 16,
+                fontWeight: '700',
+                textAlign: 'center',
+              }}>
+              {' '}
+              Top Up{' '}
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[
+              LrChatScreenStyle.hurryUpButtonStyle,
+              {
+                backgroundColor: 'white',
+                borderColor: '#2E1730',
+                borderWidth: 1,
+              },
+            ]}
+            onPress={() => {
+              _setExpireSoonPopup(false);
+            }}>
+            <Text
+              style={{
+                color: '#2E1730',
+                fontSize: 16,
+                fontWeight: '700',
+                textAlign: 'center',
+              }}>
+              {' '}
+              No, Thanks
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </Modal>
+    );
+  };
+
+  const startSoon = () => {
+    return (
+      <View style={LrChatScreenStyle.startSoonStyle}>
+        <Text style={LrChatScreenStyle.startSoonTextStyle}>
+          Your chat session will start as soon as our professional joins
+        </Text>
+        <Text style={LrChatScreenStyle.startSoonTimeText}>04:59</Text>
+      </View>
+    );
+  };
+
   const Warning = msg => {
     return (
       <View>
@@ -246,147 +424,127 @@ const ListenerChatScreen = props => {
   const RateUs = () => {
     return (
       <View style={LrChatScreenStyle.msgRateUsStyle}>
-        <Text style={styles.feedbackSubTitleText} allowFontScaling={false}>
-          Please give us a feedback
-        </Text>
-        <View style={{ flexDirection: 'row' }}>
-          <View
-            style={{
-              flexDirection: 'row',
-              width: width,
-              alignContent: 'center',
-              alignItems: 'center',
-              alignSelf: 'flex-start',
-              justifyContent: 'center',
-              marginTop: 10,
-            }}>
-            <TouchableOpacity
-              style={{
-                width: width / 8,
-                height: width / 8,
-                justifyContent: 'center',
-              }}
-              onPress={() => {
-                this.selectRateUs(1);
-              }}>
-              <Image
-                style={{
-                  width: width / 8 - 15,
-                  height: width / 8 - 15,
-                  alignContent: 'center',
-                  alignItems: 'center',
-                  alignSelf: 'center',
-                }}
-                resizeMode={'contain'}
-                source={
-                  isRate1
-                    ? require('../../../assets/icons/ic_fill_ratus.png')
-                    : require('../../../assets/icons/ic_unfill_rateus.png')
-                }
-              />
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={{
-                width: width / 8,
-                height: width / 8,
-                justifyContent: 'center',
-              }}
-              onPress={() => {
-                this.selectRateUs(2);
-              }}>
-              <Image
-                style={{
-                  width: width / 8 - 15,
-                  height: width / 8 - 15,
-                  alignContent: 'center',
-                  alignItems: 'center',
-                  alignSelf: 'center',
-                }}
-                resizeMode={'contain'}
-                source={
-                  isRate2
-                    ? require('../../../assets/icons/ic_fill_ratus.png')
-                    : require('../../../assets/icons/ic_unfill_rateus.png')
-                }
-              />
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={{
-                width: width / 8,
-                height: width / 8,
-                justifyContent: 'center',
-              }}
-              onPress={() => {
-                this.selectRateUs(3);
-              }}>
-              <Image
-                style={{
-                  width: width / 8 - 15,
-                  height: width / 8 - 15,
-                  alignContent: 'center',
-                  alignItems: 'center',
-                  alignSelf: 'center',
-                }}
-                resizeMode={'contain'}
-                source={
-                  isRate3
-                    ? require('../../../assets/icons/ic_fill_ratus.png')
-                    : require('../../../assets/icons/ic_unfill_rateus.png')
-                }
-              />
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={{
-                width: width / 8,
-                height: width / 8,
-                justifyContent: 'center',
-              }}
-              onPress={() => {
-                this.selectRateUs(4);
-              }}>
-              <Image
-                style={{
-                  width: width / 8 - 15,
-                  height: width / 8 - 15,
-                  alignContent: 'center',
-                  alignItems: 'center',
-                  alignSelf: 'center',
-                }}
-                resizeMode={'contain'}
-                source={
-                  isRate4
-                    ? require('../../../assets/icons/ic_fill_ratus.png')
-                    : require('../../../assets/icons/ic_unfill_rateus.png')
-                }
-              />
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={{
-                width: width / 8,
-                height: width / 8,
-                justifyContent: 'center',
-              }}
-              onPress={() => {
-                this.selectRateUs(5);
-              }}>
-              <Image
-                style={{
-                  width: width / 8 - 15,
-                  height: width / 8 - 15,
-                  alignContent: 'center',
-                  alignItems: 'center',
-                  alignSelf: 'center',
-                }}
-                resizeMode={'contain'}
-                source={
-                  isRate5
-                    ? require('../../../assets/icons/ic_fill_ratus.png')
-                    : require('../../../assets/icons/ic_unfill_rateus.png')
-                }
-              />
-            </TouchableOpacity>
+        <View style={{ flexDirection: 'column', alignItems: 'flex-start' }}>
+          <Text
+            style={LrChatScreenStyle.msgRateUsTextStyle}
+            allowFontScaling={false}>
+            Rate your experience with {_listnerDetails?.fullName.split(' ')[0]}!
+          </Text>
+          <View style={{ flexDirection: 'row' }}>
+            <View style={LrChatScreenStyle.msgRateUsStarContainerStyle}>
+              <TouchableOpacity
+                style={LrChatScreenStyle.msgRateUsStarButtonStyle}
+                onPress={() => {
+                  this.selectRateUs(1);
+                }}>
+                <Image
+                  style={LrChatScreenStyle.msgRateUsStarStyle}
+                  resizeMode={'contain'}
+                  source={
+                    isRate1
+                      ? require('../../../assets/icons/ic_fill_ratus.png')
+                      : require('../../../assets/icons/ic_unfill_rateus.png')
+                  }
+                />
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={LrChatScreenStyle.msgRateUsStarButtonStyle}
+                onPress={() => {
+                  this.selectRateUs(2);
+                }}>
+                <Image
+                  style={LrChatScreenStyle.msgRateUsStarStyle}
+                  resizeMode={'contain'}
+                  source={
+                    isRate2
+                      ? require('../../../assets/icons/ic_fill_ratus.png')
+                      : require('../../../assets/icons/ic_unfill_rateus.png')
+                  }
+                />
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={LrChatScreenStyle.msgRateUsStarButtonStyle}
+                onPress={() => {
+                  this.selectRateUs(3);
+                }}>
+                <Image
+                  style={LrChatScreenStyle.msgRateUsStarStyle}
+                  resizeMode={'contain'}
+                  source={
+                    isRate3
+                      ? require('../../../assets/icons/ic_fill_ratus.png')
+                      : require('../../../assets/icons/ic_unfill_rateus.png')
+                  }
+                />
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={LrChatScreenStyle.msgRateUsStarButtonStyle}
+                onPress={() => {
+                  this.selectRateUs(4);
+                }}>
+                <Image
+                  style={LrChatScreenStyle.msgRateUsStarStyle}
+                  resizeMode={'contain'}
+                  source={
+                    isRate4
+                      ? require('../../../assets/icons/ic_fill_ratus.png')
+                      : require('../../../assets/icons/ic_unfill_rateus.png')
+                  }
+                />
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={LrChatScreenStyle.msgRateUsStarButtonStyle}
+                onPress={() => {
+                  this.selectRateUs(5);
+                }}>
+                <Image
+                  style={LrChatScreenStyle.msgRateUsStarStyle}
+                  resizeMode={'contain'}
+                  source={
+                    isRate5
+                      ? require('../../../assets/icons/ic_fill_ratus.png')
+                      : require('../../../assets/icons/ic_unfill_rateus.png')
+                  }
+                />
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
+
+        <TouchableOpacity style={{ marginLeft: 60, marginTop: 10 }}>
+          <Text
+            style={[
+              LrChatScreenStyle.startSoonTimeText,
+              { fontWeight: '500', borderRadius: 20, paddingHorizontal: 16 },
+            ]}>
+            Chat Now!
+          </Text>
+        </TouchableOpacity>
+      </View>
+    );
+  };
+
+  const optionals = () => {
+    if (_chatExpired)
+      return Warning(
+        'Your chat ended as you ran out of time. you may recharge and start the chat again. For any issues contact customer support.',
+      );
+
+    if (!_chatStarted && !_chatExpired) return startSoon();
+    return (
+      <View style={LrChatScreenStyle.msgInputViewStyle}>
+        <TextInput
+          value={_msgInput}
+          onChangeText={newInput => _setMsgInput(newInput)}
+          style={LrChatScreenStyle.msgInputStyle}
+          placeholder="Type your message here"></TextInput>
+        <TouchableOpacity onPress={() => sendMessage()}>
+          <Image
+            style={[LrChatScreenStyle.msgSendStyle]}
+            source={icons.icChatBlack}
+            resizeMode={'contain'}
+          />
+        </TouchableOpacity>
       </View>
     );
   };
@@ -495,7 +653,7 @@ const ListenerChatScreen = props => {
           <View
             style={{
               width: '100%',
-              height: _chatExpired ? '80%' : '85%',
+              height: _chatExpired ? '68%' : '85%',
               marginTop: 4,
               marginBottom: 5,
             }}>
@@ -504,65 +662,69 @@ const ListenerChatScreen = props => {
               onContentSizeChange={() =>
                 scrollViewRef.current.scrollToEnd({ animated: true })
               }>
-              {_messages.map((item, index) => {
-                switch (item.type) {
-                  case 'system':
-                    return (
-                      <View
-                        key={index}
-                        style={LrChatScreenStyle.chatStartMsgStyle}>
-                        <Text style={LrChatScreenStyle.chatStartMsgTextStyle}>
-                          {item.text}
-                        </Text>
-                      </View>
-                    );
-                    break;
-                  default:
-                    return (
-                      <View
-                        key={index}
-                        style={[
-                          LrChatScreenStyle.msgStyle,
-                          item.sender == _userId ? LrChatScreenStyle.myMsg : {},
-                        ]}>
-                        <Text
+              <View
+                style={[
+                  LrChatScreenStyle.msgWarningStyle,
+                  { position: 'absolute', top: 0, bottom: '84%' },
+                ]}>
+                <Image
+                  style={LrChatScreenStyle.msgWarningIconStyle}
+                  source={icons.icWarning}
+                  resizeMode={'contain'}
+                />
+                <Text style={LrChatScreenStyle.msgWarningTextStyle}>
+                  This chat is completely safe & secure to open up
+                </Text>
+              </View>
+              <Image
+                style={LrChatScreenStyle.icChatWaitStyle}
+                source={icons.icChatWait}
+                resizeMode={'contain'}
+              />
+
+              {_chatStarted &&
+                _messages.map((item, index) => {
+                  switch (item.type) {
+                    case 'system':
+                      return (
+                        <View
+                          key={index}
+                          style={LrChatScreenStyle.chatStartMsgStyle}>
+                          <Text style={LrChatScreenStyle.chatStartMsgTextStyle}>
+                            {item.text}
+                          </Text>
+                        </View>
+                      );
+                      break;
+                    default:
+                      return (
+                        <View
+                          key={index}
                           style={[
-                            LrChatScreenStyle.msgTextStyle,
-                            item.sender == _userId ? { color: 'white' } : {},
+                            LrChatScreenStyle.msgStyle,
+                            item.sender == _userId
+                              ? LrChatScreenStyle.myMsg
+                              : {},
                           ]}>
-                          {item.text}
-                        </Text>
-                        <Text style={LrChatScreenStyle.msgTimeStyle}>
-                          {parseTimeStamp(item.time, 'time')}
-                        </Text>
-                      </View>
-                    );
-                }
-              })}
+                          <Text
+                            style={[
+                              LrChatScreenStyle.msgTextStyle,
+                              item.sender == _userId ? { color: 'white' } : {},
+                            ]}>
+                            {item.text}
+                          </Text>
+                          <Text style={LrChatScreenStyle.msgTimeStyle}>
+                            {parseTimeStamp(item.time, 'time')}
+                          </Text>
+                        </View>
+                      );
+                  }
+                })}
             </ScrollView>
           </View>
         </View>
-        {_chatExpired ? (
-          Warning(
-            'Your chat ended as you ran out of time. you may recharge and start the chat again. For any issues contact costumer support.',
-          )
-        ) : (
-          <View style={LrChatScreenStyle.msgInputViewStyle}>
-            <TextInput
-              value={_msgInput}
-              onChangeText={newInput => _setMsgInput(newInput)}
-              style={LrChatScreenStyle.msgInputStyle}
-              placeholder="Type your message here"></TextInput>
-            <TouchableOpacity onPress={() => sendMessage()}>
-              <Image
-                style={[LrChatScreenStyle.msgSendStyle]}
-                source={icons.icChatBlack}
-                resizeMode={'contain'}
-              />
-            </TouchableOpacity>
-          </View>
-        )}
-        {}
+        {optionals()}
+        {expiresSoon()}
       </View>
     </SafeAreaView>
   );

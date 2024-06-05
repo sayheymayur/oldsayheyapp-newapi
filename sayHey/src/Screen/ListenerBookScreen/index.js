@@ -269,7 +269,25 @@ const ListenerBookScreen = props => {
   // ================================== OnClick StartChat  ==================================
 
   const OnClickChatStart = item => {
-    console.log(_listnerDetails);
+    console.log('TESTTTTTTTTT');
+    axios
+      .post('https://localhost:7070/newchat', false, {
+        headers: {
+          'content-type': 'application/json',
+          Authorization: `Bearer ${_userToken}`,
+        },
+        body: JSON.stringify({
+          from: '',
+          token: _listnerDetails.token,
+        }),
+      })
+      .then(() => {
+        console.log('request successful');
+      })
+      .catch(e => {
+        console.log(e);
+      });
+
     navigation.navigate(screenName.ListenerChatScreen, {
       listenerDetails: _listnerDetails,
       sessionId: _sessionId,
