@@ -15,7 +15,7 @@ import {
   TouchableWithoutFeedback,
   Keyboard,
 } from 'react-native';
-import { useIsFocused } from '@react-navigation/native';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 import axios from 'axios';
 
 import Moment from 'moment';
@@ -27,11 +27,13 @@ import ScreenAnalytics from '../../data/ScreenAnalytics';
 import styles from './style';
 import { icons, colorName, screenName } from '../../theme';
 import ApiUrl from '../../services/ApiUrl';
+import Test from '../Test/Test';
 
 const screenWidth = Dimensions.get('screen').width;
 
 const WalletScreen = props => {
   const isFocused = useIsFocused();
+  const navigation = useNavigation()
 
   const [_userToken, _setUserToken] = useState('');
   const [_amount, _setAmount] = useState('');
@@ -160,6 +162,7 @@ const WalletScreen = props => {
 
     props.navigation.navigate(screenName.PaymentScreen, {
       _rechargeAmount: _amount,
+      // token: _userToken
     });
   };
 
@@ -182,6 +185,7 @@ const WalletScreen = props => {
 
   // ==================================  Add Money to sayHey Wallet ui ==================================
 
+  // console.log("_userToken", _userToken)
   const AddMoneyWalletUI = () => {
     return (
       <View style={styles.titleViewStyle}>
@@ -249,6 +253,17 @@ const WalletScreen = props => {
             <Text style={styles.btnAddTextStyle}>Add Money</Text>
           </TouchableOpacity>
         </View>
+
+        {/* test */}
+        {/* <View style={styles.btnViewStyle}>
+          <TouchableOpacity
+            style={styles.btnAddStyle}
+            onPress={() => {
+              navigation.navigate(Test)
+            }}>
+            <Text style={styles.btnAddTextStyle}>Test Scareen</Text>
+          </TouchableOpacity>
+        </View> */}
       </View>
     );
   };

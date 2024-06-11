@@ -97,6 +97,7 @@ import AddHelpAndSupportScreen from '../Screen/HelpAndSupport/AddHelpAndSupportS
 import ListenerBookScreen from '../Screen/ListenerBookScreen';
 import ListenerRatingReviewScreen from '../Screen/ListenerRatingReviewScreen';
 import BottomNavigation from '../BottomNavigation';
+import Test from '../Screen/Test/Test';
 
 // const Tab = createBottomTabNavigator();
 const MyTheme = {
@@ -472,6 +473,11 @@ function MainNavigator() {
         component={BlockUserList}
         options={{ orientation: 'portrait', headerShown: false }}
       />
+      <Stack.Screen
+        name="Test"
+        component={Test}
+        options={{ orientation: 'portrait', headerShown: false }}
+      />
 
       <Stack.Screen
         name={screenName.MoodTrackerScreen}
@@ -610,7 +616,7 @@ function DrawerStack() {
                     height: 25,
                     tintColor: '#fff',
                   }}
-                  // source={require('../../assets/icons/ic_logout.png')}
+                // source={require('../../assets/icons/ic_logout.png')}
                 />
               </TouchableOpacity>
             </View>
@@ -682,7 +688,7 @@ function DrawerStack1() {
                     height: 25,
                     tintColor: '#fff',
                   }}
-                  // source={require('../../assets/icons/ic_logout.png')}
+                // source={require('../../assets/icons/ic_logout.png')}
                 />
               </TouchableOpacity>
             </View>

@@ -100,6 +100,8 @@ export default class UserProfile extends React.Component {
     this.back_Button_Press = this.back_Button_Press.bind(this);
   }
 
+
+
   componentDidMount() {
     ScreenAnalytics('UserProfile');
 
@@ -188,6 +190,8 @@ export default class UserProfile extends React.Component {
   }
 
   getUserProfile(session) {
+    // console.log("session", session)
+
     this.showAlert();
     axios
       .get(`${common.getURL()}sayhey/getUserProfile`, {
@@ -341,12 +345,12 @@ export default class UserProfile extends React.Component {
                     item.imageRequestList.length !== 0
                       ? item.imageRequestList
                       : [
-                          {
-                            imageName: '',
-                            videoName: item.videoName,
-                            videoThumbnail: item.videoThumbnail,
-                          },
-                        ],
+                        {
+                          imageName: '',
+                          videoName: item.videoName,
+                          videoThumbnail: item.videoThumbnail,
+                        },
+                      ],
                   isAvatar: item.isAvatar,
                   lastUpdatedDateTime: item.lastUpdatedDateTime,
                   mobileNo: item.mobileNo,
@@ -948,9 +952,12 @@ export default class UserProfile extends React.Component {
       totalPoints,
       refreshing,
     } = this.state;
+
+    // console.log("profile", mobileNo)
     return (
       <SafeAreaView style={styles.safeAreaViewConainer}>
         <StatusBar backgroundColor={'#2E1730'} />
+        {/* <StatusBar backgroundColor={'red'} /> */}
         {/* <View style={styles.flexViewer}> */}
         <View style={styles.ViewHeaderContainer}>
           <TouchableOpacity
@@ -982,11 +989,11 @@ export default class UserProfile extends React.Component {
             <TouchableOpacity
               activeOpacity={0.7}
               style={styles.headerTalkTouchableOpacity}
-              // onPress={() => {
-              //   this.props.navigation.navigate('ProileSetting', {
-              //     descriptionPostData: descriptionPostData,
-              //   });
-              // }}
+            // onPress={() => {
+            //   this.props.navigation.navigate('ProileSetting', {
+            //     descriptionPostData: descriptionPostData,
+            //   });
+            // }}
             >
               {/* <Image
                 style={styles.headerMenuTalkImage}
@@ -1011,8 +1018,8 @@ export default class UserProfile extends React.Component {
                   {descriptionPostData.length <= 9
                     ? '00' + descriptionPostData.length
                     : descriptionPostData.length <= 99
-                    ? '0' + descriptionPostData.length
-                    : descriptionPostData.length}
+                      ? '0' + descriptionPostData.length
+                      : descriptionPostData.length}
                   <Text style={styles.cardPostTitle}> talks</Text>
                 </Text>
                 {/* <Text style={styles.cardPostCount} allowFontScaling={false}>{(postCount - descriptionPostData.length) <= 9 ? '00' + (postCount - descriptionPostData.length) : (postCount - descriptionPostData.length) <= 99 ? '0' + (postCount - descriptionPostData.length) : (postCount - descriptionPostData.length)}<Text style={styles.cardPostTitle}> posts</Text></Text> */}
