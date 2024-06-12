@@ -87,7 +87,7 @@
     "xdate": "^0.8.2",
     "zego-express-engine-reactnative": "^3.2.0",
     "zego-zim-react-native": "^2.12.1",
-    "zego-zpns-react-native": "^2.5.1-alpha"
+    "zego-zpns-react-native": "^2.5.0-alpha"
   },
   "devDependencies": {
     "@babel/core": "^7.12.9",

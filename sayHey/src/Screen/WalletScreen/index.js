@@ -27,7 +27,6 @@ import ScreenAnalytics from '../../data/ScreenAnalytics';
 import styles from './style';
 import { icons, colorName, screenName } from '../../theme';
 import ApiUrl from '../../services/ApiUrl';
-import Test from '../Test/Test';
 
 const screenWidth = Dimensions.get('screen').width;
 
