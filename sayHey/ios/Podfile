@@ -43,6 +43,8 @@ target 'sayHey' do
 
   pod 'RNFBCrashlytics', :path => '../node_modules/@react-native-firebase/crashlytics' 
   
+  pod 'react-native-zego-zpns', :path => '../node_modules/zego-zpns-react-native'
+
   target 'sayHeyTests' do
     inherit! :complete
     # Pods for testing

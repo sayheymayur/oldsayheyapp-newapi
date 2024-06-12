@@ -254,16 +254,7 @@ const WalletScreen = props => {
           </TouchableOpacity>
         </View>
 
-        {/* test */}
-        {/* <View style={styles.btnViewStyle}>
-          <TouchableOpacity
-            style={styles.btnAddStyle}
-            onPress={() => {
-              navigation.navigate(Test)
-            }}>
-            <Text style={styles.btnAddTextStyle}>Test Scareen</Text>
-          </TouchableOpacity>
-        </View> */}
+
       </View>
     );
   };

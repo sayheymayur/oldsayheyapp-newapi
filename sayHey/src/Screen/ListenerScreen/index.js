@@ -9,7 +9,7 @@ import {
   BackHandler,
   AsyncStorage,
 } from 'react-native';
-import crashlytics from '@react-native-firebase/crashlytics';
+// import crashlytics from '@react-native-firebase/crashlytics';
 import { useIsFocused } from '@react-navigation/native';
 import axios from 'axios';
 
