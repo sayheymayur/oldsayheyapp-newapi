@@ -1,4 +1,4 @@
-import React, { useState, createRef, useEffect, useRef } from 'react';
+import React, { useState, createRef, useEffect, useRef, useCallback } from 'react';
 import {
   TextInput,
   View,
@@ -30,6 +30,83 @@ import ApiUrl from '../../services/ApiUrl';
 
 const screenWidth = Dimensions.get('screen').width;
 
+const HeaderComponent = ({ _setAmount, handleInputChange, flatListRef ,OnClickAddMoney,_errorFlag}) => {
+  return (
+    <View style={styles.titleViewStyle}>
+      {/* {_applyDiscount == true ? <AdditionalBonusUI /> : null} */}
+      <Text style={styles.addMoneytitleTextStyle}>
+        Add Money to sayHey Wallet
+      </Text>
+      <View style={styles.textInputViewStyle}>
+        <Text style={styles.rupeeSymbolTextStyle}>₹</Text>
+        <TextInput
+          placeholder="000"
+          value={_setAmount}
+          keyboardType="numeric"
+          placeholderTextColor="#616161"
+          onChangeText={handleInputChange}
+          // onChangeText={_amount => {
+          //   _setAmount(_amount), _setErrorFlag(0);
+          // }}
+          style={styles.titleTextInputStyle}
+          allowFontScaling={false}
+          onFocus={() => flatListRef.current?.scrollToOffset({ offset: 0 })}
+
+
+        />
+      </View>
+      <View style={styles.errorViewStyle}>
+        {_errorFlag == '1' ? (
+          <Text style={styles.errorTextStyle}>
+            Please Add amount minimum 50 rupees
+          </Text>
+        ) : null}
+      </View>
+      <View style={styles.amountViewStyle}>
+        <TouchableOpacity
+          style={styles.btnAmountStyle}
+          onPress={() => {
+            _setAmount('50');
+          }}>
+          <Text style={styles.amountTextStyle}>+ 50</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.btnAmountStyle, { marginLeft: '2%' }]}
+          onPress={() => {
+            _setAmount('100');
+          }}>
+          <Text style={styles.amountTextStyle}>+ 100</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.btnAmountStyle, { marginLeft: '2%' }]}
+          onPress={() => {
+            _setAmount('200');
+          }}>
+          <Text style={styles.amountTextStyle}>+ 200</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.btnAmountStyle, { marginLeft: '2%' }]}
+          onPress={() => {
+            _setAmount('500');
+          }}>
+          <Text style={styles.amountTextStyle}>+ 500</Text>
+        </TouchableOpacity>
+      </View>
+      <View style={styles.btnViewStyle}>
+        <TouchableOpacity
+          style={styles.btnAddStyle}
+          onPress={() => {
+            OnClickAddMoney();
+          }}>
+          <Text style={styles.btnAddTextStyle}>Add Money</Text>
+        </TouchableOpacity>
+      </View>
+
+
+    </View>
+  );
+};
+
 const WalletScreen = props => {
   const isFocused = useIsFocused();
   const navigation = useNavigation()
@@ -47,6 +124,11 @@ const WalletScreen = props => {
   const [_paymentInfo, _setPaymentInfo] = useState(null);
   const [_stateReqVisibile, _setStateReqVisibile] = useState(false);
   const [_stateId, _setStateId] = useState(false);
+  const flatListRef = useRef(null);
+
+  const handleInputChange = useCallback((text) => {
+    _setAmount(text);
+  }, []);
 
   useEffect(() => {
     ScreenAnalytics('WalletScreen');
@@ -185,78 +267,80 @@ const WalletScreen = props => {
   // ==================================  Add Money to sayHey Wallet ui ==================================
 
   // console.log("_userToken", _userToken)
-  const AddMoneyWalletUI = () => {
-    return (
-      <View style={styles.titleViewStyle}>
-        {_applyDiscount == true ? <AdditionalBonusUI /> : null}
-        <Text style={styles.addMoneytitleTextStyle}>
-          Add Money to sayHey Wallet
-        </Text>
-        <View style={styles.textInputViewStyle}>
-          <Text style={styles.rupeeSymbolTextStyle}>₹</Text>
-          <TextInput
-            placeholder="000"
-            value={_amount}
-            keyboardType="numeric"
-            placeholderTextColor="#616161"
-            onChangeText={_amount => {
-              _setAmount(_amount), _setErrorFlag(0);
-            }}
-            style={styles.titleTextInputStyle}
-            allowFontScaling={false}
-          />
-        </View>
-        <View style={styles.errorViewStyle}>
-          {_errorFlag == '1' ? (
-            <Text style={styles.errorTextStyle}>
-              Please Add amount minimum 50 rupees
-            </Text>
-          ) : null}
-        </View>
-        <View style={styles.amountViewStyle}>
-          <TouchableOpacity
-            style={styles.btnAmountStyle}
-            onPress={() => {
-              _setAmount('50');
-            }}>
-            <Text style={styles.amountTextStyle}>+ 50</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.btnAmountStyle, { marginLeft: '2%' }]}
-            onPress={() => {
-              _setAmount('100');
-            }}>
-            <Text style={styles.amountTextStyle}>+ 100</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.btnAmountStyle, { marginLeft: '2%' }]}
-            onPress={() => {
-              _setAmount('200');
-            }}>
-            <Text style={styles.amountTextStyle}>+ 200</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.btnAmountStyle, { marginLeft: '2%' }]}
-            onPress={() => {
-              _setAmount('500');
-            }}>
-            <Text style={styles.amountTextStyle}>+ 500</Text>
-          </TouchableOpacity>
-        </View>
-        <View style={styles.btnViewStyle}>
-          <TouchableOpacity
-            style={styles.btnAddStyle}
-            onPress={() => {
-              OnClickAddMoney();
-            }}>
-            <Text style={styles.btnAddTextStyle}>Add Money</Text>
-          </TouchableOpacity>
-        </View>
+  // const AddMoneyWalletUI = () => {
+  //   return (
+  //     <View style={styles.titleViewStyle}>
+  //       {_applyDiscount == true ? <AdditionalBonusUI /> : null}
+  //       <Text style={styles.addMoneytitleTextStyle}>
+  //         Add Money to sayHey Wallet
+  //       </Text>
+  //       <View style={styles.textInputViewStyle}>
+  //         <Text style={styles.rupeeSymbolTextStyle}>₹</Text>
+  //         <TextInput
+  //           placeholder="000"
+  //           value={_amount}
+  //           keyboardType="numeric"
+  //           placeholderTextColor="#616161"
+  //           onChangeText={_amount => {
+  //             _setAmount(_amount), _setErrorFlag(0);
+  //           }}
+  //           style={styles.titleTextInputStyle}
+  //           allowFontScaling={false}
+  //           keyboardShouldPersistTaps="handled"
+
+  //         />
+  //       </View>
+  //       <View style={styles.errorViewStyle}>
+  //         {_errorFlag == '1' ? (
+  //           <Text style={styles.errorTextStyle}>
+  //             Please Add amount minimum 50 rupees
+  //           </Text>
+  //         ) : null}
+  //       </View>
+  //       <View style={styles.amountViewStyle}>
+  //         <TouchableOpacity
+  //           style={styles.btnAmountStyle}
+  //           onPress={() => {
+  //             _setAmount('50');
+  //           }}>
+  //           <Text style={styles.amountTextStyle}>+ 50</Text>
+  //         </TouchableOpacity>
+  //         <TouchableOpacity
+  //           style={[styles.btnAmountStyle, { marginLeft: '2%' }]}
+  //           onPress={() => {
+  //             _setAmount('100');
+  //           }}>
+  //           <Text style={styles.amountTextStyle}>+ 100</Text>
+  //         </TouchableOpacity>
+  //         <TouchableOpacity
+  //           style={[styles.btnAmountStyle, { marginLeft: '2%' }]}
+  //           onPress={() => {
+  //             _setAmount('200');
+  //           }}>
+  //           <Text style={styles.amountTextStyle}>+ 200</Text>
+  //         </TouchableOpacity>
+  //         <TouchableOpacity
+  //           style={[styles.btnAmountStyle, { marginLeft: '2%' }]}
+  //           onPress={() => {
+  //             _setAmount('500');
+  //           }}>
+  //           <Text style={styles.amountTextStyle}>+ 500</Text>
+  //         </TouchableOpacity>
+  //       </View>
+  //       <View style={styles.btnViewStyle}>
+  //         <TouchableOpacity
+  //           style={styles.btnAddStyle}
+  //           onPress={() => {
+  //             OnClickAddMoney();
+  //           }}>
+  //           <Text style={styles.btnAddTextStyle}>Add Money</Text>
+  //         </TouchableOpacity>
+  //       </View>
 
 
-      </View>
-    );
-  };
+  //     </View>
+  //   );
+  // };
 
   // ==================================  20% extra Additional Bonus ui ==================================
   const AdditionalBonusUI = () => {
@@ -334,6 +418,7 @@ const WalletScreen = props => {
           {/*  ========== wallet FlatList UI View ========== */}
           <View style={styles.flViewStyle}>
             <FlatList
+              ref={flatListRef}
               data={_walletDetailsList}
               renderItem={({ item }) => (
                 <WalletList
@@ -343,7 +428,16 @@ const WalletScreen = props => {
               )}
               keyExtractor={(item, index) => index}
               showsVerticalScrollIndicator={false}
-              ListHeaderComponent={AddMoneyWalletUI}
+              keyboardShouldPersistTaps="handled"
+              ListHeaderComponent={
+                <HeaderComponent
+                  inputValue={_amount}
+                  handleInputChange={handleInputChange}
+                  flatListRef={flatListRef}
+                  OnClickAddMoney={OnClickAddMoney}
+                  _setErrorFlag={_setErrorFlag}
+                />
+              }
               ListEmptyComponent={
                 <View>
                   {_loadingVisible == true ? (
@@ -373,3 +467,79 @@ const WalletScreen = props => {
   );
 };
 export default WalletScreen;
+
+
+
+
+// import React, { useState, useCallback, useRef } from 'react';
+// import {
+//   TextInput,
+//   View,
+//   Text,
+//   FlatList,
+//   KeyboardAvoidingView,
+//   TouchableWithoutFeedback,
+//   Keyboard,
+//   Platform,
+// } from 'react-native';
+
+// const HeaderComponent = ({ inputValue, handleInputChange, flatListRef }) => {
+//   return (
+//     <View style={{ padding: 10 }}>
+//       <TextInput
+//         style={{
+//           height: 40,
+//           borderColor: 'gray',
+//           borderWidth: 1,
+//           paddingLeft: 8,
+//         }}
+//         placeholder="Enter some text"
+//         value={inputValue}
+//         onChangeText={handleInputChange}
+//         onFocus={() => flatListRef.current?.scrollToOffset({ offset: 0 })}
+//       />
+//     </View>
+//   );
+// };
+
+// const WalletScreen = () => {
+//   const [data, setData] = useState([...Array(20).keys()].map(i => `Item ${i + 1}`));
+//   const [inputValue, setInputValue] = useState('');
+//   const flatListRef = useRef(null);
+
+//   const handleInputChange = useCallback((text) => {
+//     setInputValue(text);
+//   }, []);
+
+//   return (
+//     <KeyboardAvoidingView
+//       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+//       style={{ flex: 1 }}
+//     >
+//       <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+//         <View style={{ flex: 1 }}>
+//           <FlatList
+//             ref={flatListRef}
+//             data={data}
+//             ListHeaderComponent={
+//               <HeaderComponent
+//                 inputValue={inputValue}
+//                 handleInputChange={handleInputChange}
+//                 flatListRef={flatListRef}
+//               />
+//             }
+//             keyExtractor={(item, index) => index.toString()}
+//             renderItem={({ item }) => (
+//               <View style={{ padding: 10, borderBottomWidth: 1, borderColor: '#ccc' }}>
+//                 <Text>{item}</Text>
+//               </View>
+//             )}
+//             keyboardShouldPersistTaps="handled"
+//           />
+//         </View>
+//       </TouchableWithoutFeedback>
+//     </KeyboardAvoidingView>
+//   );
+// };
+
+// export default WalletScreen;

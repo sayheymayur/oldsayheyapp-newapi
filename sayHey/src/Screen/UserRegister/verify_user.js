@@ -14,6 +14,7 @@ import {
   Alert,
   ScrollView,
   KeyboardAvoidingView,
+  Keyboard,
 } from 'react-native';
 import { CommonActions } from '@react-navigation/native';
 import messaging from '@react-native-firebase/messaging';
@@ -24,6 +25,7 @@ import ScreenAnalytics from '../../data/ScreenAnalytics';
 import common from '../../data/common';
 import styles from './style';
 import ProgressDialog from '../../component/progress_dialog';
+import { TouchableWithoutFeedback } from 'react-native-gesture-handler';
 const { width: viewportWidth } = Dimensions.get('window');
 
 export default class VerifyUser extends React.Component {
@@ -71,7 +73,7 @@ export default class VerifyUser extends React.Component {
         fcmToken: token,
         platformName: platformName,
       });
-    } catch (e) {}
+    } catch (e) { }
   };
 
   componentDidUpdate() {
@@ -164,8 +166,7 @@ export default class VerifyUser extends React.Component {
       });
       axios
         .post(
-          `${common.getURL()}sayhey/verifyOTP/${otp}?fcmToken=${
-            this.state.fcmToken
+          `${common.getURL()}sayhey/verifyOTP/${otp}?fcmToken=${this.state.fcmToken
           }&platform=${this.state.platformName}`,
           params,
           {
@@ -231,10 +232,8 @@ export default class VerifyUser extends React.Component {
       });
       axios
         .get(
-          `${common.getURL()}sayhey/verifyOTPForLogin/${
-            this.state.mobileNumber
-          }/${otp}?fcmToken=${this.state.fcmToken}&platform=${
-            this.state.platformName
+          `${common.getURL()}sayhey/verifyOTPForLogin/${this.state.mobileNumber
+          }/${otp}?fcmToken=${this.state.fcmToken}&platform=${this.state.platformName
           }`,
           {
             headers: {
@@ -306,98 +305,102 @@ export default class VerifyUser extends React.Component {
   render() {
     const { showAlert, bannerList, activeSlide } = this.state;
     return (
+
       <View style={styles.safeAreaViewConainer}>
-        <StatusBar backgroundColor={'#2E1730'} />
-        <Image
-          style={styles.logoImage}
-          resizeMode="contain"
-          source={require('../../../assets/icons/splash_logo.png')}
-        />
-        <Text style={styles.verifyOtpTitle} allowFontScaling={false}>
-          Verify Phone
-        </Text>
-        <View style={{ flexDirection: 'row', marginTop: 15 }}>
-          <Text style={styles.numberTitle} allowFontScaling={false}>
-            code is sent to +91{' '}
-            {this.state.mobileNumber === ''
-              ? '0000000000'
-              : this.state.mobileNumber}
-          </Text>
-        </View>
-        <View style={styles.enterOTPView}>
-          <CodeInput
-            ref="codeInputRef1"
-            secureTextEntry={false}
-            codeLength={4}
-            className={'border'}
-            space={5}
-            size={60}
-            containerStyle={{
-              marginTop: 30,
-            }}
-            codeInputStyle={{
-              borderWidth: 1,
-              backgroundColor: 'white',
-              borderColor: 'white',
-              borderRadius: 10,
-              elevation: 0,
-              margin: 10,
-              color: 'black',
-            }}
-            activeColor="#000"
-            inactiveColor="#161d6f"
-            autoFocus={true}
-            keyboardType={'number-pad'}
-            inputPosition="center"
-            textContentType="oneTimeCode"
-            // onChangeText={(code) => this.inputFromChildComponent(code)}
-            onFulfill={code => this.inputFromChildComponent(code)}
+        <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+          <StatusBar backgroundColor={'#2E1730'} />
+          <Image
+            style={styles.logoImage}
+            resizeMode="contain"
+            source={require('../../../assets/icons/splash_logo.png')}
           />
-        </View>
-        {this.state.isVisibleLogin === true ? (
-          <Text style={styles.validPostcode1} allowFontScaling={false}>
-            Enter OTP
+          <Text style={styles.verifyOtpTitle} allowFontScaling={false}>
+            Verify Phone
           </Text>
-        ) : null}
-        <TouchableOpacity
-          style={styles.loginButton}
-          onPress={() => {
-            this.state.moduleType === 'login'
-              ? this.LoginOTPVerify(this.state.otp)
-              : this.otpVerify(this.state.otp);
-          }}>
-          <Text style={styles.loginButtonText} allowFontScaling={false}>
-            Verify
-          </Text>
-        </TouchableOpacity>
-        <View style={styles.secoundViewContainer}>
-          <Text style={styles.resendCodeTextTeg} allowFontScaling={false}>
-            didn't receive code?{' '}
-          </Text>
-          {this.state.timer === 0 ? (
-            <TouchableOpacity
-              onPress={() => {
-                this.resendOTP();
-              }}>
-              <Text style={styles.resendTextTeg} allowFontScaling={false}>
-                Request Again
-              </Text>
-            </TouchableOpacity>
-          ) : (
-            <Text style={styles.timerTextTeg} allowFontScaling={false}>
-              {this.state.timer} second
+          <View style={{ flexDirection: 'row', marginTop: 15 }}>
+            <Text style={styles.numberTitle} allowFontScaling={false}>
+              code is sent to +91{' '}
+              {this.state.mobileNumber === ''
+                ? '0000000000'
+                : this.state.mobileNumber}
             </Text>
+          </View>
+          <View style={styles.enterOTPView}>
+            <CodeInput
+              ref="codeInputRef1"
+              secureTextEntry={false}
+              codeLength={4}
+              className={'border'}
+              space={5}
+              size={60}
+              containerStyle={{
+                marginTop: 30,
+              }}
+              codeInputStyle={{
+                borderWidth: 1,
+                backgroundColor: 'white',
+                borderColor: 'white',
+                borderRadius: 10,
+                elevation: 0,
+                margin: 10,
+                color: 'black',
+              }}
+              activeColor="#000"
+              inactiveColor="#161d6f"
+              autoFocus={true}
+              keyboardType={'number-pad'}
+              inputPosition="center"
+              textContentType="oneTimeCode"
+              // onChangeText={(code) => this.inputFromChildComponent(code)}
+              onFulfill={code => this.inputFromChildComponent(code)}
+
+            />
+          </View>
+          {this.state.isVisibleLogin === true ? (
+            <Text style={styles.validPostcode1} allowFontScaling={false}>
+              Enter OTP
+            </Text>
+          ) : null}
+          <TouchableOpacity
+            style={styles.loginButton}
+            onPress={() => {
+              this.state.moduleType === 'login'
+                ? this.LoginOTPVerify(this.state.otp)
+                : this.otpVerify(this.state.otp);
+            }}>
+            <Text style={styles.loginButtonText} allowFontScaling={false}>
+              Verify
+            </Text>
+          </TouchableOpacity>
+          <View style={styles.secoundViewContainer}>
+            <Text style={styles.resendCodeTextTeg} allowFontScaling={false}>
+              didn't receive code?{' '}
+            </Text>
+            {this.state.timer === 0 ? (
+              <TouchableOpacity
+                onPress={() => {
+                  this.resendOTP();
+                }}>
+                <Text style={styles.resendTextTeg} allowFontScaling={false}>
+                  Request Again
+                </Text>
+              </TouchableOpacity>
+            ) : (
+              <Text style={styles.timerTextTeg} allowFontScaling={false}>
+                {this.state.timer} second
+              </Text>
+            )}
+          </View>
+          {Platform.OS == 'ios' && <KeyboardAvoidingView behavior={'padding'} />}
+          {showAlert && (
+            <ProgressDialog
+              onDismiss={() => {
+                this.setState({ showAlert: false });
+              }}
+              color={'white'}
+            />
           )}
-        </View>
-        {Platform.OS == 'ios' && <KeyboardAvoidingView behavior={'padding'} />}
-        {showAlert && (
-          <ProgressDialog
-            onDismiss={() => {
-              this.setState({ showAlert: false });
-            }}
-            color={'white'}
-          />
-        )}
+        </TouchableWithoutFeedback>
       </View>
     );
   }

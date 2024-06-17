@@ -20,7 +20,6 @@ import LrCallsListScreen from '../ChatsAndCalls/LrCallsListScreen';
 import FilterView from '../../component/common/FilterView';
 import styles from './style';
 import LrCommonStyle from '../../style/LrCommonStyle';
-
 import { logo, commonText, screenName, colorName, icons } from '../../theme';
 
 const screenWidth = Dimensions.get('screen').width;

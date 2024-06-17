@@ -469,6 +469,9 @@ export default class EditProfile extends React.Component {
             setTimeout(() => {
               this.props.navigation.goBack(null);
               // this.props.navigation.push('UserProfile');
+
+              // this.props.navigation.navigate('ProileSetting', { message: 'edit_profile' });
+
             }, 2000);
           }
         })
@@ -832,10 +835,10 @@ export default class EditProfile extends React.Component {
                 avatarName !== ''
                   ? { uri: avatarName }
                   : productImageName1 !== ''
-                  ? { uri: 'data:image/jpeg;base64,' + productImage1Base64 }
-                  : profilePhoto === ''
-                  ? require('../../../assets/icons/ic_profile_pic.png')
-                  : { uri: profilePhoto }
+                    ? { uri: 'data:image/jpeg;base64,' + productImage1Base64 }
+                    : profilePhoto === ''
+                      ? require('../../../assets/icons/ic_profile_pic.png')
+                      : { uri: profilePhoto }
               }
             />
             {/* </ImageBackground> */}
@@ -962,9 +965,9 @@ export default class EditProfile extends React.Component {
                   value={
                     this.state.dateOfBirth !== ''
                       ? this.state.dateOfBirth
-                          .toString()
-                          .replace('-', '/')
-                          .replace('-', '/')
+                        .toString()
+                        .replace('-', '/')
+                        .replace('-', '/')
                       : Moment(this.state.dateOfBirth).format('dd-MM-yyyy')
                   }
                   keyboardType="default"

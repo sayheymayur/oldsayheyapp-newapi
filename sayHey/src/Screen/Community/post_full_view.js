@@ -966,6 +966,7 @@ export default class PostFullView extends React.Component {
       selecedPostId,
       isDeletePost,
     } = this.state;
+
     return (
       <>
         <StatusBar backgroundColor={'#2E1730'} hidden />

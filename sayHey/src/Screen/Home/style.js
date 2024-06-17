@@ -2316,6 +2316,7 @@ const styles = StyleSheet.create({
   imBookStyle: {
     width: screenWidth - 20,
     height: screenWidth,
+    height: 450,
     overflow: 'hidden',
     borderRadius: 15,
   },
