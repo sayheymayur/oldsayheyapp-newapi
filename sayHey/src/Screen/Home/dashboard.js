@@ -256,7 +256,7 @@ export default class Dashboard extends React.PureComponent {
 
             //////////////////
             this._unsubscribe = this.props.navigation.addListener('focus', () => {
-              // this._onRefresh();
+              this._onRefresh();
               // const { message } = this.props.route.params || {};
 
               // console.log("line 268", this.props.route, message)
