@@ -148,6 +148,12 @@ const NotificationListeners = () => {
   const unsubscribe = messaging().onMessage(async remoteMessage => {
     console.log('A new FCM message arrived!', remoteMessage);
     onDisplayNotification(remoteMessage);
+    console.log('MY NOTIFICATION : ' + JSON.stringify(remoteMessage));
+
+    setTimeout(() => {
+      console.log('REDIRECTING...');
+      navigate(screenName.ListenerChatScreen);
+    }, 3100);
   });
 
   // Check whether an initial notification is available
@@ -156,6 +162,13 @@ const NotificationListeners = () => {
     .then(remoteMessage => {
       if (remoteMessage) {
         // console.log('getInitialNotification-------', remoteMessage);
+        console.log('MY INIT NOTIFICATION : ' + JSON.stringify(remoteMessage));
+        setTimeout(() => {
+          let screenName =
+            remoteMessage.notification.screen ||
+            remoteMessage.notification.redirect;
+          if (screenName) navigate(screenName);
+        }, 3100);
         if (
           !!remoteMessage?.data &&
           remoteMessage?.data?.redirect_to == 'Notification'
@@ -170,6 +183,7 @@ const NotificationListeners = () => {
   messaging().onNotificationOpenedApp(remoteMessage => {
     // console.log('onDisplayNotification-------', remoteMessage);
 
+    console.log(remoteMessage);
     if (
       !!remoteMessage?.data &&
       remoteMessage?.data?.redirect_to == 'Notification'
