@@ -4,6 +4,7 @@ import {
   Text,
   FlatList,
   AsyncStorage,
+  TouchableOpacity,
   RefreshControl,
 } from 'react-native';
 import { useNavigation, useIsFocused } from '@react-navigation/native';
@@ -15,11 +16,38 @@ import LrCustomButton from '../../../component/Button/LrCustomButton';
 import Loader from '../../../component/common/Loader';
 import { OnVoiceCall } from '../../../utils/functions';
 
+import FastImage from 'react-native-fast-image';
+
 import ApiUrl from '../../../services/ApiUrl';
 
 import LrFlatlistStyle from '../../../style/LrFlatlistStyle';
-import { logo, commonText, screenName, colorName, icons } from '../../../theme';
+import {
+  logo,
+  commonText,
+  screenName,
+  colorName,
+  icons,
+  fontSize,
+} from '../../../theme';
 import styles from '../style';
+import LrChatBookStyle from './style';
+
+import { db } from '../../../../firebase';
+import {
+  collection,
+  addDoc,
+  setDoc,
+  getDoc,
+  getDocs,
+  doc,
+  query,
+  orderBy,
+  onSnapshot,
+  Timestamp,
+} from 'firebase/firestore';
+import { getUser } from '../../../../utils/user';
+import { Chat } from '../../ListenerChatScreen/chathandler';
+import { getTargetFcmToken } from '../../../../utils/firestore';
 
 const LrCallsListScreen = props => {
   const { lowPrice, highPrice, selectLanguage } = props;
@@ -33,31 +61,95 @@ const LrCallsListScreen = props => {
   const [_loadingVisible, _setLoadingVisible] = useState(false);
   const [_userId, _setUserId] = useState();
 
+  const [_walletModelVisibile, _setWalletModelVisibile] = useState(false);
+
+  const [_listnerDetails, _setListnerDetails] = useState(null);
+
   const [_sessionId, _setSessionId] = useState(null);
+  const [_viewListener, _setViewListener] = useState(null);
 
   const [refreshing, setRefreshing] = useState(false);
   const isMounted = useRef(true);
 
   const [_lowPrice, _setLowPrice] = useState(lowPrice);
+  const [_onGoing, _setOnGoing] = useState(null);
+
   const [_highPrice, _setHighPrice] = useState(highPrice);
   const [_selectLanguage, _setSelectLanguage] = useState(selectLanguage);
+
+  const [_chat, _setChat] = useState(null);
+
+  useEffect(() => {
+    _setLoadingVisible(true);
+    AsyncStorage.getItem('currentchat').then(val => {
+      val = JSON.parse(val);
+      console.log(val);
+      if (!val) return _setLoadingVisible(false);
+      let chat = new Chat(val, false);
+      if (!val.id) AsyncStorage.setItem('currentchat', 'null');
+      if (val.hasExpired()) {
+        val.end();
+        //delete chat;
+        console.log('After');
+        console.log(val);
+        _setLoadingVisible(false);
+        return;
+      }
+      _setChat(chat);
+      _setOnGoing(chat.listener);
+
+      _chat.__load__();
+      _setLoadingVisible(false);
+    });
+    getUser();
+  }, [_chat]);
 
   useEffect(() => {
     if (isFocused) {
       GetLocalData();
     }
 
+    console.log(_chat);
     return () => {
       isMounted.current = false;
     };
   }, [isFocused, lowPrice, highPrice, selectLanguage]);
 
-  useEffect(() => {
-    // const intervalId = setInterval(() => {
-    //   GetLocalData();
-    // }, 30000); // 30 seconds
-    // return () => clearInterval(intervalId); // Cleanup the interval on component unmount
-  }, [isFocused]);
+  const initChat = async () => {
+    _setLoadingVisible(true);
+
+    let user = JSON.parse(await AsyncStorage.getItem('userdetails'));
+    if (_chat) {
+      console.log(
+        '[LrCallsListScreen] Attempted to re-create chat while already having one',
+      );
+      navigation.navigate(screenName.ListenerChatScreen, {
+        listenerDetails: _viewListener,
+        sessionId: _sessionId,
+        userToken: _userToken,
+      });
+    }
+
+    console.log(_viewListener);
+
+    let chat = new Chat(user, _userToken, _viewListener);
+    chat
+      .__init__()
+      .then(a => {
+        _setLoadingVisible(false);
+        navigation.navigate(screenName.ListenerChatScreen, {
+          listenerDetails: _viewListener,
+          sessionId: _sessionId,
+          userToken: _userToken,
+        });
+        _setChat(chat);
+        _setOnGoing(chat.listener);
+      })
+      .catch(e => {
+        console.log(e);
+        _setLoadingVisible(false);
+      });
+  };
 
   // ================================== GetLocalData Function ==================================
   // get user Local Data function
@@ -116,6 +208,7 @@ const LrCallsListScreen = props => {
 
           if (response.data.message != 'success') {
             _setSessionId(response.data.message);
+            if (!_chat && _sessionId) _setSessionId(null);
           } else {
             _setSessionId(null);
           }
@@ -134,19 +227,77 @@ const LrCallsListScreen = props => {
   const OnClickViewProfile = item => {
     // _setUserProfileVisibile(true);
     // _setUserProfiledata(item);
+
+    console.log('TEST');
+    navigation.navigate(screenName.ListenerBookScreen, {
+      listenerDetails: item,
+      sessionId: _sessionId,
+      userToken: _userToken,
+    });
   };
-  const OnclickClose = () => {
+  const OnClickClose = () => {
     _setUserProfileVisibile(false);
+    _setWalletModelVisibile(false);
   };
+
+  const GetUserWalletApiCall = (item, userId) => {
+    _setLoadingVisible(true);
+
+    axios
+      .get(ApiUrl.GetWalletBalance, {
+        headers: {
+          'content-type': 'application/json',
+          Authorization: `Bearer ${_userToken}`,
+        },
+      })
+      .then(async response => {
+        //    console.log(_viewListener);
+
+        if (response.data.success == true) {
+          // console.log(response.data);
+          console.log(_viewListener);
+          if (_viewListener.userRate * 10 <= response.data.data.amount) {
+            initChat();
+          } else {
+            if (_walletModelVisibile) _setWalletModelVisibile(false);
+            _setWalletModelVisibile(true);
+            console.log(_walletModelVisibile);
+            //   OnClickCloseCallRequest();
+          }
+
+          _setLoadingVisible(false);
+        }
+      })
+      .catch(error => {
+        _setLoadingVisible(false);
+      });
+  };
+
+  //console.log(_walletModelVisibile);
+  // ================================== Listener Session Book Function ==================================
+  // Listener Session Book Api call Function
 
   // ================================== OnClick Call Start Function ==================================
 
   const OnClickCallStart = item => {
+    /*
     navigation.navigate(screenName.ListenerBookScreen, {
       listenerDetails: item,
       sessionId: _sessionId,
     });
+    */
+    _setViewListener(item);
+    // GetUserWalletApiCall(item.userRate * 10, item.userId);
+  };
 
+  const OnClickStart = () => {
+    console.log('test');
+  };
+
+  const OnClickChatStart = async item => {
+    // _setListnerDetails(item);
+    //  _setViewListener(item);
+    GetUserWalletApiCall(_viewListener);
     // GetUserWalletApiCall(item.userRate * 10, item.userId);
   };
 
@@ -154,21 +305,46 @@ const LrCallsListScreen = props => {
 
   const OnClickCancelCallRequest = () => {
     _setLoadingVisible(true);
-    const params = {};
+    if (!_sessionId) return;
     axios
-      .post(ApiUrl.CancelSessionRequest + _sessionId, params, {
-        headers: {
-          'content-type': 'application/json',
-          Authorization: `Bearer ${_userToken}`,
+      .post(
+        `https://sayhey.co.in/api/sayhey/RequestListenerSessionCancel?sessionId=${_sessionId}`,
+        {},
+        {
+          headers: {
+            'content-type': 'application/json',
+            Authorization: `Bearer ${_userToken}`,
+          },
         },
-      })
-      .then(async response => {
+      )
+      .then(response => {
         if (response.data.success == true) {
-          GetActiveListenerListApiCall(_userToken);
+          AsyncStorage.setItem('sessionId', 'null');
+          console.log('TESTt');
+          console.log('CHAT ' + _chat);
+          try {
+            _setOnGoing(null);
+
+            if (_chat) _chat.cancel();
+            _setChat(null);
+          } catch (e) {
+            console.log(e);
+          }
           _setLoadingVisible(false);
+          _setSessionId(null);
+          _setOnGoing(null);
+
+          //console.log(response.data);
+        } else {
+          // alert('Listener is not available at the Moment');
+          console.log(response.data);
+          _setSessionId(null);
+          _setLoadingVisible(false);
+          _setOnGoing(null);
         }
       })
       .catch(error => {
+        console.log(error);
         _setLoadingVisible(false);
       });
   };
@@ -183,14 +359,189 @@ const LrCallsListScreen = props => {
     }, 1500);
   };
 
+  const bookListenerPopup = (listenerData, sessionId) => {
+    console.log('Test : ' + _onGoing);
+    if (_onGoing) return;
+    setTimeout(() => {
+      _setViewListener(null);
+    }, 30 * 1000);
+    const userRatingList = [];
+    const emptyRatingList = [];
+    return (
+      <View style={LrChatBookStyle.mainViewStyle}>
+        <View
+          style={LrChatBookStyle.flMainViewStyle}
+          onPress={() => {
+            OnClickStart();
+          }}>
+          {/* <View style={LrChatBookStyle.imgUserStyle} /> */}
+          <FastImage
+            style={LrChatBookStyle.imgUserStyle}
+            source={{
+              uri: listenerData?.profilePhoto,
+              priority: FastImage.priority.high,
+              cache: FastImage.cacheControl.immutable,
+            }}
+            resizeMode={FastImage.resizeMode.cover}
+          />
+
+          <View style={[LrChatBookStyle.userNameViewStyle]}>
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                marginTop: '1%',
+              }}>
+              <Text
+                style={[LrChatBookStyle.userNameTextStyle, { maxWidth: '85%' }]}
+                numberOfLines={1}
+                ellipsizeMode="tail">
+                {listenerData.fullName}
+              </Text>
+              <FastImage
+                style={LrChatBookStyle.icBlueTickStyle}
+                source={icons.icVerifiedTick}
+                resizeMode={FastImage.resizeMode.contain}
+              />
+            </View>
+
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <Text
+                style={LrChatBookStyle.languageTextStyle}
+                numberOfLines={1}
+                ellipsizeMode="tail">
+                {listenerData.languageKnown}
+              </Text>
+            </View>
+
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                marginLeft: 1,
+              }}>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  paddingRight: '2%',
+                }}>
+                {/* <Text
+                style={[
+                  LrChatBookStyle.userNameTextStyle,
+                  { paddingRight: '3%' },
+                ]}
+                numberOfLines={1}
+                ellipsizeMode="tail">
+                {listenerData.userRating}
+              </Text> */}
+
+                {userRatingList.map((ratingValue, index) => {
+                  return (
+                    <FastImage
+                      style={LrChatBookStyle.icStarStyle}
+                      source={icons.icStarFill}
+                      resizeMode={FastImage.resizeMode.contain}
+                      key={index}
+                    />
+                  );
+                })}
+                {emptyRatingList.map((ratingValue, index) => {
+                  return (
+                    <FastImage
+                      style={LrChatBookStyle.icStarStyle}
+                      source={icons.icStarUnFill}
+                      resizeMode={FastImage.resizeMode.contain}
+                      key={index}
+                    />
+                  );
+                })}
+              </View>
+              {/* 
+          <Text
+            style={[
+              LrChatBookStyle.languageTextStyle,
+              {
+                fontWeight: '700',
+                textDecorationLine: 'line-through',
+              },
+            ]}
+            numberOfLines={1}
+            ellipsizeMode="tail">
+            ₹10/min
+          </Text>
+          <Text
+            style={[
+              LrChatBookStyle.languageTextStyle,
+              {
+                marginLeft: '4%',
+                color: colorName.perColor,
+                fontWeight: '700',
+              },
+            ]}
+            numberOfLines={1}
+            ellipsizeMode="tail">
+            {listenerData.discount}%
+          </Text> */}
+            </View>
+          </View>
+
+          {/* {listenerData.availStatus == 1 || listenerData.availStatus == 3
+          ? ActiveButtonUI()
+          : InActiveButtonUI()} */}
+
+          {
+            <TouchableOpacity
+              style={LrChatBookStyle.payTouchableStyle}
+              activeOpacity={0.7}
+              onPress={() => {
+                OnClickStart;
+              }}>
+              <Text
+                style={LrChatBookStyle.payTextStyle}
+                numberOfLines={1}
+                ellipsizeMode="tail">
+                ₹ {listenerData.userRate} / min
+              </Text>
+            </TouchableOpacity>
+          }
+        </View>
+        <View>
+          <Text style={[LrChatBookStyle.languageTextStyle, { fontSize: 13 }]}>
+            {listenerData.bio}
+          </Text>
+        </View>
+        <View style={LrChatBookStyle.btnGroupStyle}>
+          <TouchableOpacity
+            onPress={() => {
+              OnClickChatStart();
+            }}
+            style={LrChatBookStyle.bookBtn}>
+            <Text style={{ fontSize: 16, fontWeight: '700', color: '#2E1730' }}>
+              {' '}
+              Send Message{' '}
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[LrChatBookStyle.bookBtn, { backgroundColor: '#2E1730' }]}>
+            <Text style={{ fontSize: 16, fontWeight: '700', color: 'white' }}>
+              {' '}
+              Start Call{' '}
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    );
+  };
+
   return (
     <View style={LrFlatlistStyle.mainViewStyle}>
       {/* FlatList UI View */}
-      <View style={LrFlatlistStyle.flViewStyle}>
+      <View style={[LrFlatlistStyle.flViewStyle, { marginBottom: 0 }]}>
         {_sessionId != null ? (
           <View style={styles.btnViewStyle}>
             <LrCustomButton
-              title={'Please Cancel Request'}
+              title={'Cancel Chat Request'}
               Onclick={OnClickCancelCallRequest}
             />
           </View>
@@ -203,6 +554,7 @@ const LrCallsListScreen = props => {
             <ChatCallsList
               listenerData={item}
               onPress={() => OnClickViewProfile(item)}
+              OnClickProfileView={() => OnClickViewProfile(item)}
               OnClickStart={() => OnClickCallStart(item)}
               invitees={_activeCallsList}
               btnVisible={1}
@@ -226,7 +578,29 @@ const LrCallsListScreen = props => {
             viewProfileFlag={1}
           />
         ) : null}
+        {_viewListener ? bookListenerPopup(_viewListener, _sessionId) : false}
+
+        {_onGoing ? (
+          <ChatCallsList
+            listenerData={_chat.listener}
+            onPress={() => OnClickViewProfile(_chat.listener)}
+            OnClickStart={() => initChat(_chat.listener)}
+            invitees={_activeCallsList}
+            btnVisible={1}
+            sessionId={_sessionId}
+            highlight={true}
+          />
+        ) : (
+          false
+        )}
       </View>
+      {_walletModelVisibile == true ? (
+        <UserProfileView
+          listenerDetails={_listnerDetails}
+          OnclickClose={OnClickClose}
+          viewProfileFlag={0}
+        />
+      ) : null}
     </View>
   );
 };
