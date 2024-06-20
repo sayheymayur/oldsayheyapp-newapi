@@ -48,6 +48,8 @@ import {
 import messaging from '@react-native-firebase/messaging';
 import PushNotification from 'react-native-push-notification';
 
+import * as fdb from '../../../utils/firestore';
+
 // import withTimingTransition from 'react-native-redash';
 // import withSpringTransition from 'react-native-redash';
 
@@ -187,11 +189,13 @@ export default class Dashboard extends React.PureComponent {
     this.back_Button_Press = this.back_Button_Press.bind(this); // comment by rahul 2024-01-01
   }
 
-  getFCMToken = async () => {
+  getFCMToken = async user => {
     try {
       const token = await messaging().getToken();
+      console.log(token);
 
       console.log('FCM token--', token);
+      if (user) return fdb.updateFcmToken(user);
       this.updateDeviceIdFCMToken(token);
     } catch (e) {}
   };
@@ -662,6 +666,27 @@ export default class Dashboard extends React.PureComponent {
           if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
             age_now--;
           }
+          let user = {
+            // "data": {
+            userId: res.data.data.userData.userId,
+            username: res.data.data.userData.username,
+            mobileNo: res.data.data.userData.mobileNo,
+            emailId: res.data.data.userData.emailId,
+            fullName: res.data.data.userData.fullName,
+            dob: res.data.data.userData.dob,
+            gender: res.data.data.userData.gender,
+            referralCode: res.data.data.userData.referralCode,
+            profilePhoto: res.data.data.userData.profilePhoto,
+            status: res.data.data.userData.status,
+            bio: res.data.data.userData.bio,
+            postCount: res.data.data.userData.postCount,
+            followersCount: res.data.data.userData.followersCount,
+            followingCount: res.data.data.userData.followingCount,
+            userAge: age_now,
+            todayMood: res.data.data.userData.todayMood,
+            totalPoints: res.data.data.userData.totalPoints,
+          };
+          this.getFCMToken(user);
           this.setState({
             // "data": {
             userId: res.data.data.userData.userId,
