@@ -41,6 +41,7 @@ import {
 
 import { getUser } from '../../../utils/user';
 import { parseTimeStamp } from '../../../utils/chat';
+import { Chat } from './chathandler';
 
 const { width, height } = Dimensions.get('window');
 
@@ -48,6 +49,8 @@ const screenWidth = Dimensions.get('screen').width;
 
 const ListenerChatScreen = props => {
   const [_listnerDetails, _setListnerDetails] = useState(null);
+  const [_sessionId, _setSessionId] = useState(null);
+  const [_userToken, _setUserToken] = useState(null);
 
   const [total_chat_duration, _setTotalChatDuration] = useState(5);
   const [show_popup_after, _setShowPopupAfter] = useState(
@@ -56,16 +59,24 @@ const ListenerChatScreen = props => {
   const [expiresSoonPopup, _setExpireSoonPopup] = useState(false);
 
   const [_chatStarted, _setChatStarted] = useState(false);
+  const [_timerStarted, _setTimerStarted] = useState(false);
+  const [_timerInstance, _setTimerInstance] = useState(false);
+
   const [_chatExpired, _setChatExpired] = useState(false);
+
+  const [_user, _setUser] = useState(null);
 
   const [_chatId, _setChatId] = useState(null);
   const [_userId, _setUserId] = useState(null);
   const [_msgInput, _setMsgInput] = useState('');
   const [_chatInitialized, _setChatInitialized] = useState(false);
+  const [_skipInitialization, _setSkipInitialization] = useState(false);
 
   const [_targetFcmToken, _setTargetFcmToken] = useState(null);
 
   const [_minuteSecond, _setMinuteSecond] = useState(null);
+
+  const [_chat, _setChat] = useState(null);
 
   let isRate1 = 1;
   let isRate2 = 1;
@@ -92,145 +103,28 @@ const ListenerChatScreen = props => {
     GetLocalData(
       props.route.params?.listenerDetails,
       props.route.params?.sessionId,
+
+      props.route.params?.userToken,
     );
     return () => {
       BackHandler.removeEventListener('hardwareBackPress', OnClickPageBack);
     };
   }, []);
 
-  async function updateFcmToken(user) {
-    const userRef = doc(db, 'users', user.userId.toString());
-    let token = await messaging().getToken();
-    console.log(token);
-    try {
-      setDoc(userRef, { fcmToken: token });
-    } catch (e) {
-      console.log(e);
-    }
-  }
-
-  async function getTargetFcmToken(target) {
-    const docRef = doc(db, 'users', target.userId.toString());
-    const docSnap = await getDoc(docRef);
-    if (docSnap.exists()) {
-      _setTargetFcmToken(docSnap.data().fcmToken);
-    }
-    console.log(_targetFcmToken);
-  }
-
-  const initializeChat = listenersDetails => {
-    if (_chatInitialized || _messages.length) return;
-    console.log('Initializing chat');
-    getUser().then(async user => {
-      //Setup fcmToken of the user in firestore database
-      try {
-        updateFcmToken(user);
-        getTargetFcmToken(listenersDetails);
-      } catch (e) {
-        console.log(e);
-      }
-
-      const payload = {
-        notification: {
-          title: `Test Title`,
-          body: 'testing the test text',
-        },
-      };
-      try {
-        const response = await messaging().sendToDevice(
-          _targetFcmToken,
-          payload,
-        );
-      } catch (e) {
-        console.log(e);
-      }
-
-      let listenerID = listenersDetails.userId;
-
-      let chatId = listenerID + '@' + user.userId;
-      _setChatId(chatId);
-      _setUserId(user.userId);
-      const docRef = doc(db, 'chats', chatId, 'messages', 'init');
-      const docSnap = await getDoc(docRef);
-
-      const userRef = doc(
-        db,
-        'users',
-        user.userId.toString(),
-        'chats',
-        listenerID.toString(),
-      );
-      const userSnap = await getDoc(userRef);
-
-      const targetRef = doc(
-        db,
-        'users',
-        listenerID.toString(),
-        'chats',
-        user.userId.toString(),
-      );
-      const targetSnap = await getDoc(targetRef);
-
-      console.log(listenersDetails);
-      let data = {
-        name: listenersDetails.fullName,
-        id: listenerID,
-        lastUpdated: new Date(),
-        chatId: chatId,
-      };
-      setDoc(userRef, data)
-        .then(a => {})
-        .catch(e => {
-          throw new Error(e);
-        });
-
-      let data2 = {
-        name: user.fullName,
-        id: user.userId,
-        lastUpdated: new Date(),
-        chatId: chatId,
-      };
-      setDoc(targetRef, data2)
-        .then(a => {})
-        .catch(e => {
-          throw new Error(e);
-        });
-
-      console.log(docSnap.exists());
-
-      if (!docSnap.exists()) {
-        let msg = {
-          sender: null,
-          receiver: null,
-          time: new Date(),
-          text: 'This is the start of your conversation',
-          type: 'system',
-        };
-        setDoc(docRef, msg)
-          .then(a => {})
-          .catch(e => {
-            throw new Error(e);
-          });
-      } else {
-        const docs = await getDocs(collection(db, 'chats', chatId, 'messages'));
-        let a = [..._messages];
-        docs.forEach(doc => {
-          let msg = doc.data();
-          // msg.id = doc.id;
-          console.log('test');
-          if (doc.id !== 'init') a.push(msg);
-        });
-        _setMessages(a);
-      }
+  useEffect(() => {
+    AsyncStorage.getItem('currentchat').then(val => {
+      if (!val) return console.log('No chat is going on!');
+      let chat = new Chat(JSON.parse(val), _setMinuteSecond);
+      _setChat(chat);
+      _setUserId(chat.user.userId);
 
       // START LISTENING TO REALTIME UPDATES
 
-      const q = query(collection(db, 'chats', chatId, 'messages'));
+      const q = query(collection(db, 'chats', _chat.id, 'messages'));
       const unsubscribe = onSnapshot(q, snapshot => {
         let a = [..._messages];
         snapshot.forEach(doc => {
           let msg = doc.data();
-          console.log('test');
           if (doc.id !== 'init') a.push(msg);
         });
         _setMessages(a);
@@ -240,31 +134,12 @@ const ListenerChatScreen = props => {
 
       return () => unsubscribe;
     });
-
-    // SETUP AND START THE TIMER
-    if (_chatStarted) {
-      console.log('TIMER STARTED');
-      let timePassed = 0; //@TODO - FETCH TIME PASSED FROM DATABASE
-      let totalSeconds = total_chat_duration * 60;
-      let timer = setInterval(checkTimer, 1000);
-      function checkTimer() {
-        timePassed += 1;
-        if (timePassed == show_popup_after * 60) _setExpireSoonPopup(true);
-        if (timePassed == total_chat_duration * 60) {
-          clearInterval(timer);
-          _setChatExpired(true);
-        }
-
-        secondsToMinutes(totalSeconds - timePassed);
-      }
-      //  _setChatStarted(true);
-    }
-  };
+  }, []);
 
   const sendMessage = msg => {
     let msgData = {
-      sender: _userId,
-      receiver: _listnerDetails.userId,
+      sender: _chat.user.userId,
+      receiver: _chat.listener.userId,
       time: new Date(),
       text: _msgInput,
       type: 'text',
@@ -272,11 +147,11 @@ const ListenerChatScreen = props => {
     const docRef = doc(
       db,
       'chats',
-      _chatId,
+      _chat.id,
       'messages',
-      _chatId + msgData.time.getTime().toString(),
+      _chat.id + '-' + msgData.time.getTime().toString(),
     );
-    console.log('send msg');
+    //console.log('send msg');
     setDoc(docRef, msgData);
     _setMsgInput('');
   };
@@ -295,6 +170,30 @@ const ListenerChatScreen = props => {
       .padStart(2, '0')} minutes ${remainingSeconds} seconds`;
   };
 
+  useEffect(() => {
+    if (!_userId) return;
+    const q = query(collection(db, 'users', _userId.toString(), 'chats'));
+    const unsubscribe = onSnapshot(q, snapshot => {
+      let a = [..._messages];
+      snapshot.forEach(doc => {
+        let msg = doc.data();
+        if (_listnerDetails.userId == msg.id) {
+          if (msg.status) {
+            if (msg.status == 'started') {
+              //   console.log('START TEST');
+              if (!_chat.started) _chat.start();
+              if (!_chatStarted) _setChatStarted(_chat.started);
+            }
+          }
+        }
+      });
+
+      return;
+    });
+
+    return () => unsubscribe;
+  }, [_chatStarted]);
+
   const OnClickPageBack = () => {
     props.navigation.goBack(null);
 
@@ -304,9 +203,12 @@ const ListenerChatScreen = props => {
   // ================================== GetLocalData Function ==================================
   // get user Local Data function
 
-  const GetLocalData = async (listenerDetails, sessionId) => {
+  const GetLocalData = async (listenerDetails, sessionId, userToken) => {
     try {
       _setListnerDetails(listenerDetails);
+      _setSessionId(sessionId);
+      _setUserToken(userToken);
+
       console.log('LocalData called');
       try {
         initializeChat(listenerDetails);
@@ -538,10 +440,12 @@ const ListenerChatScreen = props => {
           onChangeText={newInput => _setMsgInput(newInput)}
           style={LrChatScreenStyle.msgInputStyle}
           placeholder="Type your message here"></TextInput>
-        <TouchableOpacity onPress={() => sendMessage()}>
+        <TouchableOpacity
+          style={[LrChatScreenStyle.msgSendStyle]}
+          onPress={() => sendMessage()}>
           <Image
-            style={[LrChatScreenStyle.msgSendStyle]}
             source={icons.icChatBlack}
+            style={{ width: 30, height: 30 }}
             resizeMode={'contain'}
           />
         </TouchableOpacity>
@@ -604,11 +508,25 @@ const ListenerChatScreen = props => {
                   ellipsizeMode="tail">
                   {_listnerDetails?.fullName}
                 </Text>
+
                 <FastImage
                   style={LrChatScreenStyle.icBlueTickStyle}
                   source={icons.icVerifiedTick}
                   resizeMode={FastImage.resizeMode.contain}
                 />
+                <TouchableOpacity
+                  style={LrChatScreenStyle.timerStyle}
+                  activeOpacity={0.7}
+                  onPress={() => {
+                    OnClickStart;
+                  }}>
+                  <Text
+                    style={LrChatScreenStyle.timerTextStyle}
+                    numberOfLines={1}
+                    ellipsizeMode="tail">
+                    {_minuteSecond}
+                  </Text>
+                </TouchableOpacity>
               </View>
 
               <View
@@ -625,20 +543,6 @@ const ListenerChatScreen = props => {
                   }}></View>
               </View>
             </View>
-
-            <TouchableOpacity
-              style={LrChatScreenStyle.timerStyle}
-              activeOpacity={0.7}
-              onPress={() => {
-                OnClickStart;
-              }}>
-              <Text
-                style={LrChatScreenStyle.timerTextStyle}
-                numberOfLines={1}
-                ellipsizeMode="tail">
-                {_minuteSecond}
-              </Text>
-            </TouchableOpacity>
           </TouchableOpacity>
 
           <Text style={styles.headerTextStyle}>
