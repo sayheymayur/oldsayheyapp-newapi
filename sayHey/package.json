@@ -83,6 +83,7 @@
     "react-native-webview": "^12.0.2",
     "rn-fetch-blob": "^0.12.0",
     "rn-range-slider": "^2.2.2",
+    "sp-react-native-in-app-updates": "^1.4.0",
     "xdate": "^0.8.2",
     "zego-express-engine-reactnative": "^3.2.0",
     "zego-zim-react-native": "^2.12.1",

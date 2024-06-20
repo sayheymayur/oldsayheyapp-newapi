@@ -97,7 +97,16 @@ export default class ProileSetting extends React.Component {
       () => this.setState(prevState => ({ timer: prevState.timer - 1 })),
       1000,
     );
+
+    //
+    this._unsubscribe = this.props.navigation.addListener('focus', () => {
+      this.getUserProfile(
+        this.state.sessionId,
+      );
+    });
+
   }
+
   componentDidUpdate() {
     if (this.state.timer === 0) {
       clearInterval(this.interval);
@@ -322,9 +331,8 @@ export default class ProileSetting extends React.Component {
   }
 
   shareWhatsapp = async referralCode => {
-    let msg = `${
-      this.state.username
-    } is sharing a referral code for the application "sayHey" because he want's you to feel happy.${'\n'}Claim your Rs 50 in sayHey wallet by downloading the app. ${'\n'}Download the "sayHey" application Android  https://play.google.com/store/apps/details?id=com.sayhey  ${'\n'} IOS  https://apps.apple.com/in/app/sayhey-share-heal-grow/id1673720181 and use my referral code ${referralCode}`;
+    let msg = `${this.state.username
+      } is sharing a referral code for the application "sayHey" because he want's you to feel happy.${'\n'}Claim your Rs 50 in sayHey wallet by downloading the app. ${'\n'}Download the "sayHey" application Android  https://play.google.com/store/apps/details?id=com.sayhey  ${'\n'} IOS  https://apps.apple.com/in/app/sayhey-share-heal-grow/id1673720181 and use my referral code ${referralCode}`;
     try {
       const option = {
         title: 'sayHey',
@@ -474,6 +482,9 @@ export default class ProileSetting extends React.Component {
       isAccountDelete,
       isOpenOTPDailog,
     } = this.state;
+
+    // console.log("profile_setting",profilePhoto)
+
     return (
       <SafeAreaView style={styles.safeAreaViewConainer}>
         <StatusBar backgroundColor={'#2E1730'} />

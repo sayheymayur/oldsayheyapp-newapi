@@ -21,7 +21,7 @@ public class MainActivity extends ReactActivity {
   // #2023-11-02 ZegoCloud
   @Override
   public void onCreate(Bundle savedInstanceState) {
-    super.onCreate(savedInstanceState);
+    super.onCreate(null);
 
 
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {

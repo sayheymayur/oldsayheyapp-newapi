@@ -8,7 +8,6 @@ import {
   TextInput,
   ActivityIndicator,
   BackHandler,
-  AsyncStorage,
 } from 'react-native';
 import axios from 'axios';
 import RazorpayCheckout from 'react-native-razorpay';
@@ -24,6 +23,8 @@ import LrFlatlistStyle from '../../style/LrFlatlistStyle';
 import LrTextInputStyle from '../../style/LrTextInputStyle';
 
 import { commonText, icons, colorName } from '../../theme';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import Common from '../../data/common';
 
 const PaymentScreen = props => {
   const [_userToken, _setUserToken] = useState('');
@@ -38,16 +39,50 @@ const PaymentScreen = props => {
   const [_btnVisible, _setBtnVisible] = useState(false);
   const [_orderId, _setOrderId] = useState('');
   const [_razorPayKey, _setRazorPayKey] = useState('');
+  const [moileNumber, _setMobileNumber] = useState('');
 
   useEffect(() => {
+    console.log('payment props', props)
     BackHandler.addEventListener('hardwareBackPress', OnClickBack);
 
     GetLocalData(props.route.params?._rechargeAmount);
+    getUserToken()
 
     return () => {
       BackHandler.removeEventListener('hardwareBackPress', OnClickBack);
     };
   }, []);
+
+  console.log("moileNumber", moileNumber)
+
+  const getUserToken = () => {
+    AsyncStorage.getItem('accessToken').then(session => {
+      // console.log("accessTokenP", session)
+      getUserProfile(session)
+
+    });
+  }
+  const getUserProfile = (session) => {
+    // console.log("sessionP", session)
+
+    axios
+      .get(`${Common.getURL()}sayhey/getUserProfile`, {
+        headers: {
+          'content-type': 'application/json',
+          Authorization: `Bearer ${session}`,
+        },
+      })
+      .then(res => {
+        if (res.data.success === true) {
+          // console.log("getUserProfile", res.data.data.userData?.mobileNo)
+          _setMobileNumber(res.data.data.userData?.mobileNo)
+        } else {
+          console.log("error")
+        }
+      })
+  }
+
+  // console.log("razorPay", props)
 
   // On Click Back Function
   const OnClickBack = () => {
@@ -82,8 +117,12 @@ const PaymentScreen = props => {
 
     _setGstAmount(gstAmount);
 
-    const payableAmount00 = parseInt(baseAmount, 10) * 100;
-    _setPayableAmount(parseInt(baseAmount, 10) + parseInt(gstAmount, 10));
+    let payableAmount00 = parseInt(baseAmount, 10) + parseInt(gstAmount, 10)
+    _setPayableAmount(payableAmount00);
+    payableAmount00 = payableAmount00 * 100
+
+
+    console.log('payableAmount00,baseAmount,gstAmount', payableAmount00, baseAmount, gstAmount)
 
     GetGenerateRazorPayOrderApiCall(
       _userToken,
@@ -108,12 +147,12 @@ const PaymentScreen = props => {
     axios
       .get(
         ApiUrl.GenerateRazorPayOrder +
-          'payableAmount=' +
-          payableAmount00 +
-          '&amount=' +
-          baseAmount +
-          '&gstAmount=' +
-          gstAmount,
+        'payableAmount=' +
+        payableAmount00 +
+        '&amount=' +
+        baseAmount +
+        '&gstAmount=' +
+        gstAmount,
         {
           headers: {
             'content-type': 'application/json',
@@ -140,6 +179,7 @@ const PaymentScreen = props => {
     let finalAmount = _payableAmount * 100;
 
     var options = {
+      order_id: _orderId,
       description: 'Sayhey',
       image: 'https://sayhey.co.in/img/audio-call-icon.png',
       currency: 'INR',
@@ -149,11 +189,13 @@ const PaymentScreen = props => {
       name: 'Sayhey',
       prefill: {
         email: '',
-        contact: '',
+        contact: moileNumber,
         name: '',
       },
       theme: { color: colorName.bgPurpleColor },
     };
+
+    console.log('order details', options)
     RazorpayCheckout.open(options)
       .then(data => {
         // handle success

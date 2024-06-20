@@ -31,6 +31,7 @@ import styles from './style';
 import ProgressDialog from '../../component/progress_dialog';
 import SuccessErrorDailog from '../../component/success_error_dailog';
 import SuccessCreateDailog from '../../component/success_create_dailog';
+import { NavigationActions } from '@react-navigation/native';
 
 const screenWidth = Dimensions.get('screen').width;
 
@@ -149,7 +150,9 @@ export default class SharePostAsMood extends React.Component {
     //       categoryId: this.props.route.params.categoryId,
     //       categoryName: this.props.route.params.categoryName,
     //     });
-    this.props.navigation.goBack(null);
+
+    this.props.navigation.navigate('BottomNavigation', { message: 'postScreen' });
+    // this.props.navigation.goBack(null);
     return true;
   };
 
@@ -349,8 +352,7 @@ export default class SharePostAsMood extends React.Component {
   getUserFollowersFollowingList(session) {
     axios
       .get(
-        `${common.getURL()}sayhey/getUserFollowers_Following_List/${
-          this.state.userId
+        `${common.getURL()}sayhey/getUserFollowers_Following_List/${this.state.userId
         }`,
         {
           headers: {
@@ -435,8 +437,8 @@ export default class SharePostAsMood extends React.Component {
             item.isSelected === true && item.userId === ele.userId
               ? false
               : item.userId === ele.userId
-              ? true
-              : ele.isSelected;
+                ? true
+                : ele.isSelected;
         });
         this.setState({
           followersFollowingList: followersFollowingList,
@@ -485,8 +487,8 @@ export default class SharePostAsMood extends React.Component {
             item.isSelected === true && item.subCategoryId === ele.subCategoryId
               ? false
               : ele.subCategoryId === item.subCategoryId
-              ? true
-              : ele.isSelected;
+                ? true
+                : ele.isSelected;
         });
         this.setState({
           subCategoryTagsList: subCategoryTagsList,
@@ -519,8 +521,8 @@ export default class SharePostAsMood extends React.Component {
             item.isSelected === true && item.age === ele.age
               ? false
               : item.age === ele.age
-              ? true
-              : ele.isSelected;
+                ? true
+                : ele.isSelected;
         });
         this.setState({
           ageList: ageList,
@@ -615,6 +617,7 @@ export default class SharePostAsMood extends React.Component {
   }
 
   createPost() {
+
     let { selectedTagsName, postDescription } = this.state;
 
     let newState;
@@ -715,10 +718,10 @@ export default class SharePostAsMood extends React.Component {
           };
           setTimeout(() => {
             this.setState(newState);
-          }, 2000);
+          }, 1000);
           setTimeout(() => {
             this.back_Button_Press();
-          }, 4000);
+          }, 1500);
         }
       })
       .catch(err => {
@@ -1002,14 +1005,14 @@ export default class SharePostAsMood extends React.Component {
               onPress={() => {
                 isCategoryCreated === true
                   ? setTimeout(() => {
-                      // this.props.navigation.replace("SayHey");
-                      this.back_Button_Press();
-                    }, 2000)
+                    // this.props.navigation.replace("SayHey");
+                    this.back_Button_Press();
+                  }, 2000)
                   : isErrorSelectedImage == true
-                  ? this.setState({
+                    ? this.setState({
                       isErrorSelectedImage: false,
                     })
-                  : this.setState({
+                    : this.setState({
                       isErrorSelectedCategory: false,
                       tagSubCategoryListDailog: true,
                     });
@@ -1028,11 +1031,11 @@ export default class SharePostAsMood extends React.Component {
               titleMsg={''}
               imagePath={require('../../../assets/icons/check_circle.gif')}
               responseMessage={createdMsg}
-              // onPress={() => {
-              //   setTimeout(() => {
-              //     this.back_Button_Press();
-              //   }, 2000);
-              // }}
+            // onPress={() => {
+            //   setTimeout(() => {
+            //     this.back_Button_Press();
+            //   }, 2000);
+            // }}
             />
           </View>
         )}
@@ -1058,14 +1061,14 @@ export default class SharePostAsMood extends React.Component {
               onPress={() => {
                 isCategoryCreated === true
                   ? setTimeout(() => {
-                      // this.props.navigation.replace("SayHey");
-                      this.back_Button_Press();
-                    }, 100)
+                    // this.props.navigation.replace("SayHey");
+                    this.back_Button_Press();
+                  }, 100)
                   : this.setState({
-                      isErrorSelectedCategory: false,
-                      tagSubCategoryListDailog:
-                        isAllBlankError === true ? false : true,
-                    });
+                    isErrorSelectedCategory: false,
+                    tagSubCategoryListDailog:
+                      isAllBlankError === true ? false : true,
+                  });
               }}
             />
           </View>

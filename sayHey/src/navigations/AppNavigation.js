@@ -487,6 +487,7 @@ function MainNavigator() {
         component={BlockUserList}
         options={{ orientation: 'portrait', headerShown: false }}
       />
+    
 
       <Stack.Screen
         name={screenName.MoodTrackerScreen}
@@ -631,7 +632,7 @@ function DrawerStack() {
                     height: 25,
                     tintColor: '#fff',
                   }}
-                  // source={require('../../assets/icons/ic_logout.png')}
+                // source={require('../../assets/icons/ic_logout.png')}
                 />
               </TouchableOpacity>
             </View>
@@ -703,7 +704,7 @@ function DrawerStack1() {
                     height: 25,
                     tintColor: '#fff',
                   }}
-                  // source={require('../../assets/icons/ic_logout.png')}
+                // source={require('../../assets/icons/ic_logout.png')}
                 />
               </TouchableOpacity>
             </View>

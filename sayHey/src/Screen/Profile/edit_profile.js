@@ -24,7 +24,8 @@ import { Paragraph, Dialog, Portal, Provider } from 'react-native-paper';
 import DeviceInfo from 'react-native-device-info';
 import SwipeUpDownModal from 'react-native-swipe-modal-up-down';
 import axios from 'axios';
-import * as ImagePicker from 'react-native-image-picker';
+import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
+
 import Moment from 'moment/moment';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import XDate from 'xdate';
@@ -335,7 +336,8 @@ export default class EditProfile extends React.Component {
         includeExtra: true,
       },
     };
-    ImagePicker.launchImageLibrary(options, response => {
+    // ImagePicker.launchImageLibrary(options, response => {
+    launchImageLibrary(options, response => {
       if (response.didCancel) {
       } else if (response.error) {
       } else {
@@ -368,21 +370,25 @@ export default class EditProfile extends React.Component {
           path: 'images',
         },
       };
-      ImagePicker.launchCamera(options, response => {
+      // ImagePicker.launchCamera(options, response => {
+      launchCamera(options, response => {
         if (response.didCancel) {
-        } else if (response.error) {
-        } else {
-          let imageUri = JSON.stringify(response.assets[0].uri);
-          let imageName = JSON.stringify(response.assets[0].fileName);
-          let base64 = JSON.stringify(response.assets[0].base64);
-          // this.state.selectImageCounter === 0 ?
+          console.log('User cancelled image picker');
+        } else if (response.errorMessage) {
+          console.log('ImagePicker Error: ', response.errorMessage);
+        } else if (response.assets) {
+          
+          let imageUri = response?.assets[0]?.uri
+          let imageName = response?.assets[0]?.fileName
+          let base64 = response?.assets[0]?.base64
+
           this.setState({
             avatarName: '',
             productImageName: imageUri,
             imagePicker: false,
             productImage1Base64: base64,
             productImageName1: imageName,
-            imageExtension: response.assets[0].fileName
+            imageExtension: response?.assets[0]?.fileName
               .toString()
               .split('.')[1],
             isSelectAvtarDailog: false,
@@ -469,6 +475,9 @@ export default class EditProfile extends React.Component {
             setTimeout(() => {
               this.props.navigation.goBack(null);
               // this.props.navigation.push('UserProfile');
+
+              // this.props.navigation.navigate('ProileSetting', { message: 'edit_profile' });
+
             }, 2000);
           }
         })
@@ -832,10 +841,10 @@ export default class EditProfile extends React.Component {
                 avatarName !== ''
                   ? { uri: avatarName }
                   : productImageName1 !== ''
-                  ? { uri: 'data:image/jpeg;base64,' + productImage1Base64 }
-                  : profilePhoto === ''
-                  ? require('../../../assets/icons/ic_profile_pic.png')
-                  : { uri: profilePhoto }
+                    ? { uri: 'data:image/jpeg;base64,' + productImage1Base64 }
+                    : profilePhoto === ''
+                      ? require('../../../assets/icons/ic_profile_pic.png')
+                      : { uri: profilePhoto }
               }
             />
             {/* </ImageBackground> */}
@@ -962,9 +971,9 @@ export default class EditProfile extends React.Component {
                   value={
                     this.state.dateOfBirth !== ''
                       ? this.state.dateOfBirth
-                          .toString()
-                          .replace('-', '/')
-                          .replace('-', '/')
+                        .toString()
+                        .replace('-', '/')
+                        .replace('-', '/')
                       : Moment(this.state.dateOfBirth).format('dd-MM-yyyy')
                   }
                   keyboardType="default"
