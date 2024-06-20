@@ -8,6 +8,7 @@ import FastImage from 'react-native-fast-image';
 import LrFlatlistStyle from '../../../style/LrFlatlistStyle';
 
 import { colorName, fontSize, icons, screenName } from '../../../theme';
+import { white } from 'react-native-paper/lib/typescript/styles/themes/v2/colors';
 
 const screenWidth = Dimensions.get('screen').width;
 
@@ -19,6 +20,8 @@ const ChatCallsList = props => {
     invitees,
     btnVisible,
     sessionId,
+    highlight,
+    OnClickProfileView,
   } = props;
 
   const navigation = useNavigation();
@@ -72,13 +75,25 @@ const ChatCallsList = props => {
         activeOpacity={0.7}
         onPress={() => {
           OnClickStart();
+        }}
+        onClick={() => {
+          OnClickStart();
         }}>
-        <Text
-          style={LrFlatlistStyle.payTextStyle}
-          numberOfLines={1}
-          ellipsizeMode="tail">
-          ₹ {listenerData.userRate} / min
-        </Text>
+        {highlight ? (
+          <Text
+            style={LrFlatlistStyle.payTextStyle}
+            numberOfLines={1}
+            ellipsizeMode="tail">
+            Resume
+          </Text>
+        ) : (
+          <Text
+            style={LrFlatlistStyle.payTextStyle}
+            numberOfLines={1}
+            ellipsizeMode="tail">
+            ₹ {listenerData.userRate} / min
+          </Text>
+        )}
       </TouchableOpacity>
     );
   };
@@ -86,9 +101,20 @@ const ChatCallsList = props => {
   return (
     // adduserRate(),
     <TouchableOpacity
-      style={LrFlatlistStyle.flMainViewStyle}
+      style={[
+        LrFlatlistStyle.flMainViewStyle,
+        highlight
+          ? {
+              position: 'absolute',
+              bottom: 9,
+              borderTopWidth: 1,
+              borderColor: 'black',
+              backgroundColor: 'white',
+            }
+          : {},
+      ]}
       onPress={() => {
-        OnClickStart();
+        OnClickProfileView();
       }}>
       {/* <View style={LrFlatlistStyle.imgUserStyle} /> */}
       <FastImage
@@ -129,6 +155,22 @@ const ChatCallsList = props => {
             {listenerData.languageKnown}
           </Text>
         </View>
+
+        {highlight ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <Text
+              style={[
+                LrFlatlistStyle.languageTextStyle,
+                { fontSize: 15, color: 'green', fontWeight: '800' },
+              ]}
+              numberOfLines={1}
+              ellipsizeMode="tail">
+              {'On Going'}
+            </Text>
+          </View>
+        ) : (
+          false
+        )}
 
         <View
           style={{
@@ -207,7 +249,7 @@ const ChatCallsList = props => {
           : InActiveButtonUI()} */}
 
       {btnVisible == 1 ? (
-        sessionId == null ? (
+        highlight || sessionId == null ? (
           // ActiveButtonUI()
           listenerData.availStatus == 1 || listenerData.availStatus == 3 ? (
             ActiveButtonUI()
@@ -224,12 +266,21 @@ const ChatCallsList = props => {
           onPress={() => {
             OnClickStart;
           }}>
-          <Text
-            style={LrFlatlistStyle.payTextStyle}
-            numberOfLines={1}
-            ellipsizeMode="tail">
-            ₹ {listenerData.userRate} / mixn
-          </Text>
+          {highlight ? (
+            <Text
+              style={LrFlatlistStyle.payTextStyle}
+              numberOfLines={1}
+              ellipsizeMode="tail">
+              Resume
+            </Text>
+          ) : (
+            <Text
+              style={LrFlatlistStyle.payTextStyle}
+              numberOfLines={1}
+              ellipsizeMode="tail">
+              ₹ {listenerData.userRate} / min
+            </Text>
+          )}
         </TouchableOpacity>
       )}
     </TouchableOpacity>
