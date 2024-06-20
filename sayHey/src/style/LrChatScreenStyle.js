@@ -186,8 +186,8 @@ const LrChatScreenStyle = StyleSheet.create({
 
   msgSendStyle: {
     position: 'absolute',
-    right: 23,
-    bottom: 20,
+    right: 30,
+    bottom: 26,
     zIndex: 5,
     width: 20,
     height: 20,

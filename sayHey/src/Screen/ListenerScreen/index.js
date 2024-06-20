@@ -198,7 +198,6 @@ const ListenerScreen = props => {
           {/* <View style={styles.btnTabMainViewStyle}>
             <View style={styles.btnTabRowViewStyle}>
               {/* comment by rahul patel 2023-11-20 Future ma chat avse manav Sir*/}
-
           {/*    <TouchableOpacity
                 style={
                   _activeInactiveTab == 0
@@ -278,7 +277,11 @@ const ListenerScreen = props => {
               selectLanguage={_selectLanguage}
             />
           ) : null*/}
-          <LrCallsListScreen />
+          <LrCallsListScreen
+            lowPrice={_lowPrice}
+            highPrice={_highPrice}
+            selectLanguage={_selectLanguage}
+          />
         </View>
 
         {_filterVisibile == true ? (
