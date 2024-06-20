@@ -33,6 +33,8 @@ import {
   fontSize,
 } from '../../theme';
 
+import LrChatBookStyle from '../ChatsAndCalls/LrCallsListScreen/style';
+
 const screenWidth = Dimensions.get('screen').width;
 
 const SECONDS_COUNT = 300;
@@ -269,9 +271,9 @@ const ListenerBookScreen = props => {
   // ================================== OnClick StartChat  ==================================
 
   const OnClickChatStart = item => {
-    console.log('TESTTTTTTTTT');
+    console.log('TESTTTTTTTTT22');
     axios
-      .post('https://localhost:7070/newchat', false, {
+      .post('https://sayhey-api.vercel.app/newchat', false, {
         headers: {
           'content-type': 'application/json',
           Authorization: `Bearer ${_userToken}`,
@@ -397,30 +399,35 @@ const ListenerBookScreen = props => {
 
           {_listnerDetails?.availStatus != 0 && _alreadyReq == true ? (
             _callReqVisibile == false ? (
-              <View style={styles.btnViewStyle}>
-                <Text
+              <View
+                style={[
+                  LrChatBookStyle.btnGroupStyle,
+                  { position: 'absolute', bottom: 0 },
+                ]}>
+                <TouchableOpacity
+                  onPress={OnClickChatStart}
+                  style={LrChatBookStyle.bookBtn}>
+                  <Text
+                    style={{
+                      fontSize: 16,
+                      fontWeight: '700',
+                      color: '#2E1730',
+                    }}>
+                    {' '}
+                    Send Message{' '}
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
                   style={[
-                    styles.langTextStyle,
-                    {
-                      marginBottom: '1%',
-                      fontSize: fontSize.font_1_3,
-                      fontWeight: 'bold',
-                    },
-                  ]}
-                  numberOfLines={2}
-                  ellipsizeMode="tail">
-                  Special offer: This call is valid for 10 mins only
-                </Text>
-
-                <LrCustomButton
-                  title={commonText.startCall + ' ' + _listnerDetails?.fullName}
-                  Onclick={OnClickCallStart}
-                />
-                <Text>OR</Text>
-                <LrCustomButton
-                  title={commonText.startChat + ' ' + _listnerDetails?.fullName}
-                  Onclick={OnClickChatStart}
-                />
+                    LrChatBookStyle.bookBtn,
+                    { backgroundColor: '#2E1730' },
+                  ]}>
+                  <Text
+                    style={{ fontSize: 16, fontWeight: '700', color: 'white' }}>
+                    {' '}
+                    Start Call{' '}
+                  </Text>
+                </TouchableOpacity>
               </View>
             ) : null
           ) : null}
