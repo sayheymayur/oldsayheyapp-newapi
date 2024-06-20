@@ -32,6 +32,7 @@ export let getUser = async function () {
       totalPoints: res.data.data.userData.totalPoints,
       showAlert: false,
     };
+    AsyncStorage.setItem('userdetails', JSON.stringify(a));
     return a;
   } else {
     return false;
