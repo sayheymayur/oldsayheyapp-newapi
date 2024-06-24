@@ -8,8 +8,10 @@ import ZegoUIKitPrebuiltCallService, {
 import { ZegoLayoutMode } from '@zegocloud/zego-uikit-rn';
 import * as ZIM from 'zego-zim-react-native';
 import * as ZPNs from 'zego-zpns-react-native';
-
-import { KeyCenter } from '../services';
+import { ApiUrl, AsynstorageKey, KeyCenter } from '../services';
+import moment from 'moment';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import axios from 'axios';
 
 export const OnVoiceCall = async (userID, userName, props) => {
   return ZegoUIKitPrebuiltCallService.init(
@@ -38,18 +40,21 @@ export const OnVoiceCall = async (userID, userName, props) => {
               resizeMode="cover"
               // source={{ uri: `https://robohash.org/${userInfo.userID}.png` }}
               source={{ uri: `https://sayhey.co.in/img/user_logo.png` }}
-              // source={{
-              //   uri: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=1288&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-              // }}
+            // source={{
+            //   uri: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=1288&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+            // }}
             />
           </View>
         );
       },
 
       requireConfig: data => {
+        // console.log('danish',);
+
         return {
           onHangUp: duration => {
-            // console.log('########CallWithInvitation onHangUp', duration);
+            console.log('danish', duration);
+            OnClickEndVoiceCall()
             props.navigation.navigate('ListenerRatingReviewScreen');
             // console.log('Call End----', new Date());
           },
@@ -106,4 +111,40 @@ export const OnVoiceCall = async (userID, userName, props) => {
       },
     },
   );
+};
+
+
+const OnClickEndVoiceCall = async () => {
+  console.log("OnClickEndVoiceCall_functions")
+  const _userToken = await AsyncStorage.getItem(AsynstorageKey.userToken)
+  
+  const dataBody = {
+    SessionId: await AsyncStorage.getItem(AsynstorageKey.sessionId),
+    SessionTime: moment(new Date()).format('YYYY-MM-DDTHH:mm:ss'),
+    SessionType: 2,
+  };
+  console.log("OnClickEndVoiceCall_functions","body  ",dataBody,_userToken)
+
+  axios
+    .post(ApiUrl.SeassionStartEnd, dataBody, {
+      headers: {
+        'content-type': 'application/json',
+        Authorization: `Bearer ${_userToken}`,
+      },
+    })
+    .then(async response => {
+      if (response.data.success == true) {
+        console.log(
+          'SeassionStartEnd_Api  Done',response.data
+        );
+
+        // props.navigation.navigate('LrBottomNavigation');
+
+        try {
+        } catch (e) { }
+      }
+    })
+    .catch(error => {
+      // console.log('error-- ', error);
+    });
 };

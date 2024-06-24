@@ -864,6 +864,8 @@ export default class Comments extends React.Component {
       isDeleteComment,
       userId,
     } = this.state;
+
+    console.log("first")
     return (
       <SafeAreaView style={styles.safeAreaViewConainer}>
         <StatusBar backgroundColor={'#2E1730'} />
