@@ -97,6 +97,7 @@ export default class MainSplashScreen extends React.Component {
     });
   };
 
+
   skipCheckConnectivity = () => {
     let newState;
     NetInfo.fetch().then(state => {

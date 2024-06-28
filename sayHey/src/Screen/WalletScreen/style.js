@@ -49,7 +49,7 @@ const styles = StyleSheet.create({
   titleTextStyle: {
     textAlign: 'left',
     fontSize: 20,
-    fontFamily: 'Nunito-SemiBold',
+    fontFamily: 'Nunito Sans',
     fontWeight: 'bold',
     color: '#fff',
   },
@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
   // wallet text style
   walletTextStyle: {
     textAlign: 'left',
-    fontFamily: 'Nunito-SemiBold',
+    fontFamily: 'Nunito Sans',
     fontWeight: '700',
     fontSize: 16,
     color: 'white',
@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
 
   addMoneytitleTextStyle: {
     textAlign: 'left',
-    fontFamily: 'Nunito-SemiBold',
+    fontFamily: 'Nunito Sans',
     fontWeight: '700',
     fontSize: 16,
     color: '#2E1730',
@@ -143,7 +143,7 @@ const styles = StyleSheet.create({
 
   rupeeSymbolTextStyle: {
     textAlign: 'left',
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     fontWeight: '600',
     fontSize: 20,
     color: '#616161',
@@ -163,7 +163,7 @@ const styles = StyleSheet.create({
 
   titleTextInputStyle: {
     flex: 1,
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     fontSize: 20,
     fontWeight: '600',
     color: '#616161',
@@ -223,7 +223,7 @@ const styles = StyleSheet.create({
   amountTextStyle: {
     textAlign: 'center',
     fontSize: 18,
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     fontWeight: '600',
     color: '#616161',
   },
@@ -252,7 +252,7 @@ const styles = StyleSheet.create({
   btnAddTextStyle: {
     textAlign: 'center',
     fontSize: 18,
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     fontWeight: '600',
     color: 'white',
   },

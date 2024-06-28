@@ -603,7 +603,8 @@ export default class DiscussionDetail extends React.Component {
                   color: colorName.greyColor61,
                   fontSize: fontSize.font_2_0,
                   fontWeight: '900',
-                  fontFamily: fontName.Nunito_Bold,
+                  // fontFamily: fontName.Nunito_Bold,
+                  fontFamily: 'Nunito Sans',
                 },
               ]}
               allowFontScaling={false}>
@@ -1042,7 +1043,8 @@ export default class DiscussionDetail extends React.Component {
               ellipsizeMode="tail"
               style={{
                 textAlignVertical: 'top',
-                fontFamily: fontName.Nunito_Regular,
+                // fontFamily: fontName.Nunito_Regular,
+                fontFamily: 'Nunito Sans',
                 fontWeight: '900',
                 fontSize: sizeMmatters.font_1_8,
                 color: colorName.greyColor61,
@@ -1091,7 +1093,7 @@ export default class DiscussionDetail extends React.Component {
                 keyboardType="default"
                 multiline
                 autoFocus={false}
-                fontFamily="Nunito-Regular"
+                fontFamily='Nunito Sans'
                 underlineColor="transparent"
                 activeUnderlineColor="#0000000"
                 placeholderTextColor="#8A8A8A"

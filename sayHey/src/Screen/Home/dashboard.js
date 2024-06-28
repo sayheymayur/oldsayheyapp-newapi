@@ -1750,7 +1750,8 @@ export default class Dashboard extends React.PureComponent {
                   paddingTop: 2,
                   height: 40,
                   fontSize: 16,
-                  fontWeight: '700',
+                  fontWeight: '650',
+                  // lineHeight:16
                   // width:"30%"
                 },
               ]}
@@ -1784,7 +1785,7 @@ export default class Dashboard extends React.PureComponent {
                 },
               ]}
               allowFontScaling={false}>
-              {item.hashtag}
+             {item.hashtag}
             </Text>
 
             {/*listener call Icon view */}
@@ -1827,7 +1828,7 @@ export default class Dashboard extends React.PureComponent {
             // onReady={this._handleTextReady}
             >
               <Text
-                style={[styles.categorySubTitleText, { flex: 1, marginTop: 0 }]}
+                style={[styles.categorySubTitleText, { flex: 1, marginTop: 0, color:'#2E1730',}]}
                 allowFontScaling={false}>
                 {item.description}
               </Text>
@@ -2433,7 +2434,9 @@ export default class Dashboard extends React.PureComponent {
                     }}>
                     <Text
                       style={styles.learnWithTitleText}
-                      allowFontScaling={false}>
+                      allowFontScaling={false}
+                      fs
+                      >
                       LEARN MORE WITH sayHey
                     </Text>
 
@@ -2924,7 +2927,7 @@ export default class Dashboard extends React.PureComponent {
                             marginRight: 15,
                             fontSize: 14,
                             lineHeight: 18,
-                            fontFamily: 'Nunito-Regular',
+                            fontFamily: 'Nunito Sans',
                             alignSelf: 'center',
                             textAlign: 'center',
                           }}>

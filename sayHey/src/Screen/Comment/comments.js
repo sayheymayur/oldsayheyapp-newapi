@@ -198,8 +198,7 @@ export default class Comments extends React.Component {
     }
     axios
       .get(
-        `${common.getURL()}sayhey/getPostCommentList/${
-          this.props.route.params.postId
+        `${common.getURL()}sayhey/getPostCommentList/${this.props.route.params.postId
         }`,
         {
           headers: {
@@ -247,8 +246,7 @@ export default class Comments extends React.Component {
   getPostLikeUserList(session) {
     axios
       .get(
-        `${common.getURL()}sayhey/getPostLikeUserList/${
-          this.props.route.params.postId
+        `${common.getURL()}sayhey/getPostLikeUserList/${this.props.route.params.postId
         }`,
         {
           headers: {
@@ -402,8 +400,7 @@ export default class Comments extends React.Component {
   deletePostComment() {
     axios
       .delete(
-        `${common.getURL()}sayhey/deletePostComment/${
-          this.state.selectPostCommentId
+        `${common.getURL()}sayhey/deletePostComment/${this.state.selectPostCommentId
         }`,
         {
           headers: {
@@ -522,9 +519,9 @@ export default class Comments extends React.Component {
                 this.state.userId === item.userId
                   ? this.props.navigation.navigate('UserProfile')
                   : this.props.navigation.navigate('OtherUserProfile', {
-                      userId: item.userId,
-                      userFollow: item.isUserFollow === false ? 0 : 1,
-                    });
+                    userId: item.userId,
+                    userFollow: item.isUserFollow === false ? 0 : 1,
+                  });
               }}>
               {item.userName}
             </Text>
@@ -551,8 +548,8 @@ export default class Comments extends React.Component {
                   this.state.selectPostCommentId !== item.postCommentId
                     ? item.postCommentId
                     : this.state.selectPostCommentId === 0
-                    ? item.postCommentId
-                    : 0,
+                      ? item.postCommentId
+                      : 0,
                 selectedPostId: item.postId,
               });
             }}>
@@ -714,8 +711,8 @@ export default class Comments extends React.Component {
                         this.state.selectPostCommentId !== item.postCommentId
                           ? item.postCommentId
                           : this.state.selectPostCommentId === 0
-                          ? item.postCommentId
-                          : 0,
+                            ? item.postCommentId
+                            : 0,
                       selectedPostId: item.postId,
                     });
                   }}>
@@ -805,16 +802,16 @@ export default class Comments extends React.Component {
               onPress={() => {
                 item.userFollow === true
                   ? this.setState({
-                      isRemoveBuddies: true,
-                      selectedUserName: item.username,
-                      selectedUserId: item.userId,
-                      selectedUserFollow: item.userFollow,
-                    })
+                    isRemoveBuddies: true,
+                    selectedUserName: item.username,
+                    selectedUserId: item.userId,
+                    selectedUserFollow: item.userFollow,
+                  })
                   : this.followUnFollowUser(
-                      item.userId,
-                      item.username,
-                      item.userFollow,
-                    );
+                    item.userId,
+                    item.username,
+                    item.userFollow,
+                  );
               }}>
               <Text style={styles.userFollowText} allowFontScaling={false}>
                 {item.userFollow === true ? 'Buddies' : '+Buddy'}
@@ -1053,7 +1050,8 @@ export default class Comments extends React.Component {
                 value={replaySubCommaintText}
                 keyboardType="default"
                 autoFocus={false}
-                fontFamily="Nunito-Regular"
+                // fontFamily="Nunito-Regular"
+                fontFamily="Nunito Sans"
                 underlineColor="transparent"
                 activeUnderlineColor="#0000000"
                 placeholderTextColor="#8A8A8A"

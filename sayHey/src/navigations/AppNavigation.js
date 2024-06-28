@@ -472,7 +472,7 @@ function MainNavigator() {
         component={BlockUserList}
         options={{ orientation: 'portrait', headerShown: false }}
       />
-    
+
 
       <Stack.Screen
         name={screenName.MoodTrackerScreen}

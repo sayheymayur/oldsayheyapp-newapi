@@ -41,6 +41,7 @@ const { width, height } = Dimensions.get('window');
 const screenWidth = Dimensions.get('screen').width;
 
 import { colorName, fontName } from '../../theme/FontColors';
+import { Country } from '../../data/db';
 const test = new Promise((resolve, reject) => {
   DeviceInfo.getUniqueId()
     .then(list => {
@@ -141,6 +142,7 @@ export default class EditProfile extends React.Component {
       stateList: [],
       SelectedStateArray: [],
       _selectedState: '',
+      SelectedCountry: ''
     };
     this.back_Button_Press = this.back_Button_Press.bind(this);
   }
@@ -377,7 +379,7 @@ export default class EditProfile extends React.Component {
         } else if (response.errorMessage) {
           console.log('ImagePicker Error: ', response.errorMessage);
         } else if (response.assets) {
-          
+
           let imageUri = response?.assets[0]?.uri
           let imageName = response?.assets[0]?.fileName
           let base64 = response?.assets[0]?.base64
@@ -520,6 +522,7 @@ export default class EditProfile extends React.Component {
     // defaultValue:                the default value, which should be selected initially when the DatTimePicker is displayed
     // saveValueFunctionName:   the function, which would be called after the user selects a value.
     // In my case it is a Redux's action creator, which saves the selected value in the app's state.
+
     return (
       <>
         {/* A. For iOS, display the picker in "date", "time" or "datetime" mode - No need for any customisation */}
@@ -741,6 +744,13 @@ export default class EditProfile extends React.Component {
     const WithOutBrackets = selectedState.toString().replace(/[\[\]']+/g, '');
     this.setState({ _selectedState: WithOutBrackets });
   };
+  // ========================= Select Country function =========================
+  onSelectedCountryItemsChange = selectedState => {
+    this.setState({ SelectedCountry: selectedState });
+
+    // const WithOutBrackets = selectedState.toString().replace(/[\[\]']+/g, '');
+    // this.setState({ _selectedState: WithOutBrackets });
+  };
 
   render() {
     let defaultShiftStartDateTime = new Date();
@@ -792,7 +802,9 @@ export default class EditProfile extends React.Component {
       emojiList,
       stateList,
       SelectedStateArray,
+      SelectedCountry,
     } = this.state;
+
     return (
       <SafeAreaView style={styles.safeAreaViewConainer}>
         <StatusBar backgroundColor={'#2E1730'} />
@@ -862,7 +874,7 @@ export default class EditProfile extends React.Component {
               />
             </TouchableOpacity>
             {/* <View style={styles.userNameViewError}> */}
-            {/* <Text style={{ fontFamily: 'Nunito-Regular', color: '#565656', fontSize: 14, marginLeft: 20, }} allowFontScaling={false}>Name</Text> */}
+            {/* <Text style={{ fontFamily: 'Nunito Sans', color: '#565656', fontSize: 14, marginLeft: 20, }} allowFontScaling={false}>Name</Text> */}
             {/* <View style={styles.bioView}>
                                 <TextInput
                                     placeholder='Name'
@@ -882,7 +894,7 @@ export default class EditProfile extends React.Component {
             {/* {isUserFullNameError === true ? <Text style={styles.validPostcode2} allowFontScaling={false}>Enter your name</Text> : null} */}
             {/* </View> */}
             <View style={styles.userNameViewError}>
-              {/* <Text style={{ fontFamily: 'Nunito-Regular', color: '#565656', fontSize: 14, marginLeft: 20, }} allowFontScaling={false}>username</Text> */}
+              {/* <Text style={{ fontFamily: 'Nunito Sans', color: '#565656', fontSize: 14, marginLeft: 20, }} allowFontScaling={false}>username</Text> */}
               <View style={styles.bioView}>
                 <TextInput
                   placeholder="Username"
@@ -899,29 +911,19 @@ export default class EditProfile extends React.Component {
                   style={styles.aboutMeTextInput}
                   allowFontScaling={false}
                 />
-                {/* <Image style={styles.bioEditIcon} resizeMode={'contain'}
-                                    source={require('../../../assets/icons/ic_edit.png')} /> */}
-                {/* {isBrandAmbassador == true && (
-                  <Image
-                    style={styles.userActiveImage}
-                    resizeMode="contain"
-                    source={require('../../../assets/icons/ic_verified_user.png')}
-                  />
-                )} */}
+
               </View>
-              {/* <View style={styles.editTextLineView} /> */}
-              {/* {this.state.isBioError === true ? <Text style={styles.validPostcode2} allowFontScaling={false}>Enter username</Text> : null} */}
             </View>
 
             <View style={[styles.userNameViewError, { marginTop: 10 }]}>
-              {/* <Text style={{ fontFamily: 'Nunito-Regular', color: '#565656', fontSize: 14, marginLeft: 20, }} allowFontScaling={false}>username</Text> */}
+              {/* <Text style={{ fontFamily: 'Nunito Sans', color: '#565656', fontSize: 14, marginLeft: 20, }} allowFontScaling={false}>username</Text> */}
               <View style={styles.bioView}>
                 <TextInput
                   placeholder="email (optional)"
                   inlineImagePadding={100}
                   value={emailId}
                   keyboardType="default"
-                  fontFamily="Nunito-Regular"
+                  fontFamily="Nunito Sans"
                   underlineColor="transparent"
                   activeUnderlineColor="#000000"
                   editable={true}
@@ -933,29 +935,7 @@ export default class EditProfile extends React.Component {
                 />
               </View>
             </View>
-            {/*  <View style={styles.userNameViewError1}>
-                           <Text style={{ fontFamily: 'Nunito-Regular', color: '#565656', fontSize: 14, marginLeft: 20, }} allowFontScaling={false}>Bio</Text> 
-                            <View style={styles.bioView}>
-                                {/* <Text style={{ fontFamily: 'Nunito-Regular', top: -1, color: 'black', fontSize: 14, left: 10, marginLeft: 5 }} allowFontScaling={false}>|{userAge}|</Text>
-                                <TextInput
-                                    placeholder='Bio'
-                                    inlineImagePadding={100}
-                                    value={bio}
-                                    keyboardType="default"
-                                    fontFamily='Nunito-Regular'
-                                    underlineColor='transparent'
-                                    activeUnderlineColor="#000000"
-                                    placeholderTextColor="#8A8A8A"
-                                    onChangeText={(text) => this.setState({ bio: text })}
-                                    style={styles.aboutMeTextInput}
-                                    allowFontScaling={false}
-                                />
-                                {/* <Image style={styles.bioEditIcon} resizeMode={'contain'}
-                                    source={require('../../../assets/icons/ic_edit.png')} /> 
-                            </View>
-                            {/* <View style={styles.editTextLineView} /> 
-                            {isBioError === true ? <Text style={styles.validPostcode2} allowFontScaling={false}>Enter Bio</Text> : null}
-                        </View>*/}
+
             <View style={[styles.userNameViewError1, { marginTop: 15 }]}>
               <TouchableOpacity
                 onPress={() => {
@@ -977,7 +957,7 @@ export default class EditProfile extends React.Component {
                       : Moment(this.state.dateOfBirth).format('dd-MM-yyyy')
                   }
                   keyboardType="default"
-                  fontFamily="Nunito-Regular"
+                  fontFamily="Nunito Sans"
                   underlineColor="transparent"
                   activeUnderlineColor="#000000"
                   placeholderTextColor="#8A8A8A"
@@ -1036,7 +1016,7 @@ export default class EditProfile extends React.Component {
                     color: this.state.isMale === true ? 'black' : 'white',
                     fontSize: 14,
                     // height: 100,
-                    fontFamily: 'Nunito-Regular',
+                    fontFamily:"Nunito Sans",
                     textAlign: 'center',
                     alignContent: 'center',
                     alignSelf: 'center',
@@ -1074,7 +1054,7 @@ export default class EditProfile extends React.Component {
                     color: this.state.isFemale === true ? 'black' : 'white',
                     fontSize: 14,
                     // height: 100,
-                    fontFamily: 'Nunito-Regular',
+                    fontFamily: 'Nunito Sans',
                     textAlign: 'center',
                     alignContent: 'center',
                     alignSelf: 'center',
@@ -1111,7 +1091,7 @@ export default class EditProfile extends React.Component {
                     color: this.state.isNonBinary === true ? 'black' : 'white',
                     fontSize: 14,
                     // height: 100,
-                    fontFamily: 'Nunito-Regular',
+                    fontFamily: 'Nunito Sans',
                     textAlign: 'center',
                     alignContent: 'center',
                     alignSelf: 'center',
@@ -1123,21 +1103,49 @@ export default class EditProfile extends React.Component {
                 </Text>
               </TouchableOpacity>
             </View>
-            {/* <TouchableOpacity style={styles.userNameViewError}>
-                            <Text style={{ fontFamily: 'Nunito-Regular', color: 'black', fontSize: 14, marginLeft: 20, }} allowFontScaling={false}>Add link</Text>
-                        </TouchableOpacity>
-                        <View style={styles.bioView}>
-                            <View style={styles.editTextLineView1} />
-                        </View> */}
-            {/* <TouchableOpacity style={styles.userNameViewError1}>
-                            <Text style={{ fontFamily: 'Nunito-Regular', color: '#2E1730', fontSize: 14, marginLeft: 20, }} allowFontScaling={false}>Edit avatar</Text>
-                        </TouchableOpacity> */}
-            {/* <View style={styles.bioView}>
-                            <View style={styles.editTextLineView1} />
-                        </View>
-                        <TouchableOpacity style={styles.userNameViewError1}>
-                            <Text style={{ fontFamily: 'Nunito-Regular', color: '#3229BF', fontSize: 14, marginLeft: 20, }} allowFontScaling={false}>Personal information</Text>
-                        </TouchableOpacity> */}
+
+
+            {/*  ========== Select Country  ========== */}
+            <View style={{ marginTop: '3%', alignItems: 'center' }}>
+              <MultiSelect
+                hideTags
+                single
+                items={Country}
+                uniqueKey="code3"
+                showsVerticalScrollIndicator={false}
+                onSelectedItemsChange={text => {
+                  this.onSelectedCountryItemsChange(text);
+                }}
+                selectedItems={SelectedCountry}
+                selectText={'Select '}
+                searchInputPlaceholderText="Search State..."
+                onChangeInput={text => ''}
+                altFontFamily={fontName.Nunito_SemiBold}
+                itemFontFamily={fontName.Nunito_SemiBold}
+                selectedItemFontFamily={fontName.Nunito_SemiBold}
+                fontFamily={fontName.Nunito_SemiBold}
+                tagRemoveIconColor={colorName.yellowColor}
+                tagTextColor={colorName.yellowColor}
+                selectedItemTextColor={colorName.yellowColor}
+                selectedItemIconColor={colorName.yellowColor}
+                itemTextColor="#000"
+                displayKey="name"
+                textInputProps={{ autoFocus: false }}
+                searchIcon={false}
+                hideDropdown={true}
+                hideSubmitButton={false}
+                styleDropdownMenu={styles.useNameUIViewStyle}
+                styleDropdownMenuSubsection={styles.useNameUIViewStyle}
+                searchInputStyle={{ width: 0, height: 0 }}
+                styleListContainer={[
+                  styles.useNameUIViewStyle,
+                  {
+                    height: screenWidth / 2,
+                    marginTop: Platform.OS === 'ios' ? 0 : -20,
+                  },
+                ]}
+              />
+            </View>
 
             {/*  ========== language select ui ========== */}
             <View style={{ marginTop: '3%', alignItems: 'center' }}>
@@ -1147,8 +1155,6 @@ export default class EditProfile extends React.Component {
                 items={stateList}
                 uniqueKey="stateId"
                 showsVerticalScrollIndicator={false}
-                // ref={(component) => { this.multiSelect = component }}
-                //   onSelectedItemsChange={onSelectedItemsChange}
                 onSelectedItemsChange={text => {
                   this.onSelectedItemsChange(text);
                 }}
@@ -1169,8 +1175,6 @@ export default class EditProfile extends React.Component {
                 textInputProps={{ autoFocus: false }}
                 searchIcon={false}
                 hideDropdown={true}
-                // submitButtonColor={colorName.bgPurpleColor}
-                // submitButtonText="Submit"
                 hideSubmitButton={false}
                 styleDropdownMenu={styles.useNameUIViewStyle}
                 styleDropdownMenuSubsection={styles.useNameUIViewStyle}
@@ -1230,7 +1234,7 @@ export default class EditProfile extends React.Component {
                       />
                       <Text
                         style={{
-                          fontFamily: 'Nunito-SemiBold',
+                          fontFamily:"Nunito Sans",
                           fontSize: 24,
                           alignContent: 'center',
                           alignItems: 'center',
@@ -1309,7 +1313,7 @@ export default class EditProfile extends React.Component {
                   }}>
                   <Text
                     style={{
-                      fontFamily: 'Nunito-SemiBold',
+                      fontFamily:"Nunito Sans",
                       fontSize: 16,
                       alignContent: 'flex-start',
                       alignItems: 'flex-start',

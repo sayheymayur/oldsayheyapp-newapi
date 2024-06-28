@@ -28,6 +28,7 @@ import ListenerScreen from '../Screen/ListenerScreen';
 import JournalDashboard from '../Screen/Journal/journal_dashboard';
 import ProileSetting from '../Screen/Profile/profile_setting';
 import UserMobileRegister from '../Screen/UserRegister/user_mobile';
+import EditProfile from '../Screen/Profile/edit_profile';
 
 var BottomBar_Icon_height_width = 20;
 
@@ -131,6 +132,22 @@ const BottomNavigation = props => {
         }}
         component={_userToken == null ? UserMobileRegister : ProileSetting}
       />
+      {/* <Tab.Screen
+        name={'EditProfile'}
+        options={{
+          headerShown: false,
+          tabBarLabel: 'EditProfile',
+          tabBarIcon: ({ color, size }) => (
+            <CustomIcon
+              color={color}
+              icon={icons.icViewProfile}
+              title={'EditProfile'}
+            />
+          ),
+        }}
+        component={_userToken == null ? EditProfile : EditProfile}
+      /> */}
+
     </Tab.Navigator>
   );
 };
