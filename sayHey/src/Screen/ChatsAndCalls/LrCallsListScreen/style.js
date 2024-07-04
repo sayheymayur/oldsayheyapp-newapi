@@ -98,7 +98,7 @@ const LrChatBookStyle = StyleSheet.create({
     borderColor: colorName.bgPurpleColor,
     borderRadius: 10,
     margin: 4,
-    width: '48%',
+    width: '98%',
   },
 
   //language Text Style

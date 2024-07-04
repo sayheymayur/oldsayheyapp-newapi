@@ -13,14 +13,17 @@ import {
 } from 'firebase/firestore';
 
 import { getUser } from '../../../utils/user';
-import { parseTimeStamp } from '../../../utils/chat';
+import { parseTimeStamp, generateKey } from '../../../utils/chat';
 
 import * as fdb from '../../../utils/firestore';
 import axios from 'axios';
 
 import { AsyncStorage } from 'react-native';
 
-let notifAPI = `http://localhost:7070/chatnotification`;
+const notifAPI = `http://13.202.68.126:7070/chatnotification`;
+
+const API_REQUEST_DELAY = 1 * 60 * 1000;
+const USER_WAITING_TIME = 5 * 60 * 1000;
 
 export class Chat {
   constructor(
@@ -29,40 +32,60 @@ export class Chat {
     listener,
     duration = 5,
     updateTimeCb,
+    expireSoonCb,
+    updateWaitingTimeCb,
     startedAt?,
   ) {
-    if (listener && userToken) {
+    if (!user.isChatInstance) {
       this.user = user;
       this.userToken = userToken;
       this.listener = listener;
       this.id = listener.userId + '@' + user.userId;
       this.created = new Date();
       this.started = startedAt ? startedAt : false;
+      this.isChatInstance = true;
 
       this.timePassed = 0;
       this.timer = null;
       this.chatDuration = duration * 60;
+      this.extraDuration = 0;
 
       this.updateTimeCb = updateTimeCb;
-      //  this.__init__();
+      this.expireSoonCb = expireSoonCb;
+      //  this.__init__(); // call this method at time of initializing chat instance
     } else {
-      // PASS EXISTING CHAT OBJECT AS USER TO RESUME CHAT
+      // If chat already created and stored in the local storage then
+      // PASS EXISTING CHAT OBJECT AS ``user`` TO RESUME CHAT
+      // timer update callback should be passed as ``userToken`` parameter
+
       this.user = user.user;
       this.userToken = user.userToken;
+      this.isChatInstance = true;
 
       this.listener = user.listener;
       this.id = user.id;
       this.sessionId = user.sessionId;
-      this.created = user.created;
-      this.started = user.startedAt;
+      this.created = new Date(user.created);
+      this.started = user.started;
       this.fcmTokens = user.fcmTokens;
 
       this.timePassed = user.timePassed;
       if (user.timer) clearInterval(user.timer);
+      if (user.apiRequestTimer) clearInterval(user.apiRequestTimer);
+      if (user.waitingTimer) clearInterval(user.waitingTimer);
+      user.waitingTimer = null;
+      user.timer = null;
+      user.apiRequestTimer = null;
+      this.waitingTimer = null;
+      this.apiRequestTimer = null;
       this.timer = null;
       this.chatDuration = user.chatDuration;
+      this.extraDuration = user.extraDuration;
 
-      this.updateTimeCb = userToken; // in resume case, userToken should be the callback
+      this.updateTimeCb = userToken; // in chat resume case, userToken should be the callback to update timer
+      this.expireSoonCb = listener; // in chat resume case, listener should be the callback to show expire soon popup
+      this.updateWaitingTimeCb = typeof duration == typeof 2 ? false : duration; // should be provided before chat starts
+
       this.__load__();
     }
   }
@@ -72,7 +95,7 @@ export class Chat {
       this.log(`New Chat Initiated (${this.id})`);
       await this.updateSession('init');
 
-      // fdb.updateFcmToken(this.user);
+      fdb.updateFcmToken(this.user);
       // fdb.updateFcmToken(this.listener);
       fdb.updateUserChat('pending', this.user, this.listener, this.id);
       let userFcmTokens = await fdb.getTargetFcmToken(this.user);
@@ -84,6 +107,7 @@ export class Chat {
       this.fcmTokens[this.listener.userId] = listenerFcmTokens;
 
       this.notify(this.listener.userId, 'cr', this.user);
+      this.update();
 
       return true;
     } catch (e) {
@@ -92,71 +116,112 @@ export class Chat {
     }
   }
 
+  /*
+  @CHAT.load
+  Should be called instead of "init" after creating chat object using localstorage's chat object
+  */
   __load__() {
+    let key = generateKey(16);
+    this.key = key;
+    AsyncStorage.setItem('chatkey', key);
+    this.log('Key Updated : ' + key);
+
     this.log(`Loading chat (${this.id})`);
+
     if (this.started) {
+      this.log(`Started at : ${this.started}`);
+
       // seconds passed
       this.timePassed = (new Date().getTime() - parseInt(this.started)) / 1000;
-      if (this.hasExpired()) this.end();
+      if (this.hasExpired()) return this.end();
       this.startTimer();
     }
     this.update();
   }
 
   async start() {
+    if (this.started)
+      return this.warn(
+        'Attempted to start the chat when it was already started',
+      );
+
+    let isLegit = await this.isLegit();
+    console.log('IS LEGIT : ' + JSON.stringify(isLegit));
+    if (!isLegit)
+      return this.warn('Attempted to start an invalid chat instance');
     try {
-      this.started = new Date();
+      await this.updateSession('start');
+
+      clearInterval(this.waitingTimer);
+      this.started = new Date().getTime();
+
       fdb.updateUserChat('started', this.user, this.listener, this.id);
       this.notify(this.user.userId, 'cra', this.listener);
       this.update();
-      await this.updateSession('start');
       this.startTimer();
       return true;
     } catch (e) {
-      e.message += ` (METHOD : start)`;
+      let msg = `Could not start chat instance (Chat.start()) \n ${e.message}`;
 
-      this.error(e);
-      throw new Error(e);
+      this.error(msg);
+      throw new Error(msg);
     }
   }
 
-  continue() {
-    this.chatDuration += 60;
+  continue(time) {
+    console.log(this);
+    if (this.ended) return this.warn('Cannot continue a chat that is ended');
+    this.chatDuration += 5 * 60;
+    this.extraDuration += 1;
     this.updateSession('continue');
+    this.update();
+
+    if (this.apiRequestTimer) clearInterval(this.apiRequestTimer);
+    this.apiRequestTimer = setInterval(() => {
+      if (this.ended || this.hasExpired())
+        return clearInterval(this.apiRequestTimer);
+      this.log('Chat continue request sent to API ()');
+      this.updateSession('continue');
+    }, API_REQUEST_DELAY);
     this.update();
   }
 
   hasExpired() {
-    if (!this.started) return;
+    if (!this.started) return false;
     this.timePassed = (new Date().getTime() - parseInt(this.started)) / 1000;
-    if (this.timePassed >= this.chatDuration) return true;
+    let extraTime = this.chatDuration * this.extraDuration;
+    if (this.timePassed >= this.chatDuration + extraTime) return true;
     return false;
   }
 
   update() {
     this.log(`Updated chat`);
-    if (this.ended)
-      return AsyncStorage.setItem('currentchat', JSON.stringify('null'));
+    if (this.ended) return AsyncStorage.setItem('currentchat', 'null');
 
     AsyncStorage.setItem('currentchat', JSON.stringify(this));
   }
 
   async end() {
     try {
+      this.ended = true;
+      await this.updateSession('end');
       AsyncStorage.setItem('currentchat', 'null');
       this.notify(this.listener.userId, 'exp', this.user);
       this.notify(this.user.userId, 'exp', this.listener);
-      await this.updateSession('end');
       fdb.updateUserChat('expired', this.user, this.listener, this.id);
       if (this.timer) clearInterval(this.timer);
+      if (this.apiRequestTimer) clearInterval(this.apiRequestTimer);
+      this.apiRequestTimer = null;
       this.timer = null;
-      this.ended = true;
+      if (this.updateTimeCb) this.updateTimeCb('00:00');
+      this.expireSoonCb(false);
+      this.update();
       return true;
     } catch (e) {
-      e.message += ` (METHOD : end)`;
+      let msg = `Could not end chat instance (Chat.end()) \n ${e.message}`;
 
-      this.error(e);
-      throw new Error(e);
+      this.error(msg);
+      throw new Error(msg);
     }
   }
 
@@ -164,32 +229,84 @@ export class Chat {
     this.log(
       'Attempting to cancel the chat ( Session : ' + this.sessionId + ') \n',
     );
+    this.destroyTimers();
+    if (this.ended) return this.update();
     try {
       AsyncStorage.setItem('currentchat', 'null');
+
       this.notify(this.listener.userId, 'cancel', this.user);
       this.notify(this.user.userId, 'cancel', this.listener);
       await this.updateSession('cancel');
       fdb.updateUserChat('ended', this.user, this.listener, this.id);
       this.ended = true;
+      this.destroyTimers();
       this.update();
       return true;
     } catch (e) {
-      e.message += ` (METHOD : cancel)`;
+      let msg = `Could not cancel chat instance (Chat.cancel()) \n ${e.message}`;
 
-      this.error(e);
-      throw new Error(e);
+      this.error(msg);
+      throw new Error(msg);
     }
   }
 
+  async isLegit() {
+    if (!this.key) return true;
+    let key = await AsyncStorage.getItem('chatkey');
+    if (key != this.key) {
+      //  this.log(`Wrong instance was running (key found : ${this.key}, Valid Key : (${key}))` );
+      this.destroyTimers();
+      //  this.updateTimeCb = null;
+      // this.expireSoonCb = null;
+      return false;
+    }
+    return true;
+  }
   async startTimer() {
     this.log('TIMER ATTEMPTED');
+    // this.destroyTimers();
+    if (!this.updateTimeCb)
+      return this.warn('No time update function provided');
     if (this.timer)
       return this.warn('Attempted to start timer when it was already on');
+
+    if (!this.started)
+      return this.warn(
+        'Attempted to start timer when the chat itself was not started',
+      );
+
     let date;
-    this.timer = setInterval(() => {
-      if (this.hasExpired()) return this.end();
-      this.timePassed += 1;
-      date = new Date(this.timePassed * 1000);
+    this.timer = setInterval(async () => {
+      let isLegit = await this.isLegit();
+      console.log('IS LEGIT : ' + JSON.stringify(isLegit));
+      if (!isLegit) return clearInterval(this.timer);
+
+      if (this.hasExpired()) return this.continue();
+      this.timePassed = (new Date().getTime() - parseInt(this.started)) / 1000;
+
+      let expSoon = Math.floor((this.chatDuration / 60) * (20 / 100));
+      if (expSoon < 1) expSoon = 1;
+      let timeRemaining = new Date(this.timePassed * 1000).getTime();
+      let td = this.chatDuration * 1000;
+      let exp = td;
+
+      this.log(
+        'TOPUP : ' +
+          Math.floor(Math.floor(exp - timeRemaining) / 1000) +
+          ', ' +
+          Math.floor(expSoon * 60 * 1000) / 1000,
+      );
+      if (
+        Math.floor(Math.floor(exp - timeRemaining) / 1000) ==
+        Math.floor(expSoon * 60 * 1000) / 1000
+      ) {
+        if (!this.expireSoonCb) {
+          this.warn('expireSoonCb callback was not provided');
+        } else {
+          this.expireSoonCb(true);
+        }
+      }
+      date = new Date(exp - timeRemaining);
       let timeToDiplay =
         (date.getUTCMinutes().toString().length < 2
           ? '0' + date.getUTCMinutes().toString()
@@ -200,6 +317,8 @@ export class Chat {
           : date.getUTCSeconds().toString());
       this.updateTimeCb(timeToDiplay);
     }, 1000);
+
+    this.log(`A TIMER INITIATED : \n ${this.id} ${this.started} ${this.timer}`);
   }
 
   async updateSession(status) {
@@ -223,9 +342,9 @@ export class Chat {
       ];
 
       let year = date.getFullYear();
-      let month = months[date.getMonth() - 1].toString();
-      if (month.length < 2) month = '0' + month;
-      let day = date.getDate();
+      let month = date.getMonth();
+      if (month.toString().length < 2) month = '0' + (month + 1).toString();
+      let day = date.getDate().toString();
 
       let hrs = date.getHours().toString();
       let mins = date.getMinutes().toString();
@@ -234,9 +353,12 @@ export class Chat {
       if (hrs.length < 2) hrs = '0' + hrs;
       if (mins.length < 2) mins = '0' + mins;
       if (secs.length < 2) secs = '0' + secs;
+      if (day.length < 2) day = '0' + day;
 
       return `${year}-${month}-${day}T${hrs}:${mins}:${secs}`;
     }
+
+    this.log('SESSION TIME : ' + sessionTime());
 
     switch (status) {
       case 'init':
@@ -245,6 +367,7 @@ export class Chat {
             return this.warn(
               'Attempted init session while already having a session ID',
             );
+
           let response = await axios.post(
             `https://sayhey.co.in/api/sayhey/RequestListenerSession?listenerId=${this.listener.userId}&RequestType=2`,
             params,
@@ -304,8 +427,9 @@ export class Chat {
             'Attempted to start session without initializing session id',
           );
 
+        console.log('SESSION TIME : ' + sessionTime());
         let response = await axios.post(
-          'https://sayhey.co.in/app/sayhey/UserChatSession',
+          'https://sayhey.co.in/api/sayhey/UserChatSession',
           {
             SessionId: this.sessionId,
             SessionTime: sessionTime(),
@@ -337,7 +461,7 @@ export class Chat {
             );
 
           let response = await axios.post(
-            'https://sayhey.co.in/app/sayhey/UserChatSession',
+            'https://sayhey.co.in/api/sayhey/UserChatSession',
             {
               SessionId: this.sessionId,
               SessionTime: sessionTime(),
@@ -356,7 +480,7 @@ export class Chat {
             this.log('Session Ended : ' + JSON.stringify(response.data));
             return true;
           } else {
-            throw new Error(
+            console.log(
               'Session failed to end  :\n' + JSON.stringify(response.data),
             );
           }
@@ -371,7 +495,7 @@ export class Chat {
             );
 
           let response = await axios.post(
-            'https://sayhey.co.in/app/sayhey/UserChatSession',
+            'https://sayhey.co.in/api/sayhey/UserChatSession',
             {
               SessionId: this.sessionId,
               SessionTime: sessionTime(),
@@ -406,6 +530,14 @@ export class Chat {
     this.update();
   }
 
+  destroyTimers() {
+    if (this.timer) clearInterval(this.timer);
+    if (this.apiRequestTimer) clearInterval(this.apiRequestTimer);
+    if (this.waitingTimer) clearInterval(this.waitingTimer);
+    this.log('timers destroyed');
+    this.update();
+  }
+
   notify(targetId, type, user, data?) {
     /*
     @REQ BODY TO SEND
@@ -416,12 +548,17 @@ export class Chat {
     data? : String
     }
     */
+    this.log('Notify : ' + targetId);
     if (typeof targetId == typeof {})
-      throw new Error('Chat.notify only accepts string as target');
+      return this.error('Chat.notify only accepts string as target');
     if (typeof user !== typeof {})
-      throw new Error('Chat.notify only accepts object as user');
+      return this.error('Chat.notify only accepts object as user');
 
     let tokens = this.fcmTokens[targetId];
+
+    this.log('Notifying : ' + tokens);
+
+    user.name = user.fullName;
 
     let params = {
       type: type,
@@ -429,6 +566,32 @@ export class Chat {
       from: user,
       data: data ? data : false,
     };
+
+    user.name = user.fullName;
+
+    if (type == 'exp') {
+      type = 'c';
+      params = {
+        type: 'c',
+        tokens: tokens,
+        from: user,
+        data: data ? data : false,
+        title: 'Chat Expired',
+        body: 'Your chat session with ' + user.fullName + ' has expired!',
+      };
+    }
+
+    if (type == 'cancel') {
+      type = 'c';
+      params = {
+        type: 'c',
+        tokens: tokens,
+        from: user,
+        data: data ? data : false,
+        title: 'Chat Cancelled',
+        body: 'Your chat session with ' + user.fullName + ' was cancelled!',
+      };
+    }
 
     axios
       .post(notifAPI, params, {})

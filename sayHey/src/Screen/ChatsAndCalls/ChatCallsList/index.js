@@ -30,10 +30,10 @@ const ChatCallsList = props => {
   const emptyRatingList = [];
 
   const adduserRate = () => {
-    for (let i = 1; i <= listenerData.userRating; i++) {
+    for (let i = 1; i <= listenerData?.userRating; i++) {
       userRatingList.push(i);
     }
-    for (let i = 1; i <= 5 - listenerData.userRating; i++) {
+    for (let i = 1; i <= 5 - listenerData?.userRating; i++) {
       emptyRatingList.push(i);
     }
   };
@@ -106,10 +106,11 @@ const ChatCallsList = props => {
         highlight
           ? {
               position: 'absolute',
-              bottom: 9,
+              bottom: 2,
               borderTopWidth: 1,
               borderColor: 'black',
               backgroundColor: 'white',
+              paddingBottom: '3%',
             }
           : {},
       ]}
@@ -138,7 +139,7 @@ const ChatCallsList = props => {
             style={[LrFlatlistStyle.userNameTextStyle, { maxWidth: '85%' }]}
             numberOfLines={1}
             ellipsizeMode="tail">
-            {listenerData.fullName}
+            {listenerData?.fullName}
           </Text>
           <FastImage
             style={LrFlatlistStyle.icBlueTickStyle}
@@ -152,7 +153,7 @@ const ChatCallsList = props => {
             style={LrFlatlistStyle.languageTextStyle}
             numberOfLines={1}
             ellipsizeMode="tail">
-            {listenerData.languageKnown}
+            {listenerData?.languageKnown}
           </Text>
         </View>
 
@@ -251,7 +252,7 @@ const ChatCallsList = props => {
       {btnVisible == 1 ? (
         highlight || sessionId == null ? (
           // ActiveButtonUI()
-          listenerData.availStatus == 1 || listenerData.availStatus == 3 ? (
+          listenerData?.availStatus == 1 || listenerData?.availStatus == 3 ? (
             ActiveButtonUI()
           ) : (
             InActiveButtonUI()
@@ -278,7 +279,7 @@ const ChatCallsList = props => {
               style={LrFlatlistStyle.payTextStyle}
               numberOfLines={1}
               ellipsizeMode="tail">
-              ₹ {listenerData.userRate} / min
+              ₹ {listenerData?.userRate} / min
             </Text>
           )}
         </TouchableOpacity>

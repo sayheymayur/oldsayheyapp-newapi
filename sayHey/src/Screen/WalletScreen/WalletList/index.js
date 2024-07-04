@@ -45,7 +45,7 @@ const WalletList = props => {
               ellipsizeMode="tail">
               {wallethistory.transactionType == 'ListenerSession'
                 ? wallethistory.fullName
-                : wallethistory.description}
+                : wallethistory.fullName}
             </Text>
 
             {wallethistory.transactionType == 'ListenerSession' ? (

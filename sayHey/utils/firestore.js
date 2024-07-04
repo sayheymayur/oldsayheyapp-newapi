@@ -18,18 +18,27 @@ import { parseTimeStamp } from './utils/chat';
 import messaging from '@react-native-firebase/messaging';
 
 async function updateFcmToken(user) {
+  let AS = new Date().getTime();
   const userRef = doc(db, 'users', user.userId.toString());
   let token = await messaging().getToken();
   let tokens = [];
-  let existingTokens = getTargetFcmToken(user);
+  let existingTokens = await getTargetFcmToken(user);
+  console.log('Previous Tokens : ' + JSON.stringify(existingTokens));
   if (existingTokens)
-    tokens = typeof token == typeof 'a' ? [token] : [...existingTokens];
+    tokens =
+      typeof existingTokens == typeof 'a'
+        ? [existingTokens]
+        : [...existingTokens];
   if (!tokens.includes(token)) tokens.push(token);
+  console.log('TOKENS : ' + tokens);
   try {
     setDoc(userRef, { fcmToken: tokens });
   } catch (e) {
     console.log(e);
   }
+
+  let BS = new Date().getTime();
+  console.log('UPDATE FCM TOKEN TIME TAKEN ' + (BS - AS));
 }
 
 async function getTargetFcmToken(target) {
@@ -67,6 +76,7 @@ export async function getUserDocument(user, listener) {
 }
 
 export async function updateUserChat(status, userObj, listenerObj, chatId) {
+  let AS = new Date().getTime();
   let user = userObj;
   let listener = listenerObj;
 
@@ -77,7 +87,6 @@ export async function updateUserChat(status, userObj, listenerObj, chatId) {
     'chats',
     listener.userId.toString(),
   );
-  const userSnap = await getDoc(userRef);
 
   const listenerRef = doc(
     db,
@@ -86,7 +95,6 @@ export async function updateUserChat(status, userObj, listenerObj, chatId) {
     'chats',
     user.userId.toString(),
   );
-  const targetSnap = await getDoc(listenerRef);
 
   let data = {
     name: listener.fullName,
@@ -107,6 +115,9 @@ export async function updateUserChat(status, userObj, listenerObj, chatId) {
   setDoc(userRef, data)
     .then(a => {
       console.log('FIRESTORE SUCCESS : Updated user document');
+
+      let BS = new Date().getTime();
+      console.log('UPDATE YUPDATE USER TIME TAKEN ' + (BS - AS));
     })
     .catch(e => {
       console.log(
@@ -116,6 +127,9 @@ export async function updateUserChat(status, userObj, listenerObj, chatId) {
 
   setDoc(listenerRef, data2)
     .then(a => {
+      let BS = new Date().getTime();
+      console.log('UPDATE UPDATE USER TAKEN ' + (BS - AS));
+
       console.log('FIRESTORE SUCCESS : Updated listener document');
     })
     .catch(e => {

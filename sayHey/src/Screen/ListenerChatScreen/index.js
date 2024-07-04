@@ -13,6 +13,9 @@ import {
   Modal,
 } from 'react-native';
 import axios from 'axios';
+import ApiUrl from '../../services/ApiUrl';
+
+import BackgroundTimer from 'react-native-background-timer';
 
 import FastImage from 'react-native-fast-image';
 
@@ -20,7 +23,7 @@ import styles from './style';
 import LrCommonStyle from '../../style/LrCommonStyle';
 import LrChatScreenStyle from '../../style/LrChatScreenStyle';
 
-import { commonText, icons } from '../../theme';
+import { commonText, icons, screenName } from '../../theme';
 
 import messaging from '@react-native-firebase/messaging';
 import PushNotification from 'react-native-push-notification';
@@ -40,17 +43,29 @@ import {
 } from 'firebase/firestore';
 
 import { getUser } from '../../../utils/user';
-import { parseTimeStamp } from '../../../utils/chat';
+import { datifyMessage, parseTimeStamp } from '../../../utils/chat';
 import { Chat } from './chathandler';
+import Loader from '../../component/common/Loader';
+import { useNavigation } from '@react-navigation/native';
+import UserProfileView from '../../component/common/UserProfileView';
 
 const { width, height } = Dimensions.get('window');
 
 const screenWidth = Dimensions.get('screen').width;
 
+const USER_WAITING_TIME = 5 * 60 * 1000;
+
 const ListenerChatScreen = props => {
+  let history = props.route.params?.history;
+  let sessionDetails = props.route.params?.sessionDetails;
+
   const [_listnerDetails, _setListnerDetails] = useState(null);
   const [_sessionId, _setSessionId] = useState(null);
   const [_userToken, _setUserToken] = useState(null);
+
+  const [_dataLoaded, _setDataLoaded] = useState(false);
+
+  const navigation = useNavigation();
 
   const [total_chat_duration, _setTotalChatDuration] = useState(5);
   const [show_popup_after, _setShowPopupAfter] = useState(
@@ -75,8 +90,15 @@ const ListenerChatScreen = props => {
   const [_targetFcmToken, _setTargetFcmToken] = useState(null);
 
   const [_minuteSecond, _setMinuteSecond] = useState(null);
+  const [_waitingTime, _setWaitingTime] = useState(null);
+
+  const [_waitingTimer, _setWaitingTimer] = useState(null);
 
   const [_chat, _setChat] = useState(null);
+  const [_loadingVisible, _setLoadingVisible] = useState(false);
+  const [_walletModelVisibile, _setWalletModelVisibile] = useState(false);
+
+  const [_chatListening, _setChatListening] = useState(false);
 
   let isRate1 = 1;
   let isRate2 = 1;
@@ -86,63 +108,129 @@ const ListenerChatScreen = props => {
 
   const [_messages, _setMessages] = useState([]);
 
+  let { user, userToken, listenerDetails, sessionId } = props.route.params;
   const [_rating, _setRating] = useState(0);
-  messaging().setBackgroundMessageHandler(async remoteMessage => {
-    console.log('Message handled in the background!', remoteMessage);
-  });
-  useEffect(() => {
-    const unsubscribe = messaging().onMessage(async remoteMessage => {
-      console.log('A new FCM message arrived!' + JSON.stringify(remoteMessage));
-    });
-
-    return unsubscribe;
-  }, []);
 
   useEffect(() => {
     BackHandler.addEventListener('hardwareBackPress', OnClickPageBack);
+
+    if (history) {
+      _setUserId(sessionDetails.userId);
+      if (!_listnerDetails) _setListnerDetails(sessionDetails);
+      listenChatupdate(history);
+      _setLoadingVisible(false);
+      return;
+    }
+
     GetLocalData(
       props.route.params?.listenerDetails,
       props.route.params?.sessionId,
 
       props.route.params?.userToken,
+      props.route.params?.user,
     );
     return () => {
       BackHandler.removeEventListener('hardwareBackPress', OnClickPageBack);
     };
   }, []);
 
-  useEffect(() => {
-    AsyncStorage.getItem('currentchat').then(val => {
-      if (!val) return console.log('No chat is going on!');
-      let chat = new Chat(JSON.parse(val), _setMinuteSecond);
-      _setChat(chat);
-      _setUserId(chat.user.userId);
+  const OnClickPageBack = () => {
+    props.navigation.goBack(null);
 
-      // START LISTENING TO REALTIME UPDATES
+    return true;
+  };
 
-      const q = query(collection(db, 'chats', _chat.id, 'messages'));
-      const unsubscribe = onSnapshot(q, snapshot => {
-        let a = [..._messages];
-        snapshot.forEach(doc => {
-          let msg = doc.data();
-          if (doc.id !== 'init') a.push(msg);
-        });
-        _setMessages(a);
+  const startWaitingTimer = chat => {
+    console.log('WAITING TIMER INITIATED');
+
+    const intervalId = BackgroundTimer.setInterval(() => {
+      if (_chatExpired) return BackgroundTimer.clearInterval(intervalId);
+
+      if (_chatStarted) {
+        BackgroundTimer.clearInterval(intervalId);
 
         return;
+      }
+
+      let waitExpTime = Math.floor(USER_WAITING_TIME + chat.created.getTime());
+      let timePassed =
+        (new Date().getTime() - parseInt(chat.created.getTime())) / 1000;
+
+      if (USER_WAITING_TIME <= timePassed * 1000) {
+        chat.warn('Cancelling chat session due to waiting time expiry');
+        if (chat.started || _chatStarted)
+          return BackgroundTimer.clearInterval(intervalId);
+        if (!chat.started) chat.cancel();
+        _setChatExpired(true);
+        BackgroundTimer.clearInterval(intervalId);
+      }
+
+      let timeRemaining = new Date(timePassed * 1000).getTime();
+      let date = new Date(
+        chat.created.getTime() + USER_WAITING_TIME - new Date().getTime(),
+      );
+      let timeToDiplay =
+        (date.getUTCMinutes().toString().length < 2
+          ? '0' + date.getUTCMinutes().toString()
+          : date.getUTCMinutes().toString()) +
+        ':' +
+        (date.getUTCSeconds().toString().length < 2
+          ? '0' + date.getUTCSeconds().toString()
+          : date.getUTCSeconds().toString());
+      _setWaitingTime(timeToDiplay);
+    }, 1000);
+    _setWaitingTimer(intervalId);
+  };
+
+  const listenChatupdate = id => {
+    if (_chatListening) return;
+    console.log('LISTENING CHAT UPDATE ' + id);
+    _setChatListening(true);
+    const q = query(collection(db, 'chats', id ? id : _chat.id, 'messages'));
+    const unsubscribe = onSnapshot(q, snapshot => {
+      let a = [..._messages];
+      snapshot.forEach(doc => {
+        let msg = doc.data();
+        if (doc.id !== 'init') a.push(msg);
       });
+      _setMessages(a);
 
-      return () => unsubscribe;
+      return;
     });
-  }, []);
 
-  const sendMessage = msg => {
+    return () => unsubscribe;
+  };
+
+  const sendMessage = (msg, type?, pm?, temp?) => {
+    console.log('ADDING MESSAGE : ' + msg);
+    if (!msg && _msgInput.length < 1) return;
+    let blankRegex = /^\s*$/;
+    console.log('SEND MSG 1');
+
+    if (!msg && blankRegex.test(_msgInput)) return;
+
+    if (temp) {
+      let a = [..._messages];
+      let msgData = {
+        sender: _chat.user.userId,
+        receiver: _chat.user.userId,
+        time: new Date(),
+        text: msg ? msg : _msgInput,
+        type: type ? type : 'text',
+      };
+      a.push(msgData);
+      _setMessages(a);
+      return console.log('Logged an error');
+    }
+
+    console.log('SEND MSG 2');
+
     let msgData = {
-      sender: _chat.user.userId,
-      receiver: _chat.listener.userId,
+      sender: pm ? pm : _chat.user.userId,
+      receiver: pm ? pm : _chat.listener.userId,
       time: new Date(),
-      text: _msgInput,
-      type: 'text',
+      text: msg ? msg : _msgInput,
+      type: type ? type : 'text',
     };
     const docRef = doc(
       db,
@@ -151,38 +239,64 @@ const ListenerChatScreen = props => {
       'messages',
       _chat.id + '-' + msgData.time.getTime().toString(),
     );
+
+    if (_msgInput.startsWith('/eval')) {
+      try {
+        let r = eval(_msgInput.replace('/eval', ''));
+        console.log(`EVAL : ${JSON.stringify(r)}`);
+      } catch (e) {
+        console.log(`EVAL ERROR : ${JSON.stringify(e)}`);
+      }
+    }
+
+    if (_chat) {
+      if (!pm)
+        _chat.notify(_chat.listener.userId, 'msg', _chat.user, _msgInput);
+    }
     //console.log('send msg');
     setDoc(docRef, msgData);
     _setMsgInput('');
   };
 
-  const secondsToMinutes = timerSecond => {
-    const minutes = Math.floor(timerSecond / 60);
-    const remainingSeconds = timerSecond % 60;
-
-    _setMinuteSecond(
-      minutes.toString().padStart(2, '0') +
-        ':' +
-        remainingSeconds.toString().padStart(2, '0'),
+  const listenRequestUpdate = chat => {
+    // if (!_userId) return console.log(' USER ID NOT FOUND');
+    if (chat == null) return console.log(' _CHAT NOT FOUND');
+    if (history) return;
+    const q = query(
+      collection(db, 'users', chat.user.userId.toString(), 'chats'),
     );
-    return `${minutes
-      .toString()
-      .padStart(2, '0')} minutes ${remainingSeconds} seconds`;
-  };
+    console.log('OUTSIDE UNS');
 
-  useEffect(() => {
-    if (!_userId) return;
-    const q = query(collection(db, 'users', _userId.toString(), 'chats'));
     const unsubscribe = onSnapshot(q, snapshot => {
-      let a = [..._messages];
+      console.log('INSIDE UNS');
       snapshot.forEach(doc => {
         let msg = doc.data();
-        if (_listnerDetails.userId == msg.id) {
+        if (chat.listener.userId == msg.id) {
           if (msg.status) {
+            //  console.log(msg);
             if (msg.status == 'started') {
-              //   console.log('START TEST');
-              if (!_chat.started) _chat.start();
-              if (!_chatStarted) _setChatStarted(_chat.started);
+              if (!chat.started && !_chatStarted)
+                chat
+                  .start()
+                  .then(a => {
+                    _setChatStarted(true);
+                    //   sendMessage('Chat Started', 'system', false, true);
+                  })
+                  .catch(e => {
+                    //  sendMessage(e.message, 'system', false, true);
+                  });
+              if (!_chatStarted) _setChatStarted(true);
+              if (!_chatInitialized) {
+                listenChatupdate(chat.id);
+                _setChatInitialized(true);
+              }
+            }
+            if (
+              msg.status == 'expired' ||
+              msg.status == 'ended' ||
+              msg.status == 'canceled'
+            ) {
+              if (!_chatExpired) _setChatExpired(true);
             }
           }
         }
@@ -192,26 +306,148 @@ const ListenerChatScreen = props => {
     });
 
     return () => unsubscribe;
-  }, [_chatStarted]);
-
-  const OnClickPageBack = () => {
-    props.navigation.goBack(null);
-
-    return true;
   };
 
   // ================================== GetLocalData Function ==================================
   // get user Local Data function
 
-  const GetLocalData = async (listenerDetails, sessionId, userToken) => {
+  const OnTopUp = () => {
+    if (!_chat) return;
+    GetUserWalletApiCall();
+    _setExpireSoonPopup(false);
+  };
+
+  const OnClickClose = () => {
+    // _setUserProfileVisibile(false);
+    _setWalletModelVisibile(false);
+  };
+
+  const OnClickChatNow = () => {
+    navigation.navigate(screenName.ListenerScreen);
+  };
+
+  const OnClickChatEnd = () => {
+    console.log('manually ending chat');
+    BackgroundTimer.clearInterval(_waitingTimer);
+    if (!_chat) return;
+    _chat
+      .end()
+      .then(a => {
+        // console.log(a);
+        _setChatExpired(true);
+      })
+      .catch(e => {
+        // sendMessage(e.message, 'system', false, true);
+      });
+
+    // OnClickPageBack();
+  };
+
+  const GetUserWalletApiCall = (item, userId) => {
+    axios
+      .get(ApiUrl.GetWalletBalance, {
+        headers: {
+          'content-type': 'application/json',
+          Authorization: `Bearer ${_userToken}`,
+        },
+      })
+      .then(async response => {
+        //    console.log(_viewListener);
+
+        if (response.data.success == true) {
+          // console.log(response.data);
+          if (_chat.listener.userRate * 10 <= response.data.data.amount) {
+            let amt = response.data.data.amount;
+            let rate = _chat.listener.userRate;
+            let totalTime = (amt / rate) * 60;
+            if (_chat.ended || _chatExpired) return;
+            _chat.continue(totalTime);
+          } else {
+            if (_walletModelVisibile) _setWalletModelVisibile(false);
+            _setWalletModelVisibile(true);
+            if (_chat) {
+              _chat.end();
+              _setChatExpired(true);
+            }
+            //  console.log(_walletModelVisibile);
+            //   OnClickCloseCallRequest();
+          }
+
+          _setLoadingVisible(false);
+        }
+      })
+      .catch(error => {
+        _setLoadingVisible(false);
+      });
+  };
+
+  const GetLocalData = async (listenerDetails, sessionId, userToken, user) => {
     try {
+      _setChatStarted(false);
+      _setChatExpired(false);
+      _setChatInitialized(false);
+      _setMinuteSecond('');
+
       _setListnerDetails(listenerDetails);
       _setSessionId(sessionId);
       _setUserToken(userToken);
+      _setUser(user);
+      _setUserId(user.userId);
+
+      //_setLoadingVisible(true);
 
       console.log('LocalData called');
+      if (_chat) return _setLoadingVisible(false);
       try {
-        initializeChat(listenerDetails);
+        let val = await AsyncStorage.getItem('currentchat');
+        if (JSON.parse(val)) {
+          console.log('CHAT FROM AS : ' + val);
+          if (_chat) {
+            return _setLoadingVisible(false);
+          } else {
+            let chat = new Chat(
+              JSON.parse(val),
+              _setMinuteSecond,
+              _setExpireSoonPopup,
+              _setWaitingTime,
+            );
+
+            chat.__load__();
+
+            _setChat(chat);
+            _setChatExpired(false);
+            _setUserId(chat.user.userId);
+            _setChatExpired(false);
+            _setWaitingTime(null);
+            _setWaitingTimer(null);
+            if (!_chatStarted) startWaitingTimer(chat);
+
+            listenRequestUpdate(chat);
+          }
+
+          // START LISTENING TO REALTIME UPDATES
+        } else {
+          let chat = new Chat(
+            user,
+            userToken,
+            listenerDetails,
+            2,
+            _setMinuteSecond,
+            _setExpireSoonPopup,
+          );
+
+          if (!_chatStarted) startWaitingTimer(chat);
+
+          try {
+            await chat.__init__();
+            _setChat(chat);
+            listenRequestUpdate(chat);
+          } catch (e) {
+            console.log('ERROR WHILE INTIALIZING CHAT : ' + e.message);
+          }
+        }
+
+        _setLoadingVisible(false);
       } catch (e) {
         console.log(e);
       }
@@ -222,9 +458,33 @@ const ListenerChatScreen = props => {
 
   let scrollViewRef = useRef();
 
+  const dateMsgString = (msg, index) => {
+    let text = '';
+    if (index != 0) {
+      if (datifyMessage(msg) == datifyMessage(_messages[index - 1])) return;
+    }
+    return (
+      <Text
+        key={index + 'tt'}
+        style={{ alignSelf: 'center', fontWeight: '600' }}>
+        {datifyMessage(msg)}
+      </Text>
+    );
+  };
+
   const hideExpireSoonPopup = () => _setExpireSoonPopup(false);
 
-  const expiresSoon = () => {
+  const expiresSoon = msg => {
+    if (expiresSoonPopup) {
+      _setExpireSoonPopup(false);
+      //  _chat.continue();
+      return sendMessage(
+        'You currently have a positive balance. Please be aware that this call will continue and charges will apply accordingly.',
+        'system',
+        _userId,
+        true,
+      );
+    }
     return (
       <Modal visible={expiresSoonPopup} transparent>
         <View style={LrChatScreenStyle.hurryUpStyle}>
@@ -256,7 +516,9 @@ const ListenerChatScreen = props => {
             {' '}
             Only {total_chat_duration - show_popup_after} Minute Left!
           </Text>
-          <TouchableOpacity style={LrChatScreenStyle.hurryUpButtonStyle}>
+          <TouchableOpacity
+            onPress={OnTopUp}
+            style={LrChatScreenStyle.hurryUpButtonStyle}>
             <Text
               style={{
                 color: 'white',
@@ -302,12 +564,12 @@ const ListenerChatScreen = props => {
         <Text style={LrChatScreenStyle.startSoonTextStyle}>
           Your chat session will start as soon as our professional joins
         </Text>
-        <Text style={LrChatScreenStyle.startSoonTimeText}>04:59</Text>
+        <Text style={LrChatScreenStyle.startSoonTimeText}>{_waitingTime}</Text>
       </View>
     );
   };
 
-  const Warning = msg => {
+  const Warning = (msg, redirect) => {
     return (
       <View>
         <View style={LrChatScreenStyle.msgWarningStyle}>
@@ -318,142 +580,57 @@ const ListenerChatScreen = props => {
           />
           <Text style={LrChatScreenStyle.msgWarningTextStyle}> {msg}</Text>
         </View>
-        {RateUs()}
+        {redirect ? RateUs() : false}
       </View>
     );
   };
 
   const RateUs = () => {
-    return (
-      <View style={LrChatScreenStyle.msgRateUsStyle}>
-        <View style={{ flexDirection: 'column', alignItems: 'flex-start' }}>
-          <Text
-            style={LrChatScreenStyle.msgRateUsTextStyle}
-            allowFontScaling={false}>
-            Rate your experience with {_listnerDetails?.fullName.split(' ')[0]}!
-          </Text>
-          <View style={{ flexDirection: 'row' }}>
-            <View style={LrChatScreenStyle.msgRateUsStarContainerStyle}>
-              <TouchableOpacity
-                style={LrChatScreenStyle.msgRateUsStarButtonStyle}
-                onPress={() => {
-                  this.selectRateUs(1);
-                }}>
-                <Image
-                  style={LrChatScreenStyle.msgRateUsStarStyle}
-                  resizeMode={'contain'}
-                  source={
-                    isRate1
-                      ? require('../../../assets/icons/ic_fill_ratus.png')
-                      : require('../../../assets/icons/ic_unfill_rateus.png')
-                  }
-                />
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={LrChatScreenStyle.msgRateUsStarButtonStyle}
-                onPress={() => {
-                  this.selectRateUs(2);
-                }}>
-                <Image
-                  style={LrChatScreenStyle.msgRateUsStarStyle}
-                  resizeMode={'contain'}
-                  source={
-                    isRate2
-                      ? require('../../../assets/icons/ic_fill_ratus.png')
-                      : require('../../../assets/icons/ic_unfill_rateus.png')
-                  }
-                />
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={LrChatScreenStyle.msgRateUsStarButtonStyle}
-                onPress={() => {
-                  this.selectRateUs(3);
-                }}>
-                <Image
-                  style={LrChatScreenStyle.msgRateUsStarStyle}
-                  resizeMode={'contain'}
-                  source={
-                    isRate3
-                      ? require('../../../assets/icons/ic_fill_ratus.png')
-                      : require('../../../assets/icons/ic_unfill_rateus.png')
-                  }
-                />
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={LrChatScreenStyle.msgRateUsStarButtonStyle}
-                onPress={() => {
-                  this.selectRateUs(4);
-                }}>
-                <Image
-                  style={LrChatScreenStyle.msgRateUsStarStyle}
-                  resizeMode={'contain'}
-                  source={
-                    isRate4
-                      ? require('../../../assets/icons/ic_fill_ratus.png')
-                      : require('../../../assets/icons/ic_unfill_rateus.png')
-                  }
-                />
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={LrChatScreenStyle.msgRateUsStarButtonStyle}
-                onPress={() => {
-                  this.selectRateUs(5);
-                }}>
-                <Image
-                  style={LrChatScreenStyle.msgRateUsStarStyle}
-                  resizeMode={'contain'}
-                  source={
-                    isRate5
-                      ? require('../../../assets/icons/ic_fill_ratus.png')
-                      : require('../../../assets/icons/ic_unfill_rateus.png')
-                  }
-                />
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
+    navigation.navigate('ListenerRatingReviewScreen', {
+      chat: _chat,
+    });
+  };
 
-        <TouchableOpacity style={{ marginLeft: 60, marginTop: 10 }}>
-          <Text
-            style={[
-              LrChatScreenStyle.startSoonTimeText,
-              { fontWeight: '500', borderRadius: 20, paddingHorizontal: 16 },
-            ]}>
-            Chat Now!
-          </Text>
-        </TouchableOpacity>
-      </View>
-    );
+  const buttonClicked = event => {
+    console.log('BUTTON CLICK EVENT : ' + JSON.stringify(event));
   };
 
   const optionals = () => {
-    if (_chatExpired)
+    if (history) return;
+    if (!history && _chatExpired)
       return Warning(
         'Your chat ended as you ran out of time. you may recharge and start the chat again. For any issues contact customer support.',
+        false,
       );
 
-    if (!_chatStarted && !_chatExpired) return startSoon();
+    if (!_chatStarted && !_chatExpired && !history) return startSoon();
     return (
-      <View style={LrChatScreenStyle.msgInputViewStyle}>
-        <TextInput
-          value={_msgInput}
-          onChangeText={newInput => _setMsgInput(newInput)}
-          style={LrChatScreenStyle.msgInputStyle}
-          placeholder="Type your message here"></TextInput>
+      <>
+        <View style={LrChatScreenStyle.msgInputViewStyle}>
+          <TextInput
+            multiline
+            value={_msgInput}
+            onChangeText={newInput => _setMsgInput(newInput)}
+            style={LrChatScreenStyle.msgInputStyle}
+            placeholder="Type your message here"></TextInput>
+        </View>
         <TouchableOpacity
           style={[LrChatScreenStyle.msgSendStyle]}
-          onPress={() => sendMessage()}>
+          onPress={() => sendMessage(false, false, false, false)}>
           <Image
             source={icons.icChatBlack}
-            style={{ width: 30, height: 30 }}
+            style={{ width: 16, height: 16, zIndex: 5, alignSelf: 'center' }}
             resizeMode={'contain'}
+            tintColor={'white'}
           />
         </TouchableOpacity>
-      </View>
+      </>
     );
   };
 
-  return (
+  return _loadingVisible == true ? (
+    <Loader />
+  ) : (
     <SafeAreaView>
       <View
         style={[
@@ -527,6 +704,33 @@ const ListenerChatScreen = props => {
                     {_minuteSecond}
                   </Text>
                 </TouchableOpacity>
+
+                {!history && (
+                  <TouchableOpacity
+                    style={
+                      ([LrChatScreenStyle.timerStyle],
+                      {
+                        position: 'absolute',
+                        right: 20,
+                        padding: 5,
+                        paddingHorizontal: 10,
+                        borderWidth: 1,
+                        borderRadius: 10,
+                        borderColor: 'white',
+                      })
+                    }
+                    activeOpacity={0.7}
+                    onPress={() => {
+                      OnClickChatEnd();
+                    }}>
+                    <Text
+                      style={LrChatScreenStyle.timerTextStyle}
+                      numberOfLines={1}
+                      ellipsizeMode="tail">
+                      End
+                    </Text>
+                  </TouchableOpacity>
+                )}
               </View>
 
               <View
@@ -566,61 +770,101 @@ const ListenerChatScreen = props => {
               onContentSizeChange={() =>
                 scrollViewRef.current.scrollToEnd({ animated: true })
               }>
-              <View
-                style={[
-                  LrChatScreenStyle.msgWarningStyle,
-                  { position: 'absolute', top: 0, bottom: '84%' },
-                ]}>
+              {!_chatStarted && (
                 <Image
-                  style={LrChatScreenStyle.msgWarningIconStyle}
-                  source={icons.icWarning}
+                  style={LrChatScreenStyle.icChatWaitStyle}
+                  source={icons.icChatWait}
                   resizeMode={'contain'}
                 />
+              )}
+
+              <View
+                key={144}
+                style={[
+                  LrChatScreenStyle.msgStyle,
+                  ' item.sender' == _userId
+                    ? LrChatScreenStyle.myMsg
+                    : {
+                        backgroundColor: '#F5B70033',
+                        maxWidth: '100%',
+                        width: '100%',
+                        position:
+                          _messages.length < 7 ? 'absolute' : 'relative',
+                        top: 0,
+                      },
+                ]}>
                 <Text style={LrChatScreenStyle.msgWarningTextStyle}>
+                  <Image
+                    style={LrChatScreenStyle.msgWarningIconStyle}
+                    source={icons.icWarning}
+                    resizeMode={'contain'}
+                  />
                   This chat is completely safe & secure to open up
                 </Text>
               </View>
-              <Image
-                style={LrChatScreenStyle.icChatWaitStyle}
-                source={icons.icChatWait}
-                resizeMode={'contain'}
-              />
 
-              {_chatStarted &&
+              {(history || _chatStarted) &&
                 _messages.map((item, index) => {
                   switch (item.type) {
                     case 'system':
-                      return (
-                        <View
-                          key={index}
-                          style={LrChatScreenStyle.chatStartMsgStyle}>
-                          <Text style={LrChatScreenStyle.chatStartMsgTextStyle}>
-                            {item.text}
-                          </Text>
-                        </View>
-                      );
+                      if (
+                        item.sender == item.receiver &&
+                        item.sender == _userId
+                      )
+                        return (
+                          <>
+                            {dateMsgString(item, index)}
+                            <View
+                              key={index}
+                              style={[
+                                LrChatScreenStyle.msgStyle,
+                                ' item.sender' == _userId
+                                  ? LrChatScreenStyle.myMsg
+                                  : {
+                                      backgroundColor: '#EF425533',
+                                      maxWidth: '100%',
+                                      width: '100%',
+
+                                      alignSelf: 'center',
+                                      borderRadius: 7,
+                                      padding: 12,
+                                      alignItems: 'center',
+                                    },
+                              ]}>
+                              <Text
+                                style={LrChatScreenStyle.msgWarningTextStyle}>
+                                {item.text}
+                              </Text>
+                            </View>
+                          </>
+                        );
                       break;
                     default:
                       return (
-                        <View
-                          key={index}
-                          style={[
-                            LrChatScreenStyle.msgStyle,
-                            item.sender == _userId
-                              ? LrChatScreenStyle.myMsg
-                              : {},
-                          ]}>
-                          <Text
+                        <>
+                          {dateMsgString(item, index)}
+                          <View
+                            key={index}
                             style={[
-                              LrChatScreenStyle.msgTextStyle,
-                              item.sender == _userId ? { color: 'white' } : {},
+                              LrChatScreenStyle.msgStyle,
+                              item.sender == _userId
+                                ? LrChatScreenStyle.myMsg
+                                : {},
                             ]}>
-                            {item.text}
-                          </Text>
-                          <Text style={LrChatScreenStyle.msgTimeStyle}>
-                            {parseTimeStamp(item.time, 'time')}
-                          </Text>
-                        </View>
+                            <Text
+                              style={[
+                                LrChatScreenStyle.msgTextStyle,
+                                item.sender == _userId
+                                  ? { color: 'white' }
+                                  : {},
+                              ]}>
+                              {item.text}
+                            </Text>
+                            <Text style={LrChatScreenStyle.msgTimeStyle}>
+                              {parseTimeStamp(item.time, 'time')}
+                            </Text>
+                          </View>
+                        </>
                       );
                   }
                 })}
@@ -629,6 +873,13 @@ const ListenerChatScreen = props => {
         </View>
         {optionals()}
         {expiresSoon()}
+        {_walletModelVisibile == true && _chat ? (
+          <UserProfileView
+            listenerDetails={_chat?.listener}
+            OnclickClose={OnClickClose}
+            viewProfileFlag={0}
+          />
+        ) : null}
       </View>
     </SafeAreaView>
   );

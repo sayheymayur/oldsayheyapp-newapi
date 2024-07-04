@@ -34,6 +34,8 @@ import LrCommonStyle from '../../style/LrCommonStyle';
 const screenWidth = Dimensions.get('screen').width;
 
 const ListenerRatingReviewScreen = props => {
+  let details = props.route.params?.chat;
+
   const [_userToken, _setUserToken] = useState();
   const [_sessionId, _setSessionId] = useState();
   const [_userRatingDetails, _setUserRatingDetails] = useState(null);
@@ -74,16 +76,20 @@ const ListenerRatingReviewScreen = props => {
       _setUserToken(await AsyncStorage.getItem(AsynstorageKey.userToken));
 
       // SESSION END API CALL
-      OnClickEndVoiceCall(
-        Moment(new Date()).format('YYYY-MM-DDTHH:mm:ss'),
-        await AsyncStorage.getItem(AsynstorageKey.userToken),
-      );
+      if (!details) {
+        OnClickEndVoiceCall(
+          Moment(new Date()).format('YYYY-MM-DDTHH:mm:ss'),
+          await AsyncStorage.getItem(AsynstorageKey.userToken),
+        );
 
-      const userCallDetails = await AsyncStorage.getItem(
-        AsynstorageKey.listnerDetailsObject,
-      );
-      const userValue = JSON.parse(userCallDetails);
-      _setUserRatingDetails(userValue);
+        const userCallDetails = await AsyncStorage.getItem(
+          AsynstorageKey.listnerDetailsObject,
+        );
+        const userValue = JSON.parse(userCallDetails);
+        _setUserRatingDetails(userValue);
+      } else {
+        _setUserRatingDetails(details.listener);
+      }
     } catch (e) {
       // error reading value
     }
@@ -250,6 +256,12 @@ const ListenerRatingReviewScreen = props => {
             {_loadingVisible == true && (
               <ActivityIndicator size="large" color={colorName.yellowColor} />
             )}
+
+            <Text style={[styles.btnSkipTextStyle, { paddingVertical: 3 }]}>
+              {' '}
+              Your chat ended as you ran out of time. you may recharge and start
+              the chat again. For any issues contact customer support.
+            </Text>
 
             <View style={styles.btnViewStyle}>
               <LrCustomButton

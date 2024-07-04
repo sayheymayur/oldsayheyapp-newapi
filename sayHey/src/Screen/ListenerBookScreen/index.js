@@ -34,6 +34,7 @@ import {
 } from '../../theme';
 
 import LrChatBookStyle from '../ChatsAndCalls/LrCallsListScreen/style';
+import { Chat } from '../ListenerChatScreen/chathandler';
 
 const screenWidth = Dimensions.get('screen').width;
 
@@ -54,6 +55,8 @@ const ListenerBookScreen = props => {
   const [_seconds, _setSeconds] = useState(null);
   const [_isRunning, _setIsRunning] = useState(false);
   const [_minuteSecond, _setMinuteSecond] = useState(null);
+
+  const [_chat, _setChat] = useState(null);
 
   const [_rating, _setRating] = useState(0);
 
@@ -167,35 +170,6 @@ const ListenerBookScreen = props => {
     );
   };
 
-  // ================================== Get User Wallet Balance Function ==================================
-  // Get User Wallet Balance Api call Function
-  const GetUserWalletApiCall = (walletBalance, userId) => {
-    _setLoadingVisible(true);
-
-    axios
-      .get(ApiUrl.GetWalletBalance, {
-        headers: {
-          'content-type': 'application/json',
-          Authorization: `Bearer ${_userToken}`,
-        },
-      })
-      .then(async response => {
-        if (response.data.success == true) {
-          if (walletBalance <= response.data.data.amount) {
-            BookListernerApiCall(userId);
-          } else {
-            _setWalletModelVisibile(true);
-            OnClickCloseCallRequest();
-          }
-
-          _setLoadingVisible(false);
-        }
-      })
-      .catch(error => {
-        _setLoadingVisible(false);
-      });
-  };
-
   // ================================== Listener Session Book Function ==================================
   // Listener Session Book Api call Function
   const BookListernerApiCall = userId => {
@@ -268,36 +242,80 @@ const ListenerBookScreen = props => {
     _setCallReqVisibile(false);
   };
 
-  // ================================== OnClick StartChat  ==================================
+  const initChat = async () => {
+    _setLoadingVisible(true);
 
-  const OnClickChatStart = item => {
-    console.log('TESTTTTTTTTT22');
+    let user = JSON.parse(await AsyncStorage.getItem('userdetails'));
+    if (_chat) {
+      if (!_chat.ended) _chat.update();
+      console.log(
+        '[LrCallsListScreen] Attempted to re-create chat while already having one',
+      );
+      navigation.navigate(screenName.ListenerChatScreen, {
+        listenerDetails: _chat.listener ? _chat.listener : _listnerDetails,
+        sessionId: _sessionId,
+        userToken: _userToken,
+        user: user,
+      });
+    }
+
+    let chat = new Chat(user, _userToken, _listnerDetails);
+    chat
+      .__init__()
+      .then(a => {
+        _setLoadingVisible(false);
+        navigation.navigate(screenName.ListenerChatScreen, {
+          listenerDetails: _listnerDetails,
+          sessionId: _sessionId,
+          userToken: _userToken,
+        });
+      })
+      .catch(e => {
+        console.log(e);
+        _setLoadingVisible(false);
+      });
+  };
+
+  // ================================== OnClick StartChat  ==================================
+  const GetUserWalletApiCall = (item, userId) => {
+    _setLoadingVisible(true);
+
     axios
-      .post('https://sayhey-api.vercel.app/newchat', false, {
+      .get(ApiUrl.GetWalletBalance, {
         headers: {
           'content-type': 'application/json',
           Authorization: `Bearer ${_userToken}`,
         },
-        body: JSON.stringify({
-          from: '',
-          token: _listnerDetails.token,
-        }),
       })
-      .then(() => {
-        console.log('request successful');
+      .then(async response => {
+        //    console.log(_listnerDetails);
+
+        if (response.data.success == true) {
+          // console.log(response.data);
+          console.log();
+          if (_listnerDetails.userRate * 10 <= response.data.data.amount) {
+            initChat();
+          } else {
+            if (_walletModelVisibile) _setWalletModelVisibile(false);
+            _setWalletModelVisibile(true);
+            console.log(_walletModelVisibile);
+            //   OnClickCloseCallRequest();
+          }
+
+          _setLoadingVisible(false);
+        }
       })
-      .catch(e => {
-        console.log(e);
+      .catch(error => {
+        _setLoadingVisible(false);
       });
-
-    navigation.navigate(screenName.ListenerChatScreen, {
-      listenerDetails: _listnerDetails,
-      sessionId: _sessionId,
-    });
-
-    // GetUserWalletApiCall(item.userRate * 10, item.userId);
   };
 
+  const OnClickChatStart = async item => {
+    // _setListnerDetails(item);
+    //  _setViewListener(item);
+    GetUserWalletApiCall(_listnerDetails);
+    // GetUserWalletApiCall(item.userRate * 10, item.userId);
+  };
   return (
     <SafeAreaView>
       <View style={[LrCommonStyle.mainViewStyle, LrCommonStyle.uIViewStyle]}>
@@ -406,18 +424,6 @@ const ListenerBookScreen = props => {
                 ]}>
                 <TouchableOpacity
                   onPress={OnClickChatStart}
-                  style={LrChatBookStyle.bookBtn}>
-                  <Text
-                    style={{
-                      fontSize: 16,
-                      fontWeight: '700',
-                      color: '#2E1730',
-                    }}>
-                    {' '}
-                    Send Message{' '}
-                  </Text>
-                </TouchableOpacity>
-                <TouchableOpacity
                   style={[
                     LrChatBookStyle.bookBtn,
                     { backgroundColor: '#2E1730' },
@@ -425,7 +431,7 @@ const ListenerBookScreen = props => {
                   <Text
                     style={{ fontSize: 16, fontWeight: '700', color: 'white' }}>
                     {' '}
-                    Start Call{' '}
+                    Send Message{' '}
                   </Text>
                 </TouchableOpacity>
               </View>

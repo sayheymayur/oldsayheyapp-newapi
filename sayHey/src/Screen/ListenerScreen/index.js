@@ -150,7 +150,7 @@ const ListenerScreen = props => {
             />
           </TouchableOpacity> */}
 
-          <Text style={styles.headerTextStyle}>{commonText.listener}</Text>
+          <Text style={styles.headerTextStyle}>{'Calls'}</Text>
 
           <TouchableOpacity
             style={[styles.walletViewStyle, { marginRight: '4%' }]}

@@ -195,10 +195,10 @@ export default class Dashboard extends React.PureComponent {
       const token = await messaging().getToken();
       console.log(token);
 
-      console.log('FCM token--', token);
+      console.log('GET FCM token--', token);
       if (user) return fdb.updateFcmToken(user);
       this.updateDeviceIdFCMToken(token);
-    } catch (e) { }
+    } catch (e) {}
   };
 
   componentDidMount() {
@@ -231,7 +231,7 @@ export default class Dashboard extends React.PureComponent {
             session !== null &&
             isTodayDate !== null &&
             Moment(JSON.parse(isTodayDate)).format('DD/MM/yyyy') !==
-            Moment(new Date()).format('DD/MM/yyyy')
+              Moment(new Date()).format('DD/MM/yyyy')
           ) {
             newState = {
               isOpenuserMood: false,
@@ -259,14 +259,16 @@ export default class Dashboard extends React.PureComponent {
             }
 
             //////////////////
-            this._unsubscribe = this.props.navigation.addListener('focus', () => {
-              this._onRefresh();
-              // const { message } = this.props.route.params || {};
+            this._unsubscribe = this.props.navigation.addListener(
+              'focus',
+              () => {
+                this._onRefresh();
+                // const { message } = this.props.route.params || {};
 
-              // console.log("line 268", this.props.route, message)
-            })
+                // console.log("line 268", this.props.route, message)
+              },
+            );
             /////////////////////
-
           }
           this.getTopTrendingUserForHomepage(session);
           this.getHomepageBannerList(session);
@@ -313,7 +315,7 @@ export default class Dashboard extends React.PureComponent {
   componentWillUnmount() {
     try {
       BackHandler.removeEventListener('hardwareBackPress', this.killApp);
-    } catch (error) { }
+    } catch (error) {}
   }
 
   // comment by rahul 2024-01-01
@@ -567,7 +569,7 @@ export default class Dashboard extends React.PureComponent {
         if (res.data.success === true) {
         }
       })
-      .catch(err => { });
+      .catch(err => {});
   }
 
   getUserMoodDataList(session) {
@@ -811,7 +813,7 @@ export default class Dashboard extends React.PureComponent {
           });
         }
       })
-      .catch(err => { });
+      .catch(err => {});
   }
 
   getHomepageBannerList(session) {
@@ -835,7 +837,8 @@ export default class Dashboard extends React.PureComponent {
     // this.showAlert();
     axios
       .get(
-        `${common.getURL()}sayhey/getTopTrendingPostTalkForHomepage/${this.state.userId
+        `${common.getURL()}sayhey/getTopTrendingPostTalkForHomepage/${
+          this.state.userId
         }`,
         {
           headers: {
@@ -951,7 +954,8 @@ export default class Dashboard extends React.PureComponent {
     // this.showAlert();
     axios
       .get(
-        `${common.getURL()}sayhey/getTopTrendingUserForHomepage/${this.state.userId
+        `${common.getURL()}sayhey/getTopTrendingUserForHomepage/${
+          this.state.userId
         }`,
         {
           headers: {
@@ -989,7 +993,7 @@ export default class Dashboard extends React.PureComponent {
           response.slice(0, 3),
         );
       })
-      .catch(err => { });
+      .catch(err => {});
   }
 
   // Trending Api call function
@@ -1135,7 +1139,7 @@ export default class Dashboard extends React.PureComponent {
           );
           this.notifyMessage(
             `You have ${userFollow === true ? 'Unfollowed' : 'followed'} ` +
-            username,
+              username,
           );
           // setTimeout(() => { this.hideAlert(); }, 1000);
         }
@@ -1240,13 +1244,13 @@ export default class Dashboard extends React.PureComponent {
           const updatedPosts = this.state.trandingCategoryList.map(post =>
             post.postId === postId
               ? {
-                ...post,
-                postLike: !postLike,
-                postLikeCount:
-                  postLike === true
-                    ? post.postLikeCount - 1
-                    : post.postLikeCount + 1,
-              }
+                  ...post,
+                  postLike: !postLike,
+                  postLikeCount:
+                    postLike === true
+                      ? post.postLikeCount - 1
+                      : post.postLikeCount + 1,
+                }
               : post,
           );
 
@@ -1316,8 +1320,9 @@ export default class Dashboard extends React.PureComponent {
     //     ? 'she'
     //     : 'they'
     // } is sharing a referral code for the application "sayHey" because he want's you to feel happy.${'\n'}Claim your Rs 50 in sayHey wallet by downloading the app. ${'\n'} Download the "sayHey" application Android  https://play.google.com/store/apps/details?id=com.sayhey  ${'\n'} IOS  https://apps.apple.com/in/app/sayhey-share-heal-grow/id1673720181 and use my referral code ${referralCode}`;
-    let msg = `${this.state.username
-      } is sharing a referral code for the application "sayHey" because he want's you to feel happy.${'\n'}Claim your Rs 50 in sayHey wallet by downloading the app. ${'\n'}Download the "sayHey" application Android  https://play.google.com/store/apps/details?id=com.sayhey  ${'\n'} IOS  https://apps.apple.com/in/app/sayhey-share-heal-grow/id1673720181 and use my referral code ${referralCode}`;
+    let msg = `${
+      this.state.username
+    } is sharing a referral code for the application "sayHey" because he want's you to feel happy.${'\n'}Claim your Rs 50 in sayHey wallet by downloading the app. ${'\n'}Download the "sayHey" application Android  https://play.google.com/store/apps/details?id=com.sayhey  ${'\n'} IOS  https://apps.apple.com/in/app/sayhey-share-heal-grow/id1673720181 and use my referral code ${referralCode}`;
 
     try {
       const option = {
@@ -1375,7 +1380,7 @@ export default class Dashboard extends React.PureComponent {
         <TouchableOpacity
           style={styles.clickUserDetailButton}
           activeOpacity={0.9}
-          onPress={() => { }}>
+          onPress={() => {}}>
           <Image
             style={styles.userPostDescProfilePic}
             resizeMode={'contain'}
@@ -1422,7 +1427,7 @@ export default class Dashboard extends React.PureComponent {
         <TouchableOpacity
           style={styles.menuOpstionButton}
           activeOpacity={0.8}
-          onPress={() => { }}>
+          onPress={() => {}}>
           <Image
             style={styles.userPostMenuOptionImage}
             resizeMode={'contain'}
@@ -1440,16 +1445,16 @@ export default class Dashboard extends React.PureComponent {
       onPress={() => {
         this.state.sessionId !== null
           ? this.props.navigation.navigate('DiscussionDetail', {
-            className: 'home',
-            postId: item.postId,
-            userId: this.state.userId,
-            selectedUserPic: item.profilePhoto,
-            selectedUserName: item.username,
-            selectedDescription: item.description,
-            categoryId: item.categoryId,
-            categoryName: item.categoryName,
-            categoryImage: item.categoryImage,
-          })
+              className: 'home',
+              postId: item.postId,
+              userId: this.state.userId,
+              selectedUserPic: item.profilePhoto,
+              selectedUserName: item.username,
+              selectedDescription: item.description,
+              categoryId: item.categoryId,
+              categoryName: item.categoryName,
+              categoryImage: item.categoryImage,
+            })
           : this.props.navigation.replace('UserMobileRegister');
       }}>
       <View style={styles.talkPostDescListRowView}>
@@ -1666,9 +1671,9 @@ export default class Dashboard extends React.PureComponent {
             ? this.state.userId === item.userId
               ? this.props.navigation.navigate('UserProfile')
               : this.props.navigation.navigate('OtherUserProfile', {
-                userId: item.userId,
-                userFollow: item.status === null ? 0 : item.status,
-              })
+                  userId: item.userId,
+                  userFollow: item.status === null ? 0 : item.status,
+                })
             : this.props.navigation.replace('UserMobileRegister');
         }}>
         <Image
@@ -1849,7 +1854,7 @@ export default class Dashboard extends React.PureComponent {
               numberOfLines={5}
               renderTruncatedFooter={this._renderTruncatedFooter}
               renderRevealedFooter={this._renderRevealedFooter}
-            // onReady={this._handleTextReady}
+              // onReady={this._handleTextReady}
             >
               <Text
                 style={[styles.categorySubTitleText, { flex: 1, marginTop: 0 }]}
@@ -2206,8 +2211,8 @@ export default class Dashboard extends React.PureComponent {
                     {
                       sessionId !== null
                         ? this.props.navigation.navigate('Notification', {
-                          notificationList: notificationList,
-                        })
+                            notificationList: notificationList,
+                          })
                         : this.props.navigation.replace('UserMobileRegister');
                     }
                   }}>
@@ -2398,8 +2403,8 @@ export default class Dashboard extends React.PureComponent {
                   onPress={() => {
                     this.state.sessionId !== null
                       ? this.setState({
-                        isOpenuserMood: true,
-                      })
+                          isOpenuserMood: true,
+                        })
                       : this.props.navigation.navigate('UserMobileRegister');
                   }}>
                   <Image
@@ -2414,8 +2419,8 @@ export default class Dashboard extends React.PureComponent {
                   onPress={() => {
                     sessionId !== null
                       ? this.props.navigation.navigate(
-                        screenName.ListenerScreen,
-                      )
+                          screenName.ListenerScreen,
+                        )
                       : this.props.navigation.replace('UserMobileRegister');
                   }}>
                   <Image
@@ -2575,14 +2580,14 @@ export default class Dashboard extends React.PureComponent {
                 onPress={() => {
                   sessionId !== null
                     ? this.props.navigation.navigate('SharePostAsMood', {
-                      userId: this.state.userId,
-                      username: username,
-                      profilePhoto: this.state.profilePhoto,
-                      moduleType: 'community',
-                      categoryId: 0,
-                      categoryName: '',
-                      isClickOption: true,
-                    })
+                        userId: this.state.userId,
+                        username: username,
+                        profilePhoto: this.state.profilePhoto,
+                        moduleType: 'community',
+                        categoryId: 0,
+                        categoryName: '',
+                        isClickOption: true,
+                      })
                     : this.props.navigation.navigate('UserMobileRegister');
                 }}>
                 <Image
@@ -2905,8 +2910,8 @@ export default class Dashboard extends React.PureComponent {
                             sessionId !== null
                               ? this.props.navigation.navigate('ListenerScreen')
                               : this.props.navigation.replace(
-                                'UserMobileRegister',
-                              );
+                                  'UserMobileRegister',
+                                );
                           }}>
                           <Text style={styles.shareMoodMainText}>
                             1:1 session
@@ -2971,12 +2976,12 @@ export default class Dashboard extends React.PureComponent {
                         onPress={() => {
                           sessionId !== null
                             ? this.props.navigation.navigate('SaveUserMood', {
-                              description: selectedMoodDescriptionList,
-                              // moodMasterId: item.moodMasterId
-                            })
+                                description: selectedMoodDescriptionList,
+                                // moodMasterId: item.moodMasterId
+                              })
                             : this.props.navigation.replace(
-                              'UserMobileRegister',
-                            );
+                                'UserMobileRegister',
+                              );
                         }}>
                         <Text style={styles.shareMoodMainJotButtonText}>
                           Just jot it down in your journal
@@ -3005,8 +3010,8 @@ export default class Dashboard extends React.PureComponent {
                             isSelectModeCount === 0
                               ? 1
                               : isSelectModeCount === 1
-                                ? 2
-                                : 0,
+                              ? 2
+                              : 0,
                           isSelectModeBack: false,
                         });
                       }}>

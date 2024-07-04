@@ -8,11 +8,25 @@ import Moment from 'moment';
 import styles from '../style';
 
 import { colorName, commonText, icons, screenName } from '../../../theme';
+import { getUser } from '../../../../utils/user';
 
 const ListenerSessionsList = props => {
   const { sessionDetails } = props;
 
   const navigation = useNavigation();
+
+  console.log('SESSION DETAILS \n');
+  console.log(JSON.stringify(sessionDetails));
+  const openChatHistory = () => {
+    getUser().then(user => {
+      let id = sessionDetails.toUserId + '@' + user.userId;
+
+      navigation.navigate(screenName.ListenerChatScreen, {
+        history: id,
+        sessionDetails: sessionDetails,
+      });
+    });
+  };
 
   const OnClickHelp = () => {
     // navigation.navigate(screenName.HelpAndSupportScreen);
@@ -21,7 +35,9 @@ const ListenerSessionsList = props => {
 
   return (
     <>
-      <View style={styles.flMainViewStyle}>
+      <TouchableOpacity
+        onPress={openChatHistory}
+        style={styles.flMainViewStyle}>
         <View style={{ flexDirection: 'row' }}>
           <TouchableOpacity activeOpacity={0.7}>
             <FastImage
@@ -129,7 +145,7 @@ const ListenerSessionsList = props => {
               </Text>
             </TouchableOpacity>
           </View> */}
-      </View>
+      </TouchableOpacity>
     </>
   );
 };

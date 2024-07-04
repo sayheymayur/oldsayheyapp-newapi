@@ -143,7 +143,7 @@ const LrChatScreenStyle = StyleSheet.create({
 
     minHeight: 50,
     minWidth: 50,
-    maxWidth: '60%',
+    maxWidth: '80%',
   },
 
   msgTextStyle: {
@@ -175,6 +175,7 @@ const LrChatScreenStyle = StyleSheet.create({
     position: 'absolute',
     bottom: 1,
     width: '100%',
+    maxHeight: 100,
   },
 
   msgInputStyle: {
@@ -182,15 +183,24 @@ const LrChatScreenStyle = StyleSheet.create({
     borderRadius: 15,
     padding: 4,
     margin: 10,
+    width: '85%',
+    maxHeight: '100%',
+    overflow: 'scroll',
   },
 
   msgSendStyle: {
     position: 'absolute',
-    right: 30,
-    bottom: 26,
+    right: 10,
+    bottom: 15,
     zIndex: 5,
-    width: 20,
-    height: 20,
+    width: 35,
+    height: 35,
+    borderRadius: 20,
+    paddingTop: 10,
+    paddingRight: 16,
+    paddingBottom: 10,
+    paddingLeft: 16,
+    backgroundColor: colorName.bgPurpleColor,
   },
 
   msgWarningStyle: {

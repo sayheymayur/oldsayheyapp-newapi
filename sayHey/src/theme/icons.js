@@ -33,6 +33,9 @@ export const icViewProfile = require('../../assets/icons/ic_view_profile_down.pn
 export const icWarning = require('../../assets/icons/ic_warning.png');
 export const icExpiring = require('../../assets/icons/icExpiring.png');
 
+export const icChatTab = require('../../assets/icons/icChatTab.png');
+export const icCallTab = require('../../assets/icons/icCallTab.png');
+
 export default {
   icCall,
   icChat,
@@ -66,4 +69,7 @@ export default {
   icViewProfile,
   icWarning,
   icExpiring,
+
+  icChatTab,
+  icCallTab,
 };
