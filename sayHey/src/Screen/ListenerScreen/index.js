@@ -21,8 +21,10 @@ import FilterView from '../../component/common/FilterView';
 import styles from './style';
 import LrCommonStyle from '../../style/LrCommonStyle';
 import { logo, commonText, screenName, colorName, icons } from '../../theme';
+import CustomBanner from '../../component/CustomBanner';
 
 const screenWidth = Dimensions.get('screen').width;
+
 
 const ListenerScreen = props => {
   const isFocused = useIsFocused();
@@ -194,6 +196,8 @@ const ListenerScreen = props => {
         </View>
 
         <View style={[LrCommonStyle.roundUIViewStyle, { height: '90%' }]}>
+          <CustomBanner  />
+
           <View style={styles.btnTabMainViewStyle}>
             <View style={styles.btnTabRowViewStyle}>
               {/* comment by rahul patel 2023-11-20 Future ma chat avse manav Sir*/}

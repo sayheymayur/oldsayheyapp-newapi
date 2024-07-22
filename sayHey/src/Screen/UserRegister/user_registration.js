@@ -26,8 +26,19 @@ import ScreenAnalytics from '../../data/ScreenAnalytics';
 import common from "../../data/common";
 import ProgressDialog from '../../component/progress_dialog';
 import styles from './StyleRegistration';
+import { uniqueNamesGenerator, adjectives, colors, animals, names, starWars } from 'unique-names-generator';
 
 const { width, height } = Dimensions.get('window');
+const generateUsername = () => {
+    const username = uniqueNamesGenerator({
+        dictionaries: [names,],
+        length: 1,
+        separator: '-',
+    });
+    console.log("username", username)
+    return username;
+};
+
 
 export default class UserRegistration extends React.Component {
     constructor(props) {
@@ -58,6 +69,8 @@ export default class UserRegistration extends React.Component {
         ScreenAnalytics("UserRegistration");
 
         this.setState({
+            // mobileNumber: '8934971231',
+            // data: '8934971231',
             mobileNumber: this.props.route.params.mobileNumber,
             data: this.props.route.params.data,
         })
@@ -234,31 +247,32 @@ export default class UserRegistration extends React.Component {
         })
     }
 
-    
+
     // Random userName Generate API call Function
     userNameGenerateAPI() {
+        this.setState({ userName: generateUsername() })
 
-        axios.get(`${common.getURL()}sayhey/generateRandomUsername`, {
-            "headers": {
-                "content-type": "application/json",
-            },
-        }).then(res => {
-            //console.log("userName Response ----",res.data )
+        // axios.get(`${common.getURL()}sayhey/generateRandomUsername`, {
+        //     "headers": {
+        //         "content-type": "application/json",
+        //     },
+        // }).then(res => {
+        //     //console.log("userName Response ----",res.data )
 
-            this.setState({ userName: res.data })
-            setTimeout(() => { this.hideAlert(); }, 1000);
-           
-        }).catch(err => {
-            setTimeout(() => { this.hideAlert(); }, 1000);
-            Alert.alert(
-                "Error",
-                err.response.data.message,
-                [
-                    { text: "OK", onPress: () => null }
-                ],
-                { cancelable: false }
-            );
-        })
+        //     this.setState({ userName: res.data })
+        //     setTimeout(() => { this.hideAlert(); }, 1000);
+
+        // }).catch(err => {
+        //     setTimeout(() => { this.hideAlert(); }, 1000);
+        //     Alert.alert(
+        //         "Error",
+        //         err.response.data.message,
+        //         [
+        //             { text: "OK", onPress: () => null }
+        //         ],
+        //         { cancelable: false }
+        //     );
+        // })
     }
 
 
@@ -324,7 +338,7 @@ export default class UserRegistration extends React.Component {
     }
 
 
-   
+
     render() {
         const { showAlert, isPolicyDialog, isOpenPermissionDailog, policyData, isUserInfoDailog } = this.state;
         return (
@@ -369,15 +383,15 @@ export default class UserRegistration extends React.Component {
                             <Image resizeMode='contain' style={styles.userInfoImage} source={require('../../../assets/icons/ic_user_info.png')} />
                         </TouchableOpacity> */}
 
-     
 
-                            <TouchableOpacity style={styles.refIconTouchableStyle}
-                             onPress={() => { this.userNameGenerateAPI()}}>
-                                
-                         
-                                <Image resizeMode='contain' style={styles.refIconStyle} source={require('../../../assets/icons/ic_refresh.png')} />
-                            </TouchableOpacity>
-                           
+
+                        <TouchableOpacity style={styles.refIconTouchableStyle}
+                            onPress={() => { this.userNameGenerateAPI() }}>
+
+
+                            <Image resizeMode='contain' style={styles.refIconStyle} source={require('../../../assets/icons/ic_refresh.png')} />
+                        </TouchableOpacity>
+
 
                     </View>
                     {this.state.isUserNameError === true ? <Text style={styles.validPostcode} allowFontScaling={false}>Enter User Name(Xyz001)</Text> : null}

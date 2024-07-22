@@ -39,7 +39,12 @@ import SuccessErrorDailog from '../../component/success_error_dailog';
 import common from '../../data/common';
 import ProgressDialog from '../../component/progress_dialog';
 import styles from './style';
+import { colorName, fontName } from '../../theme';
+import { states } from '../../data/db';
+import MultiSelect from 'react-native-multiple-select';
 const { width, height } = Dimensions.get('window');
+const screenWidth = Dimensions.get('screen').width;
+
 
 const test = new Promise((resolve, reject) => {
   DeviceInfo.getUniqueId()
@@ -139,6 +144,9 @@ export default class AboutMe extends React.Component {
       isErrorSelectedCategory: false,
       deviceId: '',
       fcmToken: '',
+      stateList: [],
+      SelectedStateArray: [],
+      _selectedState: '',
     };
   }
 
@@ -148,7 +156,7 @@ export default class AboutMe extends React.Component {
       this.setState({
         fcmToken: token,
       });
-    } catch (e) {}
+    } catch (e) { }
   };
 
   componentDidMount() {
@@ -167,7 +175,7 @@ export default class AboutMe extends React.Component {
           currentDate: new Date().toLocaleString(),
         });
       });
-    }, 3000);
+    }, 1000);
     this.ref.focus();
   }
 
@@ -343,16 +351,6 @@ export default class AboutMe extends React.Component {
 
   userRegister() {
     let newState;
-    // if (this.state.bio === '') {
-    //     newState = {
-    //         isBioError: true
-    //     }
-    // } else if (this.state.emailId === '') {
-    //     newState = {
-    //         isEmailError: true,
-    //         isBioError: false
-    //     }
-    // } else
     if (this.state.dateOfBirth === '') {
       newState = {
         isDateOfBirthError: true,
@@ -388,6 +386,7 @@ export default class AboutMe extends React.Component {
         IsAvatar: this.state.avatarName === '' ? false : true,
         deviceId: this.state.deviceId,
         fcmToken: this.state.fcmToken,
+        stateId: this.state._selectedState,
       });
 
       axios
@@ -414,6 +413,7 @@ export default class AboutMe extends React.Component {
           }
         })
         .catch(err => {
+          console.log("err", err)
           newState = {
             isSuccessUserDailog: false,
             // showAlert: false,
@@ -669,6 +669,13 @@ export default class AboutMe extends React.Component {
       />
     </TouchableOpacity>
   );
+  // ========================= Select State function =========================
+  onSelectedItemsChange = selectedState => {
+    this.setState({ SelectedStateArray: selectedState });
+
+    const WithOutBrackets = selectedState.toString().replace(/[\[\]']+/g, '');
+    this.setState({ _selectedState: WithOutBrackets });
+  };
 
   render() {
     // 1. For the "Shift Start", Initial/Default value for the DateTimePicker
@@ -691,6 +698,8 @@ export default class AboutMe extends React.Component {
     defaultShiftEndDateTime.setMinutes(0);
     defaultShiftEndDateTime.setSeconds(0);
 
+
+
     const {
       showAlert,
       calendarAlert,
@@ -701,11 +710,12 @@ export default class AboutMe extends React.Component {
       isErrorSelectedCategory,
       emojiList,
       isSelectEmoticons,
+      SelectedStateArray
     } = this.state;
     return (
       <SafeAreaView style={styles.safeAreaViewConainer}>
         <StatusBar backgroundColor={'#2E1730'} />
-        <ScrollView showsVerticalScrollIndicator={false}>
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollViewStyle}>
           <Image
             style={styles.logoImage}
             resizeMode="contain"
@@ -721,12 +731,12 @@ export default class AboutMe extends React.Component {
                 this.state.avatarName !== ''
                   ? { uri: this.state.avatarName }
                   : this.state.productImageName1 !== ''
-                  ? {
+                    ? {
                       uri:
                         'data:image/jpeg;base64,' +
                         this.state.productImage1Base64,
                     }
-                  : require('../../../assets/icons/icDefaultUser.png')
+                    : require('../../../assets/icons/icDefaultUser.png')
               }
             />
             {/* resizeMode={'contain'} source={this.state.productImage1Base64 === '' ? { uri: this.state.productImageName1 } : require('../../../assets/icons/ic_profile_pic.png') || this.state.productImageName1 !== '' ? { uri: 'data:image/jpeg;base64,' + this.state.productImage1Base64 } : require('../../../assets/icons/ic_profile_pic.png')} /> */}
@@ -745,27 +755,6 @@ export default class AboutMe extends React.Component {
               source={require('../../../assets/icons/ic_camera1.png')}
             />
           </TouchableOpacity>
-          {/* <View style={styles.userNameViewError}>
-                        <View style={styles.bioView}>
-                            <TextInput
-                                placeholder='Bio'
-                                ref={ref => this.ref = ref}
-                                inlineImagePadding={100}
-                                value={this.state.bio}
-                                keyboardType="default"
-                                fontFamily='Nunito-Regular'
-                                underlineColor='transparent'
-                                activeUnderlineColor="#000000"
-                                placeholderTextColor="#8A8A8A"
-                                onChangeText={(text) => this.setState({ bio: text })}
-                                style={styles.aboutMeTextInput}
-                                allowFontScaling={false}
-                            />
-                            // {/* <Image style={styles.bioEditIcon} resizeMode={'contain'}
-                            //         source={require('../../../assets/icons/ic_edit.png')} /> */}
-          {/* </View>
-                        {this.state.isBioError === true ? <Text style={styles.validPostcode2} allowFontScaling={false}>Enter Bio</Text> : null}
-                    </View>  */}
           <View style={styles.userNameViewError1}>
             <View style={styles.emailView}>
               <TextInput
@@ -952,6 +941,48 @@ export default class AboutMe extends React.Component {
                 Nonbinary
               </Text>
             </TouchableOpacity>
+          </View>
+          {/*  ========== language select ui ========== */}
+          <View style={{ marginTop: '5%', alignItems: 'center' }}>
+            <MultiSelect
+              hideTags
+              single
+              items={states}
+              uniqueKey="stateId"
+              // uniqueKey="stateName"
+              showsVerticalScrollIndicator={false}
+              onSelectedItemsChange={text => {
+                this.onSelectedItemsChange(text);
+              }}
+              selectedItems={SelectedStateArray}
+              selectText={'Select State'}
+              searchInputPlaceholderText="Search State..."
+              onChangeInput={text => ''}
+              altFontFamily={fontName.Nunito_SemiBold}
+              itemFontFamily={fontName.Nunito_SemiBold}
+              selectedItemFontFamily={fontName.Nunito_SemiBold}
+              fontFamily={fontName.Nunito_SemiBold}
+              tagRemoveIconColor={colorName.yellowColor}
+              tagTextColor={colorName.yellowColor}
+              selectedItemTextColor={colorName.yellowColor}
+              selectedItemIconColor={colorName.yellowColor}
+              itemTextColor="#000"
+              displayKey="stateName"
+              textInputProps={{ autoFocus: false }}
+              searchIcon={false}
+              hideDropdown={true}
+              hideSubmitButton={false}
+              styleDropdownMenu={styles.useNameUIViewStyle}
+              styleDropdownMenuSubsection={styles.useNameUIViewStyle}
+              searchInputStyle={{ width: 0, height: 0 }}
+              styleListContainer={[
+                styles.useNameUIViewStyle,
+                {
+                  height: screenWidth / 2,
+                  marginTop: Platform.OS === 'ios' ? 0 : -20,
+                },
+              ]}
+            />
           </View>
           <View
             style={{

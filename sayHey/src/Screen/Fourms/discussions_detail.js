@@ -21,6 +21,7 @@ import {
   Animated,
   RefreshControl,
   KeyboardAvoidingView,
+  ScrollView,
 } from 'react-native';
 import axios from 'axios';
 import ReadMore from 'react-native-read-more-text';

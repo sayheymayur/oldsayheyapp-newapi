@@ -29,6 +29,8 @@ import JournalDashboard from '../Screen/Journal/journal_dashboard';
 import ProileSetting from '../Screen/Profile/profile_setting';
 import UserMobileRegister from '../Screen/UserRegister/user_mobile';
 import EditProfile from '../Screen/Profile/edit_profile';
+import AboutMe from '../Screen/UserRegister/about_me';
+import UserRegistration from '../Screen/UserRegister/user_registration';
 
 var BottomBar_Icon_height_width = 20;
 
@@ -51,11 +53,11 @@ const BottomNavigation = props => {
       //   await AsyncStorage.getItem(AsynstorageKey.userToken),
       // );
 
-      setTimeout(() => {
-        if (walletNavigation == 1) {
-          props.navigation.navigate(screenName.WalletScreen);
-        }
-      }, 2000);
+      // setTimeout(() => {
+      //   if (walletNavigation == 1) {
+      //     props.navigation.navigate(screenName.WalletScreen);
+      //   }
+      // }, 2000);
     } catch (e) {
       // error reading value
     }
@@ -133,7 +135,7 @@ const BottomNavigation = props => {
         component={_userToken == null ? UserMobileRegister : ProileSetting}
       />
       {/* <Tab.Screen
-        name={'EditProfile'}
+        name={'AboutMe'}
         options={{
           headerShown: false,
           tabBarLabel: 'EditProfile',
@@ -145,7 +147,8 @@ const BottomNavigation = props => {
             />
           ),
         }}
-        component={_userToken == null ? EditProfile : EditProfile}
+        // component={_userToken == null ? EditProfile : EditProfile}
+        component={UserRegistration}
       /> */}
 
     </Tab.Navigator>

@@ -40,11 +40,13 @@
       android:label="@string/app_name"
       android:icon="@mipmap/ic_launcher"
       android:allowBackup="false"
-	    android:largeHeap="true" 
+	  android:largeHeap="true" 
       android:supportsRtl="true"
       android:usesCleartextTraffic="true"
       android:requestLegacyExternalStorage="true"
-      android:theme="@style/AppTheme">
+      android:theme="@style/AppTheme"
+      tools:replace="android:allowBackup"
+      >
 
         <service android:name="io.wazo.callkeep.VoiceConnectionService"
             android:label="Wazo"

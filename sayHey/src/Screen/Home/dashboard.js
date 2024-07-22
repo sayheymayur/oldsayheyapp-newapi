@@ -1701,10 +1701,16 @@ export default class Dashboard extends React.PureComponent {
   );
 
   renderTopChildCategory = ({ item, index }) => {
+    // if (index == 0 && index==1) {
+    //   return (
+    //     <Text style={styles.header}>item.title</Text>
+    //   );
+    // }
     return (
       <View
         style={[
           styles.dashboardSubCardView1,
+          index < 3 && styles.specialItem,
           {
             marginLeft: 5,
             marginRight: 10,
@@ -1713,8 +1719,12 @@ export default class Dashboard extends React.PureComponent {
             marginTop: 0,
             borderBottomWidth: 1,
             borderColor: '#EEEEEE',
+            // backgroundColor:'#ccc'
           },
         ]}>
+        {
+          index < 1 && <Text style={{ fontWeight: '700', fontFamily: 'Nunito Sans',color:'grey' }}>Trending</Text>
+        }
         <TouchableOpacity
           style={styles.childCategoryButton}
           activeOpacity={0.8}
@@ -1785,7 +1795,7 @@ export default class Dashboard extends React.PureComponent {
                 },
               ]}
               allowFontScaling={false}>
-             {item.hashtag}
+              {item.hashtag}
             </Text>
 
             {/*listener call Icon view */}
@@ -1828,7 +1838,7 @@ export default class Dashboard extends React.PureComponent {
             // onReady={this._handleTextReady}
             >
               <Text
-                style={[styles.categorySubTitleText, { flex: 1, marginTop: 0, color:'#2E1730',}]}
+                style={[styles.categorySubTitleText, { flex: 1, marginTop: 0, color: '#2E1730', }]}
                 allowFontScaling={false}>
                 {item.description}
               </Text>
@@ -2104,6 +2114,7 @@ export default class Dashboard extends React.PureComponent {
     }
   };
 
+
   render() {
     let {
       sessionId,
@@ -2295,11 +2306,11 @@ export default class Dashboard extends React.PureComponent {
                     paddingHorizontal: '2%',
                   },
                 ]}>
-                {/* <Text style={styles.whatsNewTitleText} allowFontScaling={false}>WHATS AROUND</Text> */}
 
                 <FlashList
                   ref={this.flatListRef}
                   data={trandingCategoryList}
+                  // data={this.getData()}
                   renderItem={this.renderTopChildCategory}
                   keyExtractor={(item, index) => index.toString()}
                   showsVerticalScrollIndicator={false}
@@ -2327,18 +2338,17 @@ export default class Dashboard extends React.PureComponent {
                   }
                 />
 
-                {/* <FlatList
-                  data={trandingCategoryList}
-                  // renderItem={this.renderTopChildCategory}
-                  renderItem={({ item }) => this.renderTopChildCategory(item)}
+                {/* <FlashList
+                  ref={this.flatListRef}
+                  data={trandingCategoryList.slice(2)}
+                  renderItem={this.renderTopChildCategory}
                   keyExtractor={(item, index) => index.toString()}
                   showsVerticalScrollIndicator={false}
                   removeClippedSubviews={true}
                   estimatedItemSize={200}
-                  maxToRenderPerBatch={60}
                   onScroll={this.handleScroll}
                   scrollEventThrottle={16}
-                  windowSize={30}
+                  windowSize={100}
                   refreshControl={
                     <RefreshControl
                       refreshing={refreshing}
@@ -2436,7 +2446,7 @@ export default class Dashboard extends React.PureComponent {
                       style={styles.learnWithTitleText}
                       allowFontScaling={false}
                       fs
-                      >
+                    >
                       LEARN MORE WITH sayHey
                     </Text>
 

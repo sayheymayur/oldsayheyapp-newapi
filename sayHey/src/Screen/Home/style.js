@@ -2320,5 +2320,10 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     borderRadius: 15,
   },
+  specialItem: {
+    borderTopWidth:4,
+    marginVertical:16,
+
+  },
 });
 export default styles;

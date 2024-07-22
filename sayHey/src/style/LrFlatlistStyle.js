@@ -20,7 +20,7 @@ const LrFlatlistStyle = StyleSheet.create({
   // Main view Style
   mainViewStyle: {
     width: '100%',
-    height: '100%',
+    height: '83%',
   },
 
   // ========== Flatlist View  Style ==========

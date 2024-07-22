@@ -41,7 +41,6 @@ const { width, height } = Dimensions.get('window');
 const screenWidth = Dimensions.get('screen').width;
 
 import { colorName, fontName } from '../../theme/FontColors';
-import { Country } from '../../data/db';
 const test = new Promise((resolve, reject) => {
   DeviceInfo.getUniqueId()
     .then(list => {
@@ -273,8 +272,7 @@ export default class EditProfile extends React.Component {
 
           this.setState({ stateList: res.data.data.stateList });
           this.setState({ _selectedState: res.data.data.userData.stateId });
-          // this.setState({ SelectedStateArray: res.data.data.userData.stateId.split(',').map(d => Number(d)) });
-
+          // this.setState({ SelectedStateArray: res.data.data.userData.stateId.split(',').map(d => Number(d)) });          
           for (let i = 0; i < res.data.data.stateList.length; i++) {
             if (
               res.data.data.stateList[i].stateId ==
@@ -456,7 +454,6 @@ export default class EditProfile extends React.Component {
         stateId: this.state._selectedState,
       });
 
-      // console.log('update profile---------', params);
       axios
         .post(`${common.getURL()}sayhey/registerAboutMe`, params, {
           headers: {
@@ -907,7 +904,9 @@ export default class EditProfile extends React.Component {
                   editable={true}
                   // selectTextOnFocus={false}
                   placeholderTextColor="#8A8A8A"
-                  onChangeText={text => this.setState({ username: text })}
+                  // onChangeText={text => this.setState({ username: text })}
+                  onChangeText={text => this.setState({ username: text.replace(/[^a-zA-Z0-9]/g, '') })}
+
                   style={styles.aboutMeTextInput}
                   allowFontScaling={false}
                 />
@@ -922,16 +921,16 @@ export default class EditProfile extends React.Component {
                   placeholder="email (optional)"
                   inlineImagePadding={100}
                   value={emailId}
-                  keyboardType="default"
+                  keyboardType='email-address'
                   fontFamily="Nunito Sans"
                   underlineColor="transparent"
                   activeUnderlineColor="#000000"
                   editable={true}
                   // selectTextOnFocus={false}
                   placeholderTextColor="#8A8A8A"
-                  onChangeText={text => this.setState({ emailId: text })}
                   style={styles.aboutMeTextInput}
                   allowFontScaling={false}
+                  onChangeText={text => this.setState({ emailId: text })}
                 />
               </View>
             </View>
@@ -1016,7 +1015,7 @@ export default class EditProfile extends React.Component {
                     color: this.state.isMale === true ? 'black' : 'white',
                     fontSize: 14,
                     // height: 100,
-                    fontFamily:"Nunito Sans",
+                    fontFamily: "Nunito Sans",
                     textAlign: 'center',
                     alignContent: 'center',
                     alignSelf: 'center',
@@ -1105,7 +1104,7 @@ export default class EditProfile extends React.Component {
             </View>
 
 
-            {/*  ========== Select Country  ========== */}
+            {/* ========== Select Country  ==========
             <View style={{ marginTop: '3%', alignItems: 'center' }}>
               <MultiSelect
                 hideTags
@@ -1145,7 +1144,7 @@ export default class EditProfile extends React.Component {
                   },
                 ]}
               />
-            </View>
+            </View> */}
 
             {/*  ========== language select ui ========== */}
             <View style={{ marginTop: '3%', alignItems: 'center' }}>
@@ -1234,7 +1233,7 @@ export default class EditProfile extends React.Component {
                       />
                       <Text
                         style={{
-                          fontFamily:"Nunito Sans",
+                          fontFamily: "Nunito Sans",
                           fontSize: 24,
                           alignContent: 'center',
                           alignItems: 'center',
@@ -1313,7 +1312,7 @@ export default class EditProfile extends React.Component {
                   }}>
                   <Text
                     style={{
-                      fontFamily:"Nunito Sans",
+                      fontFamily: "Nunito Sans",
                       fontSize: 16,
                       alignContent: 'flex-start',
                       alignItems: 'flex-start',
