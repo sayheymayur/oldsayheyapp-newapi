@@ -74,6 +74,7 @@ const LrChatsListScreen = props => {
 
   const [_lowPrice, _setLowPrice] = useState(lowPrice);
   const [_onGoing, _setOnGoing] = useState(null);
+  const [_declined, _setDeclined] = useState(false);
 
   const [_highPrice, _setHighPrice] = useState(highPrice);
   const [_selectLanguage, _setSelectLanguage] = useState(selectLanguage);
@@ -103,6 +104,7 @@ const LrChatsListScreen = props => {
       let chat = new Chat(val, false);
       if (!val.id) AsyncStorage.setItem('currentchat', 'null');
       if (chat.hasExpired()) {
+        console.log('106 ENDING THE CHAT');
         chat.end();
         //delete chat;
         chat = null;
@@ -164,6 +166,59 @@ const LrChatsListScreen = props => {
     _setOnGoing(_viewListener);
   };
 
+  const listenRequestUpdate = chat => {
+    // if (!_userId) return console.log(' USER ID NOT FOUND');
+    if (chat == null) return console.log(' _CHAT NOT FOUND');
+    const q = query(
+      collection(db, 'users', chat.user.userId.toString(), 'chats'),
+    );
+    console.log('OUTSIDE UNS');
+
+    const unsubscribe = onSnapshot(q, snapshot => {
+      console.log('INSIDE UNS');
+      snapshot.forEach(doc => {
+        let msg = doc.data();
+        if (chat.listener.userId == msg.id) {
+          if (msg.status) {
+            //  console.log(msg);
+
+            if (
+              msg.status == 'expired' ||
+              msg.status == 'ended' ||
+              msg.status == 'canceled'
+            ) {
+              console.log('CHAT EXPIRED 299');
+
+              if (!chat.expired) {
+                console.log('CHAT EXPIRED 302');
+
+                if (chat && !chat.ended) _setChat(null);
+                _setOnGoing(null);
+              }
+            }
+
+            if (msg.status == 'declined') {
+              console.log('CHAT DECLINED ');
+
+              if (!chat.expired || !chat.started) {
+                console.log('CHAT DECLINED 321');
+
+                if (chat && !chat.started) {
+                  chat.destroy();
+                  _setDeclined(true);
+                }
+              }
+            }
+          }
+        }
+      });
+
+      return;
+    });
+
+    return () => unsubscribe;
+  };
+
   // ================================== GetLocalData Function ==================================
   // get user Local Data function
 
@@ -201,7 +256,7 @@ const LrChatsListScreen = props => {
         let chat = new Chat(val, false);
         chat.update();
         if (chat.hasExpired() || chat.ended) {
-          chat.end();
+          //  chat.end();
           _setOnGoing(false);
           _setChat(null);
           //delete chat;
@@ -213,8 +268,10 @@ const LrChatsListScreen = props => {
         _setChat(chat);
         _setOnGoing(chat.listener);
 
-        _chat.__load__();
+        chat.__load__();
         _setLoadingVisible(false);
+
+        listenRequestUpdate(chat);
       });
     } catch (e) {
       // error reading value
@@ -273,6 +330,11 @@ const LrChatsListScreen = props => {
       });
   };
 
+  let closeOnGoing = () => {
+    _setOnGoing(null);
+    _setDeclined(false);
+    _setChat(false);
+  };
   // ================================== OnClick View Profile Function ==================================
 
   const OnClickViewProfile = item => {
@@ -632,6 +694,7 @@ const LrChatsListScreen = props => {
             listenerDetails={_userProfiledata}
             OnclickClose={OnclickClose}
             viewProfileFlag={1}
+            OnClickChatStart={initChat}
           />
         ) : null}
         {_viewListener ? bookListenerPopup(_viewListener, _sessionId) : false}
@@ -641,10 +704,12 @@ const LrChatsListScreen = props => {
             listenerData={_onGoing}
             onPress={() => OnClickViewProfile(_onGoing)}
             OnClickStart={() => initChat(_onGoing)}
+            OnClickClose={() => closeOnGoing(_onGoing)}
             invitees={_activeCallsList}
             btnVisible={1}
             sessionId={_sessionId}
             highlight={true}
+            highlightMsg={_declined ? 'Declined' : false}
           />
         ) : (
           false
