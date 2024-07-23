@@ -258,9 +258,9 @@ const ListenerRatingReviewScreen = props => {
             )}
 
             <Text style={[styles.btnSkipTextStyle, { paddingVertical: 3 }]}>
-              {' '}
-              Your chat ended as you ran out of time. you may recharge and start
-              the chat again. For any issues contact customer support.
+              {props.route.params?.message
+                ? props.route.params?.message
+                : 'Your chat ended as you ran out of time. you may recharge and start the chat again. For any issues contact customer support'}
             </Text>
 
             <View style={styles.btnViewStyle}>
