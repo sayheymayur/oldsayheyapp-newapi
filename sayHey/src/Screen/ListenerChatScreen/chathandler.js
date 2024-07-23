@@ -19,11 +19,13 @@ import * as fdb from '../../../utils/firestore';
 import axios from 'axios';
 
 import { AsyncStorage } from 'react-native';
+import { ApiUrl } from '../../services';
 
-const notifAPI = `http://13.202.68.126:7070/chatnotification`;
+const notifAPI = `https://notification.sayhey.co.in/chatnotification`;
 
 const API_REQUEST_DELAY = 1 * 60 * 1000;
 const USER_WAITING_TIME = 5 * 60 * 1000;
+const INITIAL_CHAT_TIME = 5 * 60;
 
 export class Chat {
   constructor(
@@ -47,7 +49,7 @@ export class Chat {
 
       this.timePassed = 0;
       this.timer = null;
-      this.chatDuration = duration * 60;
+      this.chatDuration = INITIAL_CHAT_TIME;
       this.extraDuration = 0;
 
       this.updateTimeCb = updateTimeCb;
@@ -58,6 +60,7 @@ export class Chat {
       // PASS EXISTING CHAT OBJECT AS ``user`` TO RESUME CHAT
       // timer update callback should be passed as ``userToken`` parameter
 
+      console.log('OLD CHAT');
       this.user = user.user;
       this.userToken = user.userToken;
       this.isChatInstance = true;
@@ -96,7 +99,7 @@ export class Chat {
       await this.updateSession('init');
 
       fdb.updateFcmToken(this.user);
-      // fdb.updateFcmToken(this.listener);
+      fdb.updateFcmToken(this.listener);
       fdb.updateUserChat('pending', this.user, this.listener, this.id);
       let userFcmTokens = await fdb.getTargetFcmToken(this.user);
       let listenerFcmTokens = await fdb.getTargetFcmToken(this.listener);
@@ -168,29 +171,33 @@ export class Chat {
     }
   }
 
-  continue(time) {
+  async continue(time) {
     console.log(this);
     if (this.ended) return this.warn('Cannot continue a chat that is ended');
-    this.chatDuration += 5 * 60;
+    let lowBalance = await this.hasEnoughBalance();
+    if (!lowBalance) return await this.end();
+    this.chatDuration += INITIAL_CHAT_TIME;
     this.extraDuration += 1;
     this.updateSession('continue');
     this.update();
 
     if (this.apiRequestTimer) clearInterval(this.apiRequestTimer);
-    this.apiRequestTimer = setInterval(() => {
-      if (this.ended || this.hasExpired())
-        return clearInterval(this.apiRequestTimer);
+    /* this.apiRequestTimer = setInterval(() => {
+      if (this.ended) return clearInterval(this.apiRequestTimer);
       this.log('Chat continue request sent to API ()');
       this.updateSession('continue');
     }, API_REQUEST_DELAY);
+    */
     this.update();
   }
 
   hasExpired() {
     if (!this.started) return false;
     this.timePassed = (new Date().getTime() - parseInt(this.started)) / 1000;
-    let extraTime = this.chatDuration * this.extraDuration;
-    if (this.timePassed >= this.chatDuration + extraTime) return true;
+    //let extraTime = this.chatDuration * this.extraDuration;
+    //  this.log('EXTRA TIME : ' + extraTime);
+    this.log(this.timePassed);
+    if (this.timePassed >= this.chatDuration) return true;
     return false;
   }
 
@@ -203,7 +210,10 @@ export class Chat {
 
   async end() {
     try {
+      let isLegit = await this.isLegit();
+      if (!isLegit) return this.log('.load tried to end the chat');
       this.ended = true;
+      this.update();
       await this.updateSession('end');
       AsyncStorage.setItem('currentchat', 'null');
       this.notify(this.listener.userId, 'exp', this.user);
@@ -278,44 +288,62 @@ export class Chat {
     let date;
     this.timer = setInterval(async () => {
       let isLegit = await this.isLegit();
-      console.log('IS LEGIT : ' + JSON.stringify(isLegit));
-      if (!isLegit) return clearInterval(this.timer);
+      //  console.log('IS LEGIT : ' + JSON.stringify(isLegit));
+      if (!isLegit) {
+        clearInterval(this.timer);
+      } else {
+        if (this.hasExpired()) await this.continue();
+        if (this.ended) return;
+        this.timePassed =
+          (new Date().getTime() - parseInt(this.started)) / 1000;
 
-      if (this.hasExpired()) return this.continue();
-      this.timePassed = (new Date().getTime() - parseInt(this.started)) / 1000;
+        // let extraTime = this.chatDuration * this.extraDuration;
+        //  let duration = this.chatDuration + extraTime;
+        let expSoon = Math.floor((this.chatDuration / 60) * (20 / 100));
+        if (expSoon < 1) expSoon = 1;
+        let timeRemaining = new Date(this.timePassed * 1000).getTime();
+        let td = this.chatDuration * 1000;
+        let exp = td;
 
-      let expSoon = Math.floor((this.chatDuration / 60) * (20 / 100));
-      if (expSoon < 1) expSoon = 1;
-      let timeRemaining = new Date(this.timePassed * 1000).getTime();
-      let td = this.chatDuration * 1000;
-      let exp = td;
-
-      this.log(
-        'TOPUP : ' +
-          Math.floor(Math.floor(exp - timeRemaining) / 1000) +
-          ', ' +
-          Math.floor(expSoon * 60 * 1000) / 1000,
-      );
-      if (
-        Math.floor(Math.floor(exp - timeRemaining) / 1000) ==
-        Math.floor(expSoon * 60 * 1000) / 1000
-      ) {
-        if (!this.expireSoonCb) {
-          this.warn('expireSoonCb callback was not provided');
-        } else {
-          this.expireSoonCb(true);
+        /*  this.log(
+          'TOPUP : ' +
+            Math.floor(Math.floor(exp - timeRemaining) / 1000) +
+            ', ' +
+            Math.floor(expSoon * 60 * 1000) / 1000,
+        );
+        */
+        if (
+          Math.floor(Math.floor(exp - timeRemaining) / 1000) ==
+          Math.floor(expSoon * 60 * 1000) / 1000
+        ) {
+          if (!this.expireSoonCb) {
+            this.warn('expireSoonCb callback was not provided');
+          } else {
+            this.expireSoonCb(true);
+          }
         }
+        date = new Date(exp - timeRemaining);
+        let timeToDisplay =
+          (date.getUTCMinutes().toString().length < 2
+            ? '0' + date.getUTCMinutes().toString()
+            : date.getUTCMinutes().toString()) +
+          ':' +
+          (date.getUTCSeconds().toString().length < 2
+            ? '0' + date.getUTCSeconds().toString()
+            : date.getUTCSeconds().toString());
+        this.updateTimeCb(timeToDisplay);
+
+        if (this.chatDuration > INITIAL_CHAT_TIME) {
+          if (
+            timeToDisplay.split(':')[1] == '00' &&
+            timeToDisplay.split(':')[0] != '00'
+          ) {
+            this.updateSession('continue');
+            this.log('Chat continue request sent to API (332)');
+          }
+        }
+        //   console.log({ timeToDisplay });
       }
-      date = new Date(exp - timeRemaining);
-      let timeToDiplay =
-        (date.getUTCMinutes().toString().length < 2
-          ? '0' + date.getUTCMinutes().toString()
-          : date.getUTCMinutes().toString()) +
-        ':' +
-        (date.getUTCSeconds().toString().length < 2
-          ? '0' + date.getUTCSeconds().toString()
-          : date.getUTCSeconds().toString());
-      this.updateTimeCb(timeToDiplay);
     }, 1000);
 
     this.log(`A TIMER INITIATED : \n ${this.id} ${this.started} ${this.timer}`);
@@ -603,6 +631,32 @@ export class Chat {
       .catch(error => {
         this.error('Notify failed : ' + error.message);
       });
+  }
+
+  async hasEnoughBalance() {
+    let response = await axios.get(ApiUrl.GetWalletBalance, {
+      headers: {
+        'content-type': 'application/json',
+        Authorization: `Bearer ${this.userToken}`,
+      },
+    });
+    if (response.data.success == true) {
+      // console.log(response.data);
+      if (this.listener.userRate * 10 <= response.data.data.amount) {
+        return true;
+      } else {
+        return false;
+      }
+    } else {
+      throw new Error(response);
+    }
+  }
+
+  destroy() {
+    if (!this.started && !this.ended) this.updateSession('cancel');
+    this.ended = true;
+    this.update();
+    this.destroyTimers();
   }
 
   log(msg) {
