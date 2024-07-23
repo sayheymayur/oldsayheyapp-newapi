@@ -22,6 +22,8 @@ const ChatCallsList = props => {
     sessionId,
     highlight,
     OnClickProfileView,
+    highlightMsg,
+    OnClickClose,
   } = props;
 
   const navigation = useNavigation();
@@ -162,11 +164,15 @@ const ChatCallsList = props => {
             <Text
               style={[
                 LrFlatlistStyle.languageTextStyle,
-                { fontSize: 15, color: 'green', fontWeight: '800' },
+                {
+                  fontSize: 15,
+                  color: highlightMsg == 'Decline' ? 'red' : 'green',
+                  fontWeight: '800',
+                },
               ]}
               numberOfLines={1}
               ellipsizeMode="tail">
-              {'On Going'}
+              {highlightMsg ? highlightMsg : 'On Going'}
             </Text>
           </View>
         ) : (
@@ -265,14 +271,16 @@ const ChatCallsList = props => {
           style={LrFlatlistStyle.payTouchableStyle}
           activeOpacity={0.7}
           onPress={() => {
-            OnClickStart;
+            {
+              highlightMsg == 'Declined' ? OnClickClose : OnClickStart;
+            }
           }}>
           {highlight ? (
             <Text
               style={LrFlatlistStyle.payTextStyle}
               numberOfLines={1}
               ellipsizeMode="tail">
-              Resume
+              {highlightMsg == 'Declined' ? 'Close' : 'Resume'}
             </Text>
           ) : (
             <Text
