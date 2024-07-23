@@ -63,6 +63,8 @@ const ListenerBookScreen = props => {
   const navigation = useNavigation();
   const isFocused = useIsFocused();
 
+  const { OnClickChatStart } = props;
+
   useEffect(() => {
     BackHandler.addEventListener('hardwareBackPress', OnClickPageBack);
     GetLocalData(
@@ -309,13 +311,14 @@ const ListenerBookScreen = props => {
         _setLoadingVisible(false);
       });
   };
-
+  /*
   const OnClickChatStart = async item => {
     // _setListnerDetails(item);
     //  _setViewListener(item);
     GetUserWalletApiCall(_listnerDetails);
     // GetUserWalletApiCall(item.userRate * 10, item.userId);
   };
+  */
   return (
     <SafeAreaView>
       <View style={[LrCommonStyle.mainViewStyle, LrCommonStyle.uIViewStyle]}>
