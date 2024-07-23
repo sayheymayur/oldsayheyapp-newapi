@@ -72,13 +72,14 @@ const ListenerChatScreen = props => {
     Math.floor(total_chat_duration - total_chat_duration * (20 / 100)),
   );
   const [expiresSoonPopup, _setExpireSoonPopup] = useState(false);
+  const [declinePopupVisible, _setDeclinePopupVisible] = useState(false);
 
   const [_chatStarted, _setChatStarted] = useState(false);
   const [_timerStarted, _setTimerStarted] = useState(false);
   const [_timerInstance, _setTimerInstance] = useState(false);
 
   const [_chatExpired, _setChatExpired] = useState(false);
-
+  console.log('CHAT EXPIRED 81 :: ' + _chatExpired);
   const [_user, _setUser] = useState(null);
 
   const [_chatId, _setChatId] = useState(null);
@@ -113,7 +114,6 @@ const ListenerChatScreen = props => {
 
   useEffect(() => {
     BackHandler.addEventListener('hardwareBackPress', OnClickPageBack);
-
     if (history) {
       _setUserId(sessionDetails.userId);
       if (!_listnerDetails) _setListnerDetails(sessionDetails);
@@ -161,7 +161,7 @@ const ListenerChatScreen = props => {
         if (chat.started || _chatStarted)
           return BackgroundTimer.clearInterval(intervalId);
         if (!chat.started) chat.cancel();
-        _setChatExpired(true);
+        if (!chat.started) _setChatExpired(true);
         BackgroundTimer.clearInterval(intervalId);
       }
 
@@ -296,7 +296,36 @@ const ListenerChatScreen = props => {
               msg.status == 'ended' ||
               msg.status == 'canceled'
             ) {
-              if (!_chatExpired) _setChatExpired(true);
+              console.log('CHAT EXPIRED 299');
+
+              if (!_chatExpired) {
+                console.log('CHAT EXPIRED 302');
+                if (chat.ended) _setChatExpired(true);
+
+                if (chat && !chat.ended)
+                  chat
+                    .end()
+                    .then(a => {
+                      console.log('CHAT EXPIRED 306');
+                      _setChatExpired(true);
+                    })
+                    .catch(e => {
+                      console.log(e);
+                    });
+              }
+            }
+
+            if (msg.status == 'declined') {
+              console.log('CHAT DECLINED ');
+
+              if (!_chatExpired || !chat.started) {
+                console.log('CHAT DECLINED 321');
+
+                if (chat && !chat.started) {
+                  chat.destroy();
+                  _setDeclinePopupVisible(true);
+                }
+              }
             }
           }
         }
@@ -337,6 +366,8 @@ const ListenerChatScreen = props => {
         _setChatExpired(true);
       })
       .catch(e => {
+        _setChatExpired(true);
+
         // sendMessage(e.message, 'system', false, true);
       });
 
@@ -384,7 +415,7 @@ const ListenerChatScreen = props => {
   const GetLocalData = async (listenerDetails, sessionId, userToken, user) => {
     try {
       _setChatStarted(false);
-      _setChatExpired(false);
+      //  _setChatExpired(false);
       _setChatInitialized(false);
       _setMinuteSecond('');
 
@@ -417,9 +448,9 @@ const ListenerChatScreen = props => {
             _setChat(chat);
             _setChatExpired(false);
             _setUserId(chat.user.userId);
-            _setChatExpired(false);
             _setWaitingTime(null);
             _setWaitingTimer(null);
+            console.log('CHAT EXPIRED :: ' + _chatExpired);
             if (!_chatStarted) startWaitingTimer(chat);
 
             listenRequestUpdate(chat);
@@ -477,13 +508,16 @@ const ListenerChatScreen = props => {
   const expiresSoon = msg => {
     if (expiresSoonPopup) {
       _setExpireSoonPopup(false);
-      //  _chat.continue();
-      return sendMessage(
-        'You currently have a positive balance. Please be aware that this call will continue and charges will apply accordingly.',
-        'system',
-        _userId,
-        true,
-      );
+
+      _chat.hasEnoughBalance().then(a => {
+        if (a)
+          return sendMessage(
+            'You currently have a positive balance. Please be aware that this call will continue and charges will apply accordingly.',
+            'system',
+            _userId,
+            true,
+          );
+      });
     }
     return (
       <Modal visible={expiresSoonPopup} transparent>
@@ -558,6 +592,60 @@ const ListenerChatScreen = props => {
     );
   };
 
+  const popupUI = msg => {
+    return (
+      <Modal visible={declinePopupVisible} transparent>
+        <View style={LrChatScreenStyle.hurryUpStyle}>
+          <Text
+            style={{
+              fontSize: 14,
+              fontWeight: '500',
+              color: '#616161',
+              alignSelf: 'center',
+              marginBottom: 14,
+            }}>
+            {' '}
+            Oops!
+          </Text>
+          <Image
+            style={LrChatScreenStyle.hurryUpIconStyle}
+            source={icons.icExpiring}
+            resizeMode={'contain'}
+          />
+          <Text
+            style={{
+              fontSize: 14,
+              fontWeight: '700',
+              color: 'black',
+              alignSelf: 'center',
+              marginTop: 14,
+              marginBottom: 14,
+            }}>
+            {' '}
+            Listener declined your request!
+          </Text>
+          <TouchableOpacity
+            onPress={() => {
+              _setDeclinePopupVisible(false);
+              props.navigation.goBack(null);
+            }}
+            style={LrChatScreenStyle.hurryUpButtonStyle}>
+            <Text
+              style={{
+                color: 'white',
+                fontSize: 16,
+                fontWeight: '700',
+                textAlign: 'center',
+              }}>
+              {' '}
+              Ok
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </Modal>
+    );
+  };
+
   const startSoon = () => {
     return (
       <View style={LrChatScreenStyle.startSoonStyle}>
@@ -585,9 +673,10 @@ const ListenerChatScreen = props => {
     );
   };
 
-  const RateUs = () => {
+  const RateUs = msg => {
     navigation.navigate('ListenerRatingReviewScreen', {
       chat: _chat,
+      message: msg ? msg : false,
     });
   };
 
@@ -596,11 +685,12 @@ const ListenerChatScreen = props => {
   };
 
   const optionals = () => {
+    console.log('CHAT EXPIRED 599 :: ' + _chatExpired);
     if (history) return;
-    if (!history && _chatExpired)
+    if (_chatExpired)
       return Warning(
         'Your chat ended as you ran out of time. you may recharge and start the chat again. For any issues contact customer support.',
-        false,
+        true,
       );
 
     if (!_chatStarted && !_chatExpired && !history) return startSoon();
@@ -788,8 +878,7 @@ const ListenerChatScreen = props => {
                         backgroundColor: '#F5B70033',
                         maxWidth: '100%',
                         width: '100%',
-                        position:
-                          _messages.length < 7 ? 'absolute' : 'relative',
+                        position: 'relative',
                         top: 0,
                       },
                 ]}>
@@ -873,6 +962,7 @@ const ListenerChatScreen = props => {
         </View>
         {optionals()}
         {expiresSoon()}
+        {popupUI()}
         {_walletModelVisibile == true && _chat ? (
           <UserProfileView
             listenerDetails={_chat?.listener}
