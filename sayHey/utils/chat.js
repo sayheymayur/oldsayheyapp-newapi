@@ -50,6 +50,7 @@ export let previousDays = {
 };
 
 export let datifyMessage = msg => {
+  if (!msg.time || !msg.time?.seconds) return '';
   let date = Date();
   let msgDate = new Date(
     msg.time.seconds * 1000 + 5 * 60 * 60 * 1000 + 30 * 60 * 1000,
