@@ -76,17 +76,17 @@ const ChatCallsList = props => {
         style={LrFlatlistStyle.payTouchableStyle}
         activeOpacity={0.7}
         onPress={() => {
-          OnClickStart();
+          highlightMsg ? OnClickClose() : OnClickStart();
         }}
         onClick={() => {
-          OnClickStart();
+          highlightMsg ? OnClickClose() : OnClickStart();
         }}>
         {highlight ? (
           <Text
             style={LrFlatlistStyle.payTextStyle}
             numberOfLines={1}
             ellipsizeMode="tail">
-            Resume
+            {highlightMsg ? 'Close' : 'Resume'}
           </Text>
         ) : (
           <Text

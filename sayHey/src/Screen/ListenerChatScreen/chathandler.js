@@ -653,7 +653,8 @@ export class Chat {
   }
 
   destroy() {
-    if (!this.started && !this.ended) this.updateSession('cancel');
+    this.log('CHAT DESTROYED');
+    this.updateSession('cancel');
     this.ended = true;
     this.update();
     this.destroyTimers();
