@@ -57,13 +57,14 @@ const ListenerBookScreen = props => {
   const [_minuteSecond, _setMinuteSecond] = useState(null);
 
   const [_chat, _setChat] = useState(null);
+  const [_onGoing, _setOnGoing] = useState(null);
 
   const [_rating, _setRating] = useState(0);
 
   const navigation = useNavigation();
   const isFocused = useIsFocused();
 
-  const { OnClickChatStart } = props;
+  const { OnClickChatStart } = props.route.params;
 
   useEffect(() => {
     BackHandler.addEventListener('hardwareBackPress', OnClickPageBack);
@@ -134,6 +135,27 @@ const ListenerBookScreen = props => {
 
   const GetLocalData = async (listenerDetails, sessionId) => {
     try {
+      AsyncStorage.getItem('currentchat').then(val => {
+        console.log('MY VAL 3 : ' + val);
+
+        val = JSON.parse(val);
+        if (!val || val == null) {
+          console.log('CONDITION TRUEWE');
+          _setChat(null);
+          _setOnGoing(null);
+          AsyncStorage.setItem('currentchat', 'null');
+
+          return;
+        }
+
+        _setOnGoing(JSON.parse(val).listener);
+        _setChat(JSON.parse(val));
+        //delete chat;
+        console.log('After');
+        console.log(val);
+
+        _setLoadingVisible(false);
+      });
       _setUserToken(await AsyncStorage.getItem('accessToken'));
       _setListnerDetails(listenerDetails);
       console.log('BOOK SCREEN : ' + listenerDetails);
@@ -170,36 +192,6 @@ const ListenerBookScreen = props => {
       _listnerDetails?.userRate * 10,
       _listnerDetails?.userId,
     );
-  };
-
-  // ================================== Get User Wallet Balance Function ==================================
-  // Get User Wallet Balance Api call Function
-  const GetUserWalletApiCall = (walletBalance, userId) => {
-    console.log('GetUserWalletApiCall');
-    _setLoadingVisible(true);
-
-    axios
-      .get(ApiUrl.GetWalletBalance, {
-        headers: {
-          'content-type': 'application/json',
-          Authorization: `Bearer ${_userToken}`,
-        },
-      })
-      .then(async response => {
-        if (response.data.success == true) {
-          if (walletBalance <= response.data.data.amount) {
-            BookListernerApiCall(userId);
-          } else {
-            _setWalletModelVisibile(true);
-            OnClickCloseCallRequest();
-          }
-
-          _setLoadingVisible(false);
-        }
-      })
-      .catch(error => {
-        _setLoadingVisible(false);
-      });
   };
 
   // ================================== Listener Session Book Function ==================================
@@ -289,32 +281,30 @@ const ListenerBookScreen = props => {
     let user = JSON.parse(await AsyncStorage.getItem('userdetails'));
     if (_chat) {
       if (!_chat.ended) _chat.update();
+      _chat.destroyTimers();
       console.log(
-        '[LrCallsListScreen] Attempted to re-create chat while already having one',
+        '[LrBookScreen] Attempted to re-create chat while already having one',
       );
+
+      console.log(user);
+
       navigation.navigate(screenName.ListenerChatScreen, {
-        listenerDetails: _chat.listener ? _chat.listener : _listnerDetails,
+        listenerDetails: _listnerDetails,
         sessionId: _sessionId,
         userToken: _userToken,
         user: user,
       });
-    }
+      _setLoadingVisible(false);
 
-    let chat = new Chat(user, _userToken, _listnerDetails);
-    chat
-      .__init__()
-      .then(a => {
-        _setLoadingVisible(false);
-        navigation.navigate(screenName.ListenerChatScreen, {
-          listenerDetails: _listnerDetails,
-          sessionId: _sessionId,
-          userToken: _userToken,
-        });
-      })
-      .catch(e => {
-        console.log(e);
-        _setLoadingVisible(false);
-      });
+      return;
+    }
+    navigation.navigate(screenName.ListenerChatScreen, {
+      listenerDetails: _listnerDetails,
+      sessionId: _sessionId,
+      userToken: _userToken,
+      user: user,
+    });
+    _setLoadingVisible(false);
   };
 
   // ================================== OnClick StartChat  ==================================
@@ -458,14 +448,16 @@ const ListenerBookScreen = props => {
           </View>
 
           {_listnerDetails?.availStatus != 0 && _alreadyReq == true ? (
-            _callReqVisibile == false ? (
+            _onGoing == null ? (
               <View
                 style={[
                   LrChatBookStyle.btnGroupStyle,
                   { position: 'absolute', bottom: 0 },
                 ]}>
                 <TouchableOpacity
-                  onPress={OnClickChatStart}
+                  onPress={() => {
+                    GetUserWalletApiCall();
+                  }}
                   style={[
                     LrChatBookStyle.bookBtn,
                     { backgroundColor: '#2E1730' },
