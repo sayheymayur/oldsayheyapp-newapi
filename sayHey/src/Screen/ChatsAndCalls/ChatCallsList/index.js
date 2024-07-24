@@ -166,7 +166,7 @@ const ChatCallsList = props => {
                 LrFlatlistStyle.languageTextStyle,
                 {
                   fontSize: 15,
-                  color: highlightMsg == 'Decline' ? 'red' : 'green',
+                  color: highlightMsg ? 'red' : 'green',
                   fontWeight: '800',
                 },
               ]}
@@ -272,7 +272,7 @@ const ChatCallsList = props => {
           activeOpacity={0.7}
           onPress={() => {
             {
-              highlightMsg == 'Declined' ? OnClickClose : OnClickStart;
+              highlightMsg ? OnClickClose : OnClickStart;
             }
           }}>
           {highlight ? (
@@ -280,7 +280,7 @@ const ChatCallsList = props => {
               style={LrFlatlistStyle.payTextStyle}
               numberOfLines={1}
               ellipsizeMode="tail">
-              {highlightMsg == 'Declined' ? 'Close' : 'Resume'}
+              {highlightMsg ? 'Close' : 'Resume'}
             </Text>
           ) : (
             <Text
