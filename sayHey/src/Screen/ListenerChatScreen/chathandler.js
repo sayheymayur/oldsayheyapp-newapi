@@ -99,7 +99,7 @@ export class Chat {
       await this.updateSession('init');
 
       fdb.updateFcmToken(this.user);
-      fdb.updateFcmToken(this.listener);
+      //  fdb.updateFcmToken(this.listener);
       fdb.updateUserChat('pending', this.user, this.listener, this.id);
       let userFcmTokens = await fdb.getTargetFcmToken(this.user);
       let listenerFcmTokens = await fdb.getTargetFcmToken(this.listener);
@@ -159,7 +159,7 @@ export class Chat {
       this.started = new Date().getTime();
 
       fdb.updateUserChat('started', this.user, this.listener, this.id);
-      this.notify(this.user.userId, 'cra', this.listener);
+      // this.notify(this.user.userId, 'cra', this.listener);
       this.update();
       this.startTimer();
       return true;
@@ -217,7 +217,7 @@ export class Chat {
       await this.updateSession('end');
       AsyncStorage.setItem('currentchat', 'null');
       this.notify(this.listener.userId, 'exp', this.user);
-      this.notify(this.user.userId, 'exp', this.listener);
+      //  this.notify(this.user.userId, 'exp', this.listener);
       fdb.updateUserChat('expired', this.user, this.listener, this.id);
       if (this.timer) clearInterval(this.timer);
       if (this.apiRequestTimer) clearInterval(this.apiRequestTimer);
@@ -245,7 +245,7 @@ export class Chat {
       AsyncStorage.setItem('currentchat', 'null');
 
       this.notify(this.listener.userId, 'cancel', this.user);
-      this.notify(this.user.userId, 'cancel', this.listener);
+      //   this.notify(this.user.userId, 'cancel', this.listener);
       await this.updateSession('cancel');
       fdb.updateUserChat('ended', this.user, this.listener, this.id);
       this.ended = true;
@@ -397,7 +397,7 @@ export class Chat {
             );
 
           let response = await axios.post(
-            `https://sayhey.co.in/api/sayhey/RequestListenerSession?listenerId=${this.listener.userId}&RequestType=2`,
+            `${ApiUrl.BaseUrl}sayhey/RequestListenerSession?listenerId=${this.listener.userId}&RequestType=2`,
             params,
             {
               headers: {
@@ -426,7 +426,7 @@ export class Chat {
               'Attempted to cancel session without initializing session id',
             );
           let response = await axios.post(
-            `https://sayhey.co.in/api/sayhey/RequestListenerSessionCancel?sessionId=${this.sessionId}`,
+            `${ApiUrl.BaseUrl}sayhey/RequestListenerSessionCancel?sessionId=${this.sessionId}`,
             params,
             {
               headers: {
@@ -457,7 +457,7 @@ export class Chat {
 
         console.log('SESSION TIME : ' + sessionTime());
         let response = await axios.post(
-          'https://sayhey.co.in/api/sayhey/UserChatSession',
+          `${ApiUrl.BaseUrl}sayhey/UserChatSession`,
           {
             SessionId: this.sessionId,
             SessionTime: sessionTime(),
@@ -489,7 +489,7 @@ export class Chat {
             );
 
           let response = await axios.post(
-            'https://sayhey.co.in/api/sayhey/UserChatSession',
+            `${ApiUrl.BaseUrl}sayhey/UserChatSession`,
             {
               SessionId: this.sessionId,
               SessionTime: sessionTime(),
@@ -523,7 +523,7 @@ export class Chat {
             );
 
           let response = await axios.post(
-            'https://sayhey.co.in/api/sayhey/UserChatSession',
+            `${ApiUrl.BaseUrl}sayhey/UserChatSession`,
             {
               SessionId: this.sessionId,
               SessionTime: sessionTime(),
@@ -600,7 +600,7 @@ export class Chat {
     if (type == 'exp') {
       type = 'c';
       params = {
-        type: 'c',
+        type: 'exp',
         tokens: tokens,
         from: user,
         data: data ? data : false,
@@ -612,7 +612,7 @@ export class Chat {
     if (type == 'cancel') {
       type = 'c';
       params = {
-        type: 'c',
+        type: 'crc',
         tokens: tokens,
         from: user,
         data: data ? data : false,
