@@ -69,6 +69,7 @@ const ListenerRatingReviewScreen = props => {
   // ================================== GetLocalData Function ==================================
   // get user Local Data function
   const GetLocalData = async () => {
+    console.log("GetLocalData")
     try {
       const _userToken = await AsyncStorage.getItem(AsynstorageKey.userToken);
 
@@ -76,11 +77,10 @@ const ListenerRatingReviewScreen = props => {
       _setUserToken(await AsyncStorage.getItem(AsynstorageKey.userToken));
 
       // SESSION END API CALL
-      if (!details) {
-        OnClickEndVoiceCall(
-          Moment(new Date()).format('YYYY-MM-DDTHH:mm:ss'),
-          await AsyncStorage.getItem(AsynstorageKey.userToken),
-        );
+      // OnClickEndVoiceCall(
+      //   Moment(new Date()).format('YYYY-MM-DDTHH:mm:ss'),
+      //   await AsyncStorage.getItem(AsynstorageKey.userToken),
+      // );
 
         const userCallDetails = await AsyncStorage.getItem(
           AsynstorageKey.listnerDetailsObject,
@@ -98,6 +98,8 @@ const ListenerRatingReviewScreen = props => {
   // ================================== End Session API CALL Function ==================================
 
   const OnClickEndVoiceCall = async (endTime, _userToken) => {
+    console.log("OnClickEndVoiceCall")
+
     const dataBody = {
       SessionId: await AsyncStorage.getItem(AsynstorageKey.sessionId),
       SessionTime: endTime,
@@ -120,7 +122,7 @@ const ListenerRatingReviewScreen = props => {
           // props.navigation.navigate('LrBottomNavigation');
 
           try {
-          } catch (e) {}
+          } catch (e) { }
         }
       })
       .catch(error => {

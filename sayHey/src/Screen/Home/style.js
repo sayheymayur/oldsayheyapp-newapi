@@ -43,7 +43,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   dailogTextMessageTitle: {
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     fontSize: 16,
     lineHeight: 19,
     alignContent: 'center',
@@ -62,7 +62,7 @@ const styles = StyleSheet.create({
     color: 'black',
     fontSize: 16,
     // height: 100,
-    fontFamily: 'Nunito-SemiBold',
+    fontFamily: 'Nunito Sans',
     textTransform: 'uppercase',
     textAlign: 'center',
     alignContent: 'center',
@@ -153,7 +153,7 @@ const styles = StyleSheet.create({
   },
   notificationCountText: {
     fontSize: 10,
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     alignContent: 'center',
     textAlign: 'center',
   },
@@ -172,7 +172,7 @@ const styles = StyleSheet.create({
     lineHeight: 30,
     // marginTop: 35,
     // flex: 1,
-    fontFamily: 'Nunito-SemiBold',
+    fontFamily: 'Nunito Sans',
     color: '#fff',
   },
   HeaderTitleTextTag: {
@@ -184,7 +184,7 @@ const styles = StyleSheet.create({
     lineHeight: 30,
     // marginTop: 35,
     // flex: 1,
-    fontFamily: 'Nunito-SemiBold',
+    fontFamily: 'Nunito Sans',
     color: '#fff',
   },
   userRegisterCardView: {
@@ -220,7 +220,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     textAlign: 'center',
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     fontSize: 16,
     color: '#6A6A6A',
     fontWeight: '700',
@@ -232,7 +232,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
     fontSize: 14,
     marginLeft: 10,
-    fontFamily: 'Nunito-SemiBold',
+    fontFamily: 'Nunito Sans',
     color: '#fff',
   },
   helloTitleTextTag: {
@@ -241,12 +241,12 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
     fontSize: 14,
     marginLeft: 10,
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     color: '#fff',
   },
   pointHeaderText: {
     fontSize: 16,
-    fontFamily: 'Nunito-SemiBold',
+    fontFamily: 'Nunito Sans',
     alignContent: 'center',
     textAlign: 'left',
     marginLeft: -5,
@@ -291,7 +291,7 @@ const styles = StyleSheet.create({
     resizeMode: 'contain',
   },
   modeTitleText: {
-    fontFamily: 'Nunito-Semibold',
+    fontFamily: 'Nunito Sans',
     fontSize: 16,
     alignContent: 'flex-start',
     alignSelf: 'center',
@@ -340,7 +340,7 @@ const styles = StyleSheet.create({
   },
   categoryTitelText: {
     color: 'white',
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     alignContent: 'flex-end',
     alignItems: 'flex-end',
     alignSelf: 'flex-end',
@@ -507,7 +507,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   userDescText: {
-    fontFamily: 'Nunito-SemiBold',
+    fontFamily: 'Nunito Sans',
     fontSize: 16,
     marginLeft: 10,
     color: 'white',
@@ -525,39 +525,39 @@ const styles = StyleSheet.create({
     marginTop: -5,
   },
   userFollowText: {
-    fontFamily: 'Nunito-SemiBold',
+    fontFamily: 'Nunito Sans',
     fontSize: 16,
     marginRight: 20,
     color: '#3229BF',
   },
   userLikeCountText: {
-    fontFamily: 'Nunito-SemiBold',
+    fontFamily: 'Nunito Sans',
     fontSize: 16,
     marginLeft: 5,
     color: 'black',
     // flex: 1
   },
   userCommentCountText: {
-    fontFamily: 'Nunito-SemiBold',
+    fontFamily: 'Nunito Sans',
     fontSize: 16,
     marginLeft: 5,
     color: 'black',
   },
   fullViewUserLikeCountText: {
-    fontFamily: 'Nunito-SemiBold',
+    fontFamily: 'Nunito Sans',
     fontSize: 16,
     marginLeft: 5,
     color: 'white',
     flex: 1,
   },
   fullViewUserCommentCountText: {
-    fontFamily: 'Nunito-SemiBold',
+    fontFamily: 'Nunito Sans',
     fontSize: 16,
     marginLeft: 5,
     color: 'white',
   },
   userDescTextTitle: {
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     fontSize: 12,
     marginLeft: 20,
     marginRight: 20,
@@ -572,7 +572,7 @@ const styles = StyleSheet.create({
   },
   postSubTagSelectedText: {
     color: '#3229BF',
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     fontSize: 12,
     lineHeight: 18,
     marginLeft: 20,
@@ -585,21 +585,21 @@ const styles = StyleSheet.create({
     textAlign: 'left',
   },
   userCommentTitle: {
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     fontSize: 16,
     marginLeft: 5,
     marginRight: 20,
     color: 'black',
   },
   fullViewUserCommentTitle: {
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     fontSize: 16,
     marginLeft: 5,
     marginRight: 20,
     color: 'white',
   },
   userLikeTitle: {
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     fontSize: 12,
     // textAlignVertical:'cen',
     alignContent: 'center',
@@ -707,7 +707,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'flex-start',
     marginLeft: 20,
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     lineHeight: 32,
   },
   supportActionDownTitleText: {
@@ -782,7 +782,7 @@ const styles = StyleSheet.create({
   },
   anyoneTitle: {
     color: '#2E1730',
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     alignContent: 'center',
     alignItems: 'center',
     alignSelf: 'flex-start',
@@ -791,7 +791,7 @@ const styles = StyleSheet.create({
   },
   reportTitle: {
     color: '#EF4255',
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     alignContent: 'center',
     alignItems: 'center',
     alignSelf: 'flex-start',
@@ -800,7 +800,7 @@ const styles = StyleSheet.create({
   },
   repostTitle: {
     color: 'black',
-    fontFamily: 'Nunito-SemiBold',
+    fontFamily: 'Nunito Sans',
     alignContent: 'center',
     alignItems: 'center',
     alignSelf: 'flex-start',
@@ -811,7 +811,7 @@ const styles = StyleSheet.create({
   },
   repostSubTitle: {
     color: '#636466',
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     alignContent: 'center',
     alignItems: 'center',
     alignSelf: 'flex-start',
@@ -824,7 +824,7 @@ const styles = StyleSheet.create({
   },
   userBlockTitleText: {
     color: '#3229BF',
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     alignContent: 'center',
     alignItems: 'center',
     alignSelf: 'flex-start',
@@ -846,7 +846,7 @@ const styles = StyleSheet.create({
   },
   postReportText: {
     color: 'black',
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     alignContent: 'center',
     alignItems: 'center',
     alignSelf: 'flex-start',
@@ -857,7 +857,7 @@ const styles = StyleSheet.create({
   },
   userMoodListText: {
     color: 'black',
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     alignContent: 'center',
     alignItems: 'center',
     alignSelf: 'flex-start',
@@ -869,7 +869,7 @@ const styles = StyleSheet.create({
   },
   repostThankTitle: {
     color: 'black',
-    fontFamily: 'Nunito-SemiBold',
+    fontFamily: 'Nunito Sans',
     alignContent: 'center',
     alignItems: 'center',
     alignSelf: 'center',
@@ -880,7 +880,7 @@ const styles = StyleSheet.create({
   },
   repostThankSubTitle: {
     color: '#636466',
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     alignContent: 'center',
     alignItems: 'center',
     alignSelf: 'center',
@@ -901,7 +901,7 @@ const styles = StyleSheet.create({
     color: 'black',
     fontSize: 16,
     // height: 100,
-    fontFamily: 'Nunito-SemiBold',
+    fontFamily: 'Nunito Sans',
     textTransform: 'uppercase',
     textAlign: 'center',
     alignContent: 'center',
@@ -913,7 +913,7 @@ const styles = StyleSheet.create({
   submitButtonText: {
     color: 'black',
     fontSize: 16,
-    fontFamily: 'Nunito-SemiBold',
+    fontFamily: 'Nunito Sans',
     textAlign: 'center',
     alignContent: 'center',
     alignSelf: 'center',
@@ -947,7 +947,7 @@ const styles = StyleSheet.create({
   },
   aboutMeTextInput: {
     top: 0,
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     color: '#121212',
     height: 38,
     flex: 1,
@@ -971,7 +971,7 @@ const styles = StyleSheet.create({
     marginRight: 10,
     fontSize: 10,
     marginTop: 15,
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     marginLeft: 20,
   },
   reportFlatlist: {
@@ -1076,7 +1076,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   fullViewUserDescTextTitle: {
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     fontSize: 12,
     // width: width - 20,
     marginLeft: 20,
@@ -1102,7 +1102,7 @@ const styles = StyleSheet.create({
     tintColor: 'white',
   },
   fullViewUserLikeCountText1: {
-    fontFamily: 'Nunito-SemiBold',
+    fontFamily: 'Nunito Sans',
     fontSize: 16,
     marginLeft: 5,
     color: 'white',
@@ -1110,14 +1110,14 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   fullViewUserCommentCountText1: {
-    fontFamily: 'Nunito-SemiBold',
+    fontFamily: 'Nunito Sans',
     fontSize: 16,
     marginLeft: 5,
     color: 'white',
     marginBottom: 10,
   },
   fullViewUserCommentTitle1: {
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     fontSize: 16,
     marginLeft: 5,
     marginRight: 20,
@@ -1163,7 +1163,7 @@ const styles = StyleSheet.create({
   },
   downReportTextTitle: {
     color: 'black',
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     alignContent: 'center',
     alignItems: 'center',
     alignSelf: 'center',
@@ -1191,7 +1191,7 @@ const styles = StyleSheet.create({
   },
   downEyeOffTextTitle: {
     color: 'black',
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     alignContent: 'center',
     alignItems: 'center',
     alignSelf: 'center',
@@ -1218,7 +1218,7 @@ const styles = StyleSheet.create({
     color: 'white',
     fontSize: 16,
     // height: 100,
-    fontFamily: 'Nunito-SemiBold',
+    fontFamily: 'Nunito Sans',
     textAlign: 'center',
     alignContent: 'center',
     alignSelf: 'center',
@@ -1297,7 +1297,7 @@ const styles = StyleSheet.create({
     height: 30,
   },
   fullViewHeaderTitleText: {
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     fontSize: 16,
     marginLeft: 5,
     marginRight: 20,
@@ -1354,7 +1354,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   topMemberTitleText: {
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     fontSize: 12,
     // textAlignVertical:'cen',
     alignContent: 'center',
@@ -1369,7 +1369,7 @@ const styles = StyleSheet.create({
     marginLeft: 23,
   },
   whatsNewTitleText: {
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     fontSize: 12,
     // textAlignVertical:'cen',
     alignContent: 'center',
@@ -1384,7 +1384,7 @@ const styles = StyleSheet.create({
     marginLeft: 23,
   },
   learnWithTitleText: {
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     fontSize: 12,
     // textAlignVertical:'cen',
     alignContent: 'center',
@@ -1399,7 +1399,7 @@ const styles = StyleSheet.create({
     marginLeft: 23,
   },
   goWithTitleText: {
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     fontSize: 12,
     // textAlignVertical:'cen',
     alignContent: 'center',
@@ -1414,7 +1414,7 @@ const styles = StyleSheet.create({
     marginLeft: 23,
   },
   feelTodayText: {
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     fontSize: 20,
     // textAlignVertical:'cen',
     alignContent: 'center',
@@ -1430,7 +1430,7 @@ const styles = StyleSheet.create({
     marginRight: 20,
   },
   tellUsBitText: {
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     fontSize: 12,
     alignContent: 'center',
     alignItems: 'center',
@@ -1443,7 +1443,7 @@ const styles = StyleSheet.create({
     marginRight: 20,
   },
   referTitleText: {
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     fontSize: 18,
     // textAlignVertical:'cen',
     alignContent: 'center',
@@ -1477,7 +1477,7 @@ const styles = StyleSheet.create({
     marginRight: 20,
     fontSize: 16,
     flex: 1,
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     color: '#616161',
   },
   referralCopyButton: {
@@ -1555,7 +1555,7 @@ const styles = StyleSheet.create({
   whatsNewSubTilteText: {
     width: width / 2 + 10,
     color: 'black',
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     alignContent: 'center',
     alignItems: 'center',
     alignSelf: 'flex-start',
@@ -1587,7 +1587,7 @@ const styles = StyleSheet.create({
     marginRight: 10,
   },
   feedNTalkTitleText: {
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     fontSize: 18,
     alignContent: 'center',
     alignItems: 'center',
@@ -1613,7 +1613,7 @@ const styles = StyleSheet.create({
     shadowRadius: 2,
   },
   talkDescText: {
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     fontSize: 16,
     marginLeft: 20,
     marginRight: 20,
@@ -1626,7 +1626,7 @@ const styles = StyleSheet.create({
     textAlign: 'left',
   },
   talkLikeTitle: {
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     fontSize: 12,
     flex: 1,
     // textAlignVertical:'cen',
@@ -1638,7 +1638,7 @@ const styles = StyleSheet.create({
     lineHeight: 16,
   },
   messageLikeTitle: {
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     fontSize: 12,
     flex: 1,
     // textAlignVertical:'cen',
@@ -1667,7 +1667,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   talkUserNameText: {
-    fontFamily: 'Nunito-SemiBold',
+    fontFamily: 'Nunito Sans',
     fontSize: 14,
     marginLeft: 10,
     alignSelf: 'center',
@@ -1677,7 +1677,7 @@ const styles = StyleSheet.create({
     // flex: 1
   },
   createrByTitleText: {
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     fontSize: 18,
     color: '#6A6A6A',
     lineHeight: 25,
@@ -1771,7 +1771,7 @@ const styles = StyleSheet.create({
   },
   jargonTitelText: {
     color: '#2E1730',
-    fontFamily: 'Nunito-Semibold',
+    fontFamily: 'Nunito Sans',
     alignContent: 'flex-start',
     alignItems: 'flex-start',
     alignSelf: 'center',
@@ -1783,7 +1783,7 @@ const styles = StyleSheet.create({
   },
   totalJargonCountText: {
     color: 'black',
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     alignContent: 'flex-start',
     alignItems: 'flex-start',
     alignSelf: 'flex-start',
@@ -1795,7 +1795,7 @@ const styles = StyleSheet.create({
     marginTop: 3,
   },
   checkOutNowText: {
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     alignSelf: 'center',
     textAlign: 'left',
     marginLeft: 10,
@@ -1855,7 +1855,7 @@ const styles = StyleSheet.create({
   },
   categoryTitleText: {
     color: '#2E1730',
-    fontFamily: 'Nunito-Semibold',
+    fontFamily: 'Nunito Sans',
     alignContent: 'flex-start',
     alignItems: 'flex-start',
     alignSelf: 'center',
@@ -1867,7 +1867,7 @@ const styles = StyleSheet.create({
   },
   categorySubTitleText: {
     color: '#2E1730',
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     alignContent: 'flex-start',
     alignItems: 'flex-start',
     alignSelf: 'flex-start',
@@ -1880,7 +1880,7 @@ const styles = StyleSheet.create({
   },
   categoryPostCountText: {
     color: '#616161',
-    fontFamily: 'Nunito-Semibold',
+    fontFamily: 'Nunito Sans',
     alignContent: 'flex-start',
     alignItems: 'flex-start',
     alignSelf: 'center',
@@ -1892,7 +1892,7 @@ const styles = StyleSheet.create({
   },
   seeAllText: {
     color: '#616161',
-    fontFamily: 'Nunito-Semibold',
+    fontFamily: 'Nunito Sans',
     alignContent: 'flex-start',
     alignItems: 'flex-start',
     alignSelf: 'center',
@@ -1929,7 +1929,7 @@ const styles = StyleSheet.create({
     marginRight: 15,
   },
   ReportTextTitle: {
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     fontSize: 12,
     marginLeft: 5,
     marginTop: -5,
@@ -1951,7 +1951,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-end',
   },
   cardPointCount: {
-    fontFamily: 'Nunito-SemiBold',
+    fontFamily: 'Nunito Sans',
     fontSize: 35,
     lineHeight: 45,
     color: '#2E1730',
@@ -1996,7 +1996,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
     lineHeight: 20,
     marginTop: 10,
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
   },
   netButtonText: {
     fontSize: 18,
@@ -2005,7 +2005,7 @@ const styles = StyleSheet.create({
     alignContent: 'center',
     alignItems: 'center',
     alignSelf: 'center',
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     lineHeight: 21,
   },
   categoryButton: {
@@ -2025,7 +2025,7 @@ const styles = StyleSheet.create({
   },
   moodCategoryTitleText: {
     color: 'black',
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     alignContent: 'flex-start',
     alignItems: 'flex-start',
     alignSelf: 'center',
@@ -2101,7 +2101,7 @@ const styles = StyleSheet.create({
     color: 'black',
     fontSize: 18,
     lineHeight: 22,
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     alignSelf: 'center',
     textAlign: 'center',
     marginTop: 15,
@@ -2118,7 +2118,7 @@ const styles = StyleSheet.create({
     color: '#616161',
     fontSize: 14,
     lineHeight: 18,
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     alignSelf: 'center',
     textAlign: 'center',
     marginLeft: 10,
@@ -2145,7 +2145,7 @@ const styles = StyleSheet.create({
     marginRight: 15,
     fontSize: 18,
     lineHeight: 22,
-    fontFamily: 'Nunito-Regular',
+    fontFamily: 'Nunito Sans',
     alignSelf: 'center',
     textAlign: 'center',
   },
@@ -2203,7 +2203,7 @@ const styles = StyleSheet.create({
 
   // tab button border Style
   tabTextStyle: {
-    fontFamily: 'Nunito-SemiBold',
+    fontFamily: 'Nunito Sans',
     fontSize: 20,
     color: '#ffffff',
     textAlign: 'center',
@@ -2319,6 +2319,11 @@ const styles = StyleSheet.create({
     height: 450,
     overflow: 'hidden',
     borderRadius: 15,
+  },
+  specialItem: {
+    borderTopWidth:4,
+    marginVertical:16,
+
   },
 });
 export default styles;

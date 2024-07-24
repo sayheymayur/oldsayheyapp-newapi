@@ -1,4 +1,5 @@
 import { StyleSheet, Dimensions } from 'react-native';
+import { colorName } from '../../theme';
 const { width, height } = Dimensions.get('window');
 
 const screenWidth = Dimensions.get('screen').width;
@@ -954,6 +955,21 @@ const styles = StyleSheet.create({
     backgroundColor: 'white',
     // position: 'absolute',
   },
+  // user details UI View Style
+  useNameUIViewStyle: {
+    flexDirection: 'row',
+    width: screenWidth - 30,
+    height: screenWidth / 8,
+    // flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colorName.greyColorF3,
+    paddingHorizontal: '3%',
+    borderRadius: 10,
+  },
+  scrollViewStyle: {
+    bottom: 10
+  }
 });
 export default styles;
 

@@ -1362,7 +1362,7 @@ export default class UserProfile extends React.Component {
                   <Text
                     style={{
                       color: 'white',
-                      fontFamily: 'Nunito-Regular',
+                      fontFamily:"Nunito Sans",
                       fontSize: 12,
                       lineHeight: 18,
                       marginLeft: 20,
@@ -1517,7 +1517,7 @@ export default class UserProfile extends React.Component {
                     </TouchableOpacity>
                     <Text
                       style={{
-                        fontFamily: 'Nunito-Regular',
+                        fontFamily:"Nunito Sans",
                         fontSize: 16,
                         marginLeft: 5,
                         marginRight: 20,
@@ -1592,7 +1592,7 @@ export default class UserProfile extends React.Component {
                   <Text
                     style={{
                       color: 'white',
-                      fontFamily: 'Nunito-Regular',
+                      fontFamily:"Nunito Sans",
                       fontSize: 12,
                       lineHeight: 18,
                       marginLeft: 20,
@@ -1748,7 +1748,7 @@ export default class UserProfile extends React.Component {
                   </TouchableOpacity>
                   <Text
                     style={{
-                      fontFamily: 'Nunito-Regular',
+                      fontFamily:"Nunito Sans",
                       fontSize: 16,
                       marginLeft: 5,
                       marginRight: 20,

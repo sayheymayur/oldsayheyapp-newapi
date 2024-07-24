@@ -32,8 +32,19 @@ import ScreenAnalytics from '../../data/ScreenAnalytics';
 import common from '../../data/common';
 import ProgressDialog from '../../component/progress_dialog';
 import styles from './StyleRegistration';
+import { uniqueNamesGenerator, adjectives, colors, animals, names, starWars } from 'unique-names-generator';
 
 const { width, height } = Dimensions.get('window');
+const generateUsername = () => {
+    const username = uniqueNamesGenerator({
+        dictionaries: [names,],
+        length: 1,
+        separator: '-',
+    });
+    console.log("username", username)
+    return username;
+};
+
 
 export default class UserRegistration extends React.Component {
   constructor(props) {
@@ -233,40 +244,40 @@ export default class UserRegistration extends React.Component {
       });
   }
 
-  closeShowPolicyDailog() {
-    this.setState({
-      isPolicyDialog: false,
-    });
-  }
+    closeShowPolicyDailog() {
+        this.setState({
+            isPolicyDialog: false
+        })
+    }
 
-  // Random userName Generate API call Function
-  userNameGenerateAPI() {
-    axios
-      .get(`${common.getURL()}sayhey/generateRandomUsername`, {
-        headers: {
-          'content-type': 'application/json',
-        },
-      })
-      .then(res => {
-        //console.log("userName Response ----",res.data )
 
-        this.setState({ userName: res.data });
-        setTimeout(() => {
-          this.hideAlert();
-        }, 1000);
-      })
-      .catch(err => {
-        setTimeout(() => {
-          this.hideAlert();
-        }, 1000);
-        Alert.alert(
-          'Error',
-          err.response.data.message,
-          [{ text: 'OK', onPress: () => null }],
-          { cancelable: false },
-        );
-      });
-  }
+    // Random userName Generate API call Function
+    userNameGenerateAPI() {
+        this.setState({ userName: generateUsername() })
+
+        // axios.get(`${common.getURL()}sayhey/generateRandomUsername`, {
+        //     "headers": {
+        //         "content-type": "application/json",
+        //     },
+        // }).then(res => {
+        //     //console.log("userName Response ----",res.data )
+
+        //     this.setState({ userName: res.data })
+        //     setTimeout(() => { this.hideAlert(); }, 1000);
+
+        // }).catch(err => {
+        //     setTimeout(() => { this.hideAlert(); }, 1000);
+        //     Alert.alert(
+        //         "Error",
+        //         err.response.data.message,
+        //         [
+        //             { text: "OK", onPress: () => null }
+        //         ],
+        //         { cancelable: false }
+        //     );
+        // })
+    }
+
 
   userRegister() {
     // this.props.navigation.navigate('AboutMe', {
@@ -332,52 +343,44 @@ export default class UserRegistration extends React.Component {
           );
         });
     }
-  }
 
-  render() {
-    const {
-      showAlert,
-      isPolicyDialog,
-      isOpenPermissionDailog,
-      policyData,
-      isUserInfoDailog,
-    } = this.state;
-    return (
-      <SafeAreaView style={styles.safeAreaViewConainer}>
-        <StatusBar backgroundColor={'#2E1730'} />
-        <View style={{ paddingHorizontal: '5%' }}>
-          <Image
-            style={styles.logoImage}
-            resizeMode="contain"
-            source={require('../../../assets/icons/splash_logo.png')}
-          />
-          <Text style={styles.userRegisterTitelText} allowFontScaling={false}>
-            Here’s your nickname
-          </Text>
-          <Text
-            style={styles.userRegisterSubTitelText}
-            allowFontScaling={false}>
-            don’t worry you wont get stuck to this for lifetime
-          </Text>
-        </View>
-        {/* <Text style={styles.userRegisterSubTitelText} allowFontScaling={false}>The username you create will be displayed to other users. Your username can also be anonymous. Other details shared by you will be safe with us and will not be shared to other user</Text> */}
-        <View>
-          <View style={styles.userNameViewError}>
-            <View style={styles.userRegisterView}>
-              <TextInput
-                placeholder="User Name"
-                inlineImagePadding={100}
-                value={this.state.userName}
-                keyboardType="default"
-                fontFamily="Nunito-Regular"
-                underlineColor="transparent"
-                activeUnderlineColor="#0000000"
-                placeholderTextColor="#8A8A8A"
-                onChangeText={text => this.setState({ userName: text })}
-                style={styles.userMobileRegisterTextInput}
-                allowFontScaling={false}
-              />
-            </View>
+
+
+    render() {
+        const { showAlert, isPolicyDialog, isOpenPermissionDailog, policyData, isUserInfoDailog } = this.state;
+        return (
+            <SafeAreaView style={styles.safeAreaViewConainer}>
+                <StatusBar backgroundColor={'#2E1730'} />
+                <View style={{ paddingHorizontal: "5%" }}>
+
+
+                    <Image style={styles.logoImage} resizeMode='contain' source={require('../../../assets/icons/splash_logo.png')} />
+                    <Text style={styles.userRegisterTitelText} allowFontScaling={false}>Here’s your nickname</Text>
+                    <Text style={styles.userRegisterSubTitelText} allowFontScaling={false}>don’t worry you wont get stuck to this for lifetime</Text>
+                </View>
+                {/* <Text style={styles.userRegisterSubTitelText} allowFontScaling={false}>The username you create will be displayed to other users. Your username can also be anonymous. Other details shared by you will be safe with us and will not be shared to other user</Text> */}
+                <View>
+
+
+                    <View style={styles.userNameViewError}>
+
+                        <View style={styles.userRegisterView}>
+
+                            <TextInput
+                                placeholder='User Name'
+                                inlineImagePadding={100}
+                                value={this.state.userName}
+                                keyboardType="default"
+                                fontFamily='Nunito-Regular'
+                                underlineColor='transparent'
+                                activeUnderlineColor="#0000000"
+                                placeholderTextColor="#8A8A8A"
+                                onChangeText={(text) => this.setState({ userName: text })}
+                                style={styles.userMobileRegisterTextInput}
+                                allowFontScaling={false}
+                            />
+
+                        </View>
 
             {/* <TouchableOpacity activeOpacity={.8} onPress={() => {
                             this.setState({
@@ -387,24 +390,19 @@ export default class UserRegistration extends React.Component {
                             <Image resizeMode='contain' style={styles.userInfoImage} source={require('../../../assets/icons/ic_user_info.png')} />
                         </TouchableOpacity> */}
 
-            <TouchableOpacity
-              style={styles.refIconTouchableStyle}
-              onPress={() => {
-                this.userNameGenerateAPI();
-              }}>
-              <Image
-                resizeMode="contain"
-                style={styles.refIconStyle}
-                source={require('../../../assets/icons/ic_refresh.png')}
-              />
-            </TouchableOpacity>
-          </View>
-          {this.state.isUserNameError === true ? (
-            <Text style={styles.validPostcode} allowFontScaling={false}>
-              Enter User Name(Xyz001)
-            </Text>
-          ) : null}
-        </View>
+
+
+                        <TouchableOpacity style={styles.refIconTouchableStyle}
+                            onPress={() => { this.userNameGenerateAPI() }}>
+
+
+                            <Image resizeMode='contain' style={styles.refIconStyle} source={require('../../../assets/icons/ic_refresh.png')} />
+                        </TouchableOpacity>
+
+
+                    </View>
+                    {this.state.isUserNameError === true ? <Text style={styles.validPostcode} allowFontScaling={false}>Enter User Name(Xyz001)</Text> : null}
+                </View>
 
         {/* <View style={styles.userNameViewError}>
                     <View style={styles.userPassword}>

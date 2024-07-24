@@ -172,6 +172,36 @@ const ListenerBookScreen = props => {
     );
   };
 
+  // ================================== Get User Wallet Balance Function ==================================
+  // Get User Wallet Balance Api call Function
+  const GetUserWalletApiCall = (walletBalance, userId) => {
+    console.log('GetUserWalletApiCall');
+    _setLoadingVisible(true);
+
+    axios
+      .get(ApiUrl.GetWalletBalance, {
+        headers: {
+          'content-type': 'application/json',
+          Authorization: `Bearer ${_userToken}`,
+        },
+      })
+      .then(async response => {
+        if (response.data.success == true) {
+          if (walletBalance <= response.data.data.amount) {
+            BookListernerApiCall(userId);
+          } else {
+            _setWalletModelVisibile(true);
+            OnClickCloseCallRequest();
+          }
+
+          _setLoadingVisible(false);
+        }
+      })
+      .catch(error => {
+        _setLoadingVisible(false);
+      });
+  };
+
   // ================================== Listener Session Book Function ==================================
   // Listener Session Book Api call Function
   const BookListernerApiCall = userId => {
@@ -187,21 +217,30 @@ const ListenerBookScreen = props => {
         },
       })
       .then(async response => {
+        console.log('BookListernerApiCall', response?.data);
+
         if (response.data.success == true) {
+          console.log('BookListernerApiCall True');
+
           _setSessionId(response.data.data);
           _setReqUiFlag(1);
           _setSeconds(SECONDS_COUNT);
           _setIsRunning(true);
           _setLoadingVisible(false);
 
+          // OnClickCancelCallRequest()
           AsyncStorage.setItem(AsynstorageKey.sessionId, response.data.data);
           // Save local listener details Object
           AsyncStorage.setItem(
             AsynstorageKey.listnerDetailsObject,
             JSON.stringify(_listnerDetails),
           );
+          // _setCallReqVisibile(false);
+          // OnClickCloseCallRequest();
         } else if (response.data.success == false) {
           // alert('Listener is not available at the Moment');
+          console.log('BookListernerApiCall_Response_Fail');
+
           alert(response.data.message);
           _setLoadingVisible(false);
         }

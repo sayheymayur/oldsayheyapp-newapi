@@ -206,6 +206,8 @@ const LrChatsListScreen = props => {
                 if (chat && !chat.started) {
                   chat.destroy();
                   _setDeclined(true);
+                  AsyncStorage.setItem('sessionId', 'null');
+                  _setSessionId(null);
                 }
               }
             }
@@ -346,6 +348,7 @@ const LrChatsListScreen = props => {
       listenerDetails: item,
       sessionId: _sessionId,
       userToken: _userToken,
+      OnClickChatStart: OnClickChatStart,
     });
   };
   const OnClickClose = () => {
@@ -411,7 +414,8 @@ const LrChatsListScreen = props => {
   const OnClickChatStart = async item => {
     // _setListnerDetails(item);
     //  _setViewListener(item);
-    GetUserWalletApiCall(_viewListener);
+    _setViewListener(item);
+    GetUserWalletApiCall(item ? item : _viewListener);
     // GetUserWalletApiCall(item.userRate * 10, item.userId);
   };
 
@@ -422,7 +426,7 @@ const LrChatsListScreen = props => {
     if (!_sessionId) return;
     axios
       .post(
-        `https://sayhey.co.in/api/sayhey/RequestListenerSessionCancel?sessionId=${_sessionId}`,
+        `${ApiUrl.BaseUrl}sayhey/RequestListenerSessionCancel?sessionId=${_sessionId}`,
         {},
         {
           headers: {

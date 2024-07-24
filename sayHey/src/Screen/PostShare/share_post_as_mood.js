@@ -852,7 +852,7 @@ export default class SharePostAsMood extends React.Component {
                     style={[
                       styles.postText,
                       {
-                        fontFamily: 'Nunito-Regular',
+                        fontFamily: 'Nunito Sans',
                         fontWeight: '700',
                         fontSize: 18,
                       },

@@ -160,7 +160,6 @@ const BottomNavigation = props => {
         // component={_userToken == null ? EditProfile : EditProfile}
         component={UserRegistration}
       /> */}
-
     </Tab.Navigator>
   );
 };

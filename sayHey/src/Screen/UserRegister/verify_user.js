@@ -26,6 +26,7 @@ import common from '../../data/common';
 import styles from './style';
 import ProgressDialog from '../../component/progress_dialog';
 import { TouchableWithoutFeedback } from 'react-native-gesture-handler';
+import { logLoginEvent, logSignupEvent } from '../../services/AppsFlyerConfig';
 const { width: viewportWidth } = Dimensions.get('window');
 
 export default class VerifyUser extends React.Component {
@@ -139,6 +140,9 @@ export default class VerifyUser extends React.Component {
           //     mobileNumber: this.state.mobileNumber,
           //     data: res.data.data
           // });
+          this.setState({
+            data: res.data.data,
+          });
         }
         setTimeout(() => {
           this.hideAlert();
@@ -188,6 +192,7 @@ export default class VerifyUser extends React.Component {
                 userId: this.props.route.params.data,
               });
             } else {
+              logSignupEvent(this.state.mobileNumber)
               this.props.navigation.replace('UserRegistration', {
                 mobileNumber: this.state.mobileNumber,
                 data: this.props.route.params.data,
@@ -246,6 +251,7 @@ export default class VerifyUser extends React.Component {
           if (res.data.success === true) {
             AsyncStorage.setItem('accessToken', res.data.data);
             AsyncStorage.setItem('mobileNumber', this.state.mobileNumber);
+            logLoginEvent(this.state.mobileNumber)
 
             // this.props.navigation.replace('BottomNavigation');
 

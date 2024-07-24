@@ -21,6 +21,7 @@ import {
   Animated,
   RefreshControl,
   KeyboardAvoidingView,
+  ScrollView,
 } from 'react-native';
 import axios from 'axios';
 import ReadMore from 'react-native-read-more-text';
@@ -86,8 +87,16 @@ export default class DiscussionDetail extends React.Component {
       postData: '',
       postDataCount: 0,
       userId: '',
+      heightKeyboard: 0,
+
     };
+    this.inputRef = React.createRef();
+
     this.back_Button_Press = this.back_Button_Press.bind(this);
+  }
+
+  handleContentSizeChange = (event) => {
+    this.setState({ heightKeyboard: event.nativeEvent.contentSize.height });
   }
 
   componentDidMount() {
@@ -251,115 +260,7 @@ export default class DiscussionDetail extends React.Component {
             sessionId: session,
           });
 
-          // comment by Rp 2024-04-04
-          // res.data.data.forEach(item => {
-          //   const now = Moment();
-          //   var date = new Date();
-          //   let yesterday = new Date(
-          //     new Date().setDate(new Date().getDate() - 1),
-          //   );
-          //   let msDiff = Moment(yesterday).format('DD/MM/YYYY');
-          //   if (msDiff === Moment(item.createdDateTime).format('DD/MM/YYYY')) {
-          //     discussionChatResponseList.push({
-          //       comments: item.comments,
-          //       createdDateTime: item.createdDateTime,
-          //       emailId: item.emailId,
-          //       isAvatar: item.isAvatar,
-          //       isBrandAmbassador: item.isBrandAmbassador,
-          //       isReply: item.isReply,
-          //       isUserFollow: item.isUserFollow,
-          //       isUserLike: item.isUserLike,
-          //       likeCount: item.likeCount,
-          //       mobileNo: item.mobileNo,
-          //       parentPostCommentId: item.parentPostCommentId,
-          //       postCommentId: item.postCommentId,
-          //       postId: item.postId,
-          //       profilePhoto: item.profilePhoto,
-          //       userId: item.userId,
-          //       userName: item.userName,
-          //       userStatus: item.userStatus,
-          //       days: yesterdayCount === 0 ? 'Yesterday' : '',
-          //       isListener: item.isListener,
-          //     });
-          //     yesterdayCount = 1;
-          //   } else if (
-          //     Moment(date).format('DD/MM/YYYY') ===
-          //     Moment(item.createdDateTime).format('DD/MM/YYYY')
-          //   ) {
-          //     discussionChatResponseList.push({
-          //       comments: item.comments,
-          //       createdDateTime: item.createdDateTime,
-          //       emailId: item.emailId,
-          //       isAvatar: item.isAvatar,
-          //       isBrandAmbassador: item.isBrandAmbassador,
-          //       isReply: item.isReply,
-          //       isUserFollow: item.isUserFollow,
-          //       isUserLike: item.isUserLike,
-          //       likeCount: item.likeCount,
-          //       mobileNo: item.mobileNo,
-          //       parentPostCommentId: item.parentPostCommentId,
-          //       postCommentId: item.postCommentId,
-          //       postId: item.postId,
-          //       profilePhoto: item.profilePhoto,
-          //       userId: item.userId,
-          //       userName: item.userName,
-          //       userStatus: item.userStatus,
-          //       days: todayCount === 0 ? 'Today' : '',
-          //       isListener: item.isListener,
-          //     });
-          //     todayCount = 1;
-          //   } else {
-          //     discussionChatResponseList.push({
-          //       comments: item.comments,
-          //       createdDateTime: item.createdDateTime,
-          //       emailId: item.emailId,
-          //       isAvatar: item.isAvatar,
-          //       isBrandAmbassador: item.isBrandAmbassador,
-          //       isReply: item.isReply,
-          //       isUserFollow: item.isUserFollow,
-          //       isUserLike: item.isUserLike,
-          //       likeCount: item.likeCount,
-          //       mobileNo: item.mobileNo,
-          //       parentPostCommentId: item.parentPostCommentId,
-          //       postCommentId: item.postCommentId,
-          //       postId: item.postId,
-          //       profilePhoto: item.profilePhoto,
-          //       userId: item.userId,
-          //       userName: item.userName,
-          //       userStatus: item.userStatus,
-          //       isListener: item.isListener,
-          //       days:
-          //         allDates !== Moment(item.createdDateTime).format('DD/MM/YYYY')
-          //           ? Moment(item.createdDateTime).format('DD/MM/YYYY')
-          //           : '',
-          //     });
-          //     allDates = Moment(item.createdDateTime).format('DD/MM/YYYY');
-          //   }
-          // });
-
-          // comment by Rp 2024-04-04
-
-          // this.setState({
-          //   sessionId: session,
-          //   profilePhoto: profilePhoto,
-          //   showAlert: false,
-          //   postId: this.props.route.params.postId,
-          //   selectedUserPic: this.props.route.params.selectedUserPic,
-          //   selectedUserName: this.props.route.params.selectedUserName,
-          //   selectedDescription: this.props.route.params.selectedDescription,
-          //   postData: this.props.route.params.postData,
-          //   discussionChatResponseList: discussionChatResponseList,
-          //   isSubmitReplay: false,
-          //   replayText: '',
-          //   replaySubCommaintText: '',
-          //   isSubmitCommentReplay: false,
-          //   selectedParentPostCommentId: 0,
-          //   isReply: false,
-          //   placeholderTitle: `Type your message here...`,
-          //   userId: parseInt(userId),
-          //   isOpenOptions: false,
-          //   postDataCount: res.data.data.length,
-          // });
+   
         }
       })
       .catch(err => {
@@ -398,100 +299,6 @@ export default class DiscussionDetail extends React.Component {
           });
 
           this.setState({ postDataCount: res.data.data.length });
-
-          // comment by Rp 2024-04-04
-          // res.data.data.forEach(item => {
-          //   const now = Moment();
-          //   var date = new Date();
-          //   let yesterday = new Date(
-          //     new Date().setDate(new Date().getDate() - 1),
-          //   );
-          //   let msDiff = Moment(yesterday).format('DD/MM/YYYY');
-          //   if (msDiff === Moment(item.createdDateTime).format('DD/MM/YYYY')) {
-          //     discussionChatResponseList.push({
-          //       comments: item.comments,
-          //       createdDateTime: item.createdDateTime,
-          //       emailId: item.emailId,
-          //       isAvatar: item.isAvatar,
-          //       isBrandAmbassador: item.isBrandAmbassador,
-          //       isReply: item.isReply,
-          //       isUserFollow: item.isUserFollow,
-          //       isUserLike: item.isUserLike,
-          //       likeCount: item.likeCount,
-          //       mobileNo: item.mobileNo,
-          //       parentPostCommentId: item.parentPostCommentId,
-          //       postCommentId: item.postCommentId,
-          //       postId: item.postId,
-          //       profilePhoto: item.profilePhoto,
-          //       userId: item.userId,
-          //       userName: item.userName,
-          //       userStatus: item.userStatus,
-          //       days: yesterdayCount === 0 ? 'Yesterday' : '',
-          //     });
-          //     yesterdayCount = 1;
-          //   } else if (
-          //     Moment(date).format('DD/MM/YYYY') ===
-          //     Moment(item.createdDateTime).format('DD/MM/YYYY')
-          //   ) {
-          //     discussionChatResponseList.push({
-          //       comments: item.comments,
-          //       createdDateTime: item.createdDateTime,
-          //       emailId: item.emailId,
-          //       isAvatar: item.isAvatar,
-          //       isBrandAmbassador: item.isBrandAmbassador,
-          //       isReply: item.isReply,
-          //       isUserFollow: item.isUserFollow,
-          //       isUserLike: item.isUserLike,
-          //       likeCount: item.likeCount,
-          //       mobileNo: item.mobileNo,
-          //       parentPostCommentId: item.parentPostCommentId,
-          //       postCommentId: item.postCommentId,
-          //       postId: item.postId,
-          //       profilePhoto: item.profilePhoto,
-          //       userId: item.userId,
-          //       userName: item.userName,
-          //       userStatus: item.userStatus,
-          //       days: todayCount === 0 ? 'Today' : '',
-          //     });
-          //     todayCount = 1;
-          //   } else {
-          //     discussionChatResponseList.push({
-          //       comments: item.comments,
-          //       createdDateTime: item.createdDateTime,
-          //       emailId: item.emailId,
-          //       isAvatar: item.isAvatar,
-          //       isBrandAmbassador: item.isBrandAmbassador,
-          //       isReply: item.isReply,
-          //       isUserFollow: item.isUserFollow,
-          //       isUserLike: item.isUserLike,
-          //       likeCount: item.likeCount,
-          //       mobileNo: item.mobileNo,
-          //       parentPostCommentId: item.parentPostCommentId,
-          //       postCommentId: item.postCommentId,
-          //       postId: item.postId,
-          //       profilePhoto: item.profilePhoto,
-          //       userId: item.userId,
-          //       userName: item.userName,
-          //       userStatus: item.userStatus,
-          //       days:
-          //         allDates !== Moment(item.createdDateTime).format('DD/MM/YYYY')
-          //           ? Moment(item.createdDateTime).format('DD/MM/YYYY')
-          //           : '',
-          //     });
-          //     allDates = Moment(item.createdDateTime).format('DD/MM/YYYY');
-          //   }
-          // });
-          // this.setState({
-          //   discussionChatResponseList: discussionChatResponseList,
-          //   isSubmitReplay: false,
-          //   replayText: '',
-          //   replaySubCommaintText: '',
-          //   isSubmitCommentReplay: false,
-          //   selectedParentPostCommentId: 0,
-          //   isReply: false,
-          //   placeholderTitle: `Type your message here...`,
-          //   isOpenOptions: false,
-          // });
         }
       })
       .catch(err => {
@@ -585,8 +392,7 @@ export default class DiscussionDetail extends React.Component {
     const params = {};
     axios
       .post(
-        `${common.getURL()}sayhey/deletePostComment/${
-          this.state.selectedPostCommentId
+        `${common.getURL()}sayhey/deletePostComment/${this.state.selectedPostCommentId
         }`,
         params,
         {
@@ -662,8 +468,7 @@ export default class DiscussionDetail extends React.Component {
     const params = {};
     axios
       .post(
-        `${common.getURL()}sayhey/blockUser?blockUserId=${
-          this.state.selectedUserId
+        `${common.getURL()}sayhey/blockUser?blockUserId=${this.state.selectedUserId
         }`,
         params,
         {
@@ -743,10 +548,10 @@ export default class DiscussionDetail extends React.Component {
         item.reportDesc === 'Block User'
           ? this.callUserBlock(item.reportMasterId, item.reportDesc)
           : this.setState({
-              isRepostNextDialog: 1,
-              reportMasterId: item.reportMasterId,
-              reportDesc: item.reportDesc,
-            });
+            isRepostNextDialog: 1,
+            reportMasterId: item.reportMasterId,
+            reportDesc: item.reportDesc,
+          });
       }}>
       <Text style={styles.postReportText} allowFontScaling={false}>
         - {item.reportDesc}
@@ -799,7 +604,8 @@ export default class DiscussionDetail extends React.Component {
                   color: colorName.greyColor61,
                   fontSize: fontSize.font_2_0,
                   fontWeight: '900',
-                  fontFamily: fontName.Nunito_Bold,
+                  // fontFamily: fontName.Nunito_Bold,
+                  fontFamily: 'Nunito Sans',
                 },
               ]}
               allowFontScaling={false}>
@@ -834,7 +640,7 @@ export default class DiscussionDetail extends React.Component {
                 numberOfLines={3}
                 renderTruncatedFooter={this._renderTruncatedFooter}
                 renderRevealedFooter={this._renderRevealedFooter}
-                // onReady={this._handleTextReady}
+              // onReady={this._handleTextReady}
               >
                 <Text style={[styles.commentReplayTextTitle]}>
                   {item.comments}
@@ -1057,7 +863,10 @@ export default class DiscussionDetail extends React.Component {
       postData,
       postDataCount,
       userId,
+      heightKeyboard,
     } = this.state;
+
+    // console.log("discussionChatResponseList",discussionChatResponseList.length)
     return (
       <SafeAreaView style={styles.safeAreaViewConainer}>
         <StatusBar backgroundColor={'#2E1730'} />
@@ -1088,28 +897,7 @@ export default class DiscussionDetail extends React.Component {
               color={'#fff'}
             />
           )}
-          {/* <View style={styles.headerRightSideRowView}>
-                        <TouchableOpacity style={styles.headerRightSideTalkButton} onPress={() => {
-                            this.state.sessionId !== null ? this.props.navigation.navigate('Notification', { notificationList: notificationList }) : this.props.navigation.replace('UserMobileRegister');
-                        }}>
-                            <ImageBackground>
-                                <Image style={styles.headerRightSideTalkImage}
-                                    resizeMode={'contain'} source={require('../../../assets/icons/ic_bell_notification.png')} />
-                                <View style={styles.notificationView}>
-                                    <Text style={styles.notificationCountText} numberOfLines={1} ellipsizeMode={'tail'}>{notificationCount.toString()}</Text>
-                                </View>
-                            </ImageBackground>
-                        </TouchableOpacity>
-                    </View> */}
-          {/* <View style={styles.headerRightSideRowView}>
-                        <TouchableOpacity style={styles.headerRightSideTalkButton} activeOpacity={.7} onPress={() => {
-                            // this.props.navigation.replace('UserProfile');
-                            this.props.navigation.navigate('ChatUserList')
-                        }}>
-                            <Image style={styles.headerRightSideTalkImage}
-                                resizeMode={'contain'} source={require('../../../assets/icons/ic_chat_icon.png')} />
-                        </TouchableOpacity>
-                    </View> */}
+       
         </View>
         <View style={styles.userRegisterCardView}>
           <TouchableOpacity
@@ -1120,19 +908,6 @@ export default class DiscussionDetail extends React.Component {
               //   isViewPostDetail: isViewPostDetail ? false : true,
               // });
             }}>
-            {/* {!isViewPostDetail && (
-              <Image
-                style={styles.downReportImage}
-                resizeMode={'contain'}
-                source={require('../../../assets/icons/ic_info_report.png')}
-              />
-            )}
-           {!isViewPostDetail && (
-              <Text style={styles.downReportTextTitle} allowFontScaling={false}>
-                Description: Tap here to expand...
-              </Text>
-            )} */}
-            {/* {isViewPostDetail && ( */}
 
             <View style={styles.mainViewTalkDetail}>
               <View style={[styles.mainRowViewTalkDetail, { width: '90%' }]}>
@@ -1193,7 +968,7 @@ export default class DiscussionDetail extends React.Component {
                     numberOfLines={3}
                     renderTruncatedFooter={this._renderTruncatedFooter}
                     renderRevealedFooter={this._renderRevealedFooter}
-                    // onReady={this._handleTextReady}
+                  // onReady={this._handleTextReady}
                   >
                     <Text style={styles.commentReplayTextTitle}>
                       {postData.description}
@@ -1269,7 +1044,8 @@ export default class DiscussionDetail extends React.Component {
               ellipsizeMode="tail"
               style={{
                 textAlignVertical: 'top',
-                fontFamily: fontName.Nunito_Regular,
+                // fontFamily: fontName.Nunito_Regular,
+                fontFamily: 'Nunito Sans',
                 fontWeight: '900',
                 fontSize: sizeMmatters.font_1_8,
                 color: colorName.greyColor61,
@@ -1280,10 +1056,11 @@ export default class DiscussionDetail extends React.Component {
               Comments
             </Text>
 
-            <Animated.FlatList
+            {/* <Animated.FlatList */}
+            <FlatList
               data={discussionChatResponseList}
               renderItem={this.renderComment}
-              windowSize={10}
+              // windowSize={10}
               inverted
               contentContainerStyle={{ flexDirection: 'column-reverse' }}
               removeClippedSubviews={true}
@@ -1309,7 +1086,26 @@ export default class DiscussionDetail extends React.Component {
               showsVerticalScrollIndicator={false}
             />
             <View style={styles.userRegisterView}>
+            {/* <View style={{}}> */}
               <TextInput
+                ref={ref => (this.ref = ref)}
+                placeholder={placeholderTitle}
+                value={replaySubCommaintText}
+                keyboardType="default"
+                multiline
+                autoFocus={false}
+                fontFamily='Nunito Sans'
+                underlineColor="transparent"
+                activeUnderlineColor="#0000000"
+                placeholderTextColor="#8A8A8A"
+                onChangeText={text =>
+                  this.setState({ replaySubCommaintText: text })
+                }
+                style={[styles.userMobileRegisterTextInput, { height: Math.max(35, heightKeyboard) }]}
+                // style={[styles.userMobileRegisterTextInput, { height: Math.max(10, height) }]}
+                allowFontScaling={false}
+              />
+              {/* <TextInput
                 ref={ref => (this.ref = ref)}
                 placeholder={placeholderTitle}
                 value={replaySubCommaintText}
@@ -1325,7 +1121,7 @@ export default class DiscussionDetail extends React.Component {
                 }
                 style={styles.userMobileRegisterTextInput}
                 allowFontScaling={false}
-              />
+              /> */}
               {this.state.isSubmitCommentReplay && (
                 <MaterialIndicator size={20} color="#3229BF" />
               )}
@@ -1378,9 +1174,9 @@ export default class DiscussionDetail extends React.Component {
                     onPress={() => {
                       this.state.sessionId !== null
                         ? this.setState({
-                            isRepostDialog: true,
-                            isOpenOptions: false,
-                          })
+                          isRepostDialog: true,
+                          isOpenOptions: false,
+                        })
                         : this.props.navigation.replace('UserMobileRegister');
                     }}>
                     <Text style={styles.reportTitle} allowFontScaling={false}>
@@ -1395,10 +1191,10 @@ export default class DiscussionDetail extends React.Component {
                       ? parseInt(this.state.userId) === selectedUserId
                         ? this.props.navigation.navigate('UserProfile')
                         : this.props.navigation.navigate('OtherUserProfile', {
-                            userId: selectedUserId,
-                            userFollow:
-                              isUserFollow === null ? 0 : isUserFollow,
-                          })
+                          userId: selectedUserId,
+                          userFollow:
+                            isUserFollow === null ? 0 : isUserFollow,
+                        })
                       : this.props.navigation.replace('UserMobileRegister');
                     this.setState({ isOpenOptions: false });
                   }}>
