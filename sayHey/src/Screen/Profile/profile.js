@@ -212,6 +212,8 @@ export default class UserProfile extends React.Component {
             age_now--;
           }
 
+          console.log(res.data.data.userData.userId);
+
           this.setState({
             // "data": {
             userId: res.data.data.userData.userId,

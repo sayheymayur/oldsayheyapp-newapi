@@ -25,7 +25,6 @@ import CustomBanner from '../../component/CustomBanner';
 
 const screenWidth = Dimensions.get('screen').width;
 
-
 const ListenerScreen = props => {
   const isFocused = useIsFocused();
 
@@ -152,7 +151,7 @@ const ListenerScreen = props => {
             />
           </TouchableOpacity> */}
 
-          <Text style={styles.headerTextStyle}>{commonText.listener}</Text>
+          <Text style={styles.headerTextStyle}>{'Calls'}</Text>
 
           <TouchableOpacity
             style={[styles.walletViewStyle, { marginRight: '4%' }]}
@@ -196,13 +195,10 @@ const ListenerScreen = props => {
         </View>
 
         <View style={[LrCommonStyle.roundUIViewStyle, { height: '90%' }]}>
-          <CustomBanner  />
-
-          <View style={styles.btnTabMainViewStyle}>
+          {/* <View style={styles.btnTabMainViewStyle}>
             <View style={styles.btnTabRowViewStyle}>
               {/* comment by rahul patel 2023-11-20 Future ma chat avse manav Sir*/}
-
-              {/*    <TouchableOpacity
+          {/*    <TouchableOpacity
                 style={
                   _activeInactiveTab == 0
                     ? styles.btnActiveTabStyle
@@ -233,7 +229,7 @@ const ListenerScreen = props => {
                   ]}>
                   {commonText.chats}
                 </Text>
-              </TouchableOpacity> */}
+              </TouchableOpacity> }
 
               <TouchableOpacity
                 style={
@@ -280,7 +276,12 @@ const ListenerScreen = props => {
               highPrice={_highPrice}
               selectLanguage={_selectLanguage}
             />
-          ) : null}
+          ) : null*/}
+          <LrCallsListScreen
+            lowPrice={_lowPrice}
+            highPrice={_highPrice}
+            selectLanguage={_selectLanguage}
+          />
         </View>
 
         {_filterVisibile == true ? (

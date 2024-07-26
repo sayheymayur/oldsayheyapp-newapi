@@ -29,7 +29,6 @@ const LrFlatlistStyle = StyleSheet.create({
   flViewStyle: {
     flex: 1,
 
-    paddingBottom: '15%',
     paddingTop: '3%',
     // paddingHorizontal: '3%',
   },

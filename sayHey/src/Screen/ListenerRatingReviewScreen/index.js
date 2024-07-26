@@ -34,6 +34,8 @@ import LrCommonStyle from '../../style/LrCommonStyle';
 const screenWidth = Dimensions.get('screen').width;
 
 const ListenerRatingReviewScreen = props => {
+  let details = props.route.params?.chat;
+
   const [_userToken, _setUserToken] = useState();
   const [_sessionId, _setSessionId] = useState();
   const [_userRatingDetails, _setUserRatingDetails] = useState(null);
@@ -67,7 +69,7 @@ const ListenerRatingReviewScreen = props => {
   // ================================== GetLocalData Function ==================================
   // get user Local Data function
   const GetLocalData = async () => {
-    console.log("GetLocalData")
+    console.log('GetLocalData');
     try {
       const _userToken = await AsyncStorage.getItem(AsynstorageKey.userToken);
 
@@ -93,7 +95,7 @@ const ListenerRatingReviewScreen = props => {
   // ================================== End Session API CALL Function ==================================
 
   const OnClickEndVoiceCall = async (endTime, _userToken) => {
-    console.log("OnClickEndVoiceCall")
+    console.log('OnClickEndVoiceCall');
 
     const dataBody = {
       SessionId: await AsyncStorage.getItem(AsynstorageKey.sessionId),
@@ -117,7 +119,7 @@ const ListenerRatingReviewScreen = props => {
           // props.navigation.navigate('LrBottomNavigation');
 
           try {
-          } catch (e) { }
+          } catch (e) {}
         }
       })
       .catch(error => {
@@ -253,6 +255,12 @@ const ListenerRatingReviewScreen = props => {
             {_loadingVisible == true && (
               <ActivityIndicator size="large" color={colorName.yellowColor} />
             )}
+
+            <Text style={[styles.btnSkipTextStyle, { paddingVertical: 3 }]}>
+              {props.route.params?.message
+                ? props.route.params?.message
+                : 'Your chat ended as you ran out of time. you may recharge and start the chat again. For any issues contact customer support'}
+            </Text>
 
             <View style={styles.btnViewStyle}>
               <LrCustomButton

@@ -70,9 +70,7 @@ const ListenerSessionsScreen = props => {
           const dummyArray = [];
           {
             response.data.data.map(listenerData => {
-              if (listenerData.transactionType == 'ListenerSession') {
-                dummyArray.push(listenerData);
-              }
+              dummyArray.push(listenerData);
             });
           }
           _setListenerSessionsList(dummyArray);

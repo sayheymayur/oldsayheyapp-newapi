@@ -28,6 +28,8 @@ import ListenerScreen from '../Screen/ListenerScreen';
 import JournalDashboard from '../Screen/Journal/journal_dashboard';
 import ProileSetting from '../Screen/Profile/profile_setting';
 import UserMobileRegister from '../Screen/UserRegister/user_mobile';
+import LrCallsListScreen from '../Screen/ChatsAndCalls/LrCallsListScreen';
+import ListenerScreenChat from '../Screen/ListenerScreenChat';
 import EditProfile from '../Screen/Profile/edit_profile';
 import AboutMe from '../Screen/UserRegister/about_me';
 import UserRegistration from '../Screen/UserRegister/user_registration';
@@ -88,16 +90,24 @@ const BottomNavigation = props => {
       />
 
       <Tab.Screen
+        name={'Chats'}
+        options={{
+          headerShown: false,
+          tabBarLabel: 'Chats',
+          tabBarIcon: ({ color, size }) => (
+            <CustomIcon color={color} icon={icons.icChatTab} title={'Chats'} />
+          ),
+        }}
+        component={_userToken == null ? UserMobileRegister : ListenerScreenChat}
+      />
+
+      <Tab.Screen
         name={screenName.ListenerScreen}
         options={{
           headerShown: false,
-          tabBarLabel: 'Listener',
+          tabBarLabel: 'Calls',
           tabBarIcon: ({ color, size }) => (
-            <CustomIcon
-              color={color}
-              icon={icons.icListener}
-              title={'Listener'}
-            />
+            <CustomIcon color={color} icon={icons.icCallTab} title={'Calls'} />
           ),
         }}
         component={_userToken == null ? UserMobileRegister : ListenerScreen}
@@ -150,7 +160,6 @@ const BottomNavigation = props => {
         // component={_userToken == null ? EditProfile : EditProfile}
         component={UserRegistration}
       /> */}
-
     </Tab.Navigator>
   );
 };

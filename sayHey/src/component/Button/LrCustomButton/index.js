@@ -38,6 +38,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     borderRadius: 30,
+    margin: 3,
     // marginTop: "2%",
     // paddingHorizontal: "3%",
   },

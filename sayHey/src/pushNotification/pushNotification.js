@@ -34,6 +34,7 @@ class PushNotificationService {
 
         // (required) Called when a remote is received or opened, or local notification is opened
         onNotification: async function (notification) {
+          console.log('NEW NOTIFICATION YES');
           // process the notification
           // Handle notification click
           // (required) Called when a remote is received or opened, or local notification is opened

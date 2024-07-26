@@ -97,6 +97,7 @@ import AddHelpAndSupportScreen from '../Screen/HelpAndSupport/AddHelpAndSupportS
 import ListenerBookScreen from '../Screen/ListenerBookScreen';
 import ListenerRatingReviewScreen from '../Screen/ListenerRatingReviewScreen';
 import BottomNavigation from '../BottomNavigation';
+import ListenerChatScreen from '../Screen/ListenerChatScreen';
 
 // const Tab = createBottomTabNavigator();
 const MyTheme = {
@@ -147,6 +148,12 @@ const NotificationListeners = () => {
   const unsubscribe = messaging().onMessage(async remoteMessage => {
     console.log('A new FCM message arrived!', remoteMessage);
     onDisplayNotification(remoteMessage);
+    console.log('MY NOTIFICATION : ' + JSON.stringify(remoteMessage));
+
+    setTimeout(() => {
+      console.log('REDIRECTING...');
+      navigate(screenName.ListenerChatScreen);
+    }, 3100);
   });
 
   // Check whether an initial notification is available
@@ -155,6 +162,13 @@ const NotificationListeners = () => {
     .then(remoteMessage => {
       if (remoteMessage) {
         // console.log('getInitialNotification-------', remoteMessage);
+        console.log('MY INIT NOTIFICATION : ' + JSON.stringify(remoteMessage));
+        setTimeout(() => {
+          let screenName =
+            remoteMessage.notification.screen ||
+            remoteMessage.notification.redirect;
+          if (screenName) navigate(screenName);
+        }, 3100);
         if (
           !!remoteMessage?.data &&
           remoteMessage?.data?.redirect_to == 'Notification'
@@ -169,6 +183,7 @@ const NotificationListeners = () => {
   messaging().onNotificationOpenedApp(remoteMessage => {
     // console.log('onDisplayNotification-------', remoteMessage);
 
+    console.log(remoteMessage);
     if (
       !!remoteMessage?.data &&
       remoteMessage?.data?.redirect_to == 'Notification'
@@ -473,7 +488,6 @@ function MainNavigator() {
         options={{ orientation: 'portrait', headerShown: false }}
       />
 
-
       <Stack.Screen
         name={screenName.MoodTrackerScreen}
         component={MoodTrackerScreen}
@@ -495,6 +509,7 @@ function MainNavigator() {
         component={ListenerScreen}
         options={{ headerShown: false }}
       />
+
       <Stack.Screen
         name={screenName.PaymentScreen}
         component={PaymentScreen}
@@ -518,6 +533,11 @@ function MainNavigator() {
       <Stack.Screen
         name={screenName.ListenerBookScreen}
         component={ListenerBookScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={screenName.ListenerChatScreen}
+        component={ListenerChatScreen}
         options={{ headerShown: false }}
       />
       <Stack.Screen
@@ -611,7 +631,7 @@ function DrawerStack() {
                     height: 25,
                     tintColor: '#fff',
                   }}
-                // source={require('../../assets/icons/ic_logout.png')}
+                  // source={require('../../assets/icons/ic_logout.png')}
                 />
               </TouchableOpacity>
             </View>
@@ -683,7 +703,7 @@ function DrawerStack1() {
                     height: 25,
                     tintColor: '#fff',
                   }}
-                // source={require('../../assets/icons/ic_logout.png')}
+                  // source={require('../../assets/icons/ic_logout.png')}
                 />
               </TouchableOpacity>
             </View>
