@@ -54,7 +54,6 @@ import * as fdb from '../../../utils/firestore';
 // import withTimingTransition from 'react-native-redash';
 // import withSpringTransition from 'react-native-redash';
 
-import { OnVoiceCall } from '../../utils/functions';
 import ScreenAnalytics from '../../data/ScreenAnalytics';
 import AvView from '../../component/AvView';
 import common from '../../data/common';
@@ -721,11 +720,7 @@ export default class Dashboard extends React.PureComponent {
             totalPoints: res.data.data.userData.totalPoints,
           });
 
-          OnVoiceCall(
-            res.data.data.userData.mobileNo,
-            res.data.data.userData.username,
-            this.props,
-          );
+      
 
           AsyncStorage.setItem('fullName', res.data.data.userData.fullName);
           AsyncStorage.setItem('username', res.data.data.userData.username);

@@ -14,7 +14,6 @@ import UserProfileView from '../../../component/common/UserProfileView';
 import ChatCallsList from '../ChatCallsList';
 import LrCustomButton from '../../../component/Button/LrCustomButton';
 import Loader from '../../../component/common/Loader';
-import { OnVoiceCall } from '../../../utils/functions';
 
 import FastImage from 'react-native-fast-image';
 
@@ -137,11 +136,7 @@ const LrCallsListScreen = props => {
       _setUserToken(await AsyncStorage.getItem('accessToken'));
       _setUserId(parseInt(await AsyncStorage.getItem('mobileNumber'), 10));
 
-      // OnVoiceCall(
-      //   await AsyncStorage.getItem('mobileNumber'),
-      //   await AsyncStorage.getItem('username'),
-      //   props,
-      // );
+    
     } catch (e) {
       // error reading value
     }

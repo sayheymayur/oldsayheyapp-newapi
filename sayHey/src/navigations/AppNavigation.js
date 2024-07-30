@@ -28,13 +28,6 @@ import {
   Text,
 } from 'react-native';
 
-import ZegoUIKitPrebuiltCallService, {
-  ZegoCallInvitationDialog,
-  ZegoUIKitPrebuiltCallWaitingScreen,
-  ZegoUIKitPrebuiltCallInCallScreen,
-  ZegoUIKitPrebuiltCallFloatingMinimizedView,
-} from '@zegocloud/zego-uikit-prebuilt-call-rn';
-
 import { screenName } from '../theme';
 
 import analytics from '@react-native-firebase/analytics';
@@ -551,18 +544,6 @@ function MainNavigator() {
         options={{ headerShown: false }}
       />
 
-      <Stack.Screen
-        options={{ headerShown: false }}
-        // DO NOT change the name
-        name="ZegoUIKitPrebuiltCallWaitingScreen"
-        component={ZegoUIKitPrebuiltCallWaitingScreen}
-      />
-      <Stack.Screen
-        options={{ headerShown: false }}
-        // DO NOT change the name
-        name="ZegoUIKitPrebuiltCallInCallScreen"
-        component={ZegoUIKitPrebuiltCallInCallScreen}
-      />
     </Stack.Navigator>
   );
 }
@@ -766,11 +747,10 @@ export default function AppContainer() {
         routeNameRef.current = currentRouteName;
       }}>
       <HandleDeepLinking />
-      <ZegoCallInvitationDialog />
+   
 
       <MainNavigator />
       <NotificationListeners />
-      <ZegoUIKitPrebuiltCallFloatingMinimizedView />
     </NavigationContainer>
   );
 }
