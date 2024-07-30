@@ -24,7 +24,7 @@ const Tab = createBottomTabNavigator();
 const screenWidth = Dimensions.get('screen').width;
 
 import Dashboard from '../Screen/Home/dashboard';
-import ListenerScreen from '../Screen/ListenerScreen';
+import ListenerScreen from '../agora/ListenerScreen'
 import JournalDashboard from '../Screen/Journal/journal_dashboard';
 import ProileSetting from '../Screen/Profile/profile_setting';
 import UserMobileRegister from '../Screen/UserRegister/user_mobile';

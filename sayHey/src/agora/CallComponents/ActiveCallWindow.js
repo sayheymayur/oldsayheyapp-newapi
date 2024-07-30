@@ -1,0 +1,106 @@
+import React, {useEffect, useRef, useState} from 'react';
+import AgoraUIKit from '../custom-agora-uikit';
+import { useNavigation } from '@react-navigation/native';
+import { Alert, View } from 'react-native';
+import BackgroundTimer from 'react-native-background-timer';
+import TopupPopup from './TopupPopup';
+
+
+let interval;
+
+const ActiveCallWindow = (props) => {
+  const navigation = useNavigation();
+  const [listenerJoined,setListenerJoined]=useState('no')
+  const [timer,setTimer]=useState(600)
+  const [showTopup,setShowTopup]=useState(false)
+  const [topupBalanceAvailable,setTopupBalanceAvailable]=useState(props.data.topupBalanceAvailable)
+  const [timerOn, setTimerOn] = useState(false);
+  const [secondsLeft, setSecondsLeft] = useState(600);
+
+ 
+  
+  useEffect(() => {
+    
+    if (timerOn) startTimer();
+    else BackgroundTimer.stopBackgroundTimer();
+    return () => {
+      BackgroundTimer.stopBackgroundTimer();
+    };
+  }, [timerOn]);
+  
+  const startTimer = () => {
+  
+    BackgroundTimer.runBackgroundTimer(() => {
+      setSecondsLeft(secs => {
+        if (secs > 0) return secs - 1
+        else return 0
+      })
+      console.log('secondsleft',secondsLeft)
+    }, 1000)
+  }
+
+  useEffect(() => {
+    if (secondsLeft === 0) {
+      BackgroundTimer.stopBackgroundTimer()
+      alert('Time Expired')
+      endCall()
+    }
+    if(secondsLeft === 60 && topupBalanceAvailable){
+      setShowTopup(true)
+      setTopupBalanceAvailable(false)
+    }
+  }, [secondsLeft])
+
+
+
+    const connectionData = {
+    appId: '12d9ef79b2f64664be83b3b86aa884a0',
+    channel: props.data.sessionId,
+    tokenUrl:'https://agora-token-service-production-9363b.up.railway.app'
+  };
+
+  
+
+  const endCall=()=>{
+    
+    props.closeCall()
+    setTimerOn(false)
+    navigation.navigate('CallRatingReviewScreen');
+  }
+
+  const rtcCallbacks = {
+    EndCall: () => endCall(),
+    UserJoined:()=>{
+      // clearInterval(intervalIdRef.current);
+      // BackgroundTimer.stopBackgroundTimer()
+      setListenerJoined('yes')
+      setTimerOn(true)
+      
+    },
+    UserOffline:()=>{
+      alert("Call ended by listener")
+      endCall()
+    }
+  };
+  const topupTimer=()=>{
+  
+    setSecondsLeft(prev=>prev+600)
+    setShowTopup(false)
+    Alert.alert('Call extended by 10 more minutes!')
+  
+  }
+  return (
+    <>
+    {showTopup&&<TopupPopup topupDuration={()=>topupTimer()} closeTopupPopup={()=>setShowTopup(false)} />}
+  <AgoraUIKit
+  timer={secondsLeft}
+  data={props.data}
+  anotherUserJoined={listenerJoined}
+  connectionData={connectionData}
+rtcCallbacks={rtcCallbacks} />
+</>
+)
+ 
+};
+
+export default ActiveCallWindow;

@@ -1,5 +1,5 @@
 import { StyleSheet, Dimensions, Platform } from 'react-native';
-import { fontSize, fontName, sizeMmatters, colorName } from '../../../../theme'
+import { fontSize, fontName, sizeMmatters, colorName } from '../../../../../theme'
 
 const screenWidth = Dimensions.get('screen').width;
 const screenHeight = Dimensions.get('screen').height;

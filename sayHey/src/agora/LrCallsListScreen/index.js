@@ -1,0 +1,316 @@
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import {
+  View,
+  Text,
+  FlatList,
+  AsyncStorage,
+  RefreshControl,
+  Alert,
+} from 'react-native';
+import { useNavigation, useIsFocused } from '@react-navigation/native';
+import axios from 'axios';
+
+import UserProfileView from '../../component/common/UserProfileView';
+import ChatCallsList from '../ChatCallsList';
+import LrCustomButton from '../../component/Button/LrCustomButton';
+import Loader from '../../component/common/Loader';
+
+import ApiUrl from '../../services/ApiUrl';
+
+import LrFlatlistStyle from '../../style/LrFlatlistStyle';
+import { logo, commonText, screenName, colorName, icons } from '../../theme';
+import styles from '../style';
+import { doc, onSnapshot, updateDoc } from 'firebase/firestore';
+import { db } from '../../../firebase';
+import CallbackBanner from './CallbackBanner';
+import ListenerBookingPopup from './ListenerBookingPopup';
+
+const LrCallsListScreen = props => {
+  const { lowPrice, highPrice, selectLanguage } = props;
+
+  const navigation = useNavigation();
+  const isFocused = useIsFocused();
+  const [_userToken, _setUserToken] = useState('');
+  const [_activeCallsList, _setActiveCallsList] = useState([]);
+  const [_userProfiledata, _setUserProfiledata] = useState(null);
+  const [_userProfileVisibile, _setUserProfileVisibile] = useState(false);
+  const [_loadingVisible, _setLoadingVisible] = useState(false);
+  const [_userId, _setUserId] = useState();
+
+  const [_sessionId, _setSessionId] = useState(null);
+
+  const [refreshing, setRefreshing] = useState(false);
+  const isMounted = useRef(true);
+
+  const [_lowPrice, _setLowPrice] = useState(lowPrice);
+  const [_highPrice, _setHighPrice] = useState(highPrice);
+  const [_selectLanguage, _setSelectLanguage] = useState(selectLanguage);
+
+
+  const [listenerDetails,setListenerDetails]=useState(null)
+  const [listenerCallbackVisible,setListenerCallbackVisible]=useState(false)
+  const [joinCall,setJoinCall]=useState(false)
+
+  const [listenerBookingDetails,setListenerBookingDetails]=useState(null)
+
+  useEffect(() => {
+    console.log('sessionId',_sessionId)
+    if(_sessionId?.length>0){
+      getListenerDetailsFromLocal()
+    }
+    if(_sessionId?.length>0){
+    const unsub = onSnapshot(doc(db, "calls", _sessionId), (doc) => {
+      console.log("Current data: ", doc.data());
+       
+      
+      if(doc.data()?.listenerJoinStatus=='waiting'&&doc.data()?.userJoinStatus!='declined')
+        {
+          setListenerCallbackVisible(true);
+          setListenerBookingDetails(null)
+        }
+      else
+      setListenerCallbackVisible(false);
+
+      if(doc.data()?.userJoinStatus=='declined')
+        setListenerCallbackVisible(false);
+
+      if(doc.data()?.listenerJoinStatus=='online')
+        goToActiveCallScreen()
+
+      if(doc.data()?.listenerJoinStatus=='declined')
+        {
+          alert(`${listenerBookingDetails.fullName} is busy with another user. Try booking a session with other listeners`) 
+          setListenerBookingDetails(null)
+          _setSessionId(null)
+          
+        }    
+      
+  });
+}
+
+  }, [_sessionId]);
+
+  const goToActiveCallScreen=async()=>{
+    let listenerData= await AsyncStorage.getItem(_sessionId)
+
+    console.log('listener details before navigation',JSON.parse(listenerData))
+    navigation.navigate('ActiveCallScreen', {
+      listenerDetails:listenerData,
+      sessionId: _sessionId,
+    });
+  }
+
+
+  const getListenerDetailsFromLocal=async()=>{
+
+    let listenerData= await AsyncStorage.getItem(_sessionId)
+    let listenerDetails1=JSON.parse(listenerData)
+console.log('listener details1', listenerDetails1)
+console.log('listener fullname',listenerDetails1.fullName)
+   if(listenerDetails1.fullName)
+setListenerDetails(listenerDetails1)
+
+  }
+
+  useEffect(() => {
+    if (isFocused) {
+      GetLocalData();
+    }
+
+    return () => {
+      isMounted.current = false;
+    };
+  }, [isFocused, lowPrice, highPrice, selectLanguage]);
+
+  useEffect(() => {
+    // const intervalId = setInterval(() => {
+    //   GetLocalData();
+    // }, 30000); // 30 seconds
+    // return () => clearInterval(intervalId); // Cleanup the interval on component unmount
+  }, [isFocused]);
+
+  // ================================== GetLocalData Function ==================================
+  // get user Local Data function
+
+  const GetLocalData = async _rechargeAmount => {
+    try {
+      GetActiveListenerListApiCall(await AsyncStorage.getItem('accessToken'));
+
+      _setUserToken(await AsyncStorage.getItem('accessToken'));
+      _setUserId(parseInt(await AsyncStorage.getItem('mobileNumber'), 10));
+
+
+    } catch (e) {
+      // error reading value
+    }
+  };
+
+  // ================================== Get Active ListenerList Function ==================================
+
+  //  Get Active Listner List Api call Function
+  const GetActiveListenerListApiCall = _userToken => {
+    _setLoadingVisible(true);
+
+    axios
+      .get(
+        ApiUrl.GetActiveListenerList +
+          `?lanId=${selectLanguage}&minValue=${lowPrice}&maxValue=${highPrice}`,
+        {
+          headers: {
+            'content-type': 'application/json',
+            Authorization: `Bearer ${_userToken}`,
+          },
+        },
+      )
+      .then(async response => {
+        if (response.data.success == true) {
+          // if (isMounted.current) {
+          const callsList = [];
+
+          _setActiveCallsList(response.data.data);
+          setRefreshing(false);
+
+          // console.log('response-----', response.data.data);
+
+          // response.data.data.map(listener => {
+          //   // if (listener.availStatus === 1 || listener.availStatus === 3) {
+          //   //   callsList.push(listener);
+          //   // }
+          //   callsList.push(listener);
+          // });
+          // _setActiveCallsList(callsList);
+
+          if (response.data.message != 'success') {
+            _setSessionId(response.data.message);
+          } else {
+            _setSessionId(null);
+          }
+          _setLoadingVisible(false);
+        }
+        // }
+      })
+      .catch(error => {
+        _setLoadingVisible(false);
+        setRefreshing(false);
+      });
+  };
+
+  // ================================== OnClick View Profile Function ==================================
+
+  const OnClickViewProfile = item => {
+    // _setUserProfileVisibile(true);
+    // _setUserProfiledata(item);
+  };
+  const OnclickClose = () => {
+    _setUserProfileVisibile(false);
+  };
+
+  // ================================== OnClick Call Start Function ==================================
+
+  const OnClickCallStart = item => {
+    // navigation.navigate(screenName.ListenerBookScreen, {
+    //   listenerDetails: item,
+    //   sessionId: _sessionId,
+    // });
+
+    setListenerBookingDetails(item)
+  };
+
+
+  const OnClickCallJoin = () => {
+    updateDoc(doc(db, "calls", _sessionId), {
+      userJoinStatus: "online",
+      
+    });
+    
+  };
+
+  // ================================== OnClick Cancel Call Request Function ==================================
+
+  const OnClickCancelCallRequest = () => {
+    _setLoadingVisible(true);
+    const params = {};
+    axios
+      .post(ApiUrl.CancelSessionRequest + _sessionId, params, {
+        headers: {
+          'content-type': 'application/json',
+          Authorization: `Bearer ${_userToken}`,
+        },
+      })
+      .then(async response => {
+        if (response.data.success == true) {
+          updateDoc(doc(db, "calls", _sessionId), {
+            userJoinStatus: "declined",
+            
+          });
+          GetActiveListenerListApiCall(_userToken);
+          _setLoadingVisible(false);
+        }
+      })
+      .catch(error => {
+        _setLoadingVisible(false);
+      });
+  };
+
+  // ================================== onRefresh Function ==================================
+
+  const OnRefresh = () => {
+    setRefreshing(true);
+    setTimeout(() => {
+      GetActiveListenerListApiCall(_userToken);
+      setRefreshing(false);
+    }, 1500);
+  };
+
+  return (
+    
+    <View style={{width:'100%',height:'100%'}}>
+      {/* FlatList UI View */}
+      <View >
+        {_sessionId != null && !listenerCallbackVisible? (
+          <View style={[styles.btnViewStyle,{marginTop:20}]}>
+            <LrCustomButton
+              title={'Please Cancel Request'}
+              Onclick={OnClickCancelCallRequest}
+            />
+          </View>
+        ) : null}
+        {listenerBookingDetails&&<ListenerBookingPopup OnRefresh={()=>OnRefresh()} listenerData={listenerBookingDetails} closePopup={()=>setListenerBookingDetails(null)}/>}
+        {listenerCallbackVisible&&listenerDetails&&<CallbackBanner data={listenerDetails} joinCall={()=>OnClickCallJoin()} declineCall={()=>OnClickCancelCallRequest()}/>}
+
+        <FlatList
+          data={_activeCallsList}
+          legacyImplementation={false}
+          renderItem={({ item }) => (
+            <ChatCallsList
+              listenerData={item}
+              onPress={() => OnClickViewProfile(item)}
+              OnClickStart={() => OnClickCallStart(item)}
+              invitees={_activeCallsList}
+              btnVisible={1}
+              sessionId={_sessionId}
+            />
+          )}
+          keyExtractor={(item, index) => index.toString()}
+          showsVerticalScrollIndicator={false}
+          style={{ paddingHorizontal: '3%',marginTop:20 }}
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={OnRefresh} />
+          }
+          ListEmptyComponent={
+            <View>{_loadingVisible == true ? <Loader /> : null}</View>
+          }
+        />
+        {_userProfileVisibile == true ? (
+          <UserProfileView
+            listenerDetails={_userProfiledata}
+            OnclickClose={OnclickClose}
+            viewProfileFlag={1}
+          />
+        ) : null}
+      </View>
+    </View>
+  );
+};
+
+export default LrCallsListScreen;

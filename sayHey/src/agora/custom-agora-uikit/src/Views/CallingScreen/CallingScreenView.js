@@ -7,8 +7,7 @@ import {
   SafeAreaView
 } from 'react-native';
 import FastImage from 'react-native-fast-image';
-import { icons} from '../../../../theme';
-import LrCommonStyle from '../../../../style/LrCommonStyle';
+import LrCommonStyle from '../../../../../style/LrCommonStyle';
 import styles from './style';
 
 
@@ -19,17 +18,7 @@ const CallingScreenView = props => {
       <View style={[LrCommonStyle.mainViewStyle, LrCommonStyle.uIViewStyle,{height:'90%',borderRadius:0}]}>
         
         <View style={[styles.headerViewStyle,{justifyContent:'center'}]}>
-          {/* <TouchableOpacity
-            style={styles.btnBackTouchableStyle}
-            onPress={() => {
-              alert('back pressed')
-            }}>
-            <Image
-              style={styles.backImgStyle}
-              source={icons.ic_arrow_left}
-              resizeMode={'contain'}
-            />
-          </TouchableOpacity> */}
+      
 
 <Image
               style={{width:15,height:15,marginRight:5}}

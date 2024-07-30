@@ -83,6 +83,7 @@ import MoodTrackerScreen from '../Screen/MoodTrackerScreen';
 import FeedbackScreen from '../Screen/FeedbackScreen';
 import WalletScreen from '../Screen/WalletScreen';
 import ListenerScreen from '../Screen/ListenerScreen';
+import ActiveCallScreen from '../agora/CallComponents/ActiveCallScreen'
 import PaymentScreen from '../Screen/PaymentScreen';
 import ListenerSessionsScreen from '../Screen/ListenerSessions/ListenerSessionsScreen';
 import HelpAndSupportScreen from '../Screen/HelpAndSupport/HelpAndSupportScreen';
@@ -91,6 +92,7 @@ import ListenerBookScreen from '../Screen/ListenerBookScreen';
 import ListenerRatingReviewScreen from '../Screen/ListenerRatingReviewScreen';
 import BottomNavigation from '../BottomNavigation';
 import ListenerChatScreen from '../Screen/ListenerChatScreen';
+import CallRatingReviewScreen from '../agora/CallRatingReviewScreen';
 
 // const Tab = createBottomTabNavigator();
 const MyTheme = {
@@ -528,6 +530,11 @@ function MainNavigator() {
         component={ListenerBookScreen}
         options={{ headerShown: false }}
       />
+         <Stack.Screen
+        name={'ActiveCallScreen'}
+        component={ActiveCallScreen}
+        options={{ headerShown: false }}
+      />
       <Stack.Screen
         name={screenName.ListenerChatScreen}
         component={ListenerChatScreen}
@@ -536,6 +543,11 @@ function MainNavigator() {
       <Stack.Screen
         name={screenName.ListenerRatingReviewScreen}
         component={ListenerRatingReviewScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={'CallRatingReviewScreen'}
+        component={CallRatingReviewScreen}
         options={{ headerShown: false }}
       />
       <Stack.Screen
