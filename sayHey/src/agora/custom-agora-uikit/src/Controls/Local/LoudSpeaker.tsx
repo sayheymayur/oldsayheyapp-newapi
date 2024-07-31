@@ -30,7 +30,7 @@ const toggleSpeaker=()=>{
 //       onPress={() => toggleSpeaker()}
 //     />
 <TouchableOpacity onPress={() => toggleSpeaker()} style={[styles.localBtn,{display:'flex',width:48,height:48,justifyConent:'center',alignItems:'center',backgroundColor:speakerOn ? '#2E1730' : '#616161',borderColor:speakerOn ? '#2E1730' : '#616161'}]}>
-    <View style={{display:'flex',width:48,height:48,justifyConent:'center',alignItems:'center'}}><Image source={require('./speaker.png')} style={{width:24,height:24,margin:10}} /></View>
+    <View style={{display:'flex',width:48,height:48,justifyConent:'center',alignItems:'center'}}><Image source={require('./speaker_icon.png')} style={{width:24,height:24,margin:10}} /></View>
     </TouchableOpacity>
   );
 };

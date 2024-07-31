@@ -25,7 +25,7 @@ const LocalAudioMute: React.FC<LocalAudioMuteProps> = (props) => {
 
   return (
     <BtnTemplate
-      name={localUser.audio === ToggleState.enabled ? 'mic' : 'micOff'}
+      name={localUser.audio === ToggleState.enabled ? 'micOff' : 'micOff'}
       // btnText={btnText}
       style={{
         ...styles.localBtn,

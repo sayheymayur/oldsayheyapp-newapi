@@ -94,10 +94,8 @@ const secondsToMinutes = timerSecond => {
         if (response.data.success == true) {
           if (walletBalance <= response.data.data.amount) {
             // alert('balance available')
-            let topupBalanceAvailable=false
-            if(walletBalance*2 <=response.data.data.amount)
-              topupBalanceAvailable=true
-            BookListernerApiCall(userId,token,topupBalanceAvailable);
+            let topupBalanceAvailable=(response.data.data.amount / walletBalance )
+                BookListernerApiCall(userId,token,topupBalanceAvailable);
           } else {
             setWalletModelVisibile(true);
             // OnClickCloseCallRequest();

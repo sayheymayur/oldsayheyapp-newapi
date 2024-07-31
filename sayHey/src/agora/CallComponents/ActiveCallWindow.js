@@ -45,9 +45,14 @@ const ActiveCallWindow = (props) => {
       alert('Time Expired')
       endCall()
     }
-    if(secondsLeft === 60 && topupBalanceAvailable){
-      setShowTopup(true)
-      setTopupBalanceAvailable(false)
+    if(secondsLeft === 60 ){
+      if(topupBalanceAvailable>1) //first 10 minutes started already
+      {
+        setShowTopup(true)
+        setTopupBalanceAvailable(prev=>prev-1)
+      }
+   
+
     }
   }, [secondsLeft])
 
