@@ -298,6 +298,7 @@ const LrChatScreenStyle = StyleSheet.create({
     borderRadius: 15,
     paddingHorizontal: 35,
     alignSelf: 'center',
+    width: '72%',
 
     shadowColor: '#000',
     shadowOffset: {
