@@ -30,6 +30,7 @@ const ListenerCallBookingPopup = ({listenerData,OnRefresh, closePopup}) => {
   const [_seconds, _setSeconds] = useState(null);
   const [_isRunning, _setIsRunning] = useState(false);
   const [_minuteSecond, _setMinuteSecond] = useState(null);
+  const [_sessionId, _setSessionId] = useState(null);
 
 useEffect(()=>{
   console.log('listenerData',listenerData)
@@ -51,6 +52,7 @@ useEffect(() => {
     }, 1000);
   }
   if (_seconds === 0) {
+    OnClickCancelCallRequest()
     closeCurrentPopup();
   }
 
@@ -125,7 +127,7 @@ const secondsToMinutes = timerSecond => {
       .then(async response => {
         if (response.data.success == true) {
           // alert('booking session id',response.data.data)
-          
+          _setSessionId(response.data.data)
           _setSeconds(SECONDS_COUNT);
           _setIsRunning(true);
           setLoading(false)
@@ -156,6 +158,27 @@ const secondsToMinutes = timerSecond => {
       });
   };
 
+
+    // ================================== OnClick Cancel Call Request Function ==================================
+
+    const OnClickCancelCallRequest = () => {
+      
+      const params = {};
+      axios
+        .post(ApiUrl.CancelSessionRequest + _sessionId, params, {
+          headers: {
+            'content-type': 'application/json',
+            Authorization: `Bearer ${userToken}`,
+          },
+        })
+        .then(async response => {
+         console.log('session cancelled after waiting timer',response)
+          
+        })
+        .catch(error => {
+          console.log('cancel after waiting timer error',error)
+        });
+    };
  
 
   const closeCurrentPopup=()=>{

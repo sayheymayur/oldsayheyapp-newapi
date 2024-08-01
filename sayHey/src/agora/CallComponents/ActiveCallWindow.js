@@ -4,6 +4,7 @@ import { useNavigation } from '@react-navigation/native';
 import { Alert, View } from 'react-native';
 import BackgroundTimer from 'react-native-background-timer';
 import TopupPopup from './TopupPopup';
+import PopupAlert from './PopupAlert';
 
 
 let interval;
@@ -16,6 +17,7 @@ const ActiveCallWindow = (props) => {
   const [topupBalanceAvailable,setTopupBalanceAvailable]=useState(props.data.topupBalanceAvailable)
   const [timerOn, setTimerOn] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(600);
+  const [popupAlertMessage,setPopupAlertMessage]=useState(null)
 
  
   
@@ -42,7 +44,7 @@ const ActiveCallWindow = (props) => {
   useEffect(() => {
     if (secondsLeft === 0) {
       BackgroundTimer.stopBackgroundTimer()
-      alert('Time Expired')
+      
       endCall()
     }
     if(secondsLeft === 60 ){
@@ -73,6 +75,13 @@ const ActiveCallWindow = (props) => {
     navigation.navigate('CallRatingReviewScreen');
   }
 
+  const endCallByListener=()=>{
+    
+    setPopupAlertMessage('The Listener has ended the call. Thank You for sharing with us.')
+    setTimerOn(false)
+    navigation.navigate('CallRatingReviewScreen');
+  }
+
   const rtcCallbacks = {
     EndCall: () => endCall(),
     UserJoined:()=>{
@@ -83,20 +92,21 @@ const ActiveCallWindow = (props) => {
       
     },
     UserOffline:()=>{
-      alert("Call ended by listener")
-      endCall()
+      
+      endCallByListener()
     }
   };
   const topupTimer=()=>{
   
     setSecondsLeft(prev=>prev+600)
     setShowTopup(false)
-    Alert.alert('Call extended by 10 more minutes!')
+    
   
   }
   return (
     <>
     {showTopup&&<TopupPopup topupDuration={()=>topupTimer()} closeTopupPopup={()=>setShowTopup(false)} />}
+    {popupAlertMessage&&<PopupAlert message={popupAlertMessage} closePopup={()=>setPopupAlertMessage(null)} />}
   <AgoraUIKit
   timer={secondsLeft}
   data={props.data}

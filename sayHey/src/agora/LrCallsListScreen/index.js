@@ -24,6 +24,7 @@ import { doc, onSnapshot, updateDoc } from 'firebase/firestore';
 import { db } from '../../../firebase';
 import CallbackBanner from './CallbackBanner';
 import ListenerBookingPopup from './ListenerBookingPopup';
+import PopupAlert from '../CallComponents/PopupAlert';
 
 const LrCallsListScreen = props => {
   const { lowPrice, highPrice, selectLanguage } = props;
@@ -52,6 +53,7 @@ const LrCallsListScreen = props => {
   const [joinCall,setJoinCall]=useState(false)
 
   const [listenerBookingDetails,setListenerBookingDetails]=useState(null)
+  const [popupAlertMessage,setPopupAlertMessage]=useState(null)
 
   useEffect(() => {
     console.log('sessionId',_sessionId)
@@ -79,7 +81,8 @@ const LrCallsListScreen = props => {
 
       if(doc.data()?.listenerJoinStatus=='declined')
         {
-          alert(`${listenerBookingDetails.fullName} is busy with another user. Try booking a session with other listeners`) 
+          
+          setPopupAlertMessage(`${listenerBookingDetails.fullName} is busy with another user. Try booking a session with other listeners`)
           setListenerBookingDetails(null)
           _setSessionId(null)
           
@@ -277,7 +280,7 @@ setListenerDetails(listenerDetails1)
         ) : null}
         {listenerBookingDetails&&<ListenerBookingPopup OnRefresh={()=>OnRefresh()} listenerData={listenerBookingDetails} closePopup={()=>setListenerBookingDetails(null)}/>}
         {listenerCallbackVisible&&listenerDetails&&<CallbackBanner data={listenerDetails} joinCall={()=>OnClickCallJoin()} declineCall={()=>OnClickCancelCallRequest()}/>}
-
+        {popupAlertMessage&&<PopupAlert message={popupAlertMessage} closePopup={()=>setPopupAlertMessage(null)} />}
         <FlatList
           data={_activeCallsList}
           legacyImplementation={false}
