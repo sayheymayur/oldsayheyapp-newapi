@@ -48,6 +48,7 @@ import { Chat } from './chathandler';
 import Loader from '../../component/common/Loader';
 import { useNavigation } from '@react-navigation/native';
 import UserProfileView from '../../component/common/UserProfileView';
+import { AsynstorageKey } from '../../services';
 
 const { width, height } = Dimensions.get('window');
 
@@ -621,8 +622,7 @@ const ListenerChatScreen = props => {
               marginTop: 14,
               marginBottom: 14,
             }}>
-            {' '}
-            Listener declined your request!
+            {`${_chat?.listener.fullName} is busy with another user. Try booking a session with other listeners.`}{' '}
           </Text>
           <TouchableOpacity
             onPress={() => {
@@ -674,6 +674,10 @@ const ListenerChatScreen = props => {
   };
 
   const RateUs = msg => {
+    AsyncStorage.setItem(
+      AsynstorageKey.listnerDetailsObject,
+      JSON.stringify(_chat.listener),
+    );
     navigation.navigate('ListenerRatingReviewScreen', {
       chat: _chat,
       message: msg ? msg : false,

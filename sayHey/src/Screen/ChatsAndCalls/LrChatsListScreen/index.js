@@ -83,6 +83,7 @@ const LrChatsListScreen = props => {
   useEffect(() => {
     if (_chat) return;
     _setLoadingVisible(true);
+    if (_onGoing) _setViewListener(null);
     AsyncStorage.getItem('currentchat').then(val => {
       console.log('MY VAL 1 : ' + val);
 
@@ -97,6 +98,12 @@ const LrChatsListScreen = props => {
       if (_chat && _chat.ended) {
         _setOnGoing(false);
         _setLoadingVisible(false);
+        return _setChat(null);
+      }
+      if (val.ended) {
+        _setOnGoing(false);
+        _setLoadingVisible(false);
+        AsyncStorage.setItem('currentchat', 'null');
         return _setChat(null);
       }
       //  if (_chat) _setOnGoing(_chat.listener);
@@ -168,6 +175,7 @@ const LrChatsListScreen = props => {
   const listenRequestUpdate = chat => {
     // if (!_userId) return console.log(' USER ID NOT FOUND');
     if (chat == null) return console.log(' _CHAT NOT FOUND');
+    if (_onGoing == null) return console.log('CHAT NOT GOING ON');
     const q = query(
       collection(db, 'users', chat.user.userId.toString(), 'chats'),
     );
@@ -190,6 +198,7 @@ const LrChatsListScreen = props => {
 
               if (!chat.expired) {
                 console.log('CHAT EXPIRED 302');
+                console.log(chat.key);
 
                 if (chat && !chat.ended) _setChat(null);
                 _setOnGoing(null);
@@ -229,8 +238,6 @@ const LrChatsListScreen = props => {
 
       _setUserToken(await AsyncStorage.getItem('accessToken'));
       _setUserId(parseInt(await AsyncStorage.getItem('mobileNumber'), 10));
-
-  
 
       AsyncStorage.getItem('currentchat').then(val => {
         console.log('MY VAL 2 : ' + val);
@@ -349,6 +356,7 @@ const LrChatsListScreen = props => {
   const OnClickClose = () => {
     _setUserProfileVisibile(false);
     _setWalletModelVisibile(false);
+    //_setViewListener(null);
   };
 
   const GetUserWalletApiCall = (item, userId) => {
@@ -439,6 +447,7 @@ const LrChatsListScreen = props => {
             _setOnGoing(null);
 
             if (_chat) _chat.cancel();
+            AsyncStorage.setItem('currentchat', 'null');
             _setChat(null);
           } catch (e) {
             console.log(e);
@@ -446,6 +455,7 @@ const LrChatsListScreen = props => {
           _setLoadingVisible(false);
           _setSessionId(null);
           _setOnGoing(null);
+          _setViewListener(null);
 
           //console.log(response.data);
         } else {

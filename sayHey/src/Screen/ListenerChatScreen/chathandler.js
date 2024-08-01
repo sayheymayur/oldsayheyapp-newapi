@@ -193,6 +193,7 @@ export class Chat {
 
   hasExpired() {
     if (!this.started) return false;
+    if (this.ended) return true;
     this.timePassed = (new Date().getTime() - parseInt(this.started)) / 1000;
     //let extraTime = this.chatDuration * this.extraDuration;
     //  this.log('EXTRA TIME : ' + extraTime);
@@ -251,6 +252,8 @@ export class Chat {
       this.ended = true;
       this.destroyTimers();
       this.update();
+      this.log(this.key);
+      this.log('Chat cancelled (Session ID : ' + this.sessionId);
       return true;
     } catch (e) {
       let msg = `Could not cancel chat instance (Chat.cancel()) \n ${e.message}`;
