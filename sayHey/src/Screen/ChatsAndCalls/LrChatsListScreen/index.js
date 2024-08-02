@@ -356,6 +356,9 @@ const LrChatsListScreen = props => {
   const OnClickClose = () => {
     _setUserProfileVisibile(false);
     _setWalletModelVisibile(false);
+    console.log(
+      'VIEW LISTENER AFTER POPUP CLOSE ' + Object.keys(_viewListener),
+    );
     //_setViewListener(null);
   };
 
@@ -384,6 +387,8 @@ const LrChatsListScreen = props => {
             if (_walletModelVisibile) _setWalletModelVisibile(false);
             _setWalletModelVisibile(true);
             console.log(_walletModelVisibile);
+            console.log(_viewListener);
+            _;
             //   OnClickCloseCallRequest();
           }
         }
@@ -706,7 +711,9 @@ const LrChatsListScreen = props => {
             OnClickChatStart={initChat}
           />
         ) : null}
-        {_viewListener ? bookListenerPopup(_viewListener, _sessionId) : false}
+        {_viewListener?.fullName
+          ? bookListenerPopup(_viewListener, _sessionId)
+          : false}
 
         {_onGoing ? (
           <ChatCallsList
