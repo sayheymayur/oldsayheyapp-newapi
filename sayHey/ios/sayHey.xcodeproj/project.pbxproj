@@ -16,12 +16,6 @@
 		7315B2868D98E8A0058065DA /* Pods_sayHey_sayHeyTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6F490D0AD2D5D922780D9AE8 /* Pods_sayHey_sayHeyTests.framework */; };
 		7FF73D75F56087EECDB19560 /* Pods_sayHey.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 530CDCCB5B261D872051FD18 /* Pods_sayHey.framework */; };
 		A13FD11CB06A45C48683EA41 /* Nunito-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 47473795A75943B28869AE1B /* Nunito-Regular.ttf */; };
-		BD0EE92F2B174547009BEA44 /* zego_notification_incoming.caf in Resources */ = {isa = PBXBuildFile; fileRef = BD0EE92C2B174547009BEA44 /* zego_notification_incoming.caf */; };
-		BD0EE9302B174547009BEA44 /* zego_notification_incoming.caf in Resources */ = {isa = PBXBuildFile; fileRef = BD0EE92C2B174547009BEA44 /* zego_notification_incoming.caf */; };
-		BD0EE9312B174547009BEA44 /* zego_outgoing.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = BD0EE92D2B174547009BEA44 /* zego_outgoing.mp3 */; };
-		BD0EE9322B174547009BEA44 /* zego_outgoing.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = BD0EE92D2B174547009BEA44 /* zego_outgoing.mp3 */; };
-		BD0EE9332B174547009BEA44 /* zego_incoming.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = BD0EE92E2B174547009BEA44 /* zego_incoming.mp3 */; };
-		BD0EE9342B174547009BEA44 /* zego_incoming.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = BD0EE92E2B174547009BEA44 /* zego_incoming.mp3 */; };
 		BD4EF2642A975D670085EAF1 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = BD4EF2632A975D670085EAF1 /* GoogleService-Info.plist */; };
 		BD4EF2652A975D670085EAF1 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = BD4EF2632A975D670085EAF1 /* GoogleService-Info.plist */; };
 		BD726D542B34696E0050D13C /* Fontisto.ttf in Resources */ = {isa = PBXBuildFile; fileRef = BD726D412B34696D0050D13C /* Fontisto.ttf */; };
@@ -93,9 +87,6 @@
 		6AC4FE1623894A0FA3A5B7AF /* Nunito-SemiBold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Nunito-SemiBold.ttf"; path = "../assets/fonts/Nunito-SemiBold.ttf"; sourceTree = "<group>"; };
 		6D45FE588A9D711BF1AFAF9F /* Pods-sayHey-sayHeyTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-sayHey-sayHeyTests.release.xcconfig"; path = "Target Support Files/Pods-sayHey-sayHeyTests/Pods-sayHey-sayHeyTests.release.xcconfig"; sourceTree = "<group>"; };
 		6F490D0AD2D5D922780D9AE8 /* Pods_sayHey_sayHeyTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_sayHey_sayHeyTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		BD0EE92C2B174547009BEA44 /* zego_notification_incoming.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = zego_notification_incoming.caf; sourceTree = "<group>"; };
-		BD0EE92D2B174547009BEA44 /* zego_outgoing.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = zego_outgoing.mp3; sourceTree = "<group>"; };
-		BD0EE92E2B174547009BEA44 /* zego_incoming.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = zego_incoming.mp3; sourceTree = "<group>"; };
 		BD4EF2562A9714370085EAF1 /* sayHey.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = sayHey.entitlements; path = sayHey/sayHey.entitlements; sourceTree = "<group>"; };
 		BD4EF2632A975D670085EAF1 /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		BD726D412B34696D0050D13C /* Fontisto.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Fontisto.ttf; sourceTree = "<group>"; };
@@ -193,9 +184,6 @@
 			isa = PBXGroup;
 			children = (
 				BD726D402B34696D0050D13C /* Fonts */,
-				BD0EE92E2B174547009BEA44 /* zego_incoming.mp3 */,
-				BD0EE92C2B174547009BEA44 /* zego_notification_incoming.caf */,
-				BD0EE92D2B174547009BEA44 /* zego_outgoing.mp3 */,
 				BD4EF2632A975D670085EAF1 /* GoogleService-Info.plist */,
 				13B07FAE1A68108700A75B9A /* sayHey */,
 				832341AE1AAA6A7D00B99B32 /* Libraries */,
@@ -359,14 +347,12 @@
 			buildActionMask = 2147483647;
 			files = (
 				BD726D692B34696E0050D13C /* FontAwesome5_Solid.ttf in Resources */,
-				BD0EE9302B174547009BEA44 /* zego_notification_incoming.caf in Resources */,
 				BD726D6B2B34696E0050D13C /* FontAwesome5_Regular.ttf in Resources */,
 				BD726D612B34696E0050D13C /* MaterialCommunityIcons.ttf in Resources */,
 				BD726D6F2B34696E0050D13C /* Zocial.ttf in Resources */,
 				BD726D752B34696E0050D13C /* SimpleLineIcons.ttf in Resources */,
 				BD726D712B34696E0050D13C /* EvilIcons.ttf in Resources */,
 				BD726D592B34696E0050D13C /* Feather.ttf in Resources */,
-				BD0EE9322B174547009BEA44 /* zego_outgoing.mp3 in Resources */,
 				BD726D5B2B34696E0050D13C /* FontAwesome6_Regular.ttf in Resources */,
 				BD726D552B34696E0050D13C /* Fontisto.ttf in Resources */,
 				BD726D632B34696E0050D13C /* AntDesign.ttf in Resources */,
@@ -376,7 +362,6 @@
 				BD726D732B34696E0050D13C /* FontAwesome6_Solid.ttf in Resources */,
 				BD726D672B34696E0050D13C /* Ionicons.ttf in Resources */,
 				BD726D5D2B34696E0050D13C /* Entypo.ttf in Resources */,
-				BD0EE9342B174547009BEA44 /* zego_incoming.mp3 in Resources */,
 				BD726D5F2B34696E0050D13C /* FontAwesome5_Brands.ttf in Resources */,
 				BD726D792B34696E0050D13C /* MaterialIcons.ttf in Resources */,
 				BD726D772B34696E0050D13C /* FontAwesome6_Brands.ttf in Resources */,
@@ -397,7 +382,6 @@
 				BD726D582B34696E0050D13C /* Feather.ttf in Resources */,
 				BD726D542B34696E0050D13C /* Fontisto.ttf in Resources */,
 				BD726D6E2B34696E0050D13C /* Zocial.ttf in Resources */,
-				BD0EE92F2B174547009BEA44 /* zego_notification_incoming.caf in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
 				BD726D722B34696E0050D13C /* FontAwesome6_Solid.ttf in Resources */,
 				BD726D6C2B34696E0050D13C /* FontAwesome.ttf in Resources */,
@@ -408,11 +392,9 @@
 				6AAD1F2161244D77BEFC734C /* Nunito-Bold.ttf in Resources */,
 				BD4EF2642A975D670085EAF1 /* GoogleService-Info.plist in Resources */,
 				BD726D5C2B34696E0050D13C /* Entypo.ttf in Resources */,
-				BD0EE9312B174547009BEA44 /* zego_outgoing.mp3 in Resources */,
 				A13FD11CB06A45C48683EA41 /* Nunito-Regular.ttf in Resources */,
 				CFE50ACA49CE4F51BBEBBF47 /* Nunito-SemiBold.ttf in Resources */,
 				BD726D642B34696E0050D13C /* Foundation.ttf in Resources */,
-				BD0EE9332B174547009BEA44 /* zego_incoming.mp3 in Resources */,
 				BD726D762B34696E0050D13C /* FontAwesome6_Brands.ttf in Resources */,
 				BD726D5A2B34696E0050D13C /* FontAwesome6_Regular.ttf in Resources */,
 				33994EF0B84A4CACA6A6463F /* NunitoSans.ttf in Resources */,
@@ -711,7 +693,7 @@
 				CODE_SIGN_ENTITLEMENTS = sayHey/sayHey.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEVELOPMENT_TEAM = C2B9DKS7DR;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = sayHey/Info.plist;
@@ -746,7 +728,7 @@
 				CODE_SIGN_ENTITLEMENTS = sayHey/sayHey.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEVELOPMENT_TEAM = C2B9DKS7DR;
 				INFOPLIST_FILE = sayHey/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = sayHey;
