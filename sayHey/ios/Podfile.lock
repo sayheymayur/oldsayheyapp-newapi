@@ -946,6 +946,9 @@ PODS:
     - abseil/meta/type_traits
     - abseil/xcprivacy
   - abseil/xcprivacy (1.20240116.2)
+  - agora-react-native-rtm (1.5.1):
+    - AgoraRtm_iOS (= 1.5.1)
+    - React-Core
   - AgoraIrisRTC_iOS (4.3.2-build.1)
   - AgoraRtcEngine_iOS (4.3.2):
     - AgoraRtcEngine_iOS/AIAEC (= 4.3.2)
@@ -982,6 +985,7 @@ PODS:
   - AgoraRtcEngine_iOS/VideoCodecEnc (4.3.2)
   - AgoraRtcEngine_iOS/VirtualBackground (4.3.2)
   - AgoraRtcEngine_iOS/VQA (4.3.2)
+  - AgoraRtm_iOS (1.5.1)
   - AppsFlyerFramework (6.14.3):
     - AppsFlyerFramework/Main (= 6.14.3)
   - AppsFlyerFramework/Main (6.14.3)
@@ -1541,15 +1545,6 @@ PODS:
     - React-Core
   - react-native-webview (12.4.0):
     - React-Core
-  - react-native-zego-express-engine (3.14.5):
-    - React
-    - ZegoExpressEngine (= 3.14.5)
-  - react-native-zego-zim (2.12.1):
-    - React
-    - ZIM (= 2.12.1)
-  - react-native-zego-zpns (2.5.0-alpha):
-    - React
-    - ZPNs (= 2.5.0)
   - React-perflogger (0.68.2)
   - React-RCTActionSheet (0.68.2):
     - React-Core/RCTActionSheetHeaders (= 0.68.2)
@@ -1615,11 +1610,11 @@ PODS:
     - React-jsi (= 0.68.2)
     - React-logger (= 0.68.2)
     - React-perflogger (= 0.68.2)
+  - ReactNativeIncallManager (4.2.0):
+    - React-Core
   - RecaptchaInterop (100.0.0)
   - rn-fetch-blob (0.12.0):
     - React-Core
-  - RNCallKeep (4.3.9):
-    - React
   - RNCAsyncStorage (1.24.0):
     - React-Core
   - RNCPushNotificationIOS (1.11.0):
@@ -1723,15 +1718,9 @@ PODS:
     - SDWebImage/Core (~> 5.10)
   - Toast (4.1.1)
   - Yoga (1.14.0)
-  - zego-uikit-prebuilt-call-rn (4.7.1):
-    - React-Core
-  - zego-uikit-rn (2.9.1):
-    - React-Core
-  - ZegoExpressEngine (3.14.5)
-  - ZIM (2.12.1)
-  - ZPNs (2.5.0)
 
 DEPENDENCIES:
+  - agora-react-native-rtm (from `../node_modules/agora-react-native-rtm`)
   - boost (from `../node_modules/react-native/third-party-podspecs/boost.podspec`)
   - DoubleConversion (from `../node_modules/react-native/third-party-podspecs/DoubleConversion.podspec`)
   - FBLazyVector (from `../node_modules/react-native/Libraries/FBLazyVector`)
@@ -1773,9 +1762,6 @@ DEPENDENCIES:
   - react-native-version-check (from `../node_modules/react-native-version-check`)
   - react-native-video (from `../node_modules/react-native-video`)
   - react-native-webview (from `../node_modules/react-native-webview`)
-  - react-native-zego-express-engine (from `../node_modules/zego-express-engine-reactnative`)
-  - react-native-zego-zim (from `../node_modules/zego-zim-react-native`)
-  - react-native-zego-zpns (from `../node_modules/zego-zpns-react-native`)
   - React-perflogger (from `../node_modules/react-native/ReactCommon/reactperflogger`)
   - React-RCTActionSheet (from `../node_modules/react-native/Libraries/ActionSheetIOS`)
   - React-RCTAnimation (from `../node_modules/react-native/Libraries/NativeAnimation`)
@@ -1788,8 +1774,8 @@ DEPENDENCIES:
   - React-RCTVibration (from `../node_modules/react-native/Libraries/Vibration`)
   - React-runtimeexecutor (from `../node_modules/react-native/ReactCommon/runtimeexecutor`)
   - ReactCommon/turbomodule/core (from `../node_modules/react-native/ReactCommon`)
+  - ReactNativeIncallManager (from `../node_modules/react-native-incall-manager`)
   - rn-fetch-blob (from `../node_modules/rn-fetch-blob`)
-  - "RNCallKeep (from `../node_modules/@zegocloud/react-native-callkeep`)"
   - "RNCAsyncStorage (from `../node_modules/@react-native-async-storage/async-storage`)"
   - "RNCPushNotificationIOS (from `../node_modules/@react-native-community/push-notification-ios`)"
   - "RNDateTimePicker (from `../node_modules/@react-native-community/datetimepicker`)"
@@ -1812,14 +1798,13 @@ DEPENDENCIES:
   - RNSound (from `../node_modules/react-native-sound`)
   - RNSVG (from `../node_modules/react-native-svg`)
   - Yoga (from `../node_modules/react-native/ReactCommon/yoga`)
-  - "zego-uikit-prebuilt-call-rn (from `../node_modules/@zegocloud/zego-uikit-prebuilt-call-rn`)"
-  - "zego-uikit-rn (from `../node_modules/@zegocloud/zego-uikit-rn`)"
 
 SPEC REPOS:
   trunk:
     - abseil
     - AgoraIrisRTC_iOS
     - AgoraRtcEngine_iOS
+    - AgoraRtm_iOS
     - AppsFlyerFramework
     - BoringSSL-GRPC
     - Firebase
@@ -1855,11 +1840,10 @@ SPEC REPOS:
     - SDWebImage
     - SDWebImageWebPCoder
     - Toast
-    - ZegoExpressEngine
-    - ZIM
-    - ZPNs
 
 EXTERNAL SOURCES:
+  agora-react-native-rtm:
+    :path: "../node_modules/agora-react-native-rtm"
   boost:
     :podspec: "../node_modules/react-native/third-party-podspecs/boost.podspec"
   DoubleConversion:
@@ -1932,12 +1916,6 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native-video"
   react-native-webview:
     :path: "../node_modules/react-native-webview"
-  react-native-zego-express-engine:
-    :path: "../node_modules/zego-express-engine-reactnative"
-  react-native-zego-zim:
-    :path: "../node_modules/zego-zim-react-native"
-  react-native-zego-zpns:
-    :path: "../node_modules/zego-zpns-react-native"
   React-perflogger:
     :path: "../node_modules/react-native/ReactCommon/reactperflogger"
   React-RCTActionSheet:
@@ -1962,10 +1940,10 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native/ReactCommon/runtimeexecutor"
   ReactCommon:
     :path: "../node_modules/react-native/ReactCommon"
+  ReactNativeIncallManager:
+    :path: "../node_modules/react-native-incall-manager"
   rn-fetch-blob:
     :path: "../node_modules/rn-fetch-blob"
-  RNCallKeep:
-    :path: "../node_modules/@zegocloud/react-native-callkeep"
   RNCAsyncStorage:
     :path: "../node_modules/@react-native-async-storage/async-storage"
   RNCPushNotificationIOS:
@@ -2010,15 +1988,13 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native-svg"
   Yoga:
     :path: "../node_modules/react-native/ReactCommon/yoga"
-  zego-uikit-prebuilt-call-rn:
-    :path: "../node_modules/@zegocloud/zego-uikit-prebuilt-call-rn"
-  zego-uikit-rn:
-    :path: "../node_modules/@zegocloud/zego-uikit-rn"
 
 SPEC CHECKSUMS:
   abseil: d121da9ef7e2ff4cab7666e76c5a3e0915ae08c3
+  agora-react-native-rtm: 20cd594088d33caa46c75f2d079efbac62848cec
   AgoraIrisRTC_iOS: 3cb15344a503a1a35ab6d60481732a8beeda98fe
   AgoraRtcEngine_iOS: eaa97751fcfe1b50d9b067e0df92752a6a5f899f
+  AgoraRtm_iOS: 595a9fa33a409831e6183396ea8f8bc563918403
   AppsFlyerFramework: 0a68f5b72bbbadfa71d4ae3eaf040e82d62e8518
   boost: a7c83b31436843459a1961bfd74b96033dc77234
   BoringSSL-GRPC: 1e2348957acdbcad360b80a264a90799984b2ba6
@@ -2086,9 +2062,6 @@ SPEC CHECKSUMS:
   react-native-version-check: 6cd36aad4e30b8e3216747e3b4ddeb09e0647af8
   react-native-video: c26780b224543c62d5e1b2a7244a5cd1b50e8253
   react-native-webview: 65f1143983cfeaedf02fd25b2621d3f4a37075de
-  react-native-zego-express-engine: 0dea531a42c910c9ccbc8647a54c4f68b27192fd
-  react-native-zego-zim: 8ccf8bca633b2a947b1407c9f2a76767c1667154
-  react-native-zego-zpns: c546cad65af26567f2a7e0443c6573575786da60
   React-perflogger: a18b4f0bd933b8b24ecf9f3c54f9bf65180f3fe6
   React-RCTActionSheet: 547fe42fdb4b6089598d79f8e1d855d7c23e2162
   React-RCTAnimation: bc9440a1c37b06ae9ebbb532d244f607805c6034
@@ -2101,9 +2074,9 @@ SPEC CHECKSUMS:
   React-RCTVibration: 79040b92bfa9c3c2d2cb4f57e981164ec7ab9374
   React-runtimeexecutor: b960b687d2dfef0d3761fbb187e01812ebab8b23
   ReactCommon: 095366164a276d91ea704ce53cb03825c487a3f2
+  ReactNativeIncallManager: bfc9c67358cd524882a7c4116dcb311ac2293d4b
   RecaptchaInterop: 7d1a4a01a6b2cb1610a47ef3f85f0c411434cb21
   rn-fetch-blob: f065bb7ab7fb48dd002629f8bdcb0336602d3cba
-  RNCallKeep: 7c86d916fbc6b2184a5cf47967a240928994547e
   RNCAsyncStorage: ec53e44dc3e75b44aa2a9f37618a49c3bc080a7a
   RNCPushNotificationIOS: 64218f3c776c03d7408284a819b2abfda1834bc8
   RNDateTimePicker: 4f3c4dbd4f908be32ec8c93f086e8924bd4a2e07
@@ -2129,11 +2102,6 @@ SPEC CHECKSUMS:
   SDWebImageWebPCoder: 908b83b6adda48effe7667cd2b7f78c897e5111d
   Toast: 1f5ea13423a1e6674c4abdac5be53587ae481c4e
   Yoga: 99652481fcd320aefa4a7ef90095b95acd181952
-  zego-uikit-prebuilt-call-rn: f72a11313ed43b05db4d5a6e66050f056d9aaf44
-  zego-uikit-rn: 75a3bf87dd76b36f5dc1794f57c067a6226fe511
-  ZegoExpressEngine: 68629fb936bc779260ce7d5cb3eea5b467dffa18
-  ZIM: 57ce22334b15f918ec13ce88e9632d3ebe36d5ba
-  ZPNs: 3f73f4ee16eef87db96986d85b2c1b4e2286f4ee
 
 PODFILE CHECKSUM: fe8b3ba9636b307baeee729d881c441f077ecb78
 

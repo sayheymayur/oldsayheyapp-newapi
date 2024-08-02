@@ -11,6 +11,7 @@
 		13B07FBC1A68108700A75B9A /* AppDelegate.mm in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB01A68108700A75B9A /* AppDelegate.mm */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		13B07FC11A68108700A75B9A /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB71A68108700A75B9A /* main.m */; };
+		33994EF0B84A4CACA6A6463F /* NunitoSans.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 50575965A802465F9172E3DA /* NunitoSans.ttf */; };
 		6AAD1F2161244D77BEFC734C /* Nunito-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = BFF831EB9AA14B048C8A58D1 /* Nunito-Bold.ttf */; };
 		7315B2868D98E8A0058065DA /* Pods_sayHey_sayHeyTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6F490D0AD2D5D922780D9AE8 /* Pods_sayHey_sayHeyTests.framework */; };
 		7FF73D75F56087EECDB19560 /* Pods_sayHey.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 530CDCCB5B261D872051FD18 /* Pods_sayHey.framework */; };
@@ -86,6 +87,7 @@
 		13B07FB71A68108700A75B9A /* main.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = main.m; path = sayHey/main.m; sourceTree = "<group>"; };
 		4511101D3915C50FFFC9DA6E /* Pods-sayHey.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-sayHey.debug.xcconfig"; path = "Target Support Files/Pods-sayHey/Pods-sayHey.debug.xcconfig"; sourceTree = "<group>"; };
 		47473795A75943B28869AE1B /* Nunito-Regular.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Nunito-Regular.ttf"; path = "../assets/fonts/Nunito-Regular.ttf"; sourceTree = "<group>"; };
+		50575965A802465F9172E3DA /* NunitoSans.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = NunitoSans.ttf; path = ../assets/fonts/NunitoSans.ttf; sourceTree = "<group>"; };
 		530CDCCB5B261D872051FD18 /* Pods_sayHey.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_sayHey.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		61F658548027C815C3F85835 /* Pods-sayHey-sayHeyTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-sayHey-sayHeyTests.debug.xcconfig"; path = "Target Support Files/Pods-sayHey-sayHeyTests/Pods-sayHey-sayHeyTests.debug.xcconfig"; sourceTree = "<group>"; };
 		6AC4FE1623894A0FA3A5B7AF /* Nunito-SemiBold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Nunito-SemiBold.ttf"; path = "../assets/fonts/Nunito-SemiBold.ttf"; sourceTree = "<group>"; };
@@ -223,6 +225,7 @@
 				BFF831EB9AA14B048C8A58D1 /* Nunito-Bold.ttf */,
 				47473795A75943B28869AE1B /* Nunito-Regular.ttf */,
 				6AC4FE1623894A0FA3A5B7AF /* Nunito-SemiBold.ttf */,
+				50575965A802465F9172E3DA /* NunitoSans.ttf */,
 			);
 			name = Resources;
 			sourceTree = "<group>";
@@ -412,6 +415,7 @@
 				BD0EE9332B174547009BEA44 /* zego_incoming.mp3 in Resources */,
 				BD726D762B34696E0050D13C /* FontAwesome6_Brands.ttf in Resources */,
 				BD726D5A2B34696E0050D13C /* FontAwesome6_Regular.ttf in Resources */,
+				33994EF0B84A4CACA6A6463F /* NunitoSans.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -707,7 +711,7 @@
 				CODE_SIGN_ENTITLEMENTS = sayHey/sayHey.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = C2B9DKS7DR;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = sayHey/Info.plist;
@@ -742,7 +746,7 @@
 				CODE_SIGN_ENTITLEMENTS = sayHey/sayHey.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = C2B9DKS7DR;
 				INFOPLIST_FILE = sayHey/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = sayHey;

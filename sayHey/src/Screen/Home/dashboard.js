@@ -1785,7 +1785,7 @@ export default class Dashboard extends React.PureComponent {
                   paddingTop: 2,
                   height: 40,
                   fontSize: 16,
-                  fontWeight: '650',
+                  fontWeight: '600',
                   // lineHeight:16
                   // width:"30%"
                 },
