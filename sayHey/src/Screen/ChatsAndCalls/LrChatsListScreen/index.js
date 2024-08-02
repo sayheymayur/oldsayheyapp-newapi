@@ -175,7 +175,7 @@ const LrChatsListScreen = props => {
   const listenRequestUpdate = chat => {
     // if (!_userId) return console.log(' USER ID NOT FOUND');
     if (chat == null) return console.log(' _CHAT NOT FOUND');
-    if (_onGoing == null) return console.log('CHAT NOT GOING ON');
+    // if (_onGoing == null) return console.log('CHAT NOT GOING ON');
     const q = query(
       collection(db, 'users', chat.user.userId.toString(), 'chats'),
     );
@@ -196,7 +196,7 @@ const LrChatsListScreen = props => {
             ) {
               console.log('CHAT EXPIRED 299');
 
-              if (!chat.expired) {
+              if (!chat.expired && _onGoing) {
                 console.log('CHAT EXPIRED 302');
                 console.log(chat.key);
 
@@ -356,6 +356,9 @@ const LrChatsListScreen = props => {
   const OnClickClose = () => {
     _setUserProfileVisibile(false);
     _setWalletModelVisibile(false);
+    console.log(
+      'VIEW LISTENER AFTER POPUP CLOSE ' + Object.keys(_viewListener),
+    );
     //_setViewListener(null);
   };
 
@@ -384,6 +387,8 @@ const LrChatsListScreen = props => {
             if (_walletModelVisibile) _setWalletModelVisibile(false);
             _setWalletModelVisibile(true);
             console.log(_walletModelVisibile);
+            console.log(_viewListener);
+            _;
             //   OnClickCloseCallRequest();
           }
         }
@@ -706,7 +711,9 @@ const LrChatsListScreen = props => {
             OnClickChatStart={initChat}
           />
         ) : null}
-        {_viewListener ? bookListenerPopup(_viewListener, _sessionId) : false}
+        {_viewListener?.fullName
+          ? bookListenerPopup(_viewListener, _sessionId)
+          : false}
 
         {_onGoing ? (
           <ChatCallsList
