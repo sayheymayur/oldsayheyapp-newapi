@@ -45,7 +45,7 @@ const ListenerBookingPopup = ({listenerData, closePopup,OnRefresh}) => {
                         </View>
                       <View style={{display:'flex',flexDirection:'row',alignItems:'center',marginTop:5}}>
                         <Text style={{fontWeight:'bold',color:'#2E1730',marginRight:5,fontSize:14,paddingLeft:2}}>{listenerData.userRating}</Text>
-                        <Image source={require('../../../assets/star_icon.png')} style={{width:10,height:10}}/>
+                        <Image source={require('../../../assets/images/star_icon.png')} style={{width:10,height:10}}/>
                       </View>
                     </View>
                     <View >

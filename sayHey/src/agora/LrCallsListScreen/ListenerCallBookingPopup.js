@@ -218,7 +218,7 @@ const secondsToMinutes = timerSecond => {
                     <Text>Buffer time for 5 mins has been initiated once the listener joins you’ll be notified </Text>
                 </View>
                 <View style={{padding:15,width:'90%',display:'flex',flexDirection:'row',alignItems:'flex-start',marginBottom:10}}>
-                    <Image source={require('../../../assets/eye-off.png')} style={{width:24,height:24,marginRight:12}}/>
+                    <Image source={require('../../../assets/images/eye-off.png')} style={{width:24,height:24,marginRight:12}}/>
                     <Text>Don’t worry! You can go back and use the app. You wont be charged until your conversation starts </Text>
                 </View>
                         <TouchableOpacity onPress={()=>closeCurrentPopup()} style={{width:'100%',borderColor:'#2E1730',borderWidth:1,borderRadius:5}}>
