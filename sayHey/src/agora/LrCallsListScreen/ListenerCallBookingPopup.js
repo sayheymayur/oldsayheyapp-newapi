@@ -209,16 +209,16 @@ const secondsToMinutes = timerSecond => {
           {loading?<View style={{width:'100%',backgroundColor:'white',padding:20,borderRadius:15,height:400,display:'flex',justifyContent:'center',alignItems:'center'}}><ActivityIndicator size={32} color={'#2E1730'} /></View>:<View style={{width:'100%',backgroundColor:'white',padding:20,borderRadius:15}}>
                
                 <View style={{marginTop:20,marginBottom:50,display:'flex',flexDirection:'column',justifyContent:'center',alignItems:'center'}}>
-                <Image source={require('./callPopup.png')} style={{width:177,height:120,marginBottom:15}}/>
+                <Image source={require('../../../assets/images/callPopup.png')} style={{width:177,height:120,marginBottom:15}}/>
                 <Text style={{color:'#2E1730',width:'95%',textAlign:'center',padding:15,fontWeight:'bold',fontSize:20}}>Whoohooo! Call request 
                 successfully sent </Text>
                 <Text style={{color:'#2E1730',textAlign:'center',padding:15,fontWeight:'bold',fontSize:24}}>{_minuteSecond}</Text>
                 <View style={{padding:15,width:'90%',display:'flex',flexDirection:'row',alignItems:'flex-start'}}>
-                    <Image source={require('./info.png')} style={{width:24,height:24,marginRight:15}}/>
+                    <Image source={require('../../../assets/images/info.png')} style={{width:24,height:24,marginRight:15}}/>
                     <Text>Buffer time for 5 mins has been initiated once the listener joins you’ll be notified </Text>
                 </View>
                 <View style={{padding:15,width:'90%',display:'flex',flexDirection:'row',alignItems:'flex-start',marginBottom:10}}>
-                    <Image source={require('./eye-off.png')} style={{width:24,height:24,marginRight:12}}/>
+                    <Image source={require('../../../assets/eye-off.png')} style={{width:24,height:24,marginRight:12}}/>
                     <Text>Don’t worry! You can go back and use the app. You wont be charged until your conversation starts </Text>
                 </View>
                         <TouchableOpacity onPress={()=>closeCurrentPopup()} style={{width:'100%',borderColor:'#2E1730',borderWidth:1,borderRadius:5}}>

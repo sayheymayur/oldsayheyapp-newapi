@@ -22,7 +22,7 @@ const CallingScreenView = props => {
 
 <Image
               style={{width:15,height:15,marginRight:5}}
-              source={require('./lock.png')}
+              source={require('../../../../../../assets/images/lock.png')}
               resizeMode={'contain'}
             />
           <Text style={{color:'white',fontWeight:'bold'}}>

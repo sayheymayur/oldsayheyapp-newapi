@@ -45,7 +45,7 @@ const ListenerBookingPopup = ({listenerData, closePopup,OnRefresh}) => {
                         </View>
                       <View style={{display:'flex',flexDirection:'row',alignItems:'center',marginTop:5}}>
                         <Text style={{fontWeight:'bold',color:'#2E1730',marginRight:5,fontSize:14,paddingLeft:2}}>{listenerData.userRating}</Text>
-                        <Image source={require('./star_icon.png')} style={{width:10,height:10}}/>
+                        <Image source={require('../../../assets/star_icon.png')} style={{width:10,height:10}}/>
                       </View>
                     </View>
                     <View >
@@ -61,7 +61,7 @@ const ListenerBookingPopup = ({listenerData, closePopup,OnRefresh}) => {
                 </View>
                 {/* <View style={{marginTop:20,marginBottom:30,display:'flex',flexDirection:'row',justifyContent:'space-between',alignItems:'center'}}>
                         <TouchableOpacity onPress={()=>alert('start chat')} style={{display:'flex',flexDirection:'row',justifyContent:'center',alignItems:'center',width:'46%',borderColor:'#2E1730',borderWidth:1,borderRadius:5}}>
-                        <Image source={require('./chat_icon.png')} style={{width:18,height:18}}/>
+                        <Image source={require('../../../assets/images/chat_icon.png')} style={{width:18,height:18}}/>
                             <Text style={{color:'#2E1730',textAlign:'center',padding:10,paddingLeft:5,fontWeight:'bold'}}>Send Message</Text>
                         </TouchableOpacity>
                         <TouchableOpacity onPress={()=>setCallBook(true)} style={{display:'flex',flexDirection:'row',justifyContent:'center',alignItems:'center',width:'46%',backgroundColor:'#2E1730',borderRadius:5}}>
@@ -72,7 +72,7 @@ const ListenerBookingPopup = ({listenerData, closePopup,OnRefresh}) => {
                 <View style={{marginTop:20,marginBottom:30,display:'flex',flexDirection:'row',justifyContent:'space-between',alignItems:'center'}}>
                         
                         <TouchableOpacity onPress={()=>setCallBook(true)} style={{display:'flex',flexDirection:'row',justifyContent:'center',alignItems:'center',width:'100%',backgroundColor:'#2E1730',borderRadius:5}}>
-                        <Image source={require('./call_icon.png')} style={{width:18,height:18}}/>
+                        <Image source={require('../../../assets/images/call_icon.png')} style={{width:18,height:18}}/>
                             <Text style={{color:'white',textAlign:'center',padding:10,paddingLeft:5,fontWeight:'bold'}}>Start Call</Text>
                         </TouchableOpacity>
                 </View>

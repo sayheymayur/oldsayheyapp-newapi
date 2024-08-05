@@ -34,7 +34,7 @@ const PopupAlert = ({message,closePopup}) => {
           <View style={styles.modalView}>
           <View style={{width:'100%',backgroundColor:'white',padding:20,borderRadius:15,display:'flex',flexDirection:'column',justifyContent:'center',alignItems:'center'}}>
       <Text style={{color:'#616161',fontSize:14}}>Oops!</Text>
-      <Image source={require('./timer.png')} style={{width:50,height:50,marginTop:20}}/>
+      <Image source={require('../../../assets/images/timer.png')} style={{width:50,height:50,marginTop:20}}/>
       <Text style={{color:'#2E1730',textAlign:'center',padding:10,fontWeight:'bold',marginTop:20}}>{message}</Text>
       <View  style={{width:'90%', display:'flex',flexDirection:'row',justifyContent:'center',alignItems:'center',backgroundColor:'#2E1730',borderRadius:5,marginTop:20}}>
                         

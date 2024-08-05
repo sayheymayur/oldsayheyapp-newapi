@@ -139,7 +139,7 @@ const ChatCallsList = props => {
             ellipsizeMode="tail">
             {listenerData.userRating}
           </Text>
-          <Image source={require('../LrCallsListScreen/star_icon.png')} style={{width:10,height:10,marginLeft:2}}/>
+          <Image source={require('../../../assets/images/star_icon.png')} style={{width:10,height:10,marginLeft:2}}/>
         </View>
 
         <View

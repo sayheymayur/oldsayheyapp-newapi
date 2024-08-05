@@ -170,7 +170,7 @@ const CallRatingReviewScreen = props => {
           {isFilled ? (
             <FastImage
               style={styles.icStarStyle}
-              source={require('./starFill.png')}
+              source={require('../../../assets/images/starFill.png')}
               resizeMode={FastImage.resizeMode.contain}
             />
           ) : (
