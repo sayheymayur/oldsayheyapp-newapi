@@ -11,6 +11,8 @@ import {
   TextInput,
   ScrollView,
   Modal,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import axios from 'axios';
 import ApiUrl from '../../services/ApiUrl';
@@ -712,10 +714,9 @@ const ListenerChatScreen = props => {
           style={[LrChatScreenStyle.msgSendStyle]}
           onPress={() => sendMessage(false, false, false, false)}>
           <Image
-            source={icons.icChatBlack}
+            source={require('../../../assets/images/chat_send_white.png')}
             style={{ width: 16, height: 16, zIndex: 5, alignSelf: 'center' }}
             resizeMode={'contain'}
-            tintColor={'white'}
           />
         </TouchableOpacity>
       </>
@@ -725,7 +726,11 @@ const ListenerChatScreen = props => {
   return _loadingVisible == true ? (
     <Loader />
   ) : (
-    <SafeAreaView>
+ <KeyboardAvoidingView 
+    keyboardVerticalOffset={Platform.OS=='android'?'auto':null}
+    behavior={"height"} 
+    style={{flex: 1}}>
+    <ScrollView contentContainerStyle={{flex:1, bottom:0}}>
       <View
         style={[
           LrCommonStyle.mainViewStyle,
@@ -975,7 +980,8 @@ const ListenerChatScreen = props => {
           />
         ) : null}
       </View>
-    </SafeAreaView>
+    </ScrollView>
+  </KeyboardAvoidingView>
   );
 };
 
