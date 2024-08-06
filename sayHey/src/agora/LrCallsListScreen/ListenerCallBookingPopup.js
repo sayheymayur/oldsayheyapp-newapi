@@ -186,16 +186,10 @@ const secondsToMinutes = timerSecond => {
     closePopup()
   }
 
-  if(walletModelVisible)
-   return(
-      <UserProfileView
-        listenerDetails={listenerData}
-        OnclickClose={closeCurrentPopup}
-        viewProfileFlag={0}
-      />)
-    else
+ 
 
   return (
+   
     <Modal
       animationType="slide"
       transparent={true}
@@ -203,6 +197,11 @@ const secondsToMinutes = timerSecond => {
       onRequestClose={() => {
         closeCurrentPopup();
       }}>
+        { walletModelVisible?<UserProfileView
+    listenerDetails={listenerData}
+    OnclickClose={closeCurrentPopup}
+    viewProfileFlag={0}
+  />:
       <TouchableOpacity onPress={() => closeCurrentPopup()} style={styles.popupBackground}>
         <View style={styles.centeredView}>
           <View style={styles.modalView}>
@@ -230,7 +229,7 @@ const secondsToMinutes = timerSecond => {
           
           </View>
         </View>
-      </TouchableOpacity>
+      </TouchableOpacity>}
     </Modal>
   );
 };
