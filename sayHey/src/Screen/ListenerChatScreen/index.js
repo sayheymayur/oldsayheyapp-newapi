@@ -359,7 +359,22 @@ const ListenerChatScreen = props => {
   const OnClickChatEnd = () => {
     console.log('manually ending chat');
     BackgroundTimer.clearInterval(_waitingTimer);
+
     if (!_chat) return;
+    if (!_chatStarted) {
+      _chat
+        .cancel()
+        .then(a => {
+          // console.log(a);
+          _setChatExpired(true);
+        })
+        .catch(e => {
+          _setChatExpired(true);
+
+          // sendMessage(e.message, 'system', false, true);
+        });
+      return;
+    }
     _chat
       .end()
       .then(a => {
