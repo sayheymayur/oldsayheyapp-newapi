@@ -54,7 +54,7 @@ const ChatCallsList = props => {
             style={LrFlatlistStyle.payTextStyle}
             numberOfLines={1}
             ellipsizeMode="tail">
-            ₹ {listenerData.userRate * 2}  / min
+            ₹ {listenerData.userRate * 2} / min
           </Text>
         </TouchableOpacity>
 
@@ -117,7 +117,7 @@ const ChatCallsList = props => {
           : {},
       ]}
       onPress={() => {
-        OnClickProfileView();
+        highlightMsg ? OnClickClose() : OnClickStart();
       }}>
       {/* <View style={LrFlatlistStyle.imgUserStyle} /> */}
       <FastImage
