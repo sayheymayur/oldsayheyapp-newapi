@@ -629,7 +629,7 @@ const LrChatsListScreen = props => {
                 style={LrChatBookStyle.payTextStyle}
                 numberOfLines={1}
                 ellipsizeMode="tail">
-                ₹ {listenerData.userRate * 2} / min
+                ₹ {listenerData.userRate} / min
               </Text>
             </TouchableOpacity>
           }
