@@ -25,6 +25,8 @@ import { db } from '../../../firebase';
 import CallbackBanner from './CallbackBanner';
 import ListenerBookingPopup from './ListenerBookingPopup';
 import PopupAlert from '../CallComponents/PopupAlert';
+import CustomBanner from '../../component/CustomBanner';
+import { ScrollView } from 'react-native-gesture-handler';
 
 const LrCallsListScreen = props => {
   const { lowPrice, highPrice, selectLanguage } = props;
@@ -281,6 +283,9 @@ setListenerDetails(listenerDetails1)
         {listenerBookingDetails&&<ListenerBookingPopup OnRefresh={()=>OnRefresh()} listenerData={listenerBookingDetails} closePopup={()=>setListenerBookingDetails(null)}/>}
         {listenerCallbackVisible&&listenerDetails&&<CallbackBanner data={listenerDetails} joinCall={()=>OnClickCallJoin()} declineCall={()=>OnClickCancelCallRequest()}/>}
         {popupAlertMessage&&<PopupAlert message={popupAlertMessage} closePopup={()=>setPopupAlertMessage(null)} />}
+        
+        <ScrollView>
+        <CustomBanner />
         <FlatList
           data={_activeCallsList}
           legacyImplementation={false}
@@ -304,6 +309,7 @@ setListenerDetails(listenerDetails1)
             <View>{_loadingVisible == true ? <Loader /> : null}</View>
           }
         />
+        </ScrollView>
         {_userProfileVisibile == true ? (
           <UserProfileView
             listenerDetails={_userProfiledata}
