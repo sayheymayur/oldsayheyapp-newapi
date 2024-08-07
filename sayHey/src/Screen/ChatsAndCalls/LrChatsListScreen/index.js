@@ -61,7 +61,7 @@ const LrChatsListScreen = props => {
   const [_loadingVisible, _setLoadingVisible] = useState(false);
   const [_userId, _setUserId] = useState();
 
-  const [_walletModelVisibile, _setWalletModelVisibile] = useState(false);
+  const [_walletModelVisibile, _setWalletModelVisibile] = useState(null);
 
   const [_listnerDetails, _setListnerDetails] = useState(null);
 
@@ -355,15 +355,15 @@ const LrChatsListScreen = props => {
   };
   const OnClickClose = () => {
     _setUserProfileVisibile(false);
-    _setWalletModelVisibile(false);
-    console.log(
-      'VIEW LISTENER AFTER POPUP CLOSE ' + Object.keys(_viewListener),
-    );
+    _setWalletModelVisibile(null);
+    // console.log(
+    //   'VIEW LISTENER AFTER POPUP CLOSE ' + Object.keys(_viewListener),
+    // );
     //_setViewListener(null);
   };
 
   const GetUserWalletApiCall = (item, userId) => {
-    _setLoadingVisible(true);
+    // _setLoadingVisible(true);
 
     axios
       .get(ApiUrl.GetWalletBalance, {
@@ -384,8 +384,8 @@ const LrChatsListScreen = props => {
             });
           } else {
             _setLoadingVisible(false);
-            if (_walletModelVisibile) _setWalletModelVisibile(false);
-            _setWalletModelVisibile(true);
+            // if (_walletModelVisibile) _setWalletModelVisibile(false);
+            _setWalletModelVisibile(_viewListener);
             console.log(_walletModelVisibile);
             console.log(_viewListener);
             _;
@@ -731,9 +731,9 @@ const LrChatsListScreen = props => {
           false
         )}
       </View>
-      {_walletModelVisibile == true ? (
+      {_walletModelVisibile ? (
         <UserProfileView
-          listenerDetails={_listnerDetails}
+          listenerDetails={_walletModelVisibile}
           OnclickClose={OnClickClose}
           viewProfileFlag={0}
         />
