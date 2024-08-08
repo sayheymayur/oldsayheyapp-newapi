@@ -745,7 +745,7 @@ const ListenerChatScreen = props => {
     keyboardVerticalOffset={Platform.OS=='android'?'auto':null}
     behavior={"height"} 
     style={{flex: 1}}>
-    <ScrollView contentContainerStyle={{flex:1, bottom:0}}>
+    
       <View
         style={[
           LrCommonStyle.mainViewStyle,
@@ -995,7 +995,7 @@ const ListenerChatScreen = props => {
           />
         ) : null}
       </View>
-    </ScrollView>
+    
   </KeyboardAvoidingView>
   );
 };
