@@ -24,7 +24,7 @@ const Tab = createBottomTabNavigator();
 const screenWidth = Dimensions.get('screen').width;
 
 import Dashboard from '../Screen/Home/dashboard';
-import ListenerScreen from '../agora/ListenerScreen'
+import ListenerScreen from '../agora/ListenerScreen';
 import JournalDashboard from '../Screen/Journal/journal_dashboard';
 import ProileSetting from '../Screen/Profile/profile_setting';
 import UserMobileRegister from '../Screen/UserRegister/user_mobile';
@@ -38,6 +38,7 @@ var BottomBar_Icon_height_width = 20;
 
 const BottomNavigation = props => {
   const [_userToken, _setUserToken] = useState('');
+  const [_remoteConfig, _setRemoteConfig] = useState(null);
 
   useEffect(() => {
     GetLocalData(props.route.params?.walletNavigation);
@@ -60,6 +61,9 @@ const BottomNavigation = props => {
       //     props.navigation.navigate(screenName.WalletScreen);
       //   }
       // }, 2000);
+      let config = await AsyncStorage.getItem('remoteconfig');
+      let objConfig = JSON.parse(config);
+      _setRemoteConfig(objConfig);
     } catch (e) {
       // error reading value
     }
@@ -77,17 +81,19 @@ const BottomNavigation = props => {
           height: Platform.OS == 'ios' ? '10%' : '8%',
         },
       }}>
-      <Tab.Screen
-        name={'SayHey'}
-        options={{
-          headerShown: false,
-          tabBarLabel: 'Home',
-          tabBarIcon: ({ color, size }) => (
-            <CustomIcon color={color} icon={icons.icHome} title={'Home'} />
-          ),
-        }}
-        component={Dashboard}
-      />
+      {_remoteConfig?.community && (
+        <Tab.Screen
+          name={'SayHey'}
+          options={{
+            headerShown: false,
+            tabBarLabel: 'Home',
+            tabBarIcon: ({ color, size }) => (
+              <CustomIcon color={color} icon={icons.icHome} title={'Home'} />
+            ),
+          }}
+          component={Dashboard}
+        />
+      )}
 
       <Tab.Screen
         name={'Chats'}
