@@ -283,8 +283,7 @@ setListenerDetails(listenerDetails1)
         {listenerBookingDetails&&<ListenerBookingPopup OnRefresh={()=>OnRefresh()} listenerData={listenerBookingDetails} closePopup={()=>setListenerBookingDetails(null)}/>}
         {listenerCallbackVisible&&listenerDetails&&<CallbackBanner data={listenerDetails} joinCall={()=>OnClickCallJoin()} declineCall={()=>OnClickCancelCallRequest()}/>}
         {popupAlertMessage&&<PopupAlert message={popupAlertMessage} closePopup={()=>setPopupAlertMessage(null)} />}
-        
-        <ScrollView>
+       
         <CustomBanner />
         <FlatList
           data={_activeCallsList}
@@ -309,7 +308,7 @@ setListenerDetails(listenerDetails1)
             <View>{_loadingVisible == true ? <Loader /> : null}</View>
           }
         />
-        </ScrollView>
+        
         {_userProfileVisibile == true ? (
           <UserProfileView
             listenerDetails={_userProfiledata}

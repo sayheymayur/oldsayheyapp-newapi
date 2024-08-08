@@ -771,214 +771,184 @@ const ListenerChatScreen = props => {
       keyboardVerticalOffset={Platform.OS == 'android' ? 'auto' : null}
       behavior={'height'}
       style={{ flex: 1 }}>
-      <ScrollView contentContainerStyle={{ flex: 1, bottom: 0 }}>
-        <View
-          style={[
-            LrCommonStyle.mainViewStyle,
-            LrCommonStyle.uIViewStyle,
-            { width: '100%', height: '100%' },
-          ]}>
-          <View style={styles.headerViewStyle}>
-            <TouchableOpacity
-              style={styles.btnBackTouchableStyle}
-              onPress={() => {
-                OnClickPageBack();
-              }}>
-              <Image
-                style={styles.backImgStyle}
-                source={icons.ic_arrow_left}
-                resizeMode={'contain'}
-              />
-            </TouchableOpacity>
+      <View
+        style={[
+          LrCommonStyle.mainViewStyle,
+          LrCommonStyle.uIViewStyle,
+          { width: '100%', height: '100%' },
+        ]}>
+        <View style={styles.headerViewStyle}>
+          <TouchableOpacity
+            style={styles.btnBackTouchableStyle}
+            onPress={() => {
+              OnClickPageBack();
+            }}>
+            <Image
+              style={styles.backImgStyle}
+              source={icons.ic_arrow_left}
+              resizeMode={'contain'}
+            />
+          </TouchableOpacity>
 
-            <TouchableOpacity
-              style={[
-                LrChatScreenStyle.flMainViewStyle,
-                LrChatScreenStyle.listenerHeadingStyle,
-                { backgroundColor: '#2E1730' },
-              ]}
-              onPress={() => {}}>
-              {/* <View style={LrChatScreenStyle.imgUserStyle} /> */}
-              <FastImage
-                style={LrChatScreenStyle.imgUserStyle}
-                source={{
-                  uri: _listnerDetails?.profilePhoto,
-                  priority: FastImage.priority.high,
-                  cache: FastImage.cacheControl.immutable,
-                }}
-                resizeMode={FastImage.resizeMode.cover}
-              />
+          <TouchableOpacity
+            style={[
+              LrChatScreenStyle.flMainViewStyle,
+              LrChatScreenStyle.listenerHeadingStyle,
+              { backgroundColor: '#2E1730' },
+            ]}
+            onPress={() => {}}>
+            {/* <View style={LrChatScreenStyle.imgUserStyle} /> */}
+            <FastImage
+              style={LrChatScreenStyle.imgUserStyle}
+              source={{
+                uri: _listnerDetails?.profilePhoto,
+                priority: FastImage.priority.high,
+                cache: FastImage.cacheControl.immutable,
+              }}
+              resizeMode={FastImage.resizeMode.cover}
+            />
 
-              <View style={[LrChatScreenStyle.userNameViewStyle]}>
-                <View
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    marginTop: '1%',
+            <View style={[LrChatScreenStyle.userNameViewStyle]}>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  marginTop: '1%',
+                }}>
+                <Text
+                  style={[
+                    LrChatScreenStyle.userNameTextStyle,
+                    { maxWidth: '85%', color: 'white' },
+                  ]}
+                  numberOfLines={1}
+                  ellipsizeMode="tail">
+                  {_listnerDetails?.fullName}
+                </Text>
+
+                <FastImage
+                  style={LrChatScreenStyle.icBlueTickStyle}
+                  source={icons.icVerifiedTick}
+                  resizeMode={FastImage.resizeMode.contain}
+                />
+                <TouchableOpacity
+                  style={LrChatScreenStyle.timerStyle}
+                  activeOpacity={0.7}
+                  onPress={() => {
+                    OnClickStart;
                   }}>
                   <Text
-                    style={[
-                      LrChatScreenStyle.userNameTextStyle,
-                      { maxWidth: '85%', color: 'white' },
-                    ]}
+                    style={LrChatScreenStyle.timerTextStyle}
                     numberOfLines={1}
                     ellipsizeMode="tail">
-                    {_listnerDetails?.fullName}
+                    {_minuteSecond}
                   </Text>
+                </TouchableOpacity>
 
-                  <FastImage
-                    style={LrChatScreenStyle.icBlueTickStyle}
-                    source={icons.icVerifiedTick}
-                    resizeMode={FastImage.resizeMode.contain}
-                  />
+                {!history && (
                   <TouchableOpacity
-                    style={LrChatScreenStyle.timerStyle}
+                    style={
+                      ([LrChatScreenStyle.timerStyle],
+                      {
+                        position: 'absolute',
+                        right: 20,
+                        padding: 5,
+                        paddingHorizontal: 10,
+                        borderWidth: 1,
+                        borderRadius: 10,
+                        borderColor: 'white',
+                      })
+                    }
                     activeOpacity={0.7}
                     onPress={() => {
-                      OnClickStart;
+                      OnClickChatEnd();
                     }}>
                     <Text
                       style={LrChatScreenStyle.timerTextStyle}
                       numberOfLines={1}
                       ellipsizeMode="tail">
-                      {_minuteSecond}
+                      End
                     </Text>
                   </TouchableOpacity>
+                )}
+              </View>
 
-                  {!history && (
-                    <TouchableOpacity
-                      style={
-                        ([LrChatScreenStyle.timerStyle],
-                        {
-                          position: 'absolute',
-                          right: 20,
-                          padding: 5,
-                          paddingHorizontal: 10,
-                          borderWidth: 1,
-                          borderRadius: 10,
-                          borderColor: 'white',
-                        })
-                      }
-                      activeOpacity={0.7}
-                      onPress={() => {
-                        OnClickChatEnd();
-                      }}>
-                      <Text
-                        style={LrChatScreenStyle.timerTextStyle}
-                        numberOfLines={1}
-                        ellipsizeMode="tail">
-                        End
-                      </Text>
-                    </TouchableOpacity>
-                  )}
-                </View>
-
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  marginLeft: 1,
+                }}>
                 <View
                   style={{
                     flexDirection: 'row',
                     alignItems: 'center',
-                    marginLeft: 1,
-                  }}>
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      paddingRight: '2%',
-                    }}></View>
-                </View>
+                    paddingRight: '2%',
+                  }}></View>
               </View>
-            </TouchableOpacity>
+            </View>
+          </TouchableOpacity>
 
-            <Text style={styles.headerTextStyle}>
-              {commonText.bookingListener}
-            </Text>
-          </View>
+          <Text style={styles.headerTextStyle}>
+            {commonText.bookingListener}
+          </Text>
+        </View>
+        <View
+          style={[
+            LrChatScreenStyle.roundUIViewStyle,
+            { height: '100%', paddingHorizontal: '3%' },
+          ]}>
           <View
-            style={[
-              LrChatScreenStyle.roundUIViewStyle,
-              { height: '100%', paddingHorizontal: '3%' },
-            ]}>
-            <View
-              style={{
-                width: '100%',
-                height: _chatExpired ? '68%' : '85%',
-                marginTop: 4,
-                marginBottom: 5,
-              }}>
-              <ScrollView
-                ref={scrollViewRef}
-                onContentSizeChange={() =>
-                  scrollViewRef.current.scrollToEnd({ animated: true })
-                }>
-                {!_chatStarted && (
+            style={{
+              width: '100%',
+              height: _chatExpired ? '68%' : '85%',
+              marginTop: 4,
+              marginBottom: 5,
+            }}>
+            <ScrollView
+              ref={scrollViewRef}
+              onContentSizeChange={() =>
+                scrollViewRef.current.scrollToEnd({ animated: true })
+              }>
+              {!_chatStarted && (
+                <Image
+                  style={LrChatScreenStyle.icChatWaitStyle}
+                  source={icons.icChatWait}
+                  resizeMode={'contain'}
+                />
+              )}
+
+              <View
+                key={144}
+                style={[
+                  LrChatScreenStyle.msgStyle,
+                  ' item.sender' == _userId
+                    ? LrChatScreenStyle.myMsg
+                    : {
+                        backgroundColor: '#F5B70033',
+                        maxWidth: '100%',
+                        width: '100%',
+                        position: 'relative',
+                        top: 0,
+                      },
+                ]}>
+                <Text style={LrChatScreenStyle.msgWarningTextStyle}>
                   <Image
-                    style={LrChatScreenStyle.icChatWaitStyle}
-                    source={icons.icChatWait}
+                    style={LrChatScreenStyle.msgWarningIconStyle}
+                    source={icons.icWarning}
                     resizeMode={'contain'}
                   />
-                )}
+                  This chat is completely safe & secure to open up
+                </Text>
+              </View>
 
-                <View
-                  key={144}
-                  style={[
-                    LrChatScreenStyle.msgStyle,
-                    ' item.sender' == _userId
-                      ? LrChatScreenStyle.myMsg
-                      : {
-                          backgroundColor: '#F5B70033',
-                          maxWidth: '100%',
-                          width: '100%',
-                          position: 'relative',
-                          top: 0,
-                        },
-                  ]}>
-                  <Text style={LrChatScreenStyle.msgWarningTextStyle}>
-                    <Image
-                      style={LrChatScreenStyle.msgWarningIconStyle}
-                      source={icons.icWarning}
-                      resizeMode={'contain'}
-                    />
-                    This chat is completely safe & secure to open up
-                  </Text>
-                </View>
-
-                {(history || _chatStarted) &&
-                  _messages.map((item, index) => {
-                    switch (item.type) {
-                      case 'system':
-                        if (
-                          item.sender == item.receiver &&
-                          item.sender == _userId
-                        )
-                          return (
-                            <>
-                              {dateMsgString(item, index)}
-                              <View
-                                key={index}
-                                style={[
-                                  LrChatScreenStyle.msgStyle,
-                                  ' item.sender' == _userId
-                                    ? LrChatScreenStyle.myMsg
-                                    : {
-                                        backgroundColor: '#EF425533',
-                                        maxWidth: '100%',
-                                        width: '100%',
-
-                                        alignSelf: 'center',
-                                        borderRadius: 7,
-                                        padding: 12,
-                                        alignItems: 'center',
-                                      },
-                                ]}>
-                                <Text
-                                  style={LrChatScreenStyle.msgWarningTextStyle}>
-                                  {item.text}
-                                </Text>
-                              </View>
-                            </>
-                          );
-                        break;
-                      default:
+              {(history || _chatStarted) &&
+                _messages.map((item, index) => {
+                  switch (item.type) {
+                    case 'system':
+                      if (
+                        item.sender == item.receiver &&
+                        item.sender == _userId
+                      )
                         return (
                           <>
                             {dateMsgString(item, index)}
@@ -986,42 +956,70 @@ const ListenerChatScreen = props => {
                               key={index}
                               style={[
                                 LrChatScreenStyle.msgStyle,
-                                item.sender == _userId
+                                ' item.sender' == _userId
                                   ? LrChatScreenStyle.myMsg
-                                  : {},
+                                  : {
+                                      backgroundColor: '#EF425533',
+                                      maxWidth: '100%',
+                                      width: '100%',
+
+                                      alignSelf: 'center',
+                                      borderRadius: 7,
+                                      padding: 12,
+                                      alignItems: 'center',
+                                    },
                               ]}>
                               <Text
-                                style={[
-                                  LrChatScreenStyle.msgTextStyle,
-                                  item.sender == _userId
-                                    ? { color: 'white' }
-                                    : {},
-                                ]}>
+                                style={LrChatScreenStyle.msgWarningTextStyle}>
                                 {item.text}
-                              </Text>
-                              <Text style={LrChatScreenStyle.msgTimeStyle}>
-                                {parseTimeStamp(item.time, 'time')}
                               </Text>
                             </View>
                           </>
                         );
-                    }
-                  })}
-              </ScrollView>
-            </View>
+                      break;
+                    default:
+                      return (
+                        <>
+                          {dateMsgString(item, index)}
+                          <View
+                            key={index}
+                            style={[
+                              LrChatScreenStyle.msgStyle,
+                              item.sender == _userId
+                                ? LrChatScreenStyle.myMsg
+                                : {},
+                            ]}>
+                            <Text
+                              style={[
+                                LrChatScreenStyle.msgTextStyle,
+                                item.sender == _userId
+                                  ? { color: 'white' }
+                                  : {},
+                              ]}>
+                              {item.text}
+                            </Text>
+                            <Text style={LrChatScreenStyle.msgTimeStyle}>
+                              {parseTimeStamp(item.time, 'time')}
+                            </Text>
+                          </View>
+                        </>
+                      );
+                  }
+                })}
+            </ScrollView>
           </View>
-          {optionals()}
-          {expiresSoon()}
-          {popupUI()}
-          {_walletModelVisibile == true && _chat ? (
-            <UserProfileView
-              listenerDetails={_chat?.listener}
-              OnclickClose={OnClickClose}
-              viewProfileFlag={0}
-            />
-          ) : null}
         </View>
-      </ScrollView>
+        {optionals()}
+        {expiresSoon()}
+        {popupUI()}
+        {_walletModelVisibile == true && _chat ? (
+          <UserProfileView
+            listenerDetails={_chat?.listener}
+            OnclickClose={OnClickClose}
+            viewProfileFlag={0}
+          />
+        ) : null}
+      </View>
     </KeyboardAvoidingView>
   );
 };
