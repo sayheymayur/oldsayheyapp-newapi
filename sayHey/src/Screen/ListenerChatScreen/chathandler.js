@@ -18,7 +18,7 @@ import { parseTimeStamp, generateKey } from '../../../utils/chat';
 import * as fdb from '../../../utils/firestore';
 import axios from 'axios';
 
-import { AsyncStorage } from 'react-native';
+import { Alert, AsyncStorage } from 'react-native';
 import { ApiUrl } from '../../services';
 
 const notifAPI = `https://notification.sayhey.co.in/chatnotification`;
@@ -96,7 +96,11 @@ export class Chat {
   async __init__() {
     try {
       this.log(`New Chat Initiated (${this.id})`);
-      await this.updateSession('init');
+      try {
+        await this.updateSession('init');
+      } catch (e) {
+        throw new Error(e);
+      }
 
       fdb.updateFcmToken(this.user);
       //  fdb.updateFcmToken(this.listener);
@@ -136,7 +140,17 @@ export class Chat {
 
       // seconds passed
       this.timePassed = (new Date().getTime() - parseInt(this.started)) / 1000;
-      if (this.hasExpired()) return this.end();
+      if (this.hasExpired()) {
+        this.end().catch(e => {
+          Alert.alert(
+            'Error',
+            e.message,
+            [{ text: 'OK', onPress: () => null }],
+            { cancelable: false },
+          );
+        });
+        return;
+      }
       this.startTimer();
     }
     this.update();
@@ -175,7 +189,16 @@ export class Chat {
     console.log(this);
     if (this.ended) return this.warn('Cannot continue a chat that is ended');
     let lowBalance = await this.hasEnoughBalance();
-    if (!lowBalance) return await this.end();
+    if (!lowBalance) {
+      try {
+        await this.end();
+      } catch (e) {
+        Alert.alert('Error', e.message, [{ text: 'OK', onPress: () => null }], {
+          cancelable: false,
+        });
+      }
+      return;
+    }
     this.chatDuration += INITIAL_CHAT_TIME;
     this.extraDuration += 1;
     this.updateSession('continue');
@@ -215,7 +238,11 @@ export class Chat {
       if (!isLegit) return this.log('.load tried to end the chat');
       this.ended = true;
       this.update();
-      await this.updateSession('end');
+      try {
+        await this.updateSession('end');
+      } catch (e) {
+        throw new Error(e);
+      }
       AsyncStorage.setItem('currentchat', 'null');
       this.notify(this.listener.userId, 'exp', this.user);
       //  this.notify(this.user.userId, 'exp', this.listener);
