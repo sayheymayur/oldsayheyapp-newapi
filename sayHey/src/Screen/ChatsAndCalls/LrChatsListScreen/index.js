@@ -6,6 +6,7 @@ import {
   AsyncStorage,
   TouchableOpacity,
   RefreshControl,
+  Alert,
 } from 'react-native';
 import { useNavigation, useIsFocused } from '@react-navigation/native';
 import axios from 'axios';
@@ -48,6 +49,7 @@ import { getUser } from '../../../../utils/user';
 import { Chat } from '../../ListenerChatScreen/chathandler';
 import { getTargetFcmToken } from '../../../../utils/firestore';
 import LrChatScreenStyle from '../../../style/LrChatScreenStyle';
+import CustomBanner from '../../../component/CustomBanner';
 
 const LrChatsListScreen = props => {
   const { lowPrice, highPrice, selectLanguage } = props;
@@ -67,6 +69,8 @@ const LrChatsListScreen = props => {
 
   const [_sessionId, _setSessionId] = useState(null);
   const [_viewListener, _setViewListener] = useState(null);
+
+  const [_remoteConfig, _setRemoteConfig] = useState(null);
 
   const [refreshing, setRefreshing] = useState(false);
   const isMounted = useRef(true);
@@ -111,7 +115,14 @@ const LrChatsListScreen = props => {
       if (!val.id) AsyncStorage.setItem('currentchat', 'null');
       if (chat.hasExpired()) {
         console.log('106 ENDING THE CHAT');
-        chat.end();
+        chat.end().catch(e => {
+          Alert.alert(
+            'Error',
+            e.message,
+            [{ text: 'OK', onPress: () => null }],
+            { cancelable: false },
+          );
+        });
         //delete chat;
         chat = null;
         console.log('After');
@@ -141,6 +152,8 @@ const LrChatsListScreen = props => {
 
   const initChat = async () => {
     _setLoadingVisible(true);
+
+    
 
     let user = JSON.parse(await AsyncStorage.getItem('userdetails'));
     if (_chat) {
@@ -235,6 +248,8 @@ const LrChatsListScreen = props => {
   const GetLocalData = async _rechargeAmount => {
     try {
       GetActiveListenerListApiCall(await AsyncStorage.getItem('accessToken'));
+      let config = await AsyncStorage.getItem('remoteconfig');
+      _setRemoteConfig(JSON.parse(config));
 
       _setUserToken(await AsyncStorage.getItem('accessToken'));
       _setUserId(parseInt(await AsyncStorage.getItem('mobileNumber'), 10));
@@ -379,6 +394,7 @@ const LrChatsListScreen = props => {
           // console.log(response.data);
           console.log(_viewListener);
           if (_viewListener.userRate * 10 <= response.data.data.amount) {
+
             initChat().then(() => {
               _setLoadingVisible(false);
             });
@@ -629,7 +645,11 @@ const LrChatsListScreen = props => {
                 style={LrChatBookStyle.payTextStyle}
                 numberOfLines={1}
                 ellipsizeMode="tail">
-                ₹ {listenerData.userRate * 2} / min
+                ₹{' '}
+                {listenerData.userChatRate
+                  ? listenerData.userChatRate
+                  : listenerData.userRate}{' '}
+                / min
               </Text>
             </TouchableOpacity>
           }
@@ -679,6 +699,8 @@ const LrChatsListScreen = props => {
           </View>
         ) : null}
 
+        <CustomBanner></CustomBanner>
+
         <FlatList
           data={_activeCallsList}
           legacyImplementation={false}
@@ -691,6 +713,7 @@ const LrChatsListScreen = props => {
               invitees={_activeCallsList}
               btnVisible={1}
               sessionId={_sessionId}
+              price={item?.userChatRate ? item?.userChatRate : null}
             />
           )}
           keyExtractor={(item, index) => index.toString()}
@@ -726,6 +749,7 @@ const LrChatsListScreen = props => {
             sessionId={_sessionId}
             highlight={true}
             highlightMsg={_declined ? 'Declined' : false}
+            price={_onGoing?.userChatRate ? _onGoing?.userChatRate : null}
           />
         ) : (
           false

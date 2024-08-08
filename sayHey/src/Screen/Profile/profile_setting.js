@@ -76,6 +76,7 @@ export default class ProileSetting extends React.Component {
       verificationId: '',
       isVisibleLogin: false,
       timer: 60,
+      remoteConfig: null,
     };
     // this.back_Button_Press = this.back_Button_Press.bind(this);
   }
@@ -100,14 +101,17 @@ export default class ProileSetting extends React.Component {
 
     //
     this._unsubscribe = this.props.navigation.addListener('focus', () => {
-      this.getUserProfile(
-        this.state.sessionId,
-      );
+      this.getUserProfile(this.state.sessionId);
     });
-
   }
 
   componentDidUpdate() {
+    AsyncStorage.getItem('remoteconfig').then(config => {
+      let objConfig = JSON.parse(config);
+      console.log(config);
+      this.setState({ remoteConfig: objConfig });
+    });
+
     if (this.state.timer === 0) {
       clearInterval(this.interval);
     }
@@ -115,6 +119,7 @@ export default class ProileSetting extends React.Component {
 
   componentWillUnmount() {
     clearInterval(this.interval);
+
     BackHandler.removeEventListener(
       'hardwareBackPress',
       this.back_Button_Press,
@@ -331,8 +336,9 @@ export default class ProileSetting extends React.Component {
   }
 
   shareWhatsapp = async referralCode => {
-    let msg = `${this.state.username
-      } is sharing a referral code for the application "sayHey" because he want's you to feel happy.${'\n'}Claim your Rs 50 in sayHey wallet by downloading the app. ${'\n'}Download the "sayHey" application Android  https://play.google.com/store/apps/details?id=com.sayhey  ${'\n'} IOS  https://apps.apple.com/in/app/sayhey-share-heal-grow/id1673720181 and use my referral code ${referralCode}`;
+    let msg = `${
+      this.state.username
+    } is sharing a referral code for the application "sayHey" because he want's you to feel happy.${'\n'}Claim your Rs 50 in sayHey wallet by downloading the app. ${'\n'}Download the "sayHey" application Android  https://play.google.com/store/apps/details?id=com.sayhey  ${'\n'} IOS  https://apps.apple.com/in/app/sayhey-share-heal-grow/id1673720181 and use my referral code ${referralCode}`;
     try {
       const option = {
         title: 'sayHey',
@@ -481,9 +487,11 @@ export default class ProileSetting extends React.Component {
       descriptionPostData,
       isAccountDelete,
       isOpenOTPDailog,
+      remoteConfig,
     } = this.state;
 
     // console.log("profile_setting",profilePhoto)
+    console.log(remoteConfig);
 
     return (
       <SafeAreaView style={styles.safeAreaViewConainer}>
@@ -691,13 +699,15 @@ export default class ProileSetting extends React.Component {
                     this.props.navigation.navigate('ListenerSessionsScreen');
                   }}
                 />
-                <MenuButton
-                  title="My Voices"
-                  source={icons.icYourCommunity}
-                  onPress={() => {
-                    this.props.navigation.navigate('UserProfile');
-                  }}
-                />
+                {remoteConfig?.community && (
+                  <MenuButton
+                    title="My Voices"
+                    source={icons.icYourCommunity}
+                    onPress={() => {
+                      this.props.navigation.navigate('UserProfile');
+                    }}
+                  />
+                )}
 
                 <MenuButton
                   title="Wallet"
@@ -746,13 +756,15 @@ export default class ProileSetting extends React.Component {
                     // Linking.openURL('https://sayhey.co.in/contact-us.html')
                   }}
                 />
-                <MenuButton
-                  title="Unblock"
-                  source={require('../../../assets/icons/ic_unblock_user.png')}
-                  onPress={() => {
-                    this.props.navigation.navigate('BlockUserList');
-                  }}
-                />
+                {remoteConfig?.community && (
+                  <MenuButton
+                    title="Unblock"
+                    source={require('../../../assets/icons/ic_unblock_user.png')}
+                    onPress={() => {
+                      this.props.navigation.navigate('BlockUserList');
+                    }}
+                  />
+                )}
 
                 {/* Remove ui by manav sir  // 25-11-2023*/}
                 <MenuButton

@@ -13,6 +13,7 @@ import {
   Modal,
   KeyboardAvoidingView,
   Platform,
+  Alert,
 } from 'react-native';
 import axios from 'axios';
 import ApiUrl from '../../services/ApiUrl';
@@ -313,7 +314,12 @@ const ListenerChatScreen = props => {
                       _setChatExpired(true);
                     })
                     .catch(e => {
-                      console.log(e);
+                      Alert.alert(
+                        'Error',
+                        e.message,
+                        [{ text: 'OK', onPress: () => null }],
+                        { cancelable: false },
+                      );
                     });
               }
             }
@@ -384,8 +390,12 @@ const ListenerChatScreen = props => {
         _setChatExpired(true);
       })
       .catch(e => {
-        _setChatExpired(true);
-
+        Alert.alert(
+          'Error',
+          e.message + ',please refresh again',
+          [{ text: 'OK', onPress: () => null }],
+          { cancelable: false },
+        );
         // sendMessage(e.message, 'system', false, true);
       });
 
@@ -415,7 +425,15 @@ const ListenerChatScreen = props => {
             if (_walletModelVisibile) _setWalletModelVisibile(false);
             _setWalletModelVisibile(true);
             if (_chat) {
-              _chat.end();
+              _chat.end().catch(e => {
+                Alert.alert(
+                  'Error',
+                  e.message,
+                  [{ text: 'OK', onPress: () => null }],
+                  { cancelable: false },
+                );
+                return;
+              });
               _setChatExpired(true);
             }
             //  console.log(_walletModelVisibile);
@@ -488,7 +506,15 @@ const ListenerChatScreen = props => {
           if (!_chatStarted) startWaitingTimer(chat);
 
           try {
-            await chat.__init__();
+            await chat.__init__().catch(e => {
+              Alert.alert(
+                'Error',
+                e.message,
+                [{ text: 'OK', onPress: () => null }],
+                { cancelable: false },
+              );
+              return OnClickPageBack();
+            });
             _setChat(chat);
             listenRequestUpdate(chat);
           } catch (e) {
@@ -741,11 +767,10 @@ const ListenerChatScreen = props => {
   return _loadingVisible == true ? (
     <Loader />
   ) : (
- <KeyboardAvoidingView 
-    keyboardVerticalOffset={Platform.OS=='android'?'auto':null}
-    behavior={"height"} 
-    style={{flex: 1}}>
-    
+    <KeyboardAvoidingView
+      keyboardVerticalOffset={Platform.OS == 'android' ? 'auto' : null}
+      behavior={'height'}
+      style={{ flex: 1 }}>
       <View
         style={[
           LrCommonStyle.mainViewStyle,
@@ -995,8 +1020,7 @@ const ListenerChatScreen = props => {
           />
         ) : null}
       </View>
-    
-  </KeyboardAvoidingView>
+    </KeyboardAvoidingView>
   );
 };
 
