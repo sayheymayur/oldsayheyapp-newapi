@@ -193,7 +193,11 @@ const ListenerScreenChat = props => {
           </TouchableOpacity>
         </View>
 
-        <View style={[LrCommonStyle.roundUIViewStyle, { height: '90%' }]}>
+        <View
+          style={[
+            LrCommonStyle.roundUIViewStyle,
+            { backgroundColor: '#F2F2F2' },
+          ]}>
           {/* <View style={styles.btnTabMainViewStyle}>
             <View style={styles.btnTabRowViewStyle}>
               {/* comment by rahul patel 2023-11-20 Future ma chat avse manav Sir*/}
