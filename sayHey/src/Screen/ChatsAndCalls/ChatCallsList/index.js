@@ -24,6 +24,7 @@ const ChatCallsList = props => {
     OnClickProfileView,
     highlightMsg,
     OnClickClose,
+    price,
   } = props;
 
   const navigation = useNavigation();
@@ -54,7 +55,7 @@ const ChatCallsList = props => {
             style={LrFlatlistStyle.payTextStyle}
             numberOfLines={1}
             ellipsizeMode="tail">
-            ₹ {listenerData.userRate * 2} / min
+            ₹ {price ? price : listenerData.userRate} / min
           </Text>
         </TouchableOpacity>
 
@@ -93,7 +94,7 @@ const ChatCallsList = props => {
             style={LrFlatlistStyle.payTextStyle}
             numberOfLines={1}
             ellipsizeMode="tail">
-            ₹ {listenerData.userRate * 2} / min
+            ₹ {price ? price : listenerData.userRate} / min
           </Text>
         )}
       </TouchableOpacity>
@@ -102,96 +103,112 @@ const ChatCallsList = props => {
 
   return (
     // adduserRate(),
-    <TouchableOpacity
-      style={[
-        LrFlatlistStyle.flMainViewStyle,
-        highlight
-          ? {
-              position: 'absolute',
-              bottom: 2,
-              borderTopWidth: 1,
-              borderColor: 'black',
-              backgroundColor: 'white',
-              paddingBottom: '3%',
-            }
-          : {},
-      ]}
-      onPress={() => {
-        highlightMsg ? OnClickClose() : OnClickStart();
-      }}>
-      {/* <View style={LrFlatlistStyle.imgUserStyle} /> */}
-      <FastImage
-        style={LrFlatlistStyle.imgUserStyle}
-        source={{
-          uri: listenerData?.profilePhoto,
-          priority: FastImage.priority.high,
-          cache: FastImage.cacheControl.immutable,
-        }}
-        resizeMode={FastImage.resizeMode.cover}
-      />
-
-      <View style={[LrFlatlistStyle.userNameViewStyle]}>
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            marginTop: '1%',
+    <View style={{ width: '100%', padding: highlight ? 0 : 5 }}>
+      <View
+        style={
+          highlight
+            ? {}
+            : {
+                width: '100%',
+                backgroundColor: 'white',
+                elevation: 1,
+                paddingLeft: 15,
+                paddingRight: 15,
+                paddingTop: 8,
+                paddingBottom: 8,
+                borderRadius: 15,
+              }
+        }>
+        <TouchableOpacity
+          style={[
+            LrFlatlistStyle.flMainViewStyle,
+            highlight
+              ? {
+                  position: 'absolute',
+                  bottom: 2,
+                  borderTopWidth: 1,
+                  borderColor: 'black',
+                  backgroundColor: 'white',
+                  paddingBottom: '3%',
+                }
+              : {},
+          ]}
+          onPress={() => {
+            highlightMsg ? OnClickClose() : OnClickStart();
           }}>
-          <Text
-            style={[LrFlatlistStyle.userNameTextStyle, { maxWidth: '85%' }]}
-            numberOfLines={1}
-            ellipsizeMode="tail">
-            {listenerData?.fullName}
-          </Text>
+          {/* <View style={LrFlatlistStyle.imgUserStyle} /> */}
           <FastImage
-            style={LrFlatlistStyle.icBlueTickStyle}
-            source={icons.icVerifiedTick}
-            resizeMode={FastImage.resizeMode.contain}
+            style={LrFlatlistStyle.imgUserStyle}
+            source={{
+              uri: listenerData?.profilePhoto,
+              priority: FastImage.priority.high,
+              cache: FastImage.cacheControl.immutable,
+            }}
+            resizeMode={FastImage.resizeMode.cover}
           />
-        </View>
 
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <Text
-            style={LrFlatlistStyle.languageTextStyle}
-            numberOfLines={1}
-            ellipsizeMode="tail">
-            {listenerData?.languageKnown}
-          </Text>
-        </View>
+          <View style={[LrFlatlistStyle.userNameViewStyle]}>
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                marginTop: '1%',
+              }}>
+              <Text
+                style={[LrFlatlistStyle.userNameTextStyle, { maxWidth: '85%' }]}
+                numberOfLines={1}
+                ellipsizeMode="tail">
+                {listenerData?.fullName}
+              </Text>
+              <FastImage
+                style={LrFlatlistStyle.icBlueTickStyle}
+                source={icons.icVerifiedTick}
+                resizeMode={FastImage.resizeMode.contain}
+              />
+            </View>
 
-        {highlight ? (
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <Text
-              style={[
-                LrFlatlistStyle.languageTextStyle,
-                {
-                  fontSize: 15,
-                  color: highlightMsg ? 'red' : 'green',
-                  fontWeight: '800',
-                },
-              ]}
-              numberOfLines={1}
-              ellipsizeMode="tail">
-              {highlightMsg ? highlightMsg : 'On Going'}
-            </Text>
-          </View>
-        ) : (
-          false
-        )}
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <Text
+                style={LrFlatlistStyle.languageTextStyle}
+                numberOfLines={1}
+                ellipsizeMode="tail">
+                {listenerData?.languageKnown}
+              </Text>
+            </View>
 
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            marginLeft: 1,
-          }}>
-          <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              paddingRight: '2%',
-            }}>
-            {/* <Text
+            {highlight ? (
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <Text
+                  style={[
+                    LrFlatlistStyle.languageTextStyle,
+                    {
+                      fontSize: 15,
+                      color: highlightMsg ? 'red' : 'green',
+                      fontWeight: '800',
+                    },
+                  ]}
+                  numberOfLines={1}
+                  ellipsizeMode="tail">
+                  {highlightMsg ? highlightMsg : 'On Going'}
+                </Text>
+              </View>
+            ) : (
+              false
+            )}
+
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                marginLeft: 1,
+              }}>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  paddingRight: '2%',
+                }}>
+                {/* <Text
                 style={[
                   LrFlatlistStyle.userNameTextStyle,
                   { paddingRight: '3%' },
@@ -201,28 +218,28 @@ const ChatCallsList = props => {
                 {listenerData.userRating}
               </Text> */}
 
-            {userRatingList.map((ratingValue, index) => {
-              return (
-                <FastImage
-                  style={LrFlatlistStyle.icStarStyle}
-                  source={icons.icStarFill}
-                  resizeMode={FastImage.resizeMode.contain}
-                  key={index}
-                />
-              );
-            })}
-            {emptyRatingList.map((ratingValue, index) => {
-              return (
-                <FastImage
-                  style={LrFlatlistStyle.icStarStyle}
-                  source={icons.icStarUnFill}
-                  resizeMode={FastImage.resizeMode.contain}
-                  key={index}
-                />
-              );
-            })}
-          </View>
-          {/* 
+                {userRatingList.map((ratingValue, index) => {
+                  return (
+                    <FastImage
+                      style={LrFlatlistStyle.icStarStyle}
+                      source={icons.icStarFill}
+                      resizeMode={FastImage.resizeMode.contain}
+                      key={index}
+                    />
+                  );
+                })}
+                {emptyRatingList.map((ratingValue, index) => {
+                  return (
+                    <FastImage
+                      style={LrFlatlistStyle.icStarStyle}
+                      source={icons.icStarUnFill}
+                      resizeMode={FastImage.resizeMode.contain}
+                      key={index}
+                    />
+                  );
+                })}
+              </View>
+              {/* 
           <Text
             style={[
               LrFlatlistStyle.languageTextStyle,
@@ -248,51 +265,54 @@ const ChatCallsList = props => {
             ellipsizeMode="tail">
             {listenerData.discount}%
           </Text> */}
-        </View>
-      </View>
+            </View>
+          </View>
 
-      {/* {listenerData.availStatus == 1 || listenerData.availStatus == 3
+          {/* {listenerData.availStatus == 1 || listenerData.availStatus == 3
           ? ActiveButtonUI()
           : InActiveButtonUI()} */}
 
-      {btnVisible == 1 ? (
-        highlight || sessionId == null ? (
-          // ActiveButtonUI()
-          listenerData?.availStatus == 1 || listenerData?.availStatus == 3 ? (
-            ActiveButtonUI()
+          {btnVisible == 1 ? (
+            highlight || sessionId == null ? (
+              // ActiveButtonUI()
+              listenerData?.availStatus == 1 ||
+              listenerData?.availStatus == 3 ? (
+                ActiveButtonUI()
+              ) : (
+                InActiveButtonUI()
+              )
+            ) : (
+              InActiveButtonUI()
+            )
           ) : (
-            InActiveButtonUI()
-          )
-        ) : (
-          InActiveButtonUI()
-        )
-      ) : (
-        <TouchableOpacity
-          style={LrFlatlistStyle.payTouchableStyle}
-          activeOpacity={0.7}
-          onPress={() => {
-            {
-              highlightMsg ? OnClickClose : OnClickStart;
-            }
-          }}>
-          {highlight ? (
-            <Text
-              style={LrFlatlistStyle.payTextStyle}
-              numberOfLines={1}
-              ellipsizeMode="tail">
-              {highlightMsg ? 'Close' : 'Resume'}
-            </Text>
-          ) : (
-            <Text
-              style={LrFlatlistStyle.payTextStyle}
-              numberOfLines={1}
-              ellipsizeMode="tail">
-              ₹ {listenerData?.userRate} / min
-            </Text>
+            <TouchableOpacity
+              style={LrFlatlistStyle.payTouchableStyle}
+              activeOpacity={0.7}
+              onPress={() => {
+                {
+                  highlightMsg ? OnClickClose : OnClickStart;
+                }
+              }}>
+              {highlight ? (
+                <Text
+                  style={LrFlatlistStyle.payTextStyle}
+                  numberOfLines={1}
+                  ellipsizeMode="tail">
+                  {highlightMsg ? 'Close' : 'Resume'}
+                </Text>
+              ) : (
+                <Text
+                  style={LrFlatlistStyle.payTextStyle}
+                  numberOfLines={1}
+                  ellipsizeMode="tail">
+                  ₹ {listenerData?.userRate} / min
+                </Text>
+              )}
+            </TouchableOpacity>
           )}
         </TouchableOpacity>
-      )}
-    </TouchableOpacity>
+      </View>
+    </View>
   );
 };
 

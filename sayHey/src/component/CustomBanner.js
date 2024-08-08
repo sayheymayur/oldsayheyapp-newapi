@@ -1,5 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { View, StyleSheet, Text, Dimensions, ActivityIndicator, Linking } from 'react-native';
+import {
+  View,
+  StyleSheet,
+  Text,
+  Dimensions,
+  ActivityIndicator,
+  Linking,
+} from 'react-native';
 import { ImageSlider } from '@pembajak/react-native-image-slider-banner';
 import database from '@react-native-firebase/database';
 
@@ -14,9 +21,11 @@ const CustomBanner = () => {
     imageRef.on('value', snapshot => {
       const data = snapshot.val();
 
-      const imagesArray = data ? Object.keys(data).map(key => {
-        return { id: key, urls: data[key].url };
-      }) : [];
+      const imagesArray = data
+        ? Object.keys(data).map(key => {
+            return { id: key, urls: data[key].url };
+          })
+        : [];
       setImagesData(imagesArray);
     });
 
@@ -24,7 +33,7 @@ const CustomBanner = () => {
     return () => imageRef.off('value');
   }, []);
 
-  const convertToDirectLink = (url) => {
+  const convertToDirectLink = url => {
     const match = url?.match(/\/d\/(.*?)\//);
     if (match && match[1]) {
       return `https://drive.google.com/uc?export=view&id=${match[1]}`;
@@ -34,7 +43,7 @@ const CustomBanner = () => {
 
   const convertedLinks = imagesData.map(item => ({
     id: item.id,
-    img: convertToDirectLink(item.urls)
+    img: convertToDirectLink(item.urls),
   }));
 
   useEffect(() => {
@@ -57,10 +66,14 @@ const CustomBanner = () => {
           timer={2000}
           showIndicator={false}
           preview={false}
-          caroselImageStyle={{ resizeMode: 'cover', borderRadius: 16, height: 100, width: screenWidth / 1.05 }}
+          caroselImageStyle={{
+            resizeMode: 'cover',
+            borderRadius: 16,
+            height: 100,
+            width: screenWidth / 1.05,
+          }}
           indicatorContainerStyle={styles.container}
           onClick={() => Linking.openURL('https://sayhey.co.in/')}
-
         />
       )}
     </View>
@@ -77,7 +90,7 @@ const styles = StyleSheet.create({
     height: 100,
     width: screenWidth / 1.05,
     marginHorizontal: 10,
-    borderColor: '#eee'
+    borderColor: '#eee',
   },
   loadingContainer: {
     justifyContent: 'center',
@@ -88,11 +101,3 @@ const styles = StyleSheet.create({
 });
 
 export default CustomBanner;
-
-
-
-
-
-
-
-
