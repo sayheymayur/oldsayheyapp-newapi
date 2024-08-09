@@ -163,14 +163,21 @@ export class Chat {
       );
 
     let isLegit = await this.isLegit();
-    console.log('IS LEGIT : ' + JSON.stringify(isLegit));
+    this.log('IS LEGIT : ' + JSON.stringify(isLegit));
     if (!isLegit)
       return this.warn('Attempted to start an invalid chat instance');
     try {
-      await this.updateSession('start');
+      this.started = new Date().getTime();
+
+      try {
+        await this.updateSession('start');
+      } catch (e) {
+        this.log(`API Request Failed : ${e.message}`);
+        this.started = false;
+        return;
+      }
 
       clearInterval(this.waitingTimer);
-      this.started = new Date().getTime();
 
       fdb.updateUserChat('started', this.user, this.listener, this.id);
       // this.notify(this.user.userId, 'cra', this.listener);

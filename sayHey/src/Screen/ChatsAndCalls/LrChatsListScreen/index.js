@@ -153,8 +153,6 @@ const LrChatsListScreen = props => {
   const initChat = async () => {
     _setLoadingVisible(true);
 
-    
-
     let user = JSON.parse(await AsyncStorage.getItem('userdetails'));
     if (_chat) {
       if (!_chat.ended) _chat.update();
@@ -394,7 +392,6 @@ const LrChatsListScreen = props => {
           // console.log(response.data);
           console.log(_viewListener);
           if (_viewListener.userRate * 10 <= response.data.data.amount) {
-
             initChat().then(() => {
               _setLoadingVisible(false);
             });
@@ -759,7 +756,7 @@ const LrChatsListScreen = props => {
         <UserProfileView
           listenerDetails={_walletModelVisibile}
           OnclickClose={OnClickClose}
-          viewProfileFlag={0}
+          viewProfileFlag={2}
         />
       ) : null}
     </View>

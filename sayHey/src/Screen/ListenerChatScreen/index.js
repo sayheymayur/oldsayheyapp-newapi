@@ -392,7 +392,7 @@ const ListenerChatScreen = props => {
       .catch(e => {
         Alert.alert(
           'Error',
-          e.message + ',please refresh again',
+          e.message + ',please refresh and try  again',
           [{ text: 'OK', onPress: () => null }],
           { cancelable: false },
         );
@@ -556,7 +556,7 @@ const ListenerChatScreen = props => {
       _chat.hasEnoughBalance().then(a => {
         if (a)
           return sendMessage(
-            'You currently have a positive balance. Please be aware that this call will continue and charges will apply accordingly.',
+            'You currently have a positive balance. Please be aware that this chat will continue and charges will apply accordingly.',
             'system',
             _userId,
             true,
@@ -900,7 +900,7 @@ const ListenerChatScreen = props => {
           <View
             style={{
               width: '100%',
-              height: _chatExpired ? '68%' : '85%',
+              height: _chatExpired ? '68%' : '88%',
               marginTop: 4,
               marginBottom: 5,
             }}>

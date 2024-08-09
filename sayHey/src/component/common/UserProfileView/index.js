@@ -289,6 +289,176 @@ const UserProfileView = props => {
                 </View>
               ) : null}
             </View>
+          ) : viewProfileFlag == 2 ? (
+            <View style={styles.profileUiViewStyle}>
+              <View style={styles.cancelViewStyle}>
+                <TouchableOpacity
+                  style={styles.cancelTouchableStyle}
+                  onPress={() => OnclickClose()}>
+                  <Image
+                    style={styles.icCancelStyle}
+                    source={icons.icCancel}
+                    resizeMode={'contain'}
+                  />
+                </TouchableOpacity>
+              </View>
+
+              <View style={styles.warningViewStyle}>
+                <Text
+                  style={styles.warningTextStyle}
+                  numberOfLines={1}
+                  ellipsizeMode="tail">
+                  Minimum balance of 5 minutes (INR{' '}
+                  {listenerDetails?.userChatRate * 5}) is
+                </Text>
+                <Text
+                  style={styles.warningTextStyle}
+                  numberOfLines={1}
+                  ellipsizeMode="tail">
+                  required to start chat with {listenerDetails?.fullName}
+                </Text>
+              </View>
+              <View style={[styles.warningViewStyle, { paddingTop: '4%' }]}>
+                <Text
+                  style={styles.rechargeTextStyle}
+                  numberOfLines={1}
+                  ellipsizeMode="tail">
+                  Recharge Now
+                </Text>
+                <Text
+                  style={styles.tipsTextStyle}
+                  numberOfLines={1}
+                  ellipsizeMode="tail">
+                  Tips: 95% users recharge for 5 mins or more
+                </Text>
+              </View>
+
+              <View style={[styles.btnViewStyle, { paddingTop: '5%' }]}>
+                <TouchableOpacity
+                  style={
+                    _selectAmount == 50
+                      ? styles.btnSelectTouchableStyle
+                      : styles.btnTouchableStyle
+                  }
+                  onPress={() => OnClickSelectAmount(50)}>
+                  <Text
+                    style={styles.rsTextStyle}
+                    numberOfLines={1}
+                    ellipsizeMode="tail">
+                    ₹ 50
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={
+                    _selectAmount == 100
+                      ? styles.btnSelectTouchableStyle
+                      : styles.btnTouchableStyle
+                  }
+                  onPress={() => OnClickSelectAmount(100)}>
+                  <Text
+                    style={styles.rsTextStyle}
+                    numberOfLines={1}
+                    ellipsizeMode="tail">
+                    ₹ 100
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={
+                    _selectAmount == 200
+                      ? styles.btnSelectTouchableStyle
+                      : styles.btnTouchableStyle
+                  }
+                  onPress={() => OnClickSelectAmount(200)}>
+                  <Text
+                    style={styles.rsTextStyle}
+                    numberOfLines={1}
+                    ellipsizeMode="tail">
+                    ₹ 200
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={
+                    _selectAmount == 300
+                      ? styles.btnSelectTouchableStyle
+                      : styles.btnTouchableStyle
+                  }
+                  onPress={() => OnClickSelectAmount(300)}>
+                  <Text
+                    style={styles.rsTextStyle}
+                    numberOfLines={1}
+                    ellipsizeMode="tail">
+                    ₹ 300
+                  </Text>
+                </TouchableOpacity>
+              </View>
+              <View style={[styles.btnViewStyle, { paddingTop: '3%' }]}>
+                <TouchableOpacity
+                  style={
+                    _selectAmount == 500
+                      ? styles.btnSelectTouchableStyle
+                      : styles.btnTouchableStyle
+                  }
+                  onPress={() => OnClickSelectAmount(500)}>
+                  <Text
+                    style={styles.rsTextStyle}
+                    numberOfLines={1}
+                    ellipsizeMode="tail">
+                    ₹ 500
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={
+                    _selectAmount == 1000
+                      ? styles.btnSelectTouchableStyle
+                      : styles.btnTouchableStyle
+                  }
+                  onPress={() => OnClickSelectAmount(1000)}>
+                  <Text
+                    style={styles.rsTextStyle}
+                    numberOfLines={1}
+                    ellipsizeMode="tail">
+                    ₹ 1000
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={
+                    _selectAmount == 1500
+                      ? styles.btnSelectTouchableStyle
+                      : styles.btnTouchableStyle
+                  }
+                  onPress={() => OnClickSelectAmount(1500)}>
+                  <Text
+                    style={styles.rsTextStyle}
+                    numberOfLines={1}
+                    ellipsizeMode="tail">
+                    ₹ 1500
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={
+                    _selectAmount == 2000
+                      ? styles.btnSelectTouchableStyle
+                      : styles.btnTouchableStyle
+                  }
+                  onPress={() => OnClickSelectAmount(2000)}>
+                  <Text
+                    style={styles.rsTextStyle}
+                    numberOfLines={1}
+                    ellipsizeMode="tail">
+                    ₹ 2000
+                  </Text>
+                </TouchableOpacity>
+              </View>
+
+              {_selectAmount != null ? (
+                <View style={styles.btnAddMoneyViewStyle}>
+                  <LrCustomButton
+                    title={'Add Money'}
+                    Onclick={OnClickAddMoney}
+                  />
+                </View>
+              ) : null}
+            </View>
           ) : null}
         </View>
       </Modal>
