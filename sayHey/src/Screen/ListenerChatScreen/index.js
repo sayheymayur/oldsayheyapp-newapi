@@ -777,7 +777,7 @@ const ListenerChatScreen = props => {
           LrCommonStyle.uIViewStyle,
           { width: '100%', height: '100%' },
         ]}>
-        <View style={styles.headerViewStyle}>
+         <View style={[styles.headerViewStyle,Platform.OS=='ios'&&{minHeight:60,marginTop:30}]}>
           <TouchableOpacity
             style={styles.btnBackTouchableStyle}
             onPress={() => {

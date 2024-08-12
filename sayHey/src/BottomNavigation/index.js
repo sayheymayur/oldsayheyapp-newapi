@@ -33,6 +33,8 @@ import ListenerScreenChat from '../Screen/ListenerScreenChat';
 import EditProfile from '../Screen/Profile/edit_profile';
 import AboutMe from '../Screen/UserRegister/about_me';
 import UserRegistration from '../Screen/UserRegister/user_registration';
+import database from '@react-native-firebase/database';
+import Loader from '../component/common/Loader';
 
 var BottomBar_Icon_height_width = 20;
 
@@ -41,6 +43,11 @@ const BottomNavigation = props => {
   const [_remoteConfig, _setRemoteConfig] = useState(null);
 
   useEffect(() => {
+    const remoteConfigRef = database().ref('/remote-config');
+    remoteConfigRef.on('value', snapshot => {
+     const data = snapshot.val();
+     _setRemoteConfig(data)
+    });
     GetLocalData(props.route.params?.walletNavigation);
   }, []);
 
@@ -61,14 +68,18 @@ const BottomNavigation = props => {
       //     props.navigation.navigate(screenName.WalletScreen);
       //   }
       // }, 2000);
-      let config = await AsyncStorage.getItem('remoteconfig');
-      let objConfig = JSON.parse(config);
-      _setRemoteConfig(objConfig);
+      // let config = await AsyncStorage.getItem('remoteconfig');
+      // let objConfig = JSON.parse(config);
+      // console.log('remoteConfig',objConfig)
+      // _setRemoteConfig(objConfig);
     } catch (e) {
       // error reading value
     }
   };
 
+  if(!_remoteConfig)
+    return(<Loader />)
+  else
   return (
     <Tab.Navigator
       screenOptions={{
