@@ -428,7 +428,7 @@ const ListenerChatScreen = props => {
               _chat.end().catch(e => {
                 Alert.alert(
                   'Error',
-                  e.message,
+                  e.message + ', please retry again.',
                   [{ text: 'OK', onPress: () => null }],
                   { cancelable: false },
                 );
@@ -777,7 +777,11 @@ const ListenerChatScreen = props => {
           LrCommonStyle.uIViewStyle,
           { width: '100%', height: '100%' },
         ]}>
-         <View style={[styles.headerViewStyle,Platform.OS=='ios'&&{minHeight:60,marginTop:30}]}>
+        <View
+          style={[
+            styles.headerViewStyle,
+            Platform.OS == 'ios' && { minHeight: 60, marginTop: 30 },
+          ]}>
           <TouchableOpacity
             style={styles.btnBackTouchableStyle}
             onPress={() => {
