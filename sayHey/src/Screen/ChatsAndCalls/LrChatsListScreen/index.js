@@ -118,7 +118,7 @@ const LrChatsListScreen = props => {
         chat.end().catch(e => {
           Alert.alert(
             'Error',
-            e.message,
+            e.message + ', please retry again.',
             [{ text: 'OK', onPress: () => null }],
             { cancelable: false },
           );
