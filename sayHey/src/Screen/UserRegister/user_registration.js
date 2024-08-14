@@ -40,6 +40,7 @@ import {
   names,
   starWars,
 } from 'unique-names-generator';
+import { appsFlyerLogEvent } from '../../services/AppsFlyerConfig';
 
 const { width, height } = Dimensions.get('window');
 const generateUsername = () => {
@@ -325,6 +326,9 @@ export default class UserRegistration extends React.Component {
         })
         .then(res => {
           if (res.data.success === true) {
+            // AppsFlyerTracking
+            appsFlyerLogEvent({eventName:'UserSignedUp'})
+
             AsyncStorage.setItem('accessToken', res.data.data);
             this.props.navigation.navigate('AboutMe', {
               mobileNumber: this.state.mobileNumber,

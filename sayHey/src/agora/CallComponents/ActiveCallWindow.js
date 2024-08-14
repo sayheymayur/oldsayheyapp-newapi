@@ -5,6 +5,7 @@ import { Alert, View } from 'react-native';
 import BackgroundTimer from 'react-native-background-timer';
 import TopupPopup from './TopupPopup';
 import PopupAlert from './PopupAlert';
+import { appsFlyerLogEvent } from '../../services/AppsFlyerConfig';
 
 
 let interval;
@@ -31,6 +32,9 @@ const ActiveCallWindow = (props) => {
   }, [timerOn]);
   
   const startTimer = () => {
+
+      // AppsFlyerTracking
+    appsFlyerLogEvent({eventName:'CallSessionStarted'})
   
     BackgroundTimer.runBackgroundTimer(() => {
       setSecondsLeft(secs => {
@@ -70,12 +74,18 @@ const ActiveCallWindow = (props) => {
 
   const endCall=()=>{
     
+    // AppsFlyerTracking
+    appsFlyerLogEvent({eventName:'CallSessionEnded'})
+    
     props.closeCall()
     setTimerOn(false)
     navigation.navigate('CallRatingReviewScreen');
   }
 
   const endCallByListener=()=>{
+
+    // AppsFlyerTracking
+    appsFlyerLogEvent({eventName:'CallSessionEnded'})
     
     setPopupAlertMessage('The Listener has ended the call. Thank You for sharing with us.')
     setTimerOn(false)

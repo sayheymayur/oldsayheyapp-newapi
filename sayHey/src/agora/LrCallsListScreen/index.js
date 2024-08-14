@@ -27,6 +27,7 @@ import ListenerBookingPopup from './ListenerBookingPopup';
 import PopupAlert from '../CallComponents/PopupAlert';
 import CustomBanner from '../../component/CustomBanner';
 import { ScrollView } from 'react-native-gesture-handler';
+import { appsFlyerLogEvent } from '../../services/AppsFlyerConfig';
 
 const LrCallsListScreen = props => {
   const { lowPrice, highPrice, selectLanguage } = props;
@@ -219,6 +220,9 @@ setListenerDetails(listenerDetails1)
     // });
 
     setListenerBookingDetails(item)
+
+       // AppsFlyerTracking
+        appsFlyerLogEvent({eventName:'ListenerProfileClickedAtCallPage'})
   };
 
 

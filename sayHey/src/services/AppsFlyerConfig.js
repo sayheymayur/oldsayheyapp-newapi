@@ -1,7 +1,12 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import appsFlyer from 'react-native-appsflyer';
+import Common from '../data/common';
+import axios from 'axios';
 
-export const appsFlyerConfig = () => {
-  appsFlyer.initSdk(
+let userId=null
+
+export const initAppsFlyer=()=>{
+appsFlyer.initSdk(
     {
       devKey: 'kaUSVVhBENtxQoVbuuTsfG',
       isDebug: false,
@@ -11,74 +16,57 @@ export const appsFlyerConfig = () => {
       timeToWaitForATTUserAuthorization: 10 //for iOS 14.5
     },
     (result) => {
-      console.log("appsFlyerConfig", result);
-      // logAddToCartEvent()
+      console.log("appsFlyerConfig", result)
     },
     (error) => {
-      console.error("appsFlyerConfig", error);
+      console.error("appsFlyerConfig", error)
     }
-  );
+  )
 }
 
-const values = {
-  "af_view_cart": "af_view_cart",
+export const appsFlyerLogEvent=async(data)=>{
+  let values=data
+  values.trackedAt=new Date().toISOString()
+
+  userId=await AsyncStorage.getItem('userId')
+  
+  if(!userId){
+    getUserProfile()
+  }
+  if(userId){
+    values.userId=userId
+  }
+
+    appsFlyer.logEvent(
+      data.eventName,
+      values, 
+      (result) => {
+      console.log(`${values.eventName} event logged:`, result, values);
+      }, 
+      (error) => {
+        console.error(`Error logging ${values.eventName} event:`, error);
+      }
+    );
+
 }
-const name = "danish"
 
-export function AFLogEvent() {
-  appsFlyer.logEvent(name, values, null, null);
+
+const getUserProfile=async()=> {
+  let token = await AsyncStorage.getItem('accessToken')
+  axios
+    .get(`${Common.getURL()}sayhey/getUserProfile`, {
+      headers: {
+        'content-type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+    })
+    .then(res => {
+      if (res.data.success === true) {
+        userId=es.data.data.userId.toString()
+        AsyncStorage.setItem('userId', res.data.data.userId.toString());
+      }
+    })
+    .catch(err => {
+      console.log('error in getUserProfile at appsflyerconfig',err)
+    });
 }
-
-const eventName = 'af_add_to_cart';
-const eventValues = {
-  af_content_id: 'id123',
-  af_currency: 'USD',
-  af_revenue: '2',
-};
-
-const logAddToCartEvent = () => {
-  console.log("logAddToCartEvent")
-
-  appsFlyer.logEvent(
-    eventName,
-    eventValues,
-    (res) => {
-      console.log('Event logged successfully:', res);
-    },
-    (err) => {
-      console.error('Error logging event:', err);
-    }
-  );
-};
-
-
-
-export const logSignupEvent = (mobileNumber) => {
-  const eventName = 'af_signup';
-  const eventValues = {
-    af_mobileNumber: mobileNumber, // Replace with actual user ID
-    af_event_time: new Date().toISOString(),
-  };
-
-  appsFlyer.logEvent(eventName, eventValues, (result) => {
-    console.log('Signup event logged:', result);
-  }, (error) => {
-    console.error('Error logging signup event:', error);
-  });
-};
-
-// Function to log login event
-export  const logLoginEvent = (mobileNumber) => {
-  console.log("logLoginEvent_Hit")
-  const eventName = 'af_login';
-  const eventValues = {
-    af_mobileNumber: mobileNumber, // Replace with actual user ID
-    af_event_time: new Date().toISOString(),
-  };
-
-  appsFlyer.logEvent(eventName, eventValues, (result) => {
-    console.log('Login event logged:', result);
-  }, (error) => {
-    console.error('Error logging login event:', error);
-  });
-};

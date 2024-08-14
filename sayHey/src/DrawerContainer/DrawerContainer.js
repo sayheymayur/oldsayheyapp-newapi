@@ -24,6 +24,8 @@ import ProgressDialog from '../component/progress_dialog';
 import axios from 'axios';
 import MenuButton from '../component/MenuButton/MenuButton';
 import common from '../data/common';
+import appsFlyer from 'react-native-appsflyer';
+import { appsFlyerLogEvent } from '../services/AppsFlyerConfig';
 const { width, height } = Dimensions.get('window');
 
 export default class DrawerContainer extends React.Component {
@@ -139,6 +141,9 @@ export default class DrawerContainer extends React.Component {
       })
       .then(res => {
         if (res.data.success === true) {
+          // AppsFlyerTracking
+          appsFlyerLogEvent({eventName:'UserLoggedOut'})
+
           AsyncStorage.clear();
           AsyncStorage.removeItem('userName');
           AsyncStorage.removeItem('sessionId');

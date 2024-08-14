@@ -20,6 +20,7 @@ import axios from 'axios';
 
 import { Alert, AsyncStorage } from 'react-native';
 import { ApiUrl } from '../../services';
+import { appsFlyerLogEvent } from '../../services/AppsFlyerConfig';
 
 const notifAPI = `https://notification.sayhey.co.in/chatnotification`;
 
@@ -510,6 +511,8 @@ export class Chat {
 
         if (response.data.success == true) {
           this.log('Session Started : ' + JSON.stringify(response.data));
+          // AppsFlyerTracking
+            appsFlyerLogEvent({eventName:'ChatSessionStarted'})
           return true;
         } else {
           throw new Error(
@@ -543,6 +546,8 @@ export class Chat {
 
           if (response.data.success == true) {
             this.log('Session Ended : ' + JSON.stringify(response.data));
+            // AppsFlyerTracking
+             appsFlyerLogEvent({eventName:'ChatSessionEnded'})
             return true;
           } else {
             console.log(

@@ -13,8 +13,11 @@ import SpInAppUpdates, {
   IAUUpdateKind,
   StartUpdateOptions,
 } from 'sp-react-native-in-app-updates';
-import { AFLogEvent, appsFlyerConfig } from './src/services/AppsFlyerConfig';
+
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import {initAppsFlyer} from './src/services/AppsFlyerConfig'
+
+initAppsFlyer()
 
 const inAppUpdates = new SpInAppUpdates(
   true, // isDebug
@@ -44,9 +47,5 @@ imageRef.on('value', snapshot => {
 });
 
 export default function App() {
-  useEffect(() => {
-    appsFlyerConfig();
-    AFLogEvent();
-  }, []);
   return <AppContainer />;
 }

@@ -50,6 +50,8 @@ import { Chat } from '../../ListenerChatScreen/chathandler';
 import { getTargetFcmToken } from '../../../../utils/firestore';
 import LrChatScreenStyle from '../../../style/LrChatScreenStyle';
 import CustomBanner from '../../../component/CustomBanner';
+import appsFlyer from 'react-native-appsflyer';
+import { appsFlyerLogEvent } from '../../../services/AppsFlyerConfig';
 
 const LrChatsListScreen = props => {
   const { lowPrice, highPrice, selectLanguage } = props;
@@ -418,6 +420,10 @@ const LrChatsListScreen = props => {
   // ================================== OnClick Call Start Function ==================================
 
   const OnClickCallStart = item => {
+
+    // AppsFlyerTracking
+    appsFlyerLogEvent({eventName:'ListenerProfileClickedAtChatPage'})
+
     /*
     navigation.navigate(screenName.ListenerBookScreen, {
       listenerDetails: item,
