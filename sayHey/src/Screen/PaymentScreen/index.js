@@ -209,7 +209,7 @@ const PaymentScreen = props => {
         // alert(`Success: ${data.razorpay_payment_id}`);
 
     // AppsFlyerTracking
-    appsFlyerLogEvent({eventName:'PaymentSuccess'})
+    appsFlyerLogEvent({eventName:'PaymentCompleted'})
 
         UpdateRazorPayOrderPaymentApiCall(
           data.razorpay_payment_id,

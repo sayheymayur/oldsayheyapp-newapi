@@ -42,6 +42,7 @@ import styles from './style';
 
 import CommonHeader from '../../component/common/CommonHeader';
 import { icons, commonText, fontSize, colorName } from '../../theme';
+import { appsFlyerLogEvent } from '../../services/AppsFlyerConfig';
 
 const { width, height } = Dimensions.get('window');
 
@@ -273,6 +274,9 @@ export default class ProileSetting extends React.Component {
       })
       .then(res => {
         if (res.data.success === true) {
+           // AppsFlyerTracking
+           appsFlyerLogEvent({eventName:'UserLoggedOut'})
+
           AsyncStorage.clear();
           AsyncStorage.removeItem('userName');
           AsyncStorage.removeItem('sessionId');

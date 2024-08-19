@@ -326,10 +326,10 @@ export default class UserRegistration extends React.Component {
         })
         .then(res => {
           if (res.data.success === true) {
+            AsyncStorage.setItem('accessToken', res.data.data);
             // AppsFlyerTracking
             appsFlyerLogEvent({eventName:'UserSignedUp'})
 
-            AsyncStorage.setItem('accessToken', res.data.data);
             this.props.navigation.navigate('AboutMe', {
               mobileNumber: this.state.mobileNumber,
               userName: this.state.userName,
