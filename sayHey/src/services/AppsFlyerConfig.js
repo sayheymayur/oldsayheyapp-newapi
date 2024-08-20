@@ -12,7 +12,7 @@ appsFlyer.initSdk(
     {
       devKey: 'kaUSVVhBENtxQoVbuuTsfG',
       isDebug: false,
-      appId: 'kaUSVVhBENtxQoVbuuTsfG',
+      appId: 'id1673720181',
       onInstallConversionDataListener: true, //Optional
       onDeepLinkListener: true, //Optional
       timeToWaitForATTUserAuthorization: 10 //for iOS 14.5
@@ -66,7 +66,7 @@ const getUserProfile=async(data,values)=> {
     })
     .then(res => {
       if (res.data.success === true) {
-      values.userId=res.data.data.userData.userId
+      values.userId=res.data.data.userData.userId.toString()
       console.log('values2',values)
       appsFlyer.logEvent(
       data.eventName,
