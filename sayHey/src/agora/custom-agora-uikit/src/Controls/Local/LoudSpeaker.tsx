@@ -5,6 +5,7 @@ import styles from '../../Style';
 import InCallManager from 'react-native-incall-manager';
 
 InCallManager.start({media: 'audio'});
+InCallManager.stopProximitySensor()
 
 const LoudSpeakerMute=()=> {
   const [speakerOn,setSpeakerOn]= useState(false)
