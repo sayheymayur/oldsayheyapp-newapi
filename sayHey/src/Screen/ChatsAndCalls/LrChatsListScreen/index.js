@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import {
   View,
   Text,
@@ -7,20 +7,20 @@ import {
   TouchableOpacity,
   RefreshControl,
   Alert,
-} from 'react-native';
-import { useNavigation, useIsFocused } from '@react-navigation/native';
-import axios from 'axios';
+} from "react-native";
+import { useNavigation, useIsFocused } from "@react-navigation/native";
+import axios from "axios";
 
-import UserProfileView from '../../../component/common/UserProfileView';
-import ChatCallsList from '../ChatCallsList';
-import LrCustomButton from '../../../component/Button/LrCustomButton';
-import Loader from '../../../component/common/Loader';
+import UserProfileView from "../../../component/common/UserProfileView";
+import ChatCallsList from "../ChatCallsList";
+import LrCustomButton from "../../../component/Button/LrCustomButton";
+import Loader from "../../../component/common/Loader";
 
-import FastImage from 'react-native-fast-image';
+import FastImage from "react-native-fast-image";
 
-import ApiUrl from '../../../services/ApiUrl';
+import ApiUrl from "../../../services/ApiUrl";
 
-import LrFlatlistStyle from '../../../style/LrFlatlistStyle';
+import LrFlatlistStyle from "../../../style/LrFlatlistStyle";
 import {
   logo,
   commonText,
@@ -28,11 +28,11 @@ import {
   colorName,
   icons,
   fontSize,
-} from '../../../theme';
-import styles from '../style';
-import LrChatBookStyle from './style';
+} from "../../../theme";
+import styles from "../style";
+import LrChatBookStyle from "./style";
 
-import { db } from '../../../../firebase';
+import { db } from "../../../../firebase";
 import {
   collection,
   addDoc,
@@ -44,21 +44,21 @@ import {
   orderBy,
   onSnapshot,
   Timestamp,
-} from 'firebase/firestore';
-import { getUser } from '../../../../utils/user';
-import { Chat } from '../../ListenerChatScreen/chathandler';
-import { getTargetFcmToken } from '../../../../utils/firestore';
-import LrChatScreenStyle from '../../../style/LrChatScreenStyle';
-import CustomBanner from '../../../component/CustomBanner';
-import appsFlyer from 'react-native-appsflyer';
-import { appsFlyerLogEvent } from '../../../services/AppsFlyerConfig';
+} from "firebase/firestore";
+import { getUser } from "../../../../utils/user";
+import { Chat } from "../../ListenerChatScreen/chathandler";
+import { getTargetFcmToken } from "../../../../utils/firestore";
+import LrChatScreenStyle from "../../../style/LrChatScreenStyle";
+import CustomBanner from "../../../component/CustomBanner";
+import appsFlyer from "react-native-appsflyer";
+import { appsFlyerLogEvent } from "../../../services/AppsFlyerConfig";
 
 const LrChatsListScreen = props => {
   const { lowPrice, highPrice, selectLanguage } = props;
 
   const navigation = useNavigation();
   const isFocused = useIsFocused();
-  const [_userToken, _setUserToken] = useState('');
+  const [_userToken, _setUserToken] = useState("");
   const [_activeCallsList, _setActiveCallsList] = useState([]);
   const [_userProfiledata, _setUserProfiledata] = useState(null);
   const [_userProfileVisibile, _setUserProfileVisibile] = useState(false);
@@ -86,12 +86,14 @@ const LrChatsListScreen = props => {
 
   const [_chat, _setChat] = useState(null);
 
+  const [_isChatSession, _setIsChatSession] = useState(false);
+
   useEffect(() => {
     if (_chat) return;
     _setLoadingVisible(true);
     if (_onGoing) _setViewListener(null);
-    AsyncStorage.getItem('currentchat').then(val => {
-      console.log('MY VAL 1 : ' + val);
+    AsyncStorage.getItem("currentchat").then(val => {
+      console.log("MY VAL 1 : " + val);
 
       val = JSON.parse(val);
       if (val == null) {
@@ -109,25 +111,25 @@ const LrChatsListScreen = props => {
       if (val.ended) {
         _setOnGoing(false);
         _setLoadingVisible(false);
-        AsyncStorage.setItem('currentchat', 'null');
+        AsyncStorage.setItem("currentchat", "null");
         return _setChat(null);
       }
       //  if (_chat) _setOnGoing(_chat.listener);
       let chat = new Chat(val, false);
-      if (!val.id) AsyncStorage.setItem('currentchat', 'null');
+      if (!val.id) AsyncStorage.setItem("currentchat", "null");
       if (chat.hasExpired()) {
-        console.log('106 ENDING THE CHAT');
+        console.log("106 ENDING THE CHAT");
         chat.end().catch(e => {
           Alert.alert(
-            'Error',
-            e.message + ', please retry again.',
-            [{ text: 'OK', onPress: () => null }],
-            { cancelable: false },
+            "Error",
+            e.message + ", please retry again.",
+            [{ text: "OK", onPress: () => null }],
+            { cancelable: false }
           );
         });
         //delete chat;
         chat = null;
-        console.log('After');
+        console.log("After");
         console.log(val);
         _setLoadingVisible(false);
         return;
@@ -155,12 +157,12 @@ const LrChatsListScreen = props => {
   const initChat = async () => {
     _setLoadingVisible(true);
 
-    let user = JSON.parse(await AsyncStorage.getItem('userdetails'));
+    let user = JSON.parse(await AsyncStorage.getItem("userdetails"));
     if (_chat) {
       if (!_chat.ended) _chat.update();
       _chat.destroyTimers();
       console.log(
-        '[LrChatsListScreen] Attempted to re-create chat while already having one',
+        "[LrChatsListScreen] Attempted to re-create chat while already having one"
       );
 
       console.log(user);
@@ -187,15 +189,15 @@ const LrChatsListScreen = props => {
 
   const listenRequestUpdate = chat => {
     // if (!_userId) return console.log(' USER ID NOT FOUND');
-    if (chat == null) return console.log(' _CHAT NOT FOUND');
+    if (chat == null) return console.log(" _CHAT NOT FOUND");
     // if (_onGoing == null) return console.log('CHAT NOT GOING ON');
     const q = query(
-      collection(db, 'users', chat.user.userId.toString(), 'chats'),
+      collection(db, "users", chat.user.userId.toString(), "chats")
     );
-    console.log('OUTSIDE UNS');
+    console.log("OUTSIDE UNS");
 
     const unsubscribe = onSnapshot(q, snapshot => {
-      console.log('INSIDE UNS');
+      console.log("INSIDE UNS");
       snapshot.forEach(doc => {
         let msg = doc.data();
         if (chat.listener.userId == msg.id) {
@@ -203,14 +205,14 @@ const LrChatsListScreen = props => {
             //  console.log(msg);
 
             if (
-              msg.status == 'expired' ||
-              msg.status == 'ended' ||
-              msg.status == 'canceled'
+              msg.status == "expired" ||
+              msg.status == "ended" ||
+              msg.status == "canceled"
             ) {
-              console.log('CHAT EXPIRED 299');
+              console.log("CHAT EXPIRED 299");
 
               if (!chat.expired && _onGoing) {
-                console.log('CHAT EXPIRED 302');
+                console.log("CHAT EXPIRED 302");
                 console.log(chat.key);
 
                 if (chat && !chat.ended) _setChat(null);
@@ -218,16 +220,16 @@ const LrChatsListScreen = props => {
               }
             }
 
-            if (msg.status == 'declined') {
-              console.log('CHAT DECLINED ');
+            if (msg.status == "declined") {
+              console.log("CHAT DECLINED ");
 
               if (!chat.expired || !chat.started) {
-                console.log('CHAT DECLINED 321');
+                console.log("CHAT DECLINED 321");
 
                 if (chat && !chat.started) {
                   chat.destroy();
                   _setDeclined(true);
-                  AsyncStorage.setItem('sessionId', 'null');
+                  AsyncStorage.setItem("sessionId", "null");
                   _setSessionId(null);
                 }
               }
@@ -242,31 +244,127 @@ const LrChatsListScreen = props => {
     return () => unsubscribe;
   };
 
+  // Temporary Fix
+  const resolvePreviousRequestIssue = async () => {
+    if (_sessionId) return;
+    let response = {};
+    try {
+      response = await axios.get(
+        ApiUrl.BaseUrl + `sayhey/GetActiveUserSession`,
+        {
+          headers: {
+            "content-type": "application/json",
+            Authorization: `Bearer ${_userToken}`,
+          },
+        }
+      );
+    } catch (e) {
+      console.log("GetActiveSession Request failed");
+      console.log(e);
+      return;
+    }
+    console.log("testt");
+    console.log(response.data);
+
+    if (response.data.success == true) {
+      let sessionId = response.data.data.sessionId;
+      console.log(sessionId);
+      if (_sessionId == sessionId) return;
+      if (response.data.data.startDateTime == null) {
+        let response2 = {};
+        try {
+          response2 = await axios.post(
+            `${ApiUrl.BaseUrl}sayhey/RequestListenerSessionCancel?sessionId=${sessionId}`,
+            {},
+            {
+              headers: {
+                "content-type": "application/json",
+                Authorization: `Bearer ${_userToken}`,
+              },
+            }
+          );
+        } catch (e) {
+          console.log("CancelSession Request failed");
+
+          console.log(e);
+          return;
+        }
+        console.log(response2);
+        if (response2.success == true) {
+          _setSessionId(null);
+          AsyncStorage.setItem("sessionId", response2.data.data);
+          console.log("RESOLVED PREVIOUS REQUEST");
+          return true;
+        } else if (response2.success == false) {
+          // alert('Listener is not available at the Moment');
+          console.log("Could not cancel invalid chat session id");
+        }
+      } else {
+        console.log("Corrupted Session Started");
+        let response3 = {};
+        try {
+          console.log(response.data.data.startDateTime);
+          response3 = await axios.post(
+            `${ApiUrl.BaseUrl}sayhey/UserChatSession`,
+            {
+              SessionId: sessionId,
+              SessionTime: response.data.data.startDateTime,
+              SessionType: 2,
+              EndSession: true,
+            },
+            {
+              headers: {
+                "content-type": "application/json",
+                Authorization: `Bearer ${_userToken}`,
+              },
+            }
+          );
+        } catch (e) {
+          console.log("EndSession Request failed");
+
+          console.log(e);
+          return;
+        }
+
+        if (response3.data.success == true) {
+          console.log("Session Ended : " + JSON.stringify(response3.data));
+          // AppsFlyerTracking
+          appsFlyerLogEvent({ eventName: "ChatSessionEnded" });
+          return true;
+        } else {
+          console.log(
+            "Session failed to end  :\n" + JSON.stringify(response3.data)
+          );
+        }
+      }
+    }
+  };
   // ================================== GetLocalData Function ==================================
   // get user Local Data function
 
   const GetLocalData = async _rechargeAmount => {
     try {
-      GetActiveListenerListApiCall(await AsyncStorage.getItem('accessToken'));
-      let config = await AsyncStorage.getItem('remoteconfig');
+      GetActiveListenerListApiCall(await AsyncStorage.getItem("accessToken"));
+      let config = await AsyncStorage.getItem("remoteconfig");
       _setRemoteConfig(JSON.parse(config));
 
-      _setUserToken(await AsyncStorage.getItem('accessToken'));
-      _setUserId(parseInt(await AsyncStorage.getItem('mobileNumber'), 10));
-
-      AsyncStorage.getItem('currentchat').then(val => {
-        console.log('MY VAL 2 : ' + val);
+      _setUserToken(await AsyncStorage.getItem("accessToken"));
+      _setUserId(parseInt(await AsyncStorage.getItem("mobileNumber"), 10));
+      console.log(`[SESSION ID LS] : ${_sessionId}`);
+      AsyncStorage.getItem("currentchat").then(val => {
+        console.log("MY VAL 2 : " + val);
 
         val = JSON.parse(val);
         if (!val || val == null) {
-          console.log('CONDITION TRUEWE');
+          console.log("CONDITION TRUEWE");
           _setOnGoing(false);
           _setChat(null);
-          AsyncStorage.setItem('currentchat', 'null');
+          AsyncStorage.setItem("currentchat", "null");
+          resolvePreviousRequestIssue();
 
           return;
         }
-        console.log('PARR');
+        console.log("PARR");
         if (!val.user || !val.listener || !val.id)
           return _setLoadingVisible(false);
         if (val.timer) clearInterval(val.timer);
@@ -279,9 +377,11 @@ const LrChatsListScreen = props => {
           _setOnGoing(false);
           _setChat(null);
           //delete chat;
-          console.log('After');
+          console.log("After");
           console.log(val);
           _setLoadingVisible(false);
+          resolvePreviousRequestIssue();
+
           return;
         }
         _setChat(chat);
@@ -292,6 +392,8 @@ const LrChatsListScreen = props => {
 
         listenRequestUpdate(chat);
       });
+
+      resolvePreviousRequestIssue();
     } catch (e) {
       // error reading value
     }
@@ -303,16 +405,17 @@ const LrChatsListScreen = props => {
   const GetActiveListenerListApiCall = _userToken => {
     _setLoadingVisible(true);
 
+    _setIsChatSession(false);
     axios
       .get(
         ApiUrl.GetActiveListenerList +
           `?lanId=${selectLanguage}&minValue=${lowPrice}&maxValue=${highPrice}`,
         {
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             Authorization: `Bearer ${_userToken}`,
           },
-        },
+        }
       )
       .then(async response => {
         if (response.data.success == true) {
@@ -332,9 +435,18 @@ const LrChatsListScreen = props => {
           // });
           // _setActiveCallsList(callsList);
 
-          if (response.data.message != 'success') {
-            console.log('IMPORTANT SESSION ID : ' + response.data);
+          if (response.data.message != "success") {
+            console.log(
+              "IMPORTANT SESSION ID : " + JSON.stringify(response.data.message)
+            );
             _setSessionId(response.data.message);
+
+            let chat = await AsyncStorage.getItem("currentchat");
+
+            let chatObj = JSON.parse(chat);
+
+            console.log("CHAT OBJJJ \n" + chatObj);
+            if (chatObj != null) _setIsChatSession(true);
             //if (!_chat && _sessionId) _setSessionId(null);
           } else {
             _setSessionId(null);
@@ -360,7 +472,7 @@ const LrChatsListScreen = props => {
     // _setUserProfileVisibile(true);
     // _setUserProfiledata(item);
 
-    console.log('TEST');
+    console.log("TEST");
     navigation.navigate(screenName.ListenerBookScreen, {
       listenerDetails: item,
       sessionId: _sessionId,
@@ -383,7 +495,7 @@ const LrChatsListScreen = props => {
     axios
       .get(ApiUrl.GetWalletBalance, {
         headers: {
-          'content-type': 'application/json',
+          "content-type": "application/json",
           Authorization: `Bearer ${_userToken}`,
         },
       })
@@ -420,9 +532,8 @@ const LrChatsListScreen = props => {
   // ================================== OnClick Call Start Function ==================================
 
   const OnClickCallStart = item => {
-
     // AppsFlyerTracking
-    appsFlyerLogEvent({eventName:'ListenerProfileClickedAtChatPage'})
+    appsFlyerLogEvent({ eventName: "ListenerProfileClickedAtChatPage" });
 
     /*
     navigation.navigate(screenName.ListenerBookScreen, {
@@ -435,7 +546,7 @@ const LrChatsListScreen = props => {
   };
 
   const OnClickStart = () => {
-    console.log('test');
+    console.log("test");
   };
 
   const OnClickChatStart = async item => {
@@ -457,21 +568,21 @@ const LrChatsListScreen = props => {
         {},
         {
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             Authorization: `Bearer ${_userToken}`,
           },
-        },
+        }
       )
       .then(response => {
         if (response.data.success == true) {
-          AsyncStorage.setItem('sessionId', 'null');
-          console.log('TESTt');
-          console.log('CHAT ' + _chat);
+          AsyncStorage.setItem("sessionId", "null");
+          console.log("TESTt");
+          console.log("CHAT " + _chat);
           try {
             _setOnGoing(null);
 
             if (_chat) _chat.cancel();
-            AsyncStorage.setItem('currentchat', 'null');
+            AsyncStorage.setItem("currentchat", "null");
             _setChat(null);
           } catch (e) {
             console.log(e);
@@ -507,7 +618,7 @@ const LrChatsListScreen = props => {
   };
 
   const bookListenerPopup = (listenerData, sessionId) => {
-    console.log('Test : ' + JSON.stringify(_onGoing));
+    console.log("Test : " + JSON.stringify(_onGoing));
     if (_onGoing) return;
     setTimeout(() => {
       _setViewListener(null);
@@ -535,12 +646,12 @@ const LrChatsListScreen = props => {
           <View style={[LrChatBookStyle.userNameViewStyle]}>
             <View
               style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                marginTop: '1%',
+                flexDirection: "row",
+                alignItems: "center",
+                marginTop: "1%",
               }}>
               <Text
-                style={[LrChatBookStyle.userNameTextStyle, { maxWidth: '85%' }]}
+                style={[LrChatBookStyle.userNameTextStyle, { maxWidth: "85%" }]}
                 numberOfLines={1}
                 ellipsizeMode="tail">
                 {listenerData?.fullName}
@@ -552,7 +663,7 @@ const LrChatsListScreen = props => {
               />
             </View>
 
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <View style={{ flexDirection: "row", alignItems: "center" }}>
               <Text
                 style={LrChatBookStyle.languageTextStyle}
                 numberOfLines={1}
@@ -563,15 +674,15 @@ const LrChatsListScreen = props => {
 
             <View
               style={{
-                flexDirection: 'row',
-                alignItems: 'center',
+                flexDirection: "row",
+                alignItems: "center",
                 marginLeft: 1,
               }}>
               <View
                 style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  paddingRight: '2%',
+                  flexDirection: "row",
+                  alignItems: "center",
+                  paddingRight: "2%",
                 }}>
                 {/* <Text
                 style={[
@@ -648,10 +759,10 @@ const LrChatsListScreen = props => {
                 style={LrChatBookStyle.payTextStyle}
                 numberOfLines={1}
                 ellipsizeMode="tail">
-                ₹{' '}
+                ₹{" "}
                 {listenerData.userChatRate
                   ? listenerData.userChatRate
-                  : listenerData.userRate}{' '}
+                  : listenerData.userRate}{" "}
                 / min
               </Text>
             </TouchableOpacity>
@@ -665,10 +776,10 @@ const LrChatsListScreen = props => {
         <View style={LrChatBookStyle.btnGroupStyle}>
           <TouchableOpacity
             onPress={OnClickChatStart}
-            style={[LrChatBookStyle.bookBtn, { backgroundColor: '#2E1730' }]}>
-            <Text style={{ fontSize: 16, fontWeight: '700', color: 'white' }}>
-              {' '}
-              Send Message{' '}
+            style={[LrChatBookStyle.bookBtn, { backgroundColor: "#2E1730" }]}>
+            <Text style={{ fontSize: 16, fontWeight: "700", color: "white" }}>
+              {" "}
+              Send Message{" "}
             </Text>
           </TouchableOpacity>
         </View>
@@ -685,21 +796,29 @@ const LrChatsListScreen = props => {
     <View
       style={[
         LrFlatlistStyle.mainViewStyle,
-        { marginBottom: 0, height: '100%' },
+        { marginBottom: 0, height: "100%" },
       ]}>
       {/* FlatList UI View */}
       <View
         style={[
           LrFlatlistStyle.flViewStyle,
-          { marginBottom: 0, height: '100%' },
+          { marginBottom: 0, height: "100%" },
         ]}>
         {_sessionId != null ? (
-          <View style={styles.btnViewStyle}>
-            <LrCustomButton
-              title={'Cancel Chat Request'}
-              Onclick={OnClickCancelCallRequest}
-            />
-          </View>
+          _isChatSession ? (
+            <View style={styles.btnViewStyle}>
+              <LrCustomButton
+                title={"Cancel Chat Request"}
+                Onclick={OnClickCancelCallRequest}
+              />
+            </View>
+          ) : (
+            <View style={[styles.btnViewStyle, { marginTop: 20 }]}>
+              <Text style={{ color: "black", fontWeight: "bold" }}>
+                Please note : There is a pending call request!
+              </Text>
+            </View>
+          )
         ) : null}
 
         <CustomBanner></CustomBanner>
@@ -721,7 +840,7 @@ const LrChatsListScreen = props => {
           )}
           keyExtractor={(item, index) => index.toString()}
           showsVerticalScrollIndicator={false}
-          style={{ paddingHorizontal: '3%' }}
+          style={{ paddingHorizontal: "3%" }}
           refreshControl={
             <RefreshControl refreshing={refreshing} onRefresh={OnRefresh} />
           }
@@ -751,7 +870,7 @@ const LrChatsListScreen = props => {
             btnVisible={1}
             sessionId={_sessionId}
             highlight={true}
-            highlightMsg={_declined ? 'Declined' : false}
+            highlightMsg={_declined ? "Declined" : false}
             price={_onGoing?.userChatRate ? _onGoing?.userChatRate : null}
           />
         ) : (

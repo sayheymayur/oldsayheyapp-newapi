@@ -1,16 +1,16 @@
-import React, { useState, useEffect, memo } from 'react';
-import { View, Text, Image, TouchableOpacity, Dimensions } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import FastImage from 'react-native-fast-image';
+import React, { useState, useEffect, memo } from "react";
+import { View, Text, Image, TouchableOpacity, Dimensions } from "react-native";
+import { useNavigation } from "@react-navigation/native";
+import FastImage from "react-native-fast-image";
 
 //style
 
-import LrFlatlistStyle from '../../../style/LrFlatlistStyle';
+import LrFlatlistStyle from "../../../style/LrFlatlistStyle";
 
-import { colorName, fontSize, icons, screenName } from '../../../theme';
-import { white } from 'react-native-paper/lib/typescript/styles/themes/v2/colors';
+import { colorName, fontSize, icons, screenName } from "../../../theme";
+import { white } from "react-native-paper/lib/typescript/styles/themes/v2/colors";
 
-const screenWidth = Dimensions.get('screen').width;
+const screenWidth = Dimensions.get("screen").width;
 
 const ChatCallsList = props => {
   const {
@@ -44,11 +44,11 @@ const ChatCallsList = props => {
   // ================ INActive Button UI ================
   const InActiveButtonUI = () => {
     return (
-      <View style={{ width: '25%' }}>
+      <View style={{ width: "25%" }}>
         <TouchableOpacity
           style={[
             LrFlatlistStyle.payTouchableStyle,
-            { width: '100%', backgroundColor: colorName.greyColor8B },
+            { width: "100%", backgroundColor: colorName.greyColor8B },
           ]}
           activeOpacity={0.7}>
           <Text
@@ -87,7 +87,7 @@ const ChatCallsList = props => {
             style={LrFlatlistStyle.payTextStyle}
             numberOfLines={1}
             ellipsizeMode="tail">
-            {highlightMsg ? 'Close' : 'Resume'}
+            {highlightMsg ? "Close" : "Resume"}
           </Text>
         ) : (
           <Text
@@ -103,14 +103,14 @@ const ChatCallsList = props => {
 
   return (
     // adduserRate(),
-    <View style={{ width: '100%', padding: highlight ? 0 : 5 }}>
+    <View style={{ width: "100%", padding: highlight ? 0 : 5 }}>
       <View
         style={
           highlight
             ? {}
             : {
-                width: '100%',
-                backgroundColor: 'white',
+                width: "100%",
+                backgroundColor: "white",
                 elevation: 1,
                 paddingLeft: 15,
                 paddingRight: 15,
@@ -124,12 +124,12 @@ const ChatCallsList = props => {
             LrFlatlistStyle.flMainViewStyle,
             highlight
               ? {
-                  position: 'absolute',
+                  position: "absolute",
                   bottom: 2,
                   borderTopWidth: 1,
-                  borderColor: 'black',
-                  backgroundColor: 'white',
-                  paddingBottom: '3%',
+                  borderColor: "black",
+                  backgroundColor: "white",
+                  paddingBottom: "3%",
                 }
               : {},
           ]}
@@ -150,12 +150,12 @@ const ChatCallsList = props => {
           <View style={[LrFlatlistStyle.userNameViewStyle]}>
             <View
               style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                marginTop: '1%',
+                flexDirection: "row",
+                alignItems: "center",
+                marginTop: "1%",
               }}>
               <Text
-                style={[LrFlatlistStyle.userNameTextStyle, { maxWidth: '85%' }]}
+                style={[LrFlatlistStyle.userNameTextStyle, { maxWidth: "85%" }]}
                 numberOfLines={1}
                 ellipsizeMode="tail">
                 {listenerData?.fullName}
@@ -167,7 +167,7 @@ const ChatCallsList = props => {
               />
             </View>
 
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <View style={{ flexDirection: "row", alignItems: "center" }}>
               <Text
                 style={LrFlatlistStyle.languageTextStyle}
                 numberOfLines={1}
@@ -177,19 +177,19 @@ const ChatCallsList = props => {
             </View>
 
             {highlight ? (
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <View style={{ flexDirection: "row", alignItems: "center" }}>
                 <Text
                   style={[
                     LrFlatlistStyle.languageTextStyle,
                     {
                       fontSize: 15,
-                      color: highlightMsg ? 'red' : 'green',
-                      fontWeight: '800',
+                      color: highlightMsg ? "red" : "green",
+                      fontWeight: "800",
                     },
                   ]}
                   numberOfLines={1}
                   ellipsizeMode="tail">
-                  {highlightMsg ? highlightMsg : 'On Going'}
+                  {highlightMsg ? highlightMsg : "On Going"}
                 </Text>
               </View>
             ) : (
@@ -198,15 +198,33 @@ const ChatCallsList = props => {
 
             <View
               style={{
-                flexDirection: 'row',
-                alignItems: 'center',
+                flexDirection: "row",
+                alignItems: "center",
                 marginLeft: 1,
               }}>
               <View
                 style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  paddingRight: '2%',
+                  display: "flex",
+                  flexDirection: "row",
+                  alignItems: "center",
+                  marginLeft: 2,
+                }}>
+                <Text
+                  style={LrFlatlistStyle.languageTextStyle}
+                  numberOfLines={1}
+                  ellipsizeMode="tail">
+                  {listenerData.userRating}
+                </Text>
+                <Image
+                  source={require("../../../../assets/images/star_icon.png")}
+                  style={{ width: 10, height: 10, marginLeft: 2 }}
+                />
+              </View>
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  paddingRight: "2%",
                 }}>
                 {/* <Text
                 style={[
@@ -298,7 +316,7 @@ const ChatCallsList = props => {
                   style={LrFlatlistStyle.payTextStyle}
                   numberOfLines={1}
                   ellipsizeMode="tail">
-                  {highlightMsg ? 'Close' : 'Resume'}
+                  {highlightMsg ? "Close" : "Resume"}
                 </Text>
               ) : (
                 <Text
