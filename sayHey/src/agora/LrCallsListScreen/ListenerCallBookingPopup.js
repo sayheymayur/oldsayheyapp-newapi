@@ -134,7 +134,7 @@ const secondsToMinutes = timerSecond => {
           OnRefresh()
 
          let data={
-          ...listenerData,topupBalanceAvailable
+          ...listenerData,topupBalanceAvailable,type:'call'
          }
           AsyncStorage.setItem(response.data.data, JSON.stringify(data));
 

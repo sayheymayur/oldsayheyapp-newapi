@@ -113,7 +113,7 @@ const LrCallsListScreen = props => {
     let listenerDetails1=JSON.parse(listenerData)
 console.log('listener details1', listenerDetails1)
 console.log('listener fullname',listenerDetails1.fullName)
-   if(listenerDetails1.fullName)
+   if(listenerDetails1 && listenerDetails1.type=='call')
 setListenerDetails(listenerDetails1)
 
   }
@@ -129,6 +129,9 @@ setListenerDetails(listenerDetails1)
   }, [isFocused, lowPrice, highPrice, selectLanguage]);
 
   useEffect(() => {
+    if(isFocused)
+      _setSessionId(null)
+    setListenerDetails(null)
     // const intervalId = setInterval(() => {
     //   GetLocalData();
     // }, 30000); // 30 seconds
@@ -276,14 +279,20 @@ setListenerDetails(listenerDetails1)
     <View style={{width:'100%',height:'100%'}}>
       {/* FlatList UI View */}
       <View >
-        {_sessionId != null && !listenerCallbackVisible? (
+        {_sessionId != null && listenerDetails && listenerDetails.type=='call' && !listenerCallbackVisible &&(
           <View style={[styles.btnViewStyle,{marginTop:20}]}>
             <LrCustomButton
-              title={'Please Cancel Request'}
+              title={'Please Cancel Call Request'}
               Onclick={OnClickCancelCallRequest}
             />
           </View>
-        ) : null}
+        ) }
+
+        {_sessionId != null && !listenerDetails &&(
+          <View style={[styles.btnViewStyle,{marginTop:20}]}>
+            <Text style={{color:'black',fontWeight:'bold'}}>Please note : There is a pending chat request!</Text>
+          </View>
+        ) }
         {listenerBookingDetails&&<ListenerBookingPopup OnRefresh={()=>OnRefresh()} listenerData={listenerBookingDetails} closePopup={()=>setListenerBookingDetails(null)}/>}
         {listenerCallbackVisible&&listenerDetails&&<CallbackBanner data={listenerDetails} joinCall={()=>OnClickCallJoin()} declineCall={()=>OnClickCancelCallRequest()}/>}
         {popupAlertMessage&&<PopupAlert message={popupAlertMessage} closePopup={()=>setPopupAlertMessage(null)} />}
