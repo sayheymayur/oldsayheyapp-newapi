@@ -1,4 +1,4 @@
-import { db } from '../../../firebase';
+import { db } from "../../../firebase";
 import {
   collection,
   addDoc,
@@ -10,17 +10,17 @@ import {
   orderBy,
   onSnapshot,
   Timestamp,
-} from 'firebase/firestore';
+} from "firebase/firestore";
 
-import { getUser } from '../../../utils/user';
-import { parseTimeStamp, generateKey } from '../../../utils/chat';
+import { getUser } from "../../../utils/user";
+import { parseTimeStamp, generateKey } from "../../../utils/chat";
 
-import * as fdb from '../../../utils/firestore';
-import axios from 'axios';
+import * as fdb from "../../../utils/firestore";
+import axios from "axios";
 
-import { Alert, AsyncStorage } from 'react-native';
-import { ApiUrl } from '../../services';
-import { appsFlyerLogEvent } from '../../services/AppsFlyerConfig';
+import { Alert, AsyncStorage } from "react-native";
+import { ApiUrl } from "../../services";
+import { appsFlyerLogEvent } from "../../services/AppsFlyerConfig";
 
 const notifAPI = `https://notification.sayhey.co.in/chatnotification`;
 
@@ -37,13 +37,13 @@ export class Chat {
     updateTimeCb,
     expireSoonCb,
     updateWaitingTimeCb,
-    startedAt?,
+    startedAt?
   ) {
     if (!user.isChatInstance) {
       this.user = user;
       this.userToken = userToken;
       this.listener = listener;
-      this.id = listener.userId + '@' + user.userId;
+      this.id = listener.userId + "@" + user.userId;
       this.created = new Date();
       this.started = startedAt ? startedAt : false;
       this.isChatInstance = true;
@@ -61,7 +61,7 @@ export class Chat {
       // PASS EXISTING CHAT OBJECT AS ``user`` TO RESUME CHAT
       // timer update callback should be passed as ``userToken`` parameter
 
-      console.log('OLD CHAT');
+      console.log("OLD CHAT");
       this.user = user.user;
       this.userToken = user.userToken;
       this.isChatInstance = true;
@@ -71,7 +71,7 @@ export class Chat {
       this.sessionId = user.sessionId;
       this.created = new Date(user.created);
       this.started = user.started;
-      this.fcmTokens = user.fcmTokens;
+      this.fcmTokens = user.fcmTokens ? user.fcmTokens : [];
 
       this.timePassed = user.timePassed;
       if (user.timer) clearInterval(user.timer);
@@ -98,23 +98,25 @@ export class Chat {
     try {
       this.log(`New Chat Initiated (${this.id})`);
       try {
-        await this.updateSession('init');
+        await this.updateSession("init");
       } catch (e) {
         throw new Error(e);
       }
 
       fdb.updateFcmToken(this.user);
       //  fdb.updateFcmToken(this.listener);
-      fdb.updateUserChat('pending', this.user, this.listener, this.id);
+      fdb.updateUserChat("pending", this.user, this.listener, this.id);
       let userFcmTokens = await fdb.getTargetFcmToken(this.user);
       let listenerFcmTokens = await fdb.getTargetFcmToken(this.listener);
 
       this.fcmTokens = {};
 
-      this.fcmTokens[this.user.userId] = userFcmTokens;
-      this.fcmTokens[this.listener.userId] = listenerFcmTokens;
+      this.fcmTokens[this.user.userId] = userFcmTokens ? userFcmTokens : [];
+      this.fcmTokens[this.listener.userId] = listenerFcmTokens
+        ? listenerFcmTokens
+        : [];
 
-      this.notify(this.listener.userId, 'cr', this.user);
+      this.notify(this.listener.userId, "cr", this.user);
       this.update();
 
       return true;
@@ -131,8 +133,8 @@ export class Chat {
   __load__() {
     let key = generateKey(16);
     this.key = key;
-    AsyncStorage.setItem('chatkey', key);
-    this.log('Key Updated : ' + key);
+    AsyncStorage.setItem("chatkey", key);
+    this.log("Key Updated : " + key);
 
     this.log(`Loading chat (${this.id})`);
 
@@ -144,10 +146,10 @@ export class Chat {
       if (this.hasExpired()) {
         this.end().catch(e => {
           Alert.alert(
-            'Error',
-            e.message + ', please retry again.',
-            [{ text: 'OK', onPress: () => null }],
-            { cancelable: false },
+            "Error",
+            e.message + ", please retry again.",
+            [{ text: "OK", onPress: () => null }],
+            { cancelable: false }
           );
         });
         return;
@@ -160,18 +162,18 @@ export class Chat {
   async start() {
     if (this.started)
       return this.warn(
-        'Attempted to start the chat when it was already started',
+        "Attempted to start the chat when it was already started"
       );
 
     let isLegit = await this.isLegit();
-    this.log('IS LEGIT : ' + JSON.stringify(isLegit));
+    this.log("IS LEGIT : " + JSON.stringify(isLegit));
     if (!isLegit)
-      return this.warn('Attempted to start an invalid chat instance');
+      return this.warn("Attempted to start an invalid chat instance");
     try {
       this.started = new Date().getTime();
 
       try {
-        await this.updateSession('start');
+        await this.updateSession("start");
       } catch (e) {
         this.log(`API Request Failed : ${e.message}`);
         this.started = false;
@@ -180,7 +182,7 @@ export class Chat {
 
       clearInterval(this.waitingTimer);
 
-      fdb.updateUserChat('started', this.user, this.listener, this.id);
+      fdb.updateUserChat("started", this.user, this.listener, this.id);
       // this.notify(this.user.userId, 'cra', this.listener);
       this.update();
       this.startTimer();
@@ -195,21 +197,29 @@ export class Chat {
 
   async continue(time) {
     console.log(this);
-    if (this.ended) return this.warn('Cannot continue a chat that is ended');
+    if (this.lastContinued) {
+      let now = new Date().getTime();
+      let diff = now - this.lastContinued;
+      let max = 59 * 1000;
+      if (diff < max)
+        return this.warn("Tried to continue chat session within a sec");
+    }
+    if (this.ended) return this.warn("Cannot continue a chat that is ended");
     let lowBalance = await this.hasEnoughBalance();
     if (!lowBalance) {
       try {
         await this.end();
       } catch (e) {
-        Alert.alert('Error', e.message, [{ text: 'OK', onPress: () => null }], {
+        Alert.alert("Error", e.message, [{ text: "OK", onPress: () => null }], {
           cancelable: false,
         });
       }
       return;
     }
+    this.lastContinued = new Date().getTime();
     this.chatDuration += INITIAL_CHAT_TIME;
     this.extraDuration += 1;
-    this.updateSession('continue');
+    this.updateSession("continue");
     this.update();
 
     if (this.apiRequestTimer) clearInterval(this.apiRequestTimer);
@@ -235,31 +245,31 @@ export class Chat {
 
   update() {
     this.log(`Updated chat`);
-    if (this.ended) return AsyncStorage.setItem('currentchat', 'null');
+    if (this.ended) return AsyncStorage.setItem("currentchat", "null");
 
-    AsyncStorage.setItem('currentchat', JSON.stringify(this));
+    AsyncStorage.setItem("currentchat", JSON.stringify(this));
   }
 
   async end() {
     try {
       let isLegit = await this.isLegit();
-      if (!isLegit) return this.log('.load tried to end the chat');
+      if (!isLegit) return this.log(".load tried to end the chat");
       this.ended = true;
       this.update();
       try {
-        await this.updateSession('end');
+        await this.updateSession("end");
       } catch (e) {
         throw new Error(e);
       }
-      AsyncStorage.setItem('currentchat', 'null');
-      this.notify(this.listener.userId, 'exp', this.user);
+      AsyncStorage.setItem("currentchat", "null");
+      this.notify(this.listener.userId, "exp", this.user);
       //  this.notify(this.user.userId, 'exp', this.listener);
-      fdb.updateUserChat('expired', this.user, this.listener, this.id);
+      fdb.updateUserChat("expired", this.user, this.listener, this.id);
       if (this.timer) clearInterval(this.timer);
       if (this.apiRequestTimer) clearInterval(this.apiRequestTimer);
       this.apiRequestTimer = null;
       this.timer = null;
-      if (this.updateTimeCb) this.updateTimeCb('00:00');
+      if (this.updateTimeCb) this.updateTimeCb("00:00");
       this.expireSoonCb(false);
       this.update();
       return true;
@@ -273,22 +283,22 @@ export class Chat {
 
   async cancel() {
     this.log(
-      'Attempting to cancel the chat ( Session : ' + this.sessionId + ') \n',
+      "Attempting to cancel the chat ( Session : " + this.sessionId + ") \n"
     );
     this.destroyTimers();
     if (this.ended) return this.update();
     try {
-      AsyncStorage.setItem('currentchat', 'null');
+      AsyncStorage.setItem("currentchat", "null");
 
-      this.notify(this.listener.userId, 'cancel', this.user);
+      this.notify(this.listener.userId, "cancel", this.user);
       //   this.notify(this.user.userId, 'cancel', this.listener);
-      await this.updateSession('cancel');
-      fdb.updateUserChat('ended', this.user, this.listener, this.id);
+      await this.updateSession("cancel");
+      fdb.updateUserChat("ended", this.user, this.listener, this.id);
       this.ended = true;
       this.destroyTimers();
       this.update();
       this.log(this.key);
-      this.log('Chat cancelled (Session ID : ' + this.sessionId);
+      this.log("Chat cancelled (Session ID : " + this.sessionId);
       return true;
     } catch (e) {
       let msg = `Could not cancel chat instance (Chat.cancel()) \n ${e.message}`;
@@ -300,7 +310,7 @@ export class Chat {
 
   async isLegit() {
     if (!this.key) return true;
-    let key = await AsyncStorage.getItem('chatkey');
+    let key = await AsyncStorage.getItem("chatkey");
     if (key != this.key) {
       //  this.log(`Wrong instance was running (key found : ${this.key}, Valid Key : (${key}))` );
       this.destroyTimers();
@@ -311,16 +321,16 @@ export class Chat {
     return true;
   }
   async startTimer() {
-    this.log('TIMER ATTEMPTED');
+    this.log("TIMER ATTEMPTED");
     // this.destroyTimers();
     if (!this.updateTimeCb)
-      return this.warn('No time update function provided');
+      return this.warn("No time update function provided");
     if (this.timer)
-      return this.warn('Attempted to start timer when it was already on');
+      return this.warn("Attempted to start timer when it was already on");
 
     if (!this.started)
       return this.warn(
-        'Attempted to start timer when the chat itself was not started',
+        "Attempted to start timer when the chat itself was not started"
       );
 
     let date;
@@ -355,7 +365,7 @@ export class Chat {
           Math.floor(expSoon * 60 * 1000) / 1000
         ) {
           if (!this.expireSoonCb) {
-            this.warn('expireSoonCb callback was not provided');
+            this.warn("expireSoonCb callback was not provided");
           } else {
             this.expireSoonCb(true);
           }
@@ -363,21 +373,21 @@ export class Chat {
         date = new Date(exp - timeRemaining);
         let timeToDisplay =
           (date.getUTCMinutes().toString().length < 2
-            ? '0' + date.getUTCMinutes().toString()
+            ? "0" + date.getUTCMinutes().toString()
             : date.getUTCMinutes().toString()) +
-          ':' +
+          ":" +
           (date.getUTCSeconds().toString().length < 2
-            ? '0' + date.getUTCSeconds().toString()
+            ? "0" + date.getUTCSeconds().toString()
             : date.getUTCSeconds().toString());
         this.updateTimeCb(timeToDisplay);
 
         if (this.chatDuration > INITIAL_CHAT_TIME) {
           if (
-            timeToDisplay.split(':')[1] == '00' &&
-            timeToDisplay.split(':')[0] != '00'
+            timeToDisplay.split(":")[1] == "00" &&
+            timeToDisplay.split(":")[0] != "00"
           ) {
-            this.updateSession('continue');
-            this.log('Chat continue request sent to API (332)');
+            this.updateSession("continue");
+            this.log("Chat continue request sent to API (332)");
           }
         }
         //   console.log({ timeToDisplay });
@@ -393,45 +403,45 @@ export class Chat {
     function sessionTime() {
       let date = new Date();
       let months = [
-        'Jan',
-        'Feb',
-        'Mar',
-        'Apr',
-        'May',
-        'Jun',
-        'Jul',
-        'Aug',
-        'Sep',
-        'Oct',
-        'Nov',
-        'Dec',
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "May",
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep",
+        "Oct",
+        "Nov",
+        "Dec",
       ];
 
       let year = date.getFullYear();
       let month = date.getMonth();
-      if (month.toString().length < 2) month = '0' + (month + 1).toString();
+      if (month.toString().length < 2) month = "0" + (month + 1).toString();
       let day = date.getDate().toString();
 
       let hrs = date.getHours().toString();
       let mins = date.getMinutes().toString();
       let secs = date.getSeconds().toString();
 
-      if (hrs.length < 2) hrs = '0' + hrs;
-      if (mins.length < 2) mins = '0' + mins;
-      if (secs.length < 2) secs = '0' + secs;
-      if (day.length < 2) day = '0' + day;
+      if (hrs.length < 2) hrs = "0" + hrs;
+      if (mins.length < 2) mins = "0" + mins;
+      if (secs.length < 2) secs = "0" + secs;
+      if (day.length < 2) day = "0" + day;
 
       return `${year}-${month}-${day}T${hrs}:${mins}:${secs}`;
     }
 
-    this.log('SESSION TIME : ' + sessionTime());
+    this.log("SESSION TIME : " + sessionTime());
 
     switch (status) {
-      case 'init':
+      case "init":
         {
           if (this.sessionId)
             return this.warn(
-              'Attempted init session while already having a session ID',
+              "Attempted init session while already having a session ID"
             );
 
           let response = await axios.post(
@@ -439,61 +449,61 @@ export class Chat {
             params,
             {
               headers: {
-                'content-type': 'application/json',
+                "content-type": "application/json",
                 Authorization: `Bearer ${this.userToken}`,
               },
-            },
+            }
           );
           if (response.data.success == true) {
             this.sessionId = response.data.data;
-            this.log(' Session ID : ' + this.sessionId);
-            AsyncStorage.setItem('sessionId', response.data.data);
+            this.log(" Session ID : " + this.sessionId);
+            AsyncStorage.setItem("sessionId", response.data.data);
           } else if (response.data.success == false) {
             // alert('Listener is not available at the Moment');
             throw new Error(
-              'Could not create session id :\n' + JSON.stringify(response.data),
+              "Could not create session id :\n" + JSON.stringify(response.data)
             );
           }
         }
         break;
 
-      case 'cancel':
+      case "cancel":
         {
           if (!this.sessionId)
             return this.warn(
-              'Attempted to cancel session without initializing session id',
+              "Attempted to cancel session without initializing session id"
             );
           let response = await axios.post(
             `${ApiUrl.BaseUrl}sayhey/RequestListenerSessionCancel?sessionId=${this.sessionId}`,
             params,
             {
               headers: {
-                'content-type': 'application/json',
+                "content-type": "application/json",
                 Authorization: `Bearer ${this.userToken}`,
               },
-            },
+            }
           );
 
           if (response.success == true) {
             this.sessionId = response.data.data;
-            AsyncStorage.setItem('sessionId', response.data.data);
+            AsyncStorage.setItem("sessionId", response.data.data);
             return true;
           } else if (response.success == false) {
             // alert('Listener is not available at the Moment');
             throw new Error(
-              'Could not cancel session id :\n' + JSON.stringify(response.data),
+              "Could not cancel session id :\n" + JSON.stringify(response.data)
             );
           }
         }
         break;
 
-      case 'start': {
+      case "start": {
         if (!this.sessionId)
           return this.warn(
-            'Attempted to start session without initializing session id',
+            "Attempted to start session without initializing session id"
           );
 
-        console.log('SESSION TIME : ' + sessionTime());
+        console.log("SESSION TIME : " + sessionTime());
         let response = await axios.post(
           `${ApiUrl.BaseUrl}sayhey/UserChatSession`,
           {
@@ -503,29 +513,29 @@ export class Chat {
           },
           {
             headers: {
-              'content-type': 'application/json',
+              "content-type": "application/json",
               Authorization: `Bearer ${this.userToken}`,
             },
-          },
+          }
         );
 
         if (response.data.success == true) {
-          this.log('Session Started : ' + JSON.stringify(response.data));
+          this.log("Session Started : " + JSON.stringify(response.data));
           // AppsFlyerTracking
-            appsFlyerLogEvent({eventName:'ChatSessionStarted'})
+          appsFlyerLogEvent({ eventName: "ChatSessionStarted" });
           return true;
         } else {
           throw new Error(
-            'Session failed to start :\n' + JSON.stringify(response.data),
+            "Session failed to start :\n" + JSON.stringify(response.data)
           );
         }
       }
 
-      case 'end':
+      case "end":
         {
           if (!this.sessionId)
             return this.warn(
-              'Attempted to end session without initializing session id',
+              "Attempted to end session without initializing session id"
             );
 
           let response = await axios.post(
@@ -538,30 +548,30 @@ export class Chat {
             },
             {
               headers: {
-                'content-type': 'application/json',
+                "content-type": "application/json",
                 Authorization: `Bearer ${this.userToken}`,
               },
-            },
+            }
           );
 
           if (response.data.success == true) {
-            this.log('Session Ended : ' + JSON.stringify(response.data));
+            this.log("Session Ended : " + JSON.stringify(response.data));
             // AppsFlyerTracking
-             appsFlyerLogEvent({eventName:'ChatSessionEnded'})
+            appsFlyerLogEvent({ eventName: "ChatSessionEnded" });
             return true;
           } else {
             console.log(
-              'Session failed to end  :\n' + JSON.stringify(response.data),
+              "Session failed to end  :\n" + JSON.stringify(response.data)
             );
           }
         }
         break;
 
-      case 'continue':
+      case "continue":
         {
           if (!this.sessionId)
             return this.warn(
-              'Attempted to continue session without initializing session id',
+              "Attempted to continue session without initializing session id"
             );
 
           let response = await axios.post(
@@ -573,18 +583,18 @@ export class Chat {
             },
             {
               headers: {
-                'content-type': 'application/json',
+                "content-type": "application/json",
                 Authorization: `Bearer ${this.userToken}`,
               },
-            },
+            }
           );
 
           if (response.data.success == true) {
-            this.log('Session Continued : ' + JSON.stringify(response.data));
+            this.log("Session Continued : " + JSON.stringify(response.data));
             return true;
           } else {
             throw new Error(
-              'Session failed to continue :\n' + JSON.stringify(response.data),
+              "Session failed to continue :\n" + JSON.stringify(response.data)
             );
           }
         }
@@ -592,7 +602,7 @@ export class Chat {
 
       default:
         this.error(
-          `updateSession received unexpected parameter value (${status}) `,
+          `updateSession received unexpected parameter value (${status}) `
         );
         return false;
     }
@@ -604,7 +614,7 @@ export class Chat {
     if (this.timer) clearInterval(this.timer);
     if (this.apiRequestTimer) clearInterval(this.apiRequestTimer);
     if (this.waitingTimer) clearInterval(this.waitingTimer);
-    this.log('timers destroyed');
+    this.log("timers destroyed");
     this.update();
   }
 
@@ -618,15 +628,15 @@ export class Chat {
     data? : String
     }
     */
-    this.log('Notify : ' + targetId);
+    this.log("Notify : " + targetId);
     if (typeof targetId == typeof {})
-      return this.error('Chat.notify only accepts string as target');
+      return this.error("Chat.notify only accepts string as target");
     if (typeof user !== typeof {})
-      return this.error('Chat.notify only accepts object as user');
+      return this.error("Chat.notify only accepts object as user");
 
-    let tokens = this.fcmTokens[targetId];
+    let tokens = this.fcmTokens ? this.fcmTokens[targetId] : [];
 
-    this.log('Notifying : ' + tokens);
+    this.log("Notifying : " + tokens);
 
     user.name = user.fullName;
 
@@ -639,27 +649,27 @@ export class Chat {
 
     user.name = user.fullName;
 
-    if (type == 'exp') {
-      type = 'c';
+    if (type == "exp") {
+      type = "c";
       params = {
-        type: 'exp',
+        type: "exp",
         tokens: tokens,
         from: user,
         data: data ? data : false,
-        title: 'Chat Expired',
-        body: 'Your chat session with ' + user.fullName + ' has expired!',
+        title: "Chat Expired",
+        body: "Your chat session with " + user.fullName + " has expired!",
       };
     }
 
-    if (type == 'cancel') {
-      type = 'c';
+    if (type == "cancel") {
+      type = "c";
       params = {
-        type: 'crc',
+        type: "crc",
         tokens: tokens,
         from: user,
         data: data ? data : false,
-        title: 'Chat Cancelled',
-        body: 'Your chat session with ' + user.fullName + ' was cancelled!',
+        title: "Chat Cancelled",
+        body: "Your chat session with " + user.fullName + " was cancelled!",
       };
     }
 
@@ -671,14 +681,14 @@ export class Chat {
         }
       })
       .catch(error => {
-        this.error('Notify failed : ' + error.message);
+        this.error("Notify failed : " + error.message);
       });
   }
 
   async hasEnoughBalance() {
     let response = await axios.get(ApiUrl.GetWalletBalance, {
       headers: {
-        'content-type': 'application/json',
+        "content-type": "application/json",
         Authorization: `Bearer ${this.userToken}`,
       },
     });
@@ -695,26 +705,26 @@ export class Chat {
   }
 
   destroy() {
-    this.log('CHAT DESTROYED');
-    this.updateSession('cancel');
+    this.log("CHAT DESTROYED");
+    this.updateSession("cancel");
     this.ended = true;
     this.update();
     this.destroyTimers();
   }
 
   log(msg) {
-    console.log('[CHAT HANDLER LOG] : ' + msg + '\n');
+    console.log("[CHAT HANDLER LOG] : " + msg + "\n");
   }
 
   error(msg) {
     if (typeof msg == typeof new Error()) msg = msg.message;
-    console.log('[CHAT HANDLER ERROR] : ' + msg + '\n');
+    console.log("[CHAT HANDLER ERROR] : " + msg + "\n");
     return false;
   }
 
   warn(msg) {
     if (typeof msg == typeof new Error()) msg = msg.message;
-    console.log('[CHAT HANDLER WARNING] : ' + msg + '\n');
+    console.log("[CHAT HANDLER WARNING] : " + msg + "\n");
     return false;
   }
 }
