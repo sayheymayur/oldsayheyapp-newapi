@@ -693,7 +693,7 @@
 				CODE_SIGN_ENTITLEMENTS = sayHey/sayHey.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 5;
 				DEVELOPMENT_TEAM = C2B9DKS7DR;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = sayHey/Info.plist;
@@ -728,7 +728,7 @@
 				CODE_SIGN_ENTITLEMENTS = sayHey/sayHey.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 5;
 				DEVELOPMENT_TEAM = C2B9DKS7DR;
 				INFOPLIST_FILE = sayHey/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = sayHey;
