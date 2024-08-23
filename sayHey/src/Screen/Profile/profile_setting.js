@@ -1,5 +1,5 @@
-import 'react-native-gesture-handler';
-import React from 'react';
+import "react-native-gesture-handler";
+import React from "react";
 import {
   SafeAreaView,
   Platform,
@@ -22,47 +22,47 @@ import {
   Linking,
   RefreshControl,
   KeyboardAvoidingView,
-} from 'react-native';
+} from "react-native";
 import {
   NavigationAction,
   StackActions,
   useNavigation,
   CommonActions,
-} from '@react-navigation/native';
-import { Portal, Provider, Dialog } from 'react-native-paper';
-import CodeInput from 'react-native-confirmation-code-input';
-import SwipeUpDownModal from 'react-native-swipe-modal-up-down';
-import axios from 'axios';
-import Moment from 'moment';
-import ScreenAnalytics from '../../data/ScreenAnalytics';
-import common from '../../data/common';
-import MenuButton from '../../component/MenuButton/MenuButton';
-import ProgressDialog from '../../component/progress_dialog';
-import styles from './style';
+} from "@react-navigation/native";
+import { Portal, Provider, Dialog } from "react-native-paper";
+import CodeInput from "react-native-confirmation-code-input";
+import SwipeUpDownModal from "react-native-swipe-modal-up-down";
+import axios from "axios";
+import Moment from "moment";
+import ScreenAnalytics from "../../data/ScreenAnalytics";
+import common from "../../data/common";
+import MenuButton from "../../component/MenuButton/MenuButton";
+import ProgressDialog from "../../component/progress_dialog";
+import styles from "./style";
 
-import CommonHeader from '../../component/common/CommonHeader';
-import { icons, commonText, fontSize, colorName } from '../../theme';
-import { appsFlyerLogEvent } from '../../services/AppsFlyerConfig';
+import CommonHeader from "../../component/common/CommonHeader";
+import { icons, commonText, fontSize, colorName } from "../../theme";
+import { appsFlyerLogEvent } from "../../services/AppsFlyerConfig";
 
-const { width, height } = Dimensions.get('window');
+const { width, height } = Dimensions.get("window");
 
 export default class ProileSetting extends React.Component {
   constructor(props) {
     super(props);
     this.state = {
       showAlert: false,
-      sessionId: '',
+      sessionId: "",
       userId: 0,
-      username: '',
-      mobileNo: '',
-      emailId: '',
-      fullName: '',
-      dob: '',
-      gender: '',
-      referralCode: '',
-      profilePhoto: '',
+      username: "",
+      mobileNo: "",
+      emailId: "",
+      fullName: "",
+      dob: "",
+      gender: "",
+      referralCode: "",
+      profilePhoto: "",
       status: 0,
-      bio: '',
+      bio: "",
       postCount: 0,
       followersCount: 0,
       followingCount: 0,
@@ -73,8 +73,8 @@ export default class ProileSetting extends React.Component {
       refreshing: false,
       isAccountDelete: false,
       isOpenOTPDailog: false,
-      otp: '',
-      verificationId: '',
+      otp: "",
+      verificationId: "",
       isVisibleLogin: false,
       timer: 60,
       remoteConfig: null,
@@ -83,10 +83,10 @@ export default class ProileSetting extends React.Component {
   }
 
   componentDidMount() {
-    ScreenAnalytics('ProfileSetting');
+    ScreenAnalytics("ProfileSetting");
 
-    BackHandler.addEventListener('hardwareBackPress', this.back_Button_Press);
-    AsyncStorage.getItem('accessToken').then(session => {
+    BackHandler.addEventListener("hardwareBackPress", this.back_Button_Press);
+    AsyncStorage.getItem("accessToken").then(session => {
       this.setState({
         sessionId: session,
         // descriptionPostData: this.props.route.params.descriptionPostData,
@@ -97,19 +97,18 @@ export default class ProileSetting extends React.Component {
     });
     this.interval = setInterval(
       () => this.setState(prevState => ({ timer: prevState.timer - 1 })),
-      1000,
+      1000
     );
 
     //
-    this._unsubscribe = this.props.navigation.addListener('focus', () => {
+    this._unsubscribe = this.props.navigation.addListener("focus", () => {
       this.getUserProfile(this.state.sessionId);
     });
   }
 
   componentDidUpdate() {
-    AsyncStorage.getItem('remoteconfig').then(config => {
+    AsyncStorage.getItem("remoteconfig").then(config => {
       let objConfig = JSON.parse(config);
-      console.log(config);
       this.setState({ remoteConfig: objConfig });
     });
 
@@ -122,8 +121,8 @@ export default class ProileSetting extends React.Component {
     clearInterval(this.interval);
 
     BackHandler.removeEventListener(
-      'hardwareBackPress',
-      this.back_Button_Press,
+      "hardwareBackPress",
+      this.back_Button_Press
     );
   }
 
@@ -156,14 +155,14 @@ export default class ProileSetting extends React.Component {
     axios
       .get(`${common.getURL()}sayhey/getUserProfile`, {
         headers: {
-          'content-type': 'application/json',
+          "content-type": "application/json",
           Authorization: `Bearer ${session}`,
         },
       })
       .then(res => {
         if (res.data.success === true) {
           let dates = res.data.data.userData.dob;
-          let ageDate = Moment(dates, 'DD-MM-YYYY').format('YYYY-MM-DD');
+          let ageDate = Moment(dates, "DD-MM-YYYY").format("YYYY-MM-DD");
           var today = new Date();
           var birthDate = new Date(ageDate);
           var age_now = today.getFullYear() - birthDate.getFullYear();
@@ -220,7 +219,7 @@ export default class ProileSetting extends React.Component {
     axios
       .get(`${common.getURL()}sayhey/getNotificationList`, {
         headers: {
-          'content-type': 'application/json',
+          "content-type": "application/json",
           Authorization: `Bearer ${session}`,
         },
       })
@@ -243,7 +242,7 @@ export default class ProileSetting extends React.Component {
     axios
       .post(`${common.getURL()}sayhey/deleteUserAccountSendOTP`, params, {
         headers: {
-          'content-type': 'application/json',
+          "content-type": "application/json",
           Authorization: `Bearer ${this.state.sessionId}`,
         },
       })
@@ -268,29 +267,29 @@ export default class ProileSetting extends React.Component {
     axios
       .get(`${common.getURL()}sayhey/logoutUser`, {
         headers: {
-          'content-type': 'application/json',
+          "content-type": "application/json",
           Authorization: `Bearer ${this.state.sessionId}`,
         },
       })
       .then(res => {
         if (res.data.success === true) {
-           // AppsFlyerTracking
-           appsFlyerLogEvent({eventName:'UserLoggedOut'})
+          // AppsFlyerTracking
+          appsFlyerLogEvent({ eventName: "UserLoggedOut" });
 
           AsyncStorage.clear();
-          AsyncStorage.removeItem('userName');
-          AsyncStorage.removeItem('sessionId');
-          AsyncStorage.removeItem('profilePhoto');
+          AsyncStorage.removeItem("userName");
+          AsyncStorage.removeItem("sessionId");
+          AsyncStorage.removeItem("profilePhoto");
           this.setState({
-            userName: '',
-            profilePhoto: '',
-            sessionId: '',
+            userName: "",
+            profilePhoto: "",
+            sessionId: "",
             showAlert: false,
           });
 
           this.props.navigation.reset({
             index: 0,
-            routes: [{ name: 'UserMobileRegister' }],
+            routes: [{ name: "UserMobileRegister" }],
           });
 
           //  this.props.navigation.replace('UserMobileRegister');
@@ -309,18 +308,18 @@ export default class ProileSetting extends React.Component {
         //     { cancelable: false }
         // );
         AsyncStorage.clear();
-        AsyncStorage.removeItem('userName');
-        AsyncStorage.removeItem('sessionId');
-        AsyncStorage.removeItem('accessToken');
-        AsyncStorage.removeItem('profilePhoto');
+        AsyncStorage.removeItem("userName");
+        AsyncStorage.removeItem("sessionId");
+        AsyncStorage.removeItem("accessToken");
+        AsyncStorage.removeItem("profilePhoto");
         this.setState({
-          userName: '',
-          profilePhoto: '',
-          sessionId: '',
+          userName: "",
+          profilePhoto: "",
+          sessionId: "",
           showAlert: false,
         });
         // this.props.navigation.replace('UserLogin');
-        this.props.navigation.replace('SplashScreen');
+        this.props.navigation.replace("SplashScreen");
       });
     // setTimeout(() => { this.hideAlert(); }, 1000);
   }
@@ -342,10 +341,10 @@ export default class ProileSetting extends React.Component {
   shareWhatsapp = async referralCode => {
     let msg = `${
       this.state.username
-    } is sharing a referral code for the application "sayHey" because he want's you to feel happy.${'\n'}Claim your Rs 50 in sayHey wallet by downloading the app. ${'\n'}Download the "sayHey" application Android  https://play.google.com/store/apps/details?id=com.sayhey  ${'\n'} IOS  https://apps.apple.com/in/app/sayhey-share-heal-grow/id1673720181 and use my referral code ${referralCode}`;
+    } is sharing a referral code for the application "sayHey" because he want's you to feel happy.${"\n"}Claim your Rs 50 in sayHey wallet by downloading the app. ${"\n"}Download the "sayHey" application Android  https://play.google.com/store/apps/details?id=com.sayhey  ${"\n"} IOS  https://apps.apple.com/in/app/sayhey-share-heal-grow/id1673720181 and use my referral code ${referralCode}`;
     try {
       const option = {
-        title: 'sayHey',
+        title: "sayHey",
         message: msg,
         // social: Share.Social.WHATSAPP,
         url: msg,
@@ -368,7 +367,7 @@ export default class ProileSetting extends React.Component {
   };
 
   notifyMessage(msg) {
-    if (Platform.OS === 'android') {
+    if (Platform.OS === "android") {
       ToastAndroid.show(msg, ToastAndroid.LONG, ToastAndroid.BOTTOM);
     } else {
       // AlertIOS.alert(msg);
@@ -378,7 +377,7 @@ export default class ProileSetting extends React.Component {
   inputFromChildComponent = (
     combinedValueArray,
     currentValue,
-    refForTheCurrentValue,
+    refForTheCurrentValue
   ) => {
     if (combinedValueArray.length === 4) {
       this.otpVerify(combinedValueArray);
@@ -388,7 +387,7 @@ export default class ProileSetting extends React.Component {
       });
     } else {
       this.setState({
-        otp: '',
+        otp: "",
         isVisibleLogin: true,
       });
     }
@@ -400,7 +399,7 @@ export default class ProileSetting extends React.Component {
   };
 
   otpVerify(otp) {
-    if (otp === '' || otp.length !== 4) {
+    if (otp === "" || otp.length !== 4) {
       this.setState({
         isVisibleLogin: true,
       });
@@ -413,7 +412,7 @@ export default class ProileSetting extends React.Component {
       axios
         .post(`${common.getURL()}sayhey/deleteUserAccount/${otp}`, params, {
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             verificationId: this.state.verificationId,
           },
         })
@@ -446,7 +445,7 @@ export default class ProileSetting extends React.Component {
     axios
       .get(`${common.getURL()}sayhey/getOTP/${this.state.mobileNo}`, {
         headers: {
-          'content-type': 'application/json',
+          "content-type": "application/json",
         },
       })
       .then(res => {
@@ -495,11 +494,10 @@ export default class ProileSetting extends React.Component {
     } = this.state;
 
     // console.log("profile_setting",profilePhoto)
-    console.log(remoteConfig);
 
     return (
       <SafeAreaView style={styles.safeAreaViewConainer}>
-        <StatusBar backgroundColor={'#2E1730'} />
+        <StatusBar backgroundColor={"#2E1730"} />
         <View style={styles.flexViewer}>
           {/* <View style={styles.ViewHeaderContainer}>
             <TouchableOpacity
@@ -527,10 +525,10 @@ export default class ProileSetting extends React.Component {
               <ImageBackground style={styles.pSettingProfilePicImageBg}>
                 <Image
                   style={styles.profilePicImage}
-                  resizeMode={Platform.OS === 'ios' ? 'cover' : 'contain'}
+                  resizeMode={Platform.OS === "ios" ? "cover" : "contain"}
                   source={
-                    profilePhoto === ''
-                      ? require('../../../assets/icons/ic_profile_pic.png')
+                    profilePhoto === ""
+                      ? require("../../../assets/icons/ic_profile_pic.png")
                       : { uri: profilePhoto }
                   }
                 />
@@ -547,12 +545,12 @@ export default class ProileSetting extends React.Component {
                   <TouchableOpacity
                     style={styles.pSettingImageButton}
                     onPress={() => {
-                      this.props.navigation.navigate('EditProfile');
+                      this.props.navigation.navigate("EditProfile");
                     }}>
                     <Image
                       style={styles.pSettingCameraIcon}
-                      resizeMode={'contain'}
-                      source={require('../../../assets/icons/ic_pencile.png')}
+                      resizeMode={"contain"}
+                      source={require("../../../assets/icons/ic_pencile.png")}
                     />
                   </TouchableOpacity>
                 </View>
@@ -643,11 +641,11 @@ export default class ProileSetting extends React.Component {
                       style={styles.referTextStyle}
                       numberOfLines={2}
                       ellipsizeMode="tail">
-                      Refer a buddy & earn ₹50 in your{'\n'}sayHey wallet
+                      Refer a buddy & earn ₹50 in your{"\n"}sayHey wallet
                     </Text>
 
                     <View
-                      style={{ flexDirection: 'row', alignItems: 'center' }}>
+                      style={{ flexDirection: "row", alignItems: "center" }}>
                       <Text
                         style={[
                           styles.referTextStyle,
@@ -698,9 +696,9 @@ export default class ProileSetting extends React.Component {
 
                 <MenuButton
                   title="Listener Sessions"
-                  source={require('../../../assets/icons/ic_listener_sessions.png')}
+                  source={require("../../../assets/icons/ic_listener_sessions.png")}
                   onPress={() => {
-                    this.props.navigation.navigate('ListenerSessionsScreen');
+                    this.props.navigation.navigate("ListenerSessionsScreen");
                   }}
                 />
                 {remoteConfig?.community && (
@@ -708,7 +706,7 @@ export default class ProileSetting extends React.Component {
                     title="My Voices"
                     source={icons.icYourCommunity}
                     onPress={() => {
-                      this.props.navigation.navigate('UserProfile');
+                      this.props.navigation.navigate("UserProfile");
                     }}
                   />
                 )}
@@ -717,26 +715,26 @@ export default class ProileSetting extends React.Component {
                   title="Wallet"
                   source={icons.icWallet}
                   onPress={() => {
-                    this.props.navigation.navigate('WalletScreen');
+                    this.props.navigation.navigate("WalletScreen");
                   }}
                 />
 
                 <MenuButton
                   title="Feedback"
-                  source={require('../../../assets/icons/ic_feedback.png')}
+                  source={require("../../../assets/icons/ic_feedback.png")}
                   onPress={() => {
-                    this.props.navigation.navigate('FeedbackScreen');
+                    this.props.navigation.navigate("FeedbackScreen");
                   }}
                 />
 
                 <MenuButton
                   title="Privacy Policy"
-                  source={require('../../../assets/icons/ic_terms_condition.png')}
+                  source={require("../../../assets/icons/ic_terms_condition.png")}
                   onPress={() => {
                     // this.props.navigation.navigate('PolicyPages', { pageTitle: 'terms' })
                     // Linking.openURL('https://admin.sayhey.co.in/privacy')
-                    this.props.navigation.navigate('GlobleWebView', {
-                      callToAction: 'https://sayhey.co.in/privacy',
+                    this.props.navigation.navigate("GlobleWebView", {
+                      callToAction: "https://sayhey.co.in/privacy",
                     });
                   }}
                 />
@@ -752,10 +750,10 @@ export default class ProileSetting extends React.Component {
                 /> */}
                 <MenuButton
                   title="Contact Us"
-                  source={require('../../../assets/icons/ic_menu_support.png')}
+                  source={require("../../../assets/icons/ic_menu_support.png")}
                   onPress={() => {
-                    this.props.navigation.navigate('GlobleWebView', {
-                      callToAction: 'https://sayhey.co.in/home/contactus',
+                    this.props.navigation.navigate("GlobleWebView", {
+                      callToAction: "https://sayhey.co.in/home/contactus",
                     });
                     // Linking.openURL('https://sayhey.co.in/contact-us.html')
                   }}
@@ -763,9 +761,9 @@ export default class ProileSetting extends React.Component {
                 {remoteConfig?.community && (
                   <MenuButton
                     title="Unblock"
-                    source={require('../../../assets/icons/ic_unblock_user.png')}
+                    source={require("../../../assets/icons/ic_unblock_user.png")}
                     onPress={() => {
-                      this.props.navigation.navigate('BlockUserList');
+                      this.props.navigation.navigate("BlockUserList");
                     }}
                   />
                 )}
@@ -773,7 +771,7 @@ export default class ProileSetting extends React.Component {
                 {/* Remove ui by manav sir  // 25-11-2023*/}
                 <MenuButton
                   title="Delete"
-                  source={require('../../../assets/icons/ic_deactivate_account.png')}
+                  source={require("../../../assets/icons/ic_deactivate_account.png")}
                   onPress={() => {
                     this.setState({
                       isAccountDelete: true,
@@ -783,7 +781,7 @@ export default class ProileSetting extends React.Component {
 
                 <MenuButton
                   title="Logout"
-                  source={require('../../../assets/icons/ic_menu_logout.png')}
+                  source={require("../../../assets/icons/ic_menu_logout.png")}
                   onPress={() => {
                     this.userLogout();
                   }}
@@ -792,7 +790,7 @@ export default class ProileSetting extends React.Component {
             </ScrollView>
           </View>
         </View>
-        {Platform.OS == 'ios' && <KeyboardAvoidingView behavior={'padding'} />}
+        {Platform.OS == "ios" && <KeyboardAvoidingView behavior={"padding"} />}
         {isAccountDelete && (
           <View style={styles.dailogContainer}>
             <Provider>
@@ -802,18 +800,18 @@ export default class ProileSetting extends React.Component {
                     this.closeDeactivateDailog();
                   }}
                   visible={true}
-                  style={{ backgroundColor: 'white' }}>
+                  style={{ backgroundColor: "white" }}>
                   <Dialog.Title style={styles.dailogTitle}>
-                    {'Are you sure you want to Delete your account?'}
+                    {"Are you sure you want to Delete your account?"}
                   </Dialog.Title>
                   <Dialog.Content>
                     <ImageBackground
                       style={styles.dailogImageBackground}
-                      source={require('../../../assets/icons/ic_dailog_bg.png')}>
+                      source={require("../../../assets/icons/ic_dailog_bg.png")}>
                       {/* <Image style={styles.dailogLogoImageMessage} resizeMode={'contain'} source={props.imagePath} /> */}
                       <Text style={styles.dailogTextMessageTitle}>
                         {
-                          'It will remain inactive for 15 days, if you wish to continue you can again activate your account within 15 days, after 15 days we will remove all your data permanently.'
+                          "It will remain inactive for 15 days, if you wish to continue you can again activate your account within 15 days, after 15 days we will remove all your data permanently."
                         }
                       </Text>
                       <View style={styles.yesNNoRowView}>
@@ -857,22 +855,22 @@ export default class ProileSetting extends React.Component {
                     this.closeDeactivateOTPDailog();
                   }}
                   visible={true}
-                  style={{ backgroundColor: 'white' }}>
+                  style={{ backgroundColor: "white" }}>
                   <Dialog.Title style={styles.dailogTitle}>
-                    {'Verify OTP?'}
+                    {"Verify OTP?"}
                   </Dialog.Title>
                   <Dialog.Content>
                     <ImageBackground
                       style={styles.dailogImageBackground}
-                      resizeMode={'contain'}
-                      source={require('../../../assets/icons/ic_dailog_bg.png')}>
+                      resizeMode={"contain"}
+                      source={require("../../../assets/icons/ic_dailog_bg.png")}>
                       {/* <Image style={styles.dailogLogoImageMessage} resizeMode={'contain'} source={props.imagePath} /> */}
                       <View style={styles.enterOTPView}>
                         <CodeInput
                           ref="codeInputRef1"
                           secureTextEntry={false}
                           codeLength={4}
-                          className={'border'}
+                          className={"border"}
                           space={5}
                           size={60}
                           containerStyle={{
@@ -880,17 +878,17 @@ export default class ProileSetting extends React.Component {
                           }}
                           codeInputStyle={{
                             borderWidth: 1,
-                            backgroundColor: '#E5E7EB',
-                            borderColor: 'white',
+                            backgroundColor: "#E5E7EB",
+                            borderColor: "white",
                             borderRadius: 10,
                             elevation: 0,
                             margin: 10,
-                            color: 'black',
+                            color: "black",
                           }}
                           activeColor="#000"
                           inactiveColor="#161d6f"
                           autoFocus={true}
-                          keyboardType={'number-pad'}
+                          keyboardType={"number-pad"}
                           inputPosition="center"
                           // onChangeText={(code) => this.inputFromChildComponent(code)}
                           onFulfill={code => this.inputFromChildComponent(code)}
@@ -931,7 +929,7 @@ export default class ProileSetting extends React.Component {
                         <Text
                           style={styles.resendCodeTextTeg}
                           allowFontScaling={false}>
-                          didn't receive code?{' '}
+                          didn't receive code?{" "}
                         </Text>
                         {this.state.timer === 0 ? (
                           <TouchableOpacity
