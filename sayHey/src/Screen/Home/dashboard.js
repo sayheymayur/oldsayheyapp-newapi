@@ -1,5 +1,5 @@
-import 'react-native-gesture-handler';
-import React, { createRef } from 'react';
+import "react-native-gesture-handler";
+import React, { createRef } from "react";
 import {
   View,
   ImageBackground,
@@ -26,63 +26,63 @@ import {
   Share,
   ActivityIndicator,
   Pressable,
-} from 'react-native';
-import axios from 'axios';
-import dynamicLinks from '@react-native-firebase/dynamic-links';
-import { ScrollView } from 'react-native-virtualized-view';
-import Moment from 'moment';
+} from "react-native";
+import axios from "axios";
+import dynamicLinks from "@react-native-firebase/dynamic-links";
+import { ScrollView } from "react-native-virtualized-view";
+import Moment from "moment";
 
-import ReadMore from 'react-native-read-more-text';
-import DeviceInfo from 'react-native-device-info';
-import firebase from '@react-native-firebase/app';
-import { Paragraph, Dialog, Portal, Provider } from 'react-native-paper';
-import Carousel, { Pagination } from 'react-native-snap-carousel';
-import SwipeUpDownModal from 'react-native-swipe-modal-up-down';
-import Swiper from 'react-native-swiper';
+import ReadMore from "react-native-read-more-text";
+import DeviceInfo from "react-native-device-info";
+import firebase from "@react-native-firebase/app";
+import { Paragraph, Dialog, Portal, Provider } from "react-native-paper";
+import Carousel, { Pagination } from "react-native-snap-carousel";
+import SwipeUpDownModal from "react-native-swipe-modal-up-down";
+import Swiper from "react-native-swiper";
 
-import { FlashList, useBlankAreaTracker } from '@shopify/flash-list';
+import { FlashList, useBlankAreaTracker } from "@shopify/flash-list";
 
 import {
   widthPercentageToDP,
   heightPercentageToDP,
-} from 'react-native-responsive-screen';
-import messaging from '@react-native-firebase/messaging';
-import PushNotification from 'react-native-push-notification';
+} from "react-native-responsive-screen";
+import messaging from "@react-native-firebase/messaging";
+import PushNotification from "react-native-push-notification";
 
-import * as fdb from '../../../utils/firestore';
+import * as fdb from "../../../utils/firestore";
 
 // import withTimingTransition from 'react-native-redash';
 // import withSpringTransition from 'react-native-redash';
 
-import ScreenAnalytics from '../../data/ScreenAnalytics';
-import AvView from '../../component/AvView';
-import common from '../../data/common';
-import ProgressDialog from '../../component/progress_dialog';
-import styles from './style';
-import Footer from '../../component/footer';
-import SelectedAvView from '../../component/SelectedAvView';
-import SuccessErrorDailog from '../../component/success_error_dailog';
-import DashboardAvView from '../../component/DashboardAvView';
-import DataDeleteDailog from '../../component/data_delete_dailog';
+import ScreenAnalytics from "../../data/ScreenAnalytics";
+import AvView from "../../component/AvView";
+import common from "../../data/common";
+import ProgressDialog from "../../component/progress_dialog";
+import styles from "./style";
+import Footer from "../../component/footer";
+import SelectedAvView from "../../component/SelectedAvView";
+import SuccessErrorDailog from "../../component/success_error_dailog";
+import DashboardAvView from "../../component/DashboardAvView";
+import DataDeleteDailog from "../../component/data_delete_dailog";
 // import InAppUpdate from '../../component/InAppUpdate';
-import InAppUpdate from 'react-native-in-app-update';
-import { colorName, icons, images, screenName } from '../../theme';
-import { ApiUrl } from '../../services';
-import ReferEarnPopUpUI from '../../component/common/ReferClaimPopupUI/ReferEarnPopUpUI';
-const { height: SCREEN_HEIGHT } = Dimensions.get('window');
-const { width: viewportWidth, width, height } = Dimensions.get('window');
+import InAppUpdate from "react-native-in-app-update";
+import { colorName, icons, images, screenName } from "../../theme";
+import { ApiUrl } from "../../services";
+import ReferEarnPopUpUI from "../../component/common/ReferClaimPopupUI/ReferEarnPopUpUI";
+const { height: SCREEN_HEIGHT } = Dimensions.get("window");
+const { width: viewportWidth, width, height } = Dimensions.get("window");
 const IS_IPHONE_X = SCREEN_HEIGHT === 812 || SCREEN_HEIGHT === 896;
-const STATUS_BAR_HEIGHT = Platform.OS === 'ios' ? (IS_IPHONE_X ? 44 : 20) : 0;
-const HEADER_HEIGHT = Platform.OS === 'ios' ? (IS_IPHONE_X ? 88 : 64) : 64;
+const STATUS_BAR_HEIGHT = Platform.OS === "ios" ? (IS_IPHONE_X ? 44 : 20) : 0;
+const HEADER_HEIGHT = Platform.OS === "ios" ? (IS_IPHONE_X ? 88 : 64) : 64;
 const NAV_BAR_HEIGHT = HEADER_HEIGHT - STATUS_BAR_HEIGHT;
 
-const screenWidth = Dimensions.get('screen').width;
+const screenWidth = Dimensions.get("screen").width;
 
 let delayMap = [
   // increase delay by 100ms at index 4
   { at: 4, delay: 100 },
   // increase delay by 400ms following every '.' character
-  { at: '.', delay: 400 },
+  { at: ".", delay: 400 },
   // decrease delay by 200ms following every '!' character
   { at: /!/, delay: -200 },
 ];
@@ -98,12 +98,12 @@ const test = new Promise((resolve, reject) => {
 });
 
 const RNfirebaseConfig = {
-  apiKey: 'AIzaSyDew8V8HS1YJZzV9t5GsgBzGMAT29nOTow',
-  authDomain: 'kmr-and-friends.firebaseapp.com',
-  projectId: 'kmr-and-friends',
-  storageBucket: 'kmr-and-friends.appspot.com',
-  messagingSenderId: '581410365650',
-  appId: '1:581410365650:ios:6f4308738e413d537dcd0b',
+  apiKey: "AIzaSyDew8V8HS1YJZzV9t5GsgBzGMAT29nOTow",
+  authDomain: "kmr-and-friends.firebaseapp.com",
+  projectId: "kmr-and-friends",
+  storageBucket: "kmr-and-friends.appspot.com",
+  messagingSenderId: "581410365650",
+  appId: "1:581410365650:ios:6f4308738e413d537dcd0b",
 };
 
 export default class Dashboard extends React.PureComponent {
@@ -114,20 +114,20 @@ export default class Dashboard extends React.PureComponent {
     super(props);
     this.likeCount = 0;
     this.state = {
-      userName: '',
+      userName: "",
       showAlert: false,
-      sessionId: '',
+      sessionId: "",
       userId: 0,
-      username: '',
-      mobileNo: '',
-      emailId: '',
-      fullName: '',
-      dob: '',
-      gender: '',
-      referralCode: '',
-      profilePhoto: '',
+      username: "",
+      mobileNo: "",
+      emailId: "",
+      fullName: "",
+      dob: "",
+      gender: "",
+      referralCode: "",
+      profilePhoto: "",
       status: 0,
-      bio: '',
+      bio: "",
       postCount: 0,
       followersCount: 0,
       followingCount: 0,
@@ -146,7 +146,7 @@ export default class Dashboard extends React.PureComponent {
       refreshing: false,
       feedTalkList: [],
       isClickOption: false,
-      isSelectType: 'talk',
+      isSelectType: "talk",
       topCommunityMember: [],
       jargonListData: [],
       trandingCategoryList: [],
@@ -157,8 +157,8 @@ export default class Dashboard extends React.PureComponent {
       isRepostDialog: false,
       reportMasterId: 0,
       isRepostNextDialog: 0,
-      reportDesc: '',
-      reportRemark: '',
+      reportDesc: "",
+      reportRemark: "",
       isErrorReportRemark: false,
       postReportMaster: [],
       selecedPostId: 0,
@@ -166,16 +166,16 @@ export default class Dashboard extends React.PureComponent {
       isOpenuserMood: false,
       isSelectModeBack: false,
       isSelectModeCount: 0,
-      selectedMoodName: '',
+      selectedMoodName: "",
       selectedMoodId: 0,
       categoryDataList: [],
       isSelectedCategoryId: 0,
-      isSelectedCategoryName: '',
-      selectedMoodDescriptionList: '',
+      isSelectedCategoryName: "",
+      selectedMoodDescriptionList: "",
       finishTypeWriterCount: 0,
-      texts: ['peace of mind', 'tribe', 'dreams'],
-      fcmToken: '',
-      deviceId: '',
+      texts: ["peace of mind", "tribe", "dreams"],
+      fcmToken: "",
+      deviceId: "",
       ActiveTab: 0,
       SwipeIndex: 0,
       LikeUnLike: false,
@@ -194,20 +194,20 @@ export default class Dashboard extends React.PureComponent {
       const token = await messaging().getToken();
       console.log(token);
 
-      console.log('GET FCM token--', token);
-      if (user) return fdb.updateFcmToken(user);
+      console.log("GET FCM token--", token);
       this.updateDeviceIdFCMToken(token);
+      if (user) return fdb.updateFcmToken(user, token);
     } catch (e) {}
   };
 
   componentDidMount() {
     PushNotification.requestPermissions();
-    ScreenAnalytics('Dashboard');
+    ScreenAnalytics("Dashboard");
 
     this.getFCMToken();
     this.buttonClickEventHandler();
 
-    BackHandler.addEventListener('hardwareBackPress', this.back_Button_Press); // comment by rahul 2024-01-01
+    BackHandler.addEventListener("hardwareBackPress", this.back_Button_Press); // comment by rahul 2024-01-01
 
     this.scrollY = new Animated.Value(0);
     this.changingHeight = this.scrollY.interpolate({
@@ -217,20 +217,20 @@ export default class Dashboard extends React.PureComponent {
         height > 800 ? heightPercentageToDP(12) : heightPercentageToDP(15),
         0,
       ],
-      extrapolate: 'clamp',
+      extrapolate: "clamp",
       useNativeDriver: false,
     });
-    AsyncStorage.getItem('accessToken').then(session => {
-      AsyncStorage.getItem('isTodayDate').then(isTodayDate => {
-        AsyncStorage.getItem('isTodayOpen').then(isTodayOpen => {
+    AsyncStorage.getItem("accessToken").then(session => {
+      AsyncStorage.getItem("isTodayDate").then(isTodayDate => {
+        AsyncStorage.getItem("isTodayOpen").then(isTodayOpen => {
           let newState;
           // newState = { sessionId: session }
-          console.log('session------', session);
+          console.log("session------", session);
           if (
             session !== null &&
             isTodayDate !== null &&
-            Moment(JSON.parse(isTodayDate)).format('DD/MM/yyyy') !==
-              Moment(new Date()).format('DD/MM/yyyy')
+            Moment(JSON.parse(isTodayDate)).format("DD/MM/yyyy") !==
+              Moment(new Date()).format("DD/MM/yyyy")
           ) {
             newState = {
               isOpenuserMood: false,
@@ -259,13 +259,13 @@ export default class Dashboard extends React.PureComponent {
 
             //////////////////
             this._unsubscribe = this.props.navigation.addListener(
-              'focus',
+              "focus",
               () => {
                 this._onRefresh();
                 // const { message } = this.props.route.params || {};
 
                 // console.log("line 268", this.props.route, message)
-              },
+              }
             );
             /////////////////////
           }
@@ -283,18 +283,18 @@ export default class Dashboard extends React.PureComponent {
     if (updateNeeded && updateNeeded.isNeeded) {
       //Alert the user and direct to the app url
       Alert.alert(
-        'Please Update',
-        'You will have to update your app to the latest version to continue using.',
+        "Please Update",
+        "You will have to update your app to the latest version to continue using.",
         [
           {
-            text: 'Update',
+            text: "Update",
             onPress: () => {
               BackHandler.exitApp();
               Linking.openURL(updateNeeded.storeUrl);
             },
           },
         ],
-        { cancelable: false },
+        { cancelable: false }
       );
     }
   };
@@ -313,7 +313,7 @@ export default class Dashboard extends React.PureComponent {
 
   componentWillUnmount() {
     try {
-      BackHandler.removeEventListener('hardwareBackPress', this.killApp);
+      BackHandler.removeEventListener("hardwareBackPress", this.killApp);
     } catch (error) {}
   }
 
@@ -330,13 +330,13 @@ export default class Dashboard extends React.PureComponent {
     var today = new Date();
     var curHr = today.getHours();
     if (curHr < 12) {
-      curHr = 'Morning!';
+      curHr = "Morning!";
     } else if (curHr < 17) {
-      curHr = 'Afternoon!';
+      curHr = "Afternoon!";
     } else if (curHr < 21) {
-      curHr = 'Evening!';
+      curHr = "Evening!";
     } else {
-      curHr = 'Night!';
+      curHr = "Night!";
     }
     return curHr;
   };
@@ -358,7 +358,7 @@ export default class Dashboard extends React.PureComponent {
   clickFeedNTalk(isClick) {
     this.setState({
       isClickOption: isClick,
-      isSelectType: isClick ? 'talk' : 'feed',
+      isSelectType: isClick ? "talk" : "feed",
     });
   }
 
@@ -383,13 +383,13 @@ export default class Dashboard extends React.PureComponent {
   userModeDialog() {
     let userMoodList = JSON.parse(JSON.stringify(this.state.userMoodList));
     userMoodList.forEach(ele => {
-      ele['isSelectedMode'] = false;
+      ele["isSelectedMode"] = false;
     });
     let categoryDataList = JSON.parse(
-      JSON.stringify(this.state.categoryDataList),
+      JSON.stringify(this.state.categoryDataList)
     );
     categoryDataList.forEach(ele => {
-      ele['isSelected'] = false;
+      ele["isSelected"] = false;
     });
     this.setState({
       isOpenuserMood: false,
@@ -401,8 +401,8 @@ export default class Dashboard extends React.PureComponent {
     });
     let date = new Date(),
       isOpen = true;
-    AsyncStorage.setItem('isTodayDate', JSON.stringify(date));
-    AsyncStorage.setItem('isTodayOpen', JSON.stringify(true));
+    AsyncStorage.setItem("isTodayDate", JSON.stringify(date));
+    AsyncStorage.setItem("isTodayOpen", JSON.stringify(true));
   }
 
   // ================================== Get App Update Version Api Call Function ==================================
@@ -410,47 +410,47 @@ export default class Dashboard extends React.PureComponent {
     axios
       .get(ApiUrl.CheckAppVersion, {
         headers: {
-          'content-type': 'application/json',
+          "content-type": "application/json",
           Authorization: `Bearer ${_userToken}`,
         },
       })
       .then(async response => {
         try {
-          if (Platform.OS == 'ios') {
+          if (Platform.OS == "ios") {
             if (DeviceInfo.getVersion() < response.data.iOSVer) {
               if (response.data.forceUpdate == true) {
                 Alert.alert(
-                  'App Update',
-                  'You can use the new feature by updating the app',
+                  "App Update",
+                  "You can use the new feature by updating the app",
                   [
                     {
-                      text: 'Update',
+                      text: "Update",
                       onPress: () =>
                         Linking.openURL(
-                          'https://apps.apple.com/in/app/sayhey-share-heal-grow/id1673720181',
+                          "https://apps.apple.com/in/app/sayhey-share-heal-grow/id1673720181"
                         ),
                     },
                   ],
-                  { cancelable: false },
+                  { cancelable: false }
                 );
               } else {
                 Alert.alert(
-                  'App Update',
-                  'You can use the new feature by updating the app',
+                  "App Update",
+                  "You can use the new feature by updating the app",
                   [
                     {
-                      text: 'Cancel',
-                      onPress: () => console.log('Cancel Pressed'),
-                      style: 'cancel',
+                      text: "Cancel",
+                      onPress: () => console.log("Cancel Pressed"),
+                      style: "cancel",
                     },
                     {
-                      text: 'Update',
+                      text: "Update",
                       onPress: () =>
                         Linking.openURL(
-                          'https://apps.apple.com/in/app/sayhey-share-heal-grow/id1673720181',
+                          "https://apps.apple.com/in/app/sayhey-share-heal-grow/id1673720181"
                         ),
                     },
-                  ],
+                  ]
                 );
               }
             }
@@ -458,37 +458,37 @@ export default class Dashboard extends React.PureComponent {
             if (DeviceInfo.getVersion() < response.data.androidVer) {
               if (response.data.forceUpdate == true) {
                 Alert.alert(
-                  'App Update',
-                  'You can use the new feature by updating the app',
+                  "App Update",
+                  "You can use the new feature by updating the app",
                   [
                     {
-                      text: 'Update',
+                      text: "Update",
                       onPress: () =>
                         Linking.openURL(
-                          'https://play.google.com/store/apps/details?id=com.sayhey',
+                          "https://play.google.com/store/apps/details?id=com.sayhey"
                         ),
                     },
                   ],
-                  { cancelable: false },
+                  { cancelable: false }
                 );
               } else {
                 Alert.alert(
-                  'App Update',
-                  'You can use the new feature by updating the app',
+                  "App Update",
+                  "You can use the new feature by updating the app",
                   [
                     {
-                      text: 'Cancel',
-                      onPress: () => console.log('Cancel Pressed'),
-                      style: 'cancel',
+                      text: "Cancel",
+                      onPress: () => console.log("Cancel Pressed"),
+                      style: "cancel",
                     },
                     {
-                      text: 'Update',
+                      text: "Update",
                       onPress: () =>
                         Linking.openURL(
-                          'https://play.google.com/store/apps/details?id=com.sayhey',
+                          "https://play.google.com/store/apps/details?id=com.sayhey"
                         ),
                     },
-                  ],
+                  ]
                 );
               }
             }
@@ -507,7 +507,7 @@ export default class Dashboard extends React.PureComponent {
     axios
       .get(`${common.getURL()}sayhey/getCategoryList`, {
         headers: {
-          'content-type': 'application/json',
+          "content-type": "application/json",
           Authorization: `Bearer ${session}`,
         },
       })
@@ -560,7 +560,7 @@ export default class Dashboard extends React.PureComponent {
     axios
       .post(`${common.getURL()}sayhey/updateDeviceIdFCMToken`, params, {
         headers: {
-          'content-type': 'application/json',
+          "content-type": "application/json",
           Authorization: `Bearer ${this.state.sessionId}`,
         },
       })
@@ -576,7 +576,7 @@ export default class Dashboard extends React.PureComponent {
     axios
       .get(`${common.getURL()}sayhey/getJournalList`, {
         headers: {
-          'content-type': 'application/json',
+          "content-type": "application/json",
           Authorization: `Bearer ${session}`,
         },
       })
@@ -607,24 +607,24 @@ export default class Dashboard extends React.PureComponent {
     axios
       .get(`${common.getURL()}sayhey/logoutUser`, {
         headers: {
-          'content-type': 'application/json',
+          "content-type": "application/json",
           Authorization: `Bearer ${this.state.sessionId}`,
         },
       })
       .then(res => {
         if (res.data.success === true) {
           AsyncStorage.clear();
-          AsyncStorage.removeItem('userName');
-          AsyncStorage.removeItem('sessionId');
-          AsyncStorage.removeItem('profilePhoto');
+          AsyncStorage.removeItem("userName");
+          AsyncStorage.removeItem("sessionId");
+          AsyncStorage.removeItem("profilePhoto");
           this.setState({
-            userName: '',
-            profilePhoto: '',
-            sessionId: '',
+            userName: "",
+            profilePhoto: "",
+            sessionId: "",
             showAlert: false,
           });
           // this.props.navigation.replace('UserLogin');
-          this.props.navigation.replace('SplashScreen');
+          this.props.navigation.replace("SplashScreen");
         }
       })
       .catch(err => {
@@ -640,17 +640,17 @@ export default class Dashboard extends React.PureComponent {
         //     { cancelable: false }
         // );
         AsyncStorage.clear();
-        AsyncStorage.removeItem('userName');
-        AsyncStorage.removeItem('sessionId');
-        AsyncStorage.removeItem('profilePhoto');
+        AsyncStorage.removeItem("userName");
+        AsyncStorage.removeItem("sessionId");
+        AsyncStorage.removeItem("profilePhoto");
         this.setState({
-          userName: '',
-          profilePhoto: '',
-          sessionId: '',
+          userName: "",
+          profilePhoto: "",
+          sessionId: "",
           showAlert: false,
         });
         // this.props.navigation.replace('UserLogin');
-        this.props.navigation.replace('SplashScreen');
+        this.props.navigation.replace("SplashScreen");
       });
     setTimeout(() => {
       this.hideAlert();
@@ -663,14 +663,14 @@ export default class Dashboard extends React.PureComponent {
     axios
       .get(`${common.getURL()}sayhey/getUserProfile`, {
         headers: {
-          'content-type': 'application/json',
+          "content-type": "application/json",
           Authorization: `Bearer ${session}`,
         },
       })
       .then(res => {
         if (res.data.success === true) {
           let dates = res.data.data.userData.dob;
-          let ageDate = Moment(dates, 'DD-MM-YYYY').format('YYYY-MM-DD');
+          let ageDate = Moment(dates, "DD-MM-YYYY").format("YYYY-MM-DD");
           var today = new Date();
           var birthDate = new Date(ageDate);
           var age_now = today.getFullYear() - birthDate.getFullYear();
@@ -720,21 +720,19 @@ export default class Dashboard extends React.PureComponent {
             totalPoints: res.data.data.userData.totalPoints,
           });
 
-      
-
-          AsyncStorage.setItem('fullName', res.data.data.userData.fullName);
-          AsyncStorage.setItem('username', res.data.data.userData.username);
+          AsyncStorage.setItem("fullName", res.data.data.userData.fullName);
+          AsyncStorage.setItem("username", res.data.data.userData.username);
           AsyncStorage.setItem(
-            'profilePhoto',
-            res.data.data.userData.profilePhoto,
+            "profilePhoto",
+            res.data.data.userData.profilePhoto
           );
           AsyncStorage.setItem(
-            'referralCode',
-            res.data.data.userData.referralCode,
+            "referralCode",
+            res.data.data.userData.referralCode
           );
           AsyncStorage.setItem(
-            'userId',
-            res.data.data.userData.userId.toString(),
+            "userId",
+            res.data.data.userData.userId.toString()
           );
           // setTimeout(() => { this.hideAlert(); }, 1000);
           this.getNotificationList(session);
@@ -745,17 +743,17 @@ export default class Dashboard extends React.PureComponent {
         this.getNotificationList(session);
         if (err.response.status === 401) {
           Alert.alert(
-            'Oops, Something went wrong!!!',
-            'Please re-login',
-            [{ text: 'OK', onPress: () => this.userLogout() }],
-            { cancelable: false },
+            "Oops, Something went wrong!!!",
+            "Please re-login",
+            [{ text: "OK", onPress: () => this.userLogout() }],
+            { cancelable: false }
           );
         } else {
           Alert.alert(
-            'Error',
+            "Error",
             err.response.data.message,
-            [{ text: 'OK', onPress: () => null }],
-            { cancelable: false },
+            [{ text: "OK", onPress: () => null }],
+            { cancelable: false }
           );
         }
       });
@@ -765,7 +763,7 @@ export default class Dashboard extends React.PureComponent {
     axios
       .get(`${common.getURL()}sayhey/getPostReportMaster`, {
         headers: {
-          'content-type': 'application/json',
+          "content-type": "application/json",
           Authorization: `Bearer ${session}`,
         },
       })
@@ -795,7 +793,7 @@ export default class Dashboard extends React.PureComponent {
     axios
       .get(`${common.getURL()}sayhey/getNotificationList`, {
         headers: {
-          'content-type': 'application/json',
+          "content-type": "application/json",
           Authorization: `Bearer ${session}`,
         },
       })
@@ -816,7 +814,7 @@ export default class Dashboard extends React.PureComponent {
     axios
       .get(`${common.getURL()}sayhey/getBannerList`, {
         headers: {
-          'content-type': 'application/json',
+          "content-type": "application/json",
           Authorization: `Bearer ${session}`,
         },
       })
@@ -824,7 +822,7 @@ export default class Dashboard extends React.PureComponent {
         this.getTopTrendingPostTalkForHomepage(session, res.data.data);
       })
       .catch(err => {
-        this.getTopTrendingPostTalkForHomepage(session, '');
+        this.getTopTrendingPostTalkForHomepage(session, "");
       });
   }
 
@@ -837,18 +835,18 @@ export default class Dashboard extends React.PureComponent {
         }`,
         {
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             Authorization: `Bearer ${session}`,
           },
-        },
+        }
       )
       .then(res => {
         if (res.data.success === true) {
           let postForDashboardList = [],
             descriptionPostData = [];
           res.data.data.forEach(item => {
-            if (item.imageRequestList != null || item.videoName !== '') {
-              if (item.imageRequestList.length !== 0 || item.videoName !== '') {
+            if (item.imageRequestList != null || item.videoName !== "") {
+              if (item.imageRequestList.length !== 0 || item.videoName !== "") {
                 postForDashboardList.push({
                   ageGroup: item.ageGroup,
                   bio: item.bio,
@@ -889,8 +887,8 @@ export default class Dashboard extends React.PureComponent {
               }
             }
             if (
-              item.description !== '' &&
-              item.videoName === '' &&
+              item.description !== "" &&
+              item.videoName === "" &&
               item.imageRequestList.length === 0
             ) {
               descriptionPostData.push({
@@ -954,16 +952,16 @@ export default class Dashboard extends React.PureComponent {
         }`,
         {
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             Authorization: `Bearer ${session}`,
           },
-        },
+        }
       )
       .then(res => {
         this.getTopTrendingJargonForHomepage(session, res.data.data);
       })
       .catch(err => {
-        this.getTopTrendingJargonForHomepage(session, '');
+        this.getTopTrendingJargonForHomepage(session, "");
         // setTimeout(() => { this.hideAlert(); }, 1000);
       });
   }
@@ -974,18 +972,18 @@ export default class Dashboard extends React.PureComponent {
     axios
       .get(`${common.getURL()}sayhey/getJargonCategoryId`, {
         headers: {
-          'content-type': 'application/json',
+          "content-type": "application/json",
           Authorization: `Bearer ${session}`,
         },
       })
       .then(res => {
         let response = res.data.data.sort(
-          (x, y) => y.jargonDescCount - x.jargonDescCount,
+          (x, y) => y.jargonDescCount - x.jargonDescCount
         );
         this.getTopTrendingCategoryForHomepage(
           session,
           topCommunityMember,
-          response.slice(0, 3),
+          response.slice(0, 3)
         );
       })
       .catch(err => {});
@@ -995,23 +993,23 @@ export default class Dashboard extends React.PureComponent {
   getTopTrendingCategoryForHomepage(
     session,
     topCommunityMember,
-    jargonListData,
+    jargonListData
   ) {
     // this.showAlert();
     const { page, trandingCategoryList } = this.state;
     this.setState({ isLoading: true });
 
     const postAllApi =
-      session !== null ? 'getPostForDashboard' : 'getAllPostList_For_Guest';
+      session !== null ? "getPostForDashboard" : "getAllPostList_For_Guest";
     axios
       .get(
         `${common.getURL()}sayhey/${postAllApi}?pageIndex=${page}&pageSize=${50}`,
         {
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             Authorization: `Bearer ${session}`,
           },
-        },
+        }
       )
       .then(res => {
         if (res.data.success === true) {
@@ -1048,9 +1046,9 @@ export default class Dashboard extends React.PureComponent {
         this.getTopTrendingCategoryForHomepage(
           sessionId,
           topCommunityMember,
-          jargonListData,
+          jargonListData
         );
-      },
+      }
     );
   };
 
@@ -1064,13 +1062,13 @@ export default class Dashboard extends React.PureComponent {
     axios
       .post(`${common.getURL()}sayhey/SavePostView`, params, {
         headers: {
-          'content-type': 'application/json',
+          "content-type": "application/json",
           Authorization: `Bearer ${this.state.sessionId}`,
         },
       })
       .then(res => {
-        this.props.navigation.navigate('DiscussionDetail', {
-          className: 'home',
+        this.props.navigation.navigate("DiscussionDetail", {
+          className: "home",
           postId: item.postId,
           // userId: this.state.userId,
           // selectedUserPic: item.profilePhoto,
@@ -1084,10 +1082,10 @@ export default class Dashboard extends React.PureComponent {
       })
       .catch(err => {
         Alert.alert(
-          'Error',
+          "Error",
           err.response.data.message,
-          [{ text: 'OK', onPress: () => null }],
-          { cancelable: false },
+          [{ text: "OK", onPress: () => null }],
+          { cancelable: false }
         );
       });
   }
@@ -1097,7 +1095,7 @@ export default class Dashboard extends React.PureComponent {
     axios
       .get(`${common.getURL()}sayhey/getTopTrendingCategoryForHomepage`, {
         headers: {
-          'content-type': 'application/json',
+          "content-type": "application/json",
           Authorization: `Bearer ${session}`,
         },
       })
@@ -1121,7 +1119,7 @@ export default class Dashboard extends React.PureComponent {
     axios
       .post(`${common.getURL()}sayhey/followUnFollowUser`, params, {
         headers: {
-          'content-type': 'application/json',
+          "content-type": "application/json",
           Authorization: `Bearer ${this.state.sessionId}`,
         },
       })
@@ -1130,11 +1128,11 @@ export default class Dashboard extends React.PureComponent {
           this.getTopTrendingPostTalkForHomepage(
             this.state.sessionId,
             this.state.notificationList,
-            this.state.whatsNewList,
+            this.state.whatsNewList
           );
           this.notifyMessage(
-            `You have ${userFollow === true ? 'Unfollowed' : 'followed'} ` +
-              username,
+            `You have ${userFollow === true ? "Unfollowed" : "followed"} ` +
+              username
           );
           // setTimeout(() => { this.hideAlert(); }, 1000);
         }
@@ -1142,10 +1140,10 @@ export default class Dashboard extends React.PureComponent {
       .catch(err => {
         // setTimeout(() => { this.hideAlert(); }, 1000);
         Alert.alert(
-          'Error',
+          "Error",
           err.response.data.message,
-          [{ text: 'OK', onPress: () => null }],
-          { cancelable: false },
+          [{ text: "OK", onPress: () => null }],
+          { cancelable: false }
         );
       });
   }
@@ -1155,7 +1153,7 @@ export default class Dashboard extends React.PureComponent {
     axios
       .delete(`${common.getURL()}sayhey/deletePost/${postId}`, {
         headers: {
-          'content-type': 'application/json',
+          "content-type": "application/json",
           Authorization: `Bearer ${this.state.sessionId}`,
         },
       })
@@ -1170,10 +1168,10 @@ export default class Dashboard extends React.PureComponent {
           this.hideAlert();
         }, 1000);
         Alert.alert(
-          'Error',
+          "Error",
           err.response.data.message,
-          [{ text: 'OK', onPress: () => null }],
-          { cancelable: false },
+          [{ text: "OK", onPress: () => null }],
+          { cancelable: false }
         );
       });
   }
@@ -1182,13 +1180,13 @@ export default class Dashboard extends React.PureComponent {
     const params = {
       postId: this.state.selectedPostId,
       reportMasterId: this.state.reportMasterId,
-      remark: this.state.selectUserTypeReport + ' ' + this.state.reportRemark,
+      remark: this.state.selectUserTypeReport + " " + this.state.reportRemark,
       postCommentId: 0,
     };
     axios
       .post(`${common.getURL()}sayhey/reportPost`, params, {
         headers: {
-          'content-type': 'application/json',
+          "content-type": "application/json",
           Authorization: `Bearer ${this.state.sessionId}`,
         },
       })
@@ -1208,10 +1206,10 @@ export default class Dashboard extends React.PureComponent {
       .catch(err => {
         // setTimeout(() => { this.hideAlert(); }, 1000);
         Alert.alert(
-          'Error',
+          "Error",
           err.response.data.message,
-          [{ text: 'OK', onPress: () => null }],
-          { cancelable: false },
+          [{ text: "OK", onPress: () => null }],
+          { cancelable: false }
         );
       });
   }
@@ -1225,7 +1223,7 @@ export default class Dashboard extends React.PureComponent {
     axios
       .post(`${common.getURL()}sayhey/likeUnLikePost`, params, {
         headers: {
-          'content-type': 'application/json',
+          "content-type": "application/json",
           Authorization: `Bearer ${this.state.sessionId}`,
         },
       })
@@ -1246,7 +1244,7 @@ export default class Dashboard extends React.PureComponent {
                       ? post.postLikeCount - 1
                       : post.postLikeCount + 1,
                 }
-              : post,
+              : post
           );
 
           this.setState({ trandingCategoryList: updatedPosts });
@@ -1261,16 +1259,16 @@ export default class Dashboard extends React.PureComponent {
       .catch(err => {
         // setTimeout(() => { this.hideAlert(); }, 1000);
         Alert.alert(
-          'Error',
+          "Error",
           err.response.data.message,
-          [{ text: 'OK', onPress: () => null }],
-          { cancelable: false },
+          [{ text: "OK", onPress: () => null }],
+          { cancelable: false }
         );
       });
   }
 
   notifyMessage(msg) {
-    if (Platform.OS === 'android') {
+    if (Platform.OS === "android") {
       ToastAndroid.show(msg, ToastAndroid.LONG, ToastAndroid.BOTTOM);
     } else {
       // AlertIOS.alert(msg);
@@ -1317,11 +1315,11 @@ export default class Dashboard extends React.PureComponent {
     // } is sharing a referral code for the application "sayHey" because he want's you to feel happy.${'\n'}Claim your Rs 50 in sayHey wallet by downloading the app. ${'\n'} Download the "sayHey" application Android  https://play.google.com/store/apps/details?id=com.sayhey  ${'\n'} IOS  https://apps.apple.com/in/app/sayhey-share-heal-grow/id1673720181 and use my referral code ${referralCode}`;
     let msg = `${
       this.state.username
-    } is sharing a referral code for the application "sayHey" because he want's you to feel happy.${'\n'}Claim your Rs 50 in sayHey wallet by downloading the app. ${'\n'}Download the "sayHey" application Android  https://play.google.com/store/apps/details?id=com.sayhey  ${'\n'} IOS  https://apps.apple.com/in/app/sayhey-share-heal-grow/id1673720181 and use my referral code ${referralCode}`;
+    } is sharing a referral code for the application "sayHey" because he want's you to feel happy.${"\n"}Claim your Rs 50 in sayHey wallet by downloading the app. ${"\n"}Download the "sayHey" application Android  https://play.google.com/store/apps/details?id=com.sayhey  ${"\n"} IOS  https://apps.apple.com/in/app/sayhey-share-heal-grow/id1673720181 and use my referral code ${referralCode}`;
 
     try {
       const option = {
-        title: 'sayHey',
+        title: "sayHey",
         message: msg,
         // social: Share.Social.WHATSAPP,
         url: msg,
@@ -1347,7 +1345,7 @@ export default class Dashboard extends React.PureComponent {
     if (this.state.sessionId !== null) {
       this.shareWhatsapp(this.state.referralCode);
     } else {
-      this.props.navigation.replace('UserMobileRegister');
+      this.props.navigation.replace("UserMobileRegister");
     }
   };
 
@@ -1356,14 +1354,14 @@ export default class Dashboard extends React.PureComponent {
       {item.imageRequestList.length > 0 ? (
         <View style={{ height: width - 60 }}>
           <DashboardAvView
-            type={'image'}
+            type={"image"}
             source={item.imageRequestList[0].imageName}
           />
         </View>
-      ) : item.videoName !== '' ? (
+      ) : item.videoName !== "" ? (
         <View style={{ height: width - 60 }}>
           <DashboardAvView
-            type={'video'}
+            type={"video"}
             source={item.videoName}
             poster={item.videoThumbnail}
             description={item.description}
@@ -1378,20 +1376,20 @@ export default class Dashboard extends React.PureComponent {
           onPress={() => {}}>
           <Image
             style={styles.userPostDescProfilePic}
-            resizeMode={'contain'}
+            resizeMode={"contain"}
             source={
-              item.profilePhoto === ''
-                ? require('../../../assets/icons/ic_profile_pic.png')
+              item.profilePhoto === ""
+                ? require("../../../assets/icons/ic_profile_pic.png")
                 : { uri: item.profilePhoto }
             }
           />
           <View
             style={{
-              alignItems: 'center',
-              alignSelf: 'flex-start',
-              justifyContent: 'center',
-              alignContent: 'center',
-              flexDirection: 'row',
+              alignItems: "center",
+              alignSelf: "flex-start",
+              justifyContent: "center",
+              alignContent: "center",
+              flexDirection: "row",
             }}>
             <Text style={styles.userDescText} allowFontScaling={false}>
               {item.username}
@@ -1400,7 +1398,7 @@ export default class Dashboard extends React.PureComponent {
               <Image
                 style={styles.userActiveImage}
                 resizeMode="contain"
-                source={require('../../../assets/icons/ic_verified_user.png')}
+                source={require("../../../assets/icons/ic_verified_user.png")}
               />
             )}
           </View>
@@ -1411,7 +1409,7 @@ export default class Dashboard extends React.PureComponent {
               this.followUnFollowUser(
                 item.userId,
                 item.username,
-                item.userFollow,
+                item.userFollow
               );
             }}>
             <Text style={styles.userFollowText} allowFontScaling={false}>
@@ -1425,8 +1423,8 @@ export default class Dashboard extends React.PureComponent {
           onPress={() => {}}>
           <Image
             style={styles.userPostMenuOptionImage}
-            resizeMode={'contain'}
-            source={require('../../../assets/icons/ic_arrow_left.png')}
+            resizeMode={"contain"}
+            source={require("../../../assets/icons/ic_arrow_left.png")}
           />
         </TouchableOpacity>
       </View>
@@ -1439,8 +1437,8 @@ export default class Dashboard extends React.PureComponent {
       style={styles.talkDescListColumnView}
       onPress={() => {
         this.state.sessionId !== null
-          ? this.props.navigation.navigate('DiscussionDetail', {
-              className: 'home',
+          ? this.props.navigation.navigate("DiscussionDetail", {
+              className: "home",
               postId: item.postId,
               userId: this.state.userId,
               selectedUserPic: item.profilePhoto,
@@ -1450,15 +1448,15 @@ export default class Dashboard extends React.PureComponent {
               categoryName: item.categoryName,
               categoryImage: item.categoryImage,
             })
-          : this.props.navigation.replace('UserMobileRegister');
+          : this.props.navigation.replace("UserMobileRegister");
       }}>
       <View style={styles.talkPostDescListRowView}>
         <Image
           style={styles.userPostDescProfilePic}
-          resizeMode={'contain'}
+          resizeMode={"contain"}
           source={
-            item.profilePhoto === ''
-              ? require('../../../assets/icons/ic_profile_pic.png')
+            item.profilePhoto === ""
+              ? require("../../../assets/icons/ic_profile_pic.png")
               : { uri: item.profilePhoto }
           }
         />
@@ -1469,7 +1467,7 @@ export default class Dashboard extends React.PureComponent {
           <Image
             style={styles.userActiveImage}
             resizeMode="contain"
-            source={require('../../../assets/icons/ic_verified_user.png')}
+            source={require("../../../assets/icons/ic_verified_user.png")}
           />
         )}
       </View>
@@ -1481,22 +1479,22 @@ export default class Dashboard extends React.PureComponent {
       </Text>
       <View
         style={{
-          backgroundColor: '#EEEEEE',
+          backgroundColor: "#EEEEEE",
           height: 1,
           width: width - 80,
-          alignSelf: 'center',
+          alignSelf: "center",
         }}
       />
       <View style={styles.talkCommentRowView}>
         <Text
           style={[
             styles.talkLikeTitle,
-            { color: item.postCommentCount === 0 ? '#3185FC' : 'black' },
+            { color: item.postCommentCount === 0 ? "#3185FC" : "black" },
           ]}
           allowFontScaling={false}>
           {item.postCommentCount === 0
-            ? 'Break the ice'
-            : item.postCommentCount + ' messages'}
+            ? "Break the ice"
+            : item.postCommentCount + " messages"}
         </Text>
         {this.state.userId === item.userId ? (
           <TouchableOpacity
@@ -1506,8 +1504,8 @@ export default class Dashboard extends React.PureComponent {
             }}>
             <Image
               style={styles.userPostLikeImage1}
-              resizeMode={'contain'}
-              source={require('../../../assets/icons/ic_delete.png')}
+              resizeMode={"contain"}
+              source={require("../../../assets/icons/ic_delete.png")}
             />
           </TouchableOpacity>
         ) : (
@@ -1521,8 +1519,8 @@ export default class Dashboard extends React.PureComponent {
             }}>
             <Image
               style={styles.userPostLikeImage1}
-              resizeMode={'contain'}
-              source={require('../../../assets/icons/ic_post_report.png')}
+              resizeMode={"contain"}
+              source={require("../../../assets/icons/ic_post_report.png")}
             />
             <Text style={styles.ReportTextTitle} allowFontScaling={false}>
               Report
@@ -1556,9 +1554,9 @@ export default class Dashboard extends React.PureComponent {
         {
           backgroundColor: this.state.isSelectModeBack
             ? item.isSelectedMode
-              ? '#2E1730'
-              : '#E5E7EB'
-            : 'teansparent',
+              ? "#2E1730"
+              : "#E5E7EB"
+            : "teansparent",
         },
       ]}
       activeOpacity={0.7}
@@ -1566,9 +1564,9 @@ export default class Dashboard extends React.PureComponent {
         let userMoodList = JSON.parse(JSON.stringify(this.state.userMoodList));
         userMoodList.forEach(ele => {
           if (ele.moodMasterId == item.moodMasterId) {
-            ele['isSelectedMode'] = true;
+            ele["isSelectedMode"] = true;
           } else {
-            ele['isSelectedMode'] = false;
+            ele["isSelectedMode"] = false;
           }
         });
         this.setState({
@@ -1591,9 +1589,9 @@ export default class Dashboard extends React.PureComponent {
             {
               color: this.state.isSelectModeBack
                 ? item.isSelectedMode
-                  ? 'white'
-                  : 'black'
-                : 'black',
+                  ? "white"
+                  : "black"
+                : "black",
             },
           ]}>
           {item.moodName}
@@ -1607,18 +1605,18 @@ export default class Dashboard extends React.PureComponent {
       style={[
         styles.categoryButton,
         {
-          backgroundColor: item.isSelected ? '#2E1730' : '#D9D9D9',
+          backgroundColor: item.isSelected ? "#2E1730" : "#D9D9D9",
         },
       ]}
       onPress={() => {
         let categoryDataList = JSON.parse(
-          JSON.stringify(this.state.categoryDataList),
+          JSON.stringify(this.state.categoryDataList)
         );
         categoryDataList.forEach(ele => {
           if (ele.categoryId == item.categoryId) {
-            ele['isSelected'] = true;
+            ele["isSelected"] = true;
           } else {
-            ele['isSelected'] = false;
+            ele["isSelected"] = false;
           }
         });
         this.setState({
@@ -1629,14 +1627,14 @@ export default class Dashboard extends React.PureComponent {
         });
       }}>
       <Image
-        style={{ width: 15, height: 15, alignSelf: 'center', marginLeft: 8 }}
-        resizeMode={'contain'}
+        style={{ width: 15, height: 15, alignSelf: "center", marginLeft: 8 }}
+        resizeMode={"contain"}
         source={{ uri: item.categoryImage }}
       />
       <Text
         style={[
           styles.moodCategoryTitleText,
-          { color: item.isSelected ? 'white' : '#2E1730' },
+          { color: item.isSelected ? "white" : "#2E1730" },
         ]}
         allowFontScaling={false}>
         {item.categoryName}
@@ -1649,10 +1647,10 @@ export default class Dashboard extends React.PureComponent {
       <View style={styles.topUserProfileView}>
         <Image
           style={styles.topUserProfilePic1}
-          resizeMode={Platform.OS === 'ios' ? 'cover' : 'contain'}
+          resizeMode={Platform.OS === "ios" ? "cover" : "contain"}
           source={
-            item.profilePhoto === ''
-              ? require('../../../assets/icons/ic_profile_pic.png')
+            item.profilePhoto === ""
+              ? require("../../../assets/icons/ic_profile_pic.png")
               : { uri: item.profilePhoto }
           }
         />
@@ -1664,17 +1662,17 @@ export default class Dashboard extends React.PureComponent {
         onPress={() => {
           this.state.sessionId !== null
             ? this.state.userId === item.userId
-              ? this.props.navigation.navigate('UserProfile')
-              : this.props.navigation.navigate('OtherUserProfile', {
+              ? this.props.navigation.navigate("UserProfile")
+              : this.props.navigation.navigate("OtherUserProfile", {
                   userId: item.userId,
                   userFollow: item.status === null ? 0 : item.status,
                 })
-            : this.props.navigation.replace('UserMobileRegister');
+            : this.props.navigation.replace("UserMobileRegister");
         }}>
         <Image
           style={styles.cameraIcon1}
-          resizeMode={'contain'}
-          source={require('../../../assets/icons/ic_add_post_icon.png')}
+          resizeMode={"contain"}
+          source={require("../../../assets/icons/ic_add_post_icon.png")}
         />
       </TouchableOpacity>
     </View>
@@ -1685,22 +1683,22 @@ export default class Dashboard extends React.PureComponent {
       style={[styles.jargonColumnView, { backgroundColor: item.color }]}
       activeOpacity={0.7}
       onPress={() => {
-        this.props.navigation.navigate('JargonDetail', {
+        this.props.navigation.navigate("JargonDetail", {
           jargonCategoryId: item.jargonCategoryId,
           jargonTitle: item.title,
         });
       }}>
       <Image
         style={styles.jargonImageView}
-        resizeMode={'contain'}
+        resizeMode={"contain"}
         source={{ uri: item.iconImage }}
       />
       <View
         style={{
-          alignItems: 'center',
-          alignSelf: 'center',
-          justifyContent: 'center',
-          alignContent: 'center',
+          alignItems: "center",
+          alignSelf: "center",
+          justifyContent: "center",
+          alignContent: "center",
         }}>
         <Text style={styles.jargonTitelText} allowFontScaling={false}>
           {item.title}
@@ -1712,14 +1710,14 @@ export default class Dashboard extends React.PureComponent {
       {/* </View> */}
 
       <View style={styles.flexView} />
-      <View style={{ flexDirection: 'row' }}>
+      <View style={{ flexDirection: "row" }}>
         <Text style={styles.checkOutNowText} allowFontScaling={false}>
           Check out now
         </Text>
         <Image
           style={styles.jargonNextImageView}
-          resizeMode={'contain'}
-          source={require('../../../assets/icons/ic_next_month_icon.png')}
+          resizeMode={"contain"}
+          source={require("../../../assets/icons/ic_next_month_icon.png")}
         />
       </View>
     </TouchableOpacity>
@@ -1743,36 +1741,43 @@ export default class Dashboard extends React.PureComponent {
             //  maxHeight: width / 2.5,
             marginTop: 0,
             borderBottomWidth: 1,
-            borderColor: '#EEEEEE',
+            borderColor: "#EEEEEE",
             // backgroundColor:'#ccc'
           },
         ]}>
-        {
-          index < 1 && <Text style={{ fontWeight: '700', fontFamily: 'Nunito Sans',color:'grey' }}>Trending</Text>
-        }
+        {index < 1 && (
+          <Text
+            style={{
+              fontWeight: "700",
+              fontFamily: "Nunito Sans",
+              color: "grey",
+            }}>
+            Trending
+          </Text>
+        )}
         <TouchableOpacity
           style={styles.childCategoryButton}
           activeOpacity={0.8}
           onPress={() => {
             this.state.sessionId !== null
               ? this.postViewCountAPI(item)
-              : this.props.navigation.navigate('UserMobileRegister');
+              : this.props.navigation.navigate("UserMobileRegister");
           }}>
           <View
-            style={{ flexDirection: 'row', height: 40, width: screenWidth }}>
+            style={{ flexDirection: "row", height: 40, width: screenWidth }}>
             <TouchableOpacity
               onPress={() =>
-                this.props.navigation.navigate('OtherUserProfile', {
+                this.props.navigation.navigate("OtherUserProfile", {
                   userId: item.userId,
                   userFollow: item.userFollow === null ? 0 : item.userFollow,
                 })
               }>
               <Image
                 style={styles.userPostDescProfilePic1}
-                resizeMode={'cover'}
+                resizeMode={"cover"}
                 source={
-                  item.profilePhoto === ''
-                    ? require('../../../assets/icons/ic_profile_pic.png')
+                  item.profilePhoto === ""
+                    ? require("../../../assets/icons/ic_profile_pic.png")
                     : { uri: item.profilePhoto }
                 }
               />
@@ -1785,7 +1790,7 @@ export default class Dashboard extends React.PureComponent {
                   paddingTop: 2,
                   height: 40,
                   fontSize: 16,
-                  fontWeight: '600',
+                  fontWeight: "600",
                   // lineHeight:16
                   // width:"30%"
                 },
@@ -1813,7 +1818,7 @@ export default class Dashboard extends React.PureComponent {
                 styles.talkUserNameText,
                 {
                   marginLeft: 8,
-                  color: '#f5b700',
+                  color: "#f5b700",
                   fontSize: 14,
                   paddingTop: 2,
                   height: 40,
@@ -1863,7 +1868,10 @@ export default class Dashboard extends React.PureComponent {
               // onReady={this._handleTextReady}
             >
               <Text
-                style={[styles.categorySubTitleText, { flex: 1, marginTop: 0, color: '#2E1730', }]}
+                style={[
+                  styles.categorySubTitleText,
+                  { flex: 1, marginTop: 0, color: "#2E1730" },
+                ]}
                 allowFontScaling={false}>
                 {item.description}
               </Text>
@@ -1875,8 +1883,8 @@ export default class Dashboard extends React.PureComponent {
             style={[
               styles.childRepliesView,
               {
-                width: '100%',
-                justifyContent: 'space-between',
+                width: "100%",
+                justifyContent: "space-between",
                 paddingLeft: 40,
                 marginTop: 10,
               },
@@ -1886,13 +1894,13 @@ export default class Dashboard extends React.PureComponent {
               onPress={() => {
                 this.state.sessionId !== null
                   ? this.LikeUnLikePost(item.postId, item.postLike)
-                  : this.props.navigation.navigate('UserMobileRegister');
+                  : this.props.navigation.navigate("UserMobileRegister");
               }}>
               <Image
                 source={
                   item.postLike === false
-                    ? require('../../../assets/icons/icLike.png')
-                    : require('../../../assets/icons/ic_select_like.png')
+                    ? require("../../../assets/icons/icLike.png")
+                    : require("../../../assets/icons/ic_select_like.png")
                 }
                 resizeMode="contain"
                 style={{ width: 18, height: 16 }}></Image>
@@ -1904,7 +1912,7 @@ export default class Dashboard extends React.PureComponent {
             </TouchableOpacity>
             <View style={[styles.childRepliesView, { marginRight: 8 }]}>
               <Image
-                source={require('../../../assets/icons/ic_post_view.png')}
+                source={require("../../../assets/icons/ic_post_view.png")}
                 resizeMode="contain"
                 style={{ width: 18, height: 16 }}></Image>
               <Text
@@ -1916,7 +1924,7 @@ export default class Dashboard extends React.PureComponent {
 
             <View style={[styles.childRepliesView, { marginRight: 6 }]}>
               <Image
-                source={require('../../../assets/icons/ic_comment.png')}
+                source={require("../../../assets/icons/ic_comment.png")}
                 resizeMode="contain"
                 style={{ width: 16, height: 16 }}></Image>
               <Text
@@ -1934,7 +1942,7 @@ export default class Dashboard extends React.PureComponent {
                 this.generateLink(item);
               }}>
               <Image
-                source={require('../../../assets/icons/ic_share_comment.png')}
+                source={require("../../../assets/icons/ic_share_comment.png")}
                 resizeMode="contain"
                 style={{ width: 16, height: 16 }}></Image>
             </TouchableOpacity>
@@ -1947,7 +1955,7 @@ export default class Dashboard extends React.PureComponent {
   // See all text function
   _renderTruncatedFooter = handlePress => {
     return (
-      <Text style={{ color: '#3185FC', marginTop: 5 }} onPress={handlePress}>
+      <Text style={{ color: "#3185FC", marginTop: 5 }} onPress={handlePress}>
         Read more
       </Text>
     );
@@ -1955,23 +1963,23 @@ export default class Dashboard extends React.PureComponent {
   // See all text function
   _renderRevealedFooter = handlePress => {
     return (
-      <Text style={{ color: '#3185FC', marginTop: 5 }} onPress={handlePress}>
+      <Text style={{ color: "#3185FC", marginTop: 5 }} onPress={handlePress}>
         Show less
       </Text>
     );
   };
 
   onViewableItemsChanged = ({ viewableItems, changed }) => {
-    if (changed[0].item.videoName !== '') {
+    if (changed[0].item.videoName !== "") {
       let postForDashboardList = JSON.parse(
-        JSON.stringify(this.state.postForDashboardList),
+        JSON.stringify(this.state.postForDashboardList)
       );
       postForDashboardList.forEach(ele => {
-        if (ele.videoName !== '') {
+        if (ele.videoName !== "") {
           if (ele.postId == changed[0].item.postId) {
-            ele['isVideoPlay'] = false;
+            ele["isVideoPlay"] = false;
           } else {
-            ele['isVideoPlay'] = true;
+            ele["isVideoPlay"] = true;
           }
         }
       });
@@ -1990,17 +1998,17 @@ export default class Dashboard extends React.PureComponent {
 
     const postAllApi =
       this.state.sessionId !== null
-        ? 'getPostForDashboard'
-        : 'getAllPostList_For_Guest';
+        ? "getPostForDashboard"
+        : "getAllPostList_For_Guest";
     axios
       .get(
         `${common.getURL()}sayhey/${postAllApi}?pageIndex=${1}&pageSize=${50}`,
         {
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             Authorization: `Bearer ${this.state.sessionId}`,
           },
-        },
+        }
       )
       .then(res => {
         if (res.data.success === true) {
@@ -2050,21 +2058,21 @@ export default class Dashboard extends React.PureComponent {
 
     const dataBody = {
       dynamicLinkInfo: {
-        domainUriPrefix: 'https://links.sayhey.co.in',
+        domainUriPrefix: "https://links.sayhey.co.in",
         link: `https://links.sayhey.co.in/?postId=${postObject.postId}`,
         androidInfo: {
-          androidPackageName: 'com.sayhey',
+          androidPackageName: "com.sayhey",
         },
         iosInfo: {
-          iosBundleId: 'in.co.sayheyapp',
-          iosAppStoreId: 'id1673720181',
+          iosBundleId: "in.co.sayheyapp",
+          iosAppStoreId: "id1673720181",
           iosFallbackLink:
-            'https://apps.apple.com/in/app/sayhey-share-heal-grow/id1673720181',
+            "https://apps.apple.com/in/app/sayhey-share-heal-grow/id1673720181",
         },
         socialMetaTagInfo: {
           socialTitle: postObject.hashtag,
           socialDescription: `${postObject.description.substring(0, 32)}...`,
-          socialImageLink: 'https://sayhey.co.in/img/audio-call-icon.png',
+          socialImageLink: "https://sayhey.co.in/img/audio-call-icon.png",
         },
       },
     };
@@ -2072,7 +2080,7 @@ export default class Dashboard extends React.PureComponent {
     axios
       .post(ApiUrl.DeepLinkFirebaseUrl, dataBody, {
         headers: {
-          'content-type': 'application/json',
+          "content-type": "application/json",
         },
       })
       .then(async response => {
@@ -2081,7 +2089,7 @@ export default class Dashboard extends React.PureComponent {
             message: response.data.shortLink,
           });
         } catch (error) {
-          console.log('Sharing Error:', error);
+          console.log("Sharing Error:", error);
         }
 
         _setLoadingVisible(false);
@@ -2098,14 +2106,14 @@ export default class Dashboard extends React.PureComponent {
         message: getLink,
       });
     } catch (error) {
-      console.log('Sharing Error:', error);
+      console.log("Sharing Error:", error);
     }
   };
 
   // post FL footer
   renderFooter = () => {
     return this.state.isLoading ? (
-      <View style={{ paddingBottom: '10%' }}>
+      <View style={{ paddingBottom: "10%" }}>
         <ActivityIndicator size="large" color={colorName.bgPurpleColor} />
       </View>
     ) : null;
@@ -2130,7 +2138,7 @@ export default class Dashboard extends React.PureComponent {
 
   // ================================== On Swipe  Function ==================================
   onSwipe = index => {
-    console.log('index changed', index);
+    console.log("index changed", index);
 
     if (index === 1) {
       this.setState({ ActiveTab: 1, SwipeIndex: 1 });
@@ -2138,7 +2146,6 @@ export default class Dashboard extends React.PureComponent {
       this.setState({ ActiveTab: 0, SwipeIndex: 0 });
     }
   };
-
 
   render() {
     let {
@@ -2184,10 +2191,10 @@ export default class Dashboard extends React.PureComponent {
     } = this.state;
     return (
       <SafeAreaView style={styles.safeAreaViewConainer}>
-        <StatusBar backgroundColor={'#2E1730'} />
+        <StatusBar backgroundColor={"#2E1730"} />
         <>
           <View style={[styles.ViewHeaderContainer]}>
-            <View style={[styles.headerRowView, { alignSelf: 'center' }]}>
+            <View style={[styles.headerRowView, { alignSelf: "center" }]}>
               {/* <Image style={styles.logoImage} resizeMode='contain' source={require('../../../assets/icons/splash_logo.png')} /> */}
 
               <View style={styles.headerRightSideRowView}></View>
@@ -2201,13 +2208,13 @@ export default class Dashboard extends React.PureComponent {
               <View
                 style={{
                   flex: 1,
-                  justifyContent: 'flex-start',
-                  alignItems: 'center',
+                  justifyContent: "flex-start",
+                  alignItems: "center",
                 }}>
                 <Image
                   style={styles.logoImage}
                   resizeMode="contain"
-                  source={require('../../../assets/icons/splash_logo.png')}
+                  source={require("../../../assets/icons/splash_logo.png")}
                 />
               </View>
 
@@ -2217,23 +2224,23 @@ export default class Dashboard extends React.PureComponent {
                   onPress={() => {
                     {
                       sessionId !== null
-                        ? this.props.navigation.navigate('Notification', {
+                        ? this.props.navigation.navigate("Notification", {
                             notificationList: notificationList,
                           })
-                        : this.props.navigation.replace('UserMobileRegister');
+                        : this.props.navigation.replace("UserMobileRegister");
                     }
                   }}>
                   <View>
                     <Image
                       style={styles.headerRightSideTalkImage}
-                      resizeMode={'contain'}
-                      source={require('../../../assets/icons/icNotification.png')}
+                      resizeMode={"contain"}
+                      source={require("../../../assets/icons/icNotification.png")}
                     />
                     <View style={styles.notificationView}>
                       <Text
                         style={styles.notificationCountText}
                         numberOfLines={1}
-                        ellipsizeMode={'tail'}>
+                        ellipsizeMode={"tail"}>
                         {notificationCount.toString()}
                       </Text>
                     </View>
@@ -2246,17 +2253,17 @@ export default class Dashboard extends React.PureComponent {
                   style={[
                     styles.headerRightSideTalkButton,
                     {
-                      flexDirection: 'row',
+                      flexDirection: "row",
                       height: 40,
-                      justifyContent: 'center',
+                      justifyContent: "center",
                     },
                   ]}
                   activeOpacity={0.7}
                   onPress={() => {
                     {
                       sessionId !== null
-                        ? this.props.navigation.navigate('WalletScreen')
-                        : this.props.navigation.replace('UserMobileRegister');
+                        ? this.props.navigation.navigate("WalletScreen")
+                        : this.props.navigation.replace("UserMobileRegister");
                     }
                   }}>
                   <Image
@@ -2266,14 +2273,14 @@ export default class Dashboard extends React.PureComponent {
                       marginRight: 8,
                       marginLeft: -8,
                     }}
-                    resizeMode={'contain'}
+                    resizeMode={"contain"}
                     // source={require('../../../assets/icons/coin.gif')}
                     source={icons.icWallet}
                   />
                   <Text
                     style={styles.pointHeaderText}
                     numberOfLines={1}
-                    ellipsizeMode={'tail'}>
+                    ellipsizeMode={"tail"}>
                     {totalPoints}
                   </Text>
                 </TouchableOpacity>
@@ -2310,14 +2317,14 @@ export default class Dashboard extends React.PureComponent {
             index={SwipeIndex}
             onIndexChanged={this.onSwipe}
             activeDotStyle={{
-              backgroundColor: 'transparent',
+              backgroundColor: "transparent",
               borderWidth: 0,
-              borderColor: 'transparent',
+              borderColor: "transparent",
             }}
             dotStyle={{
-              backgroundColor: 'transparent',
+              backgroundColor: "transparent",
               borderWidth: 0,
-              borderColor: 'transparent',
+              borderColor: "transparent",
             }}>
             {/*comment by rahul patel 2024-01-17 tab*/}
             {/* {ActiveTab == 0 ? ( */}
@@ -2326,12 +2333,11 @@ export default class Dashboard extends React.PureComponent {
                 style={[
                   styles.trandingCardViewStyle,
                   {
-                    paddingBottom: Platform.OS == 'ios' ? '10%' : '2%',
+                    paddingBottom: Platform.OS == "ios" ? "10%" : "2%",
                     paddingTop: 10,
-                    paddingHorizontal: '2%',
+                    paddingHorizontal: "2%",
                   },
                 ]}>
-
                 <FlashList
                   ref={this.flatListRef}
                   data={trandingCategoryList}
@@ -2411,11 +2417,11 @@ export default class Dashboard extends React.PureComponent {
                       ? this.setState({
                           isOpenuserMood: true,
                         })
-                      : this.props.navigation.navigate('UserMobileRegister');
+                      : this.props.navigation.navigate("UserMobileRegister");
                   }}>
                   <Image
                     style={styles.imgStyle}
-                    resizeMode={'stretch'}
+                    resizeMode={"stretch"}
                     source={images.imgTellUsBit}></Image>
                 </TouchableOpacity>
 
@@ -2425,9 +2431,9 @@ export default class Dashboard extends React.PureComponent {
                   onPress={() => {
                     sessionId !== null
                       ? this.props.navigation.navigate(
-                          screenName.ListenerScreen,
+                          screenName.ListenerScreen
                         )
-                      : this.props.navigation.replace('UserMobileRegister');
+                      : this.props.navigation.replace("UserMobileRegister");
                   }}>
                   <Image
                     style={styles.imBookStyle}
@@ -2463,22 +2469,21 @@ export default class Dashboard extends React.PureComponent {
                 {jargonListData.length !== 0 && (
                   <View
                     style={{
-                      flexDirection: 'row',
-                      width: '100%',
-                      justifyContent: 'space-between',
+                      flexDirection: "row",
+                      width: "100%",
+                      justifyContent: "space-between",
                     }}>
                     <Text
                       style={styles.learnWithTitleText}
                       allowFontScaling={false}
-                      fs
-                    >
+                      fs>
                       LEARN MORE WITH sayHey
                     </Text>
 
                     <TouchableOpacity
-                      style={{ flexDirection: 'row' }}
+                      style={{ flexDirection: "row" }}
                       onPress={() => {
-                        this.props.navigation.navigate('JargonList');
+                        this.props.navigation.navigate("JargonList");
                       }}>
                       <Text
                         style={styles.checkOutNowText}
@@ -2487,8 +2492,8 @@ export default class Dashboard extends React.PureComponent {
                       </Text>
                       <Image
                         style={styles.jargonNextImageView}
-                        resizeMode={'contain'}
-                        source={require('../../../assets/icons/ic_next_month_icon.png')}
+                        resizeMode={"contain"}
+                        source={require("../../../assets/icons/ic_next_month_icon.png")}
                       />
                     </TouchableOpacity>
                   </View>
@@ -2562,18 +2567,18 @@ export default class Dashboard extends React.PureComponent {
                 <Text
                   style={styles.createrByTitleText}
                   allowFontScaling={false}>
-                  Crafted with{' '}
+                  Crafted with{" "}
                   <Image
                     style={styles.hartIcon}
-                    resizeMode={'contain'}
-                    source={require('../../../assets/icons/ic_select_like.png')}
-                  />{' '}
+                    resizeMode={"contain"}
+                    source={require("../../../assets/icons/ic_select_like.png")}
+                  />{" "}
                   by Team sayHey
                 </Text>
                 <Image
                   style={styles.bottumImageLogo}
-                  resizeMode={'contain'}
-                  source={require('../../../assets/icons/ic_dashboard_bottum_logo.png')}
+                  resizeMode={"contain"}
+                  source={require("../../../assets/icons/ic_dashboard_bottum_logo.png")}
                 />
                 {/* </ScrollView> */}
               </ScrollView>
@@ -2587,20 +2592,20 @@ export default class Dashboard extends React.PureComponent {
                 style={styles.btnAddTouchableStyle}
                 onPress={() => {
                   sessionId !== null
-                    ? this.props.navigation.navigate('SharePostAsMood', {
+                    ? this.props.navigation.navigate("SharePostAsMood", {
                         userId: this.state.userId,
                         username: username,
                         profilePhoto: this.state.profilePhoto,
-                        moduleType: 'community',
+                        moduleType: "community",
                         categoryId: 0,
-                        categoryName: '',
+                        categoryName: "",
                         isClickOption: true,
                       })
-                    : this.props.navigation.navigate('UserMobileRegister');
+                    : this.props.navigation.navigate("UserMobileRegister");
                 }}>
                 <Image
                   style={styles.cameraIcon1}
-                  resizeMode={'contain'}
+                  resizeMode={"contain"}
                   source={icons.icPlus}
                 />
 
@@ -2616,7 +2621,7 @@ export default class Dashboard extends React.PureComponent {
                     }}>
                     <Image
                       source={icons.ic_arrow_left}
-                      resizeMode={'contain'}
+                      resizeMode={"contain"}
                       style={styles.btnTopScrollImgStyle}></Image>
                   </TouchableOpacity>
                 </View>
@@ -2630,9 +2635,9 @@ export default class Dashboard extends React.PureComponent {
                 onDismiss={() => {
                   this.closeDeleteDailog();
                 }}
-                titleMsg={'Warning'}
-                imagePath={require('../../../assets/icons/ic_cancel.gif')}
-                responseMessage={'Do you want to delete post'}
+                titleMsg={"Warning"}
+                imagePath={require("../../../assets/icons/ic_cancel.gif")}
+                responseMessage={"Do you want to delete post"}
                 SayNo={() => {
                   this.closeDeleteDailog();
                 }}
@@ -2646,29 +2651,29 @@ export default class Dashboard extends React.PureComponent {
             <View style={styles.dailogContainer}>
               <Provider>
                 <Portal>
-                  <Dialog visible={true} style={{ backgroundColor: 'white' }}>
+                  <Dialog visible={true} style={{ backgroundColor: "white" }}>
                     <Dialog.Title style={styles.dailogTitle}>
-                      {'Warning'}
+                      {"Warning"}
                     </Dialog.Title>
                     <Dialog.Content>
                       <ImageBackground
                         style={styles.dailogImageBackground}
-                        source={require('../../../assets/icons/ic_dailog_bg.png')}>
+                        source={require("../../../assets/icons/ic_dailog_bg.png")}>
                         <Image
                           style={styles.dailogLogoImageMessage}
-                          resizeMode={'contain'}
-                          source={require('../../../assets/icons/ic_exit.gif')}
+                          resizeMode={"contain"}
+                          source={require("../../../assets/icons/ic_exit.gif")}
                         />
                         <Text style={styles.dailogTextMessageTitle}>
-                          {'Are you sure you want to exit?'}
+                          {"Are you sure you want to exit?"}
                         </Text>
                         <View
                           style={{
-                            flexDirection: 'row',
-                            justifyContent: 'flex-end',
-                            alignContent: 'flex-end',
-                            alignItems: 'flex-end',
-                            alignSelf: 'flex-end',
+                            flexDirection: "row",
+                            justifyContent: "flex-end",
+                            alignContent: "flex-end",
+                            alignItems: "flex-end",
+                            alignSelf: "flex-end",
                             margin: 10,
                           }}>
                           <TouchableOpacity
@@ -2751,7 +2756,7 @@ export default class Dashboard extends React.PureComponent {
                       <View style={styles.downLineView} />
                       <Image
                         style={styles.reportThankImage}
-                        source={require('../../../assets/icons/ic_thank_you_image.png')}
+                        source={require("../../../assets/icons/ic_thank_you_image.png")}
                       />
                       <Text
                         style={styles.repostThankTitle}
@@ -2766,26 +2771,26 @@ export default class Dashboard extends React.PureComponent {
                       <View style={styles.reportTitleRowView}>
                         <Image
                           style={styles.downReportImage}
-                          resizeMode={'contain'}
-                          source={require('../../../assets/icons/ic_info_report.png')}
+                          resizeMode={"contain"}
+                          source={require("../../../assets/icons/ic_info_report.png")}
                         />
                         <Text
                           style={styles.downReportTextTitle}
                           allowFontScaling={false}>
-                          Understand problems that people{'\n'}are having with
-                          different types of{'\n'}content on SayHey.
+                          Understand problems that people{"\n"}are having with
+                          different types of{"\n"}content on SayHey.
                         </Text>
                       </View>
                       <View style={styles.downEyeOffRowView}>
                         <Image
                           style={styles.downEyeOffImage}
-                          resizeMode={'contain'}
-                          source={require('../../../assets/icons/ic_report_eye_off.png')}
+                          resizeMode={"contain"}
+                          source={require("../../../assets/icons/ic_report_eye_off.png")}
                         />
                         <Text
                           style={styles.downEyeOffTextTitle}
                           allowFontScaling={false}>
-                          Show you less of this kind of content{'\n'}in the
+                          Show you less of this kind of content{"\n"}in the
                           future.
                         </Text>
                       </View>
@@ -2840,8 +2845,8 @@ export default class Dashboard extends React.PureComponent {
                     }}>
                     <Image
                       style={styles.dailogCloseImage}
-                      resizeMode={'contain'}
-                      source={require('../../../assets/icons/close.png')}
+                      resizeMode={"contain"}
+                      source={require("../../../assets/icons/close.png")}
                     />
                   </TouchableOpacity>
                   {isSelectModeCount === 0 && (
@@ -2895,8 +2900,8 @@ export default class Dashboard extends React.PureComponent {
                           </Text>
                           <Image
                             style={styles.shareMoodMainImage}
-                            resizeMode={'contain'}
-                            source={require('../../../assets/icons/ic_mood_community.png')}
+                            resizeMode={"contain"}
+                            source={require("../../../assets/icons/ic_mood_community.png")}
                           />
                           <Text style={styles.shareMoodMainSubText}>
                             Connect with your tribe. Learn from those who
@@ -2916,9 +2921,9 @@ export default class Dashboard extends React.PureComponent {
                             });
 
                             sessionId !== null
-                              ? this.props.navigation.navigate('ListenerScreen')
+                              ? this.props.navigation.navigate("ListenerScreen")
                               : this.props.navigation.replace(
-                                  'UserMobileRegister',
+                                  "UserMobileRegister"
                                 );
                           }}>
                           <Text style={styles.shareMoodMainText}>
@@ -2926,8 +2931,8 @@ export default class Dashboard extends React.PureComponent {
                           </Text>
                           <Image
                             style={styles.shareMoodMainImage}
-                            resizeMode={'contain'}
-                            source={require('../../../assets/icons/ic_mood_one_session.png')}
+                            resizeMode={"contain"}
+                            source={require("../../../assets/icons/ic_mood_one_session.png")}
                           />
                           <Text style={styles.shareMoodMainSubText}>
                             Get inspired with a free 10-minute verified peer
@@ -2937,34 +2942,34 @@ export default class Dashboard extends React.PureComponent {
                       </View>
                       <View
                         style={{
-                          flexDirection: 'row',
+                          flexDirection: "row",
                           width: width - 60,
                           margin: 10,
-                          alignSelf: 'center',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          alignContent: 'center',
+                          alignSelf: "center",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          alignContent: "center",
                         }}>
                         <View
                           style={{
                             width: 120,
                             height: 1,
-                            backgroundColor: '#D9D9D9',
+                            backgroundColor: "#D9D9D9",
                             borderWidth: 1,
-                            borderColor: '#D9D9D9',
+                            borderColor: "#D9D9D9",
                             flex: 1,
                           }}
                         />
                         <Text
                           style={{
-                            color: '#A6A6A6',
+                            color: "#A6A6A6",
                             marginLeft: 15,
                             marginRight: 15,
                             fontSize: 14,
                             lineHeight: 18,
-                            fontFamily: 'Nunito Sans',
-                            alignSelf: 'center',
-                            textAlign: 'center',
+                            fontFamily: "Nunito Sans",
+                            alignSelf: "center",
+                            textAlign: "center",
                           }}>
                           or
                         </Text>
@@ -2972,9 +2977,9 @@ export default class Dashboard extends React.PureComponent {
                           style={{
                             width: 120,
                             height: 1,
-                            backgroundColor: '#D9D9D9',
+                            backgroundColor: "#D9D9D9",
                             borderWidth: 1,
-                            borderColor: '#D9D9D9',
+                            borderColor: "#D9D9D9",
                             flex: 1,
                           }}
                         />
@@ -2983,12 +2988,12 @@ export default class Dashboard extends React.PureComponent {
                         style={styles.shareMoodMainJotButton}
                         onPress={() => {
                           sessionId !== null
-                            ? this.props.navigation.navigate('SaveUserMood', {
+                            ? this.props.navigation.navigate("SaveUserMood", {
                                 description: selectedMoodDescriptionList,
                                 // moodMasterId: item.moodMasterId
                               })
                             : this.props.navigation.replace(
-                                'UserMobileRegister',
+                                "UserMobileRegister"
                               );
                         }}>
                         <Text style={styles.shareMoodMainJotButtonText}>
@@ -3002,12 +3007,12 @@ export default class Dashboard extends React.PureComponent {
                       style={{
                         width: width - 50,
                         height: 45,
-                        backgroundColor: '#2E1730',
+                        backgroundColor: "#2E1730",
                         borderRadius: 10,
-                        alignContent: 'center',
-                        alignItems: 'center',
-                        alignSelf: 'center',
-                        justifyContent: 'center',
+                        alignContent: "center",
+                        alignItems: "center",
+                        alignSelf: "center",
+                        justifyContent: "center",
                         marginTop: isSelectedCategoryId != 0 ? 10 : 0,
                         marginBottom: isSelectedCategoryId != 0 ? 50 : 150,
                       }}
