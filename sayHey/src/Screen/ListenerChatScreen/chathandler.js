@@ -97,6 +97,10 @@ export class Chat {
   async __init__() {
     try {
       this.log(`New Chat Initiated (${this.id})`);
+      let key = generateKey(16);
+      this.key = key;
+      AsyncStorage.setItem("chatkey", key);
+      this.log("Key Updated : " + key);
       try {
         await this.updateSession("init");
       } catch (e) {
@@ -293,7 +297,7 @@ export class Chat {
       this.notify(this.listener.userId, "cancel", this.user);
       //   this.notify(this.user.userId, 'cancel', this.listener);
       await this.updateSession("cancel");
-      fdb.updateUserChat("ended", this.user, this.listener, this.id);
+      fdb.updateUserChat("expired", this.user, this.listener, this.id);
       this.ended = true;
       this.destroyTimers();
       this.update();
@@ -339,6 +343,7 @@ export class Chat {
       //  console.log('IS LEGIT : ' + JSON.stringify(isLegit));
       if (!isLegit) {
         clearInterval(this.timer);
+        return;
       } else {
         if (this.hasExpired()) await this.continue();
         if (this.ended) return;

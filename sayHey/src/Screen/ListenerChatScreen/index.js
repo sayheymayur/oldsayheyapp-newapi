@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from "react";
 import {
   View,
   Image,
@@ -14,24 +14,24 @@ import {
   KeyboardAvoidingView,
   Platform,
   Alert,
-} from 'react-native';
-import axios from 'axios';
-import ApiUrl from '../../services/ApiUrl';
+} from "react-native";
+import axios from "axios";
+import ApiUrl from "../../services/ApiUrl";
 
-import BackgroundTimer from 'react-native-background-timer';
+import BackgroundTimer from "react-native-background-timer";
 
-import FastImage from 'react-native-fast-image';
+import FastImage from "react-native-fast-image";
 
-import styles from './style';
-import LrCommonStyle from '../../style/LrCommonStyle';
-import LrChatScreenStyle from '../../style/LrChatScreenStyle';
+import styles from "./style";
+import LrCommonStyle from "../../style/LrCommonStyle";
+import LrChatScreenStyle from "../../style/LrChatScreenStyle";
 
-import { commonText, icons, screenName } from '../../theme';
+import { commonText, icons, screenName } from "../../theme";
 
-import messaging from '@react-native-firebase/messaging';
-import PushNotification from 'react-native-push-notification';
+import messaging from "@react-native-firebase/messaging";
+import PushNotification from "react-native-push-notification";
 
-import { db } from '../../../firebase';
+import { db } from "../../../firebase";
 import {
   collection,
   addDoc,
@@ -43,19 +43,19 @@ import {
   orderBy,
   onSnapshot,
   Timestamp,
-} from 'firebase/firestore';
+} from "firebase/firestore";
 
-import { getUser } from '../../../utils/user';
-import { datifyMessage, parseTimeStamp } from '../../../utils/chat';
-import { Chat } from './chathandler';
-import Loader from '../../component/common/Loader';
-import { useNavigation } from '@react-navigation/native';
-import UserProfileView from '../../component/common/UserProfileView';
-import { AsynstorageKey } from '../../services';
+import { getUser } from "../../../utils/user";
+import { datifyMessage, parseTimeStamp } from "../../../utils/chat";
+import { Chat } from "./chathandler";
+import Loader from "../../component/common/Loader";
+import { useNavigation } from "@react-navigation/native";
+import UserProfileView from "../../component/common/UserProfileView";
+import { AsynstorageKey } from "../../services";
 
-const { width, height } = Dimensions.get('window');
+const { width, height } = Dimensions.get("window");
 
-const screenWidth = Dimensions.get('screen').width;
+const screenWidth = Dimensions.get("screen").width;
 
 const USER_WAITING_TIME = 5 * 60 * 1000;
 
@@ -73,7 +73,7 @@ const ListenerChatScreen = props => {
 
   const [total_chat_duration, _setTotalChatDuration] = useState(5);
   const [show_popup_after, _setShowPopupAfter] = useState(
-    Math.floor(total_chat_duration - total_chat_duration * (20 / 100)),
+    Math.floor(total_chat_duration - total_chat_duration * (20 / 100))
   );
   const [expiresSoonPopup, _setExpireSoonPopup] = useState(false);
   const [declinePopupVisible, _setDeclinePopupVisible] = useState(false);
@@ -83,12 +83,12 @@ const ListenerChatScreen = props => {
   const [_timerInstance, _setTimerInstance] = useState(false);
 
   const [_chatExpired, _setChatExpired] = useState(false);
-  console.log('CHAT EXPIRED 81 :: ' + _chatExpired);
+  console.log("CHAT EXPIRED 81 :: " + _chatExpired);
   const [_user, _setUser] = useState(null);
 
   const [_chatId, _setChatId] = useState(null);
   const [_userId, _setUserId] = useState(null);
-  const [_msgInput, _setMsgInput] = useState('');
+  const [_msgInput, _setMsgInput] = useState("");
   const [_chatInitialized, _setChatInitialized] = useState(false);
   const [_skipInitialization, _setSkipInitialization] = useState(false);
 
@@ -117,7 +117,7 @@ const ListenerChatScreen = props => {
   const [_rating, _setRating] = useState(0);
 
   useEffect(() => {
-    BackHandler.addEventListener('hardwareBackPress', OnClickPageBack);
+    BackHandler.addEventListener("hardwareBackPress", OnClickPageBack);
     if (history) {
       _setUserId(sessionDetails.userId);
       if (!_listnerDetails) _setListnerDetails(sessionDetails);
@@ -131,10 +131,10 @@ const ListenerChatScreen = props => {
       props.route.params?.sessionId,
 
       props.route.params?.userToken,
-      props.route.params?.user,
+      props.route.params?.user
     );
     return () => {
-      BackHandler.removeEventListener('hardwareBackPress', OnClickPageBack);
+      BackHandler.removeEventListener("hardwareBackPress", OnClickPageBack);
     };
   }, []);
 
@@ -145,7 +145,7 @@ const ListenerChatScreen = props => {
   };
 
   const startWaitingTimer = chat => {
-    console.log('WAITING TIMER INITIATED');
+    console.log("WAITING TIMER INITIATED");
 
     const intervalId = BackgroundTimer.setInterval(() => {
       if (_chatExpired) return BackgroundTimer.clearInterval(intervalId);
@@ -161,7 +161,7 @@ const ListenerChatScreen = props => {
         (new Date().getTime() - parseInt(chat.created.getTime())) / 1000;
 
       if (USER_WAITING_TIME <= timePassed * 1000) {
-        chat.warn('Cancelling chat session due to waiting time expiry');
+        chat.warn("Cancelling chat session due to waiting time expiry");
         if (chat.started || _chatStarted)
           return BackgroundTimer.clearInterval(intervalId);
         if (!chat.started) chat.cancel();
@@ -171,15 +171,15 @@ const ListenerChatScreen = props => {
 
       let timeRemaining = new Date(timePassed * 1000).getTime();
       let date = new Date(
-        chat.created.getTime() + USER_WAITING_TIME - new Date().getTime(),
+        chat.created.getTime() + USER_WAITING_TIME - new Date().getTime()
       );
       let timeToDiplay =
         (date.getUTCMinutes().toString().length < 2
-          ? '0' + date.getUTCMinutes().toString()
+          ? "0" + date.getUTCMinutes().toString()
           : date.getUTCMinutes().toString()) +
-        ':' +
+        ":" +
         (date.getUTCSeconds().toString().length < 2
-          ? '0' + date.getUTCSeconds().toString()
+          ? "0" + date.getUTCSeconds().toString()
           : date.getUTCSeconds().toString());
       _setWaitingTime(timeToDiplay);
     }, 1000);
@@ -188,14 +188,14 @@ const ListenerChatScreen = props => {
 
   const listenChatupdate = id => {
     if (_chatListening) return;
-    console.log('LISTENING CHAT UPDATE ' + id);
+    console.log("LISTENING CHAT UPDATE " + id);
     _setChatListening(true);
-    const q = query(collection(db, 'chats', id ? id : _chat.id, 'messages'));
+    const q = query(collection(db, "chats", id ? id : _chat.id, "messages"));
     const unsubscribe = onSnapshot(q, snapshot => {
       let a = [..._messages];
       snapshot.forEach(doc => {
         let msg = doc.data();
-        if (doc.id !== 'init') a.push(msg);
+        if (doc.id !== "init") a.push(msg);
       });
       _setMessages(a);
 
@@ -206,10 +206,10 @@ const ListenerChatScreen = props => {
   };
 
   const sendMessage = (msg, type?, pm?, temp?) => {
-    console.log('ADDING MESSAGE : ' + msg);
+    console.log("ADDING MESSAGE : " + msg);
     if (!msg && _msgInput.length < 1) return;
     let blankRegex = /^\s*$/;
-    console.log('SEND MSG 1');
+    console.log("SEND MSG 1");
 
     if (!msg && blankRegex.test(_msgInput)) return;
 
@@ -220,33 +220,33 @@ const ListenerChatScreen = props => {
         receiver: _chat.user.userId,
         time: new Date(),
         text: msg ? msg : _msgInput,
-        type: type ? type : 'text',
+        type: type ? type : "text",
       };
       a.push(msgData);
       _setMessages(a);
-      return console.log('Logged an error');
+      return console.log("Logged an error");
     }
 
-    console.log('SEND MSG 2');
+    console.log("SEND MSG 2");
 
     let msgData = {
       sender: pm ? pm : _chat.user.userId,
       receiver: pm ? pm : _chat.listener.userId,
       time: new Date(),
       text: msg ? msg : _msgInput,
-      type: type ? type : 'text',
+      type: type ? type : "text",
     };
     const docRef = doc(
       db,
-      'chats',
+      "chats",
       _chat.id,
-      'messages',
-      _chat.id + '-' + msgData.time.getTime().toString(),
+      "messages",
+      _chat.id + "-" + msgData.time.getTime().toString()
     );
 
-    if (_msgInput.startsWith('/eval')) {
+    if (_msgInput.startsWith("/eval")) {
       try {
-        let r = eval(_msgInput.replace('/eval', ''));
+        let r = eval(_msgInput.replace("/eval", ""));
         console.log(`EVAL : ${JSON.stringify(r)}`);
       } catch (e) {
         console.log(`EVAL ERROR : ${JSON.stringify(e)}`);
@@ -255,30 +255,30 @@ const ListenerChatScreen = props => {
 
     if (_chat) {
       if (!pm)
-        _chat.notify(_chat.listener.userId, 'msg', _chat.user, _msgInput);
+        _chat.notify(_chat.listener.userId, "msg", _chat.user, _msgInput);
     }
     //console.log('send msg');
     setDoc(docRef, msgData);
-    _setMsgInput('');
+    _setMsgInput("");
   };
 
   const listenRequestUpdate = chat => {
     // if (!_userId) return console.log(' USER ID NOT FOUND');
-    if (chat == null) return console.log(' _CHAT NOT FOUND');
+    if (chat == null) return console.log(" _CHAT NOT FOUND");
     if (history) return;
     const q = query(
-      collection(db, 'users', chat.user.userId.toString(), 'chats'),
+      collection(db, "users", chat.user.userId.toString(), "chats")
     );
-    console.log('OUTSIDE UNS');
+    console.log("OUTSIDE UNS");
 
     const unsubscribe = onSnapshot(q, snapshot => {
-      console.log('INSIDE UNS');
+      console.log("INSIDE UNS");
       snapshot.forEach(doc => {
         let msg = doc.data();
         if (chat.listener.userId == msg.id) {
           if (msg.status) {
             //  console.log(msg);
-            if (msg.status == 'started') {
+            if (msg.status == "started") {
               if (!chat.started && !_chatStarted)
                 chat
                   .start()
@@ -296,39 +296,41 @@ const ListenerChatScreen = props => {
               }
             }
             if (
-              msg.status == 'expired' ||
-              msg.status == 'ended' ||
-              msg.status == 'canceled'
+              msg.status == "expired" ||
+              msg.status == "ended" ||
+              msg.status == "canceled"
             ) {
-              console.log('CHAT EXPIRED 299');
+              console.log("CHAT EXPIRED 299");
 
               if (!_chatExpired) {
-                console.log('CHAT EXPIRED 302');
+                console.log("CHAT EXPIRED 302");
                 if (chat.ended) _setChatExpired(true);
 
-                if (chat && !chat.ended)
+                if (chat && !chat.ended) {
+                  console.log("END CHAT OBJ \n " + JSON.stringify(chat));
                   chat
-                    .end()
+                    .cancel()
                     .then(a => {
-                      console.log('CHAT EXPIRED 306');
+                      console.log("CHAT EXPIRED 306");
                       _setChatExpired(true);
                     })
                     .catch(e => {
                       Alert.alert(
-                        'Error',
+                        "Error",
                         e.message,
-                        [{ text: 'OK', onPress: () => null }],
-                        { cancelable: false },
+                        [{ text: "OK", onPress: () => null }],
+                        { cancelable: false }
                       );
                     });
+                }
               }
             }
 
-            if (msg.status == 'declined') {
-              console.log('CHAT DECLINED ');
+            if (msg.status == "declined") {
+              console.log("CHAT DECLINED ");
 
               if (!_chatExpired || !chat.started) {
-                console.log('CHAT DECLINED 321');
+                console.log("CHAT DECLINED 321");
 
                 if (chat && !chat.started) {
                   chat.destroy();
@@ -365,7 +367,7 @@ const ListenerChatScreen = props => {
   };
 
   const OnClickChatEnd = () => {
-    console.log('manually ending chat');
+    console.log("manually ending chat");
     BackgroundTimer.clearInterval(_waitingTimer);
 
     if (!_chat) return;
@@ -391,10 +393,10 @@ const ListenerChatScreen = props => {
       })
       .catch(e => {
         Alert.alert(
-          'Error',
-          e.message + ',please refresh and try  again',
-          [{ text: 'OK', onPress: () => null }],
-          { cancelable: false },
+          "Error",
+          e.message + ",please refresh and try  again",
+          [{ text: "OK", onPress: () => null }],
+          { cancelable: false }
         );
         // sendMessage(e.message, 'system', false, true);
       });
@@ -406,7 +408,7 @@ const ListenerChatScreen = props => {
     axios
       .get(ApiUrl.GetWalletBalance, {
         headers: {
-          'content-type': 'application/json',
+          "content-type": "application/json",
           Authorization: `Bearer ${_userToken}`,
         },
       })
@@ -427,10 +429,10 @@ const ListenerChatScreen = props => {
             if (_chat) {
               _chat.end().catch(e => {
                 Alert.alert(
-                  'Error',
-                  e.message + ', please retry again.',
-                  [{ text: 'OK', onPress: () => null }],
-                  { cancelable: false },
+                  "Error",
+                  e.message + ", please retry again.",
+                  [{ text: "OK", onPress: () => null }],
+                  { cancelable: false }
                 );
                 return;
               });
@@ -453,7 +455,7 @@ const ListenerChatScreen = props => {
       _setChatStarted(false);
       //  _setChatExpired(false);
       _setChatInitialized(false);
-      _setMinuteSecond('');
+      _setMinuteSecond("");
 
       _setListnerDetails(listenerDetails);
       _setSessionId(sessionId);
@@ -463,12 +465,12 @@ const ListenerChatScreen = props => {
 
       //_setLoadingVisible(true);
 
-      console.log('LocalData called');
+      console.log("LocalData called");
       if (_chat) return _setLoadingVisible(false);
       try {
-        let val = await AsyncStorage.getItem('currentchat');
+        let val = await AsyncStorage.getItem("currentchat");
         if (JSON.parse(val)) {
-          console.log('CHAT FROM AS : ' + val);
+          console.log("CHAT FROM AS : " + val);
           if (_chat) {
             return _setLoadingVisible(false);
           } else {
@@ -476,7 +478,7 @@ const ListenerChatScreen = props => {
               JSON.parse(val),
               _setMinuteSecond,
               _setExpireSoonPopup,
-              _setWaitingTime,
+              _setWaitingTime
             );
 
             chat.__load__();
@@ -486,7 +488,7 @@ const ListenerChatScreen = props => {
             _setUserId(chat.user.userId);
             _setWaitingTime(null);
             _setWaitingTimer(null);
-            console.log('CHAT EXPIRED :: ' + _chatExpired);
+            console.log("CHAT EXPIRED :: " + _chatExpired);
             if (!_chatStarted) startWaitingTimer(chat);
 
             listenRequestUpdate(chat);
@@ -500,7 +502,7 @@ const ListenerChatScreen = props => {
             listenerDetails,
             2,
             _setMinuteSecond,
-            _setExpireSoonPopup,
+            _setExpireSoonPopup
           );
 
           if (!_chatStarted) startWaitingTimer(chat);
@@ -508,17 +510,17 @@ const ListenerChatScreen = props => {
           try {
             await chat.__init__().catch(e => {
               Alert.alert(
-                'Error',
+                "Error",
                 e.message,
-                [{ text: 'OK', onPress: () => null }],
-                { cancelable: false },
+                [{ text: "OK", onPress: () => null }],
+                { cancelable: false }
               );
               return OnClickPageBack();
             });
             _setChat(chat);
             listenRequestUpdate(chat);
           } catch (e) {
-            console.log('ERROR WHILE INTIALIZING CHAT : ' + e.message);
+            console.log("ERROR WHILE INTIALIZING CHAT : " + e.message);
           }
         }
 
@@ -534,14 +536,14 @@ const ListenerChatScreen = props => {
   let scrollViewRef = useRef();
 
   const dateMsgString = (msg, index) => {
-    let text = '';
+    let text = "";
     if (index != 0) {
       if (datifyMessage(msg) == datifyMessage(_messages[index - 1])) return;
     }
     return (
       <Text
-        key={index + 'tt'}
-        style={{ alignSelf: 'center', fontWeight: '600' }}>
+        key={index + "tt"}
+        style={{ alignSelf: "center", fontWeight: "600" }}>
         {datifyMessage(msg)}
       </Text>
     );
@@ -556,10 +558,10 @@ const ListenerChatScreen = props => {
       _chat.hasEnoughBalance().then(a => {
         if (a)
           return sendMessage(
-            'You currently have a positive balance. Please be aware that this chat will continue and charges will apply accordingly.',
-            'system',
+            "You currently have a positive balance. Please be aware that this chat will continue and charges will apply accordingly.",
+            "system",
             _userId,
-            true,
+            true
           );
       });
     }
@@ -569,29 +571,29 @@ const ListenerChatScreen = props => {
           <Text
             style={{
               fontSize: 14,
-              fontWeight: '500',
-              color: '#616161',
-              alignSelf: 'center',
+              fontWeight: "500",
+              color: "#616161",
+              alignSelf: "center",
               marginBottom: 14,
             }}>
-            {' '}
+            {" "}
             Hurry Up!
           </Text>
           <Image
             style={LrChatScreenStyle.hurryUpIconStyle}
             source={icons.icExpiring}
-            resizeMode={'contain'}
+            resizeMode={"contain"}
           />
           <Text
             style={{
               fontSize: 16,
-              fontWeight: '700',
-              color: 'black',
-              alignSelf: 'center',
+              fontWeight: "700",
+              color: "black",
+              alignSelf: "center",
               marginTop: 14,
               marginBottom: 14,
             }}>
-            {' '}
+            {" "}
             Only {total_chat_duration - show_popup_after} Minute Left!
           </Text>
           <TouchableOpacity
@@ -599,21 +601,21 @@ const ListenerChatScreen = props => {
             style={LrChatScreenStyle.hurryUpButtonStyle}>
             <Text
               style={{
-                color: 'white',
+                color: "white",
                 fontSize: 16,
-                fontWeight: '700',
-                textAlign: 'center',
+                fontWeight: "700",
+                textAlign: "center",
               }}>
-              {' '}
-              Top Up{' '}
+              {" "}
+              Top Up{" "}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={[
               LrChatScreenStyle.hurryUpButtonStyle,
               {
-                backgroundColor: 'white',
-                borderColor: '#2E1730',
+                backgroundColor: "white",
+                borderColor: "#2E1730",
                 borderWidth: 1,
               },
             ]}
@@ -622,12 +624,12 @@ const ListenerChatScreen = props => {
             }}>
             <Text
               style={{
-                color: '#2E1730',
+                color: "#2E1730",
                 fontSize: 16,
-                fontWeight: '700',
-                textAlign: 'center',
+                fontWeight: "700",
+                textAlign: "center",
               }}>
-              {' '}
+              {" "}
               No, Thanks
             </Text>
           </TouchableOpacity>
@@ -643,29 +645,29 @@ const ListenerChatScreen = props => {
           <Text
             style={{
               fontSize: 14,
-              fontWeight: '500',
-              color: '#616161',
-              alignSelf: 'center',
+              fontWeight: "500",
+              color: "#616161",
+              alignSelf: "center",
               marginBottom: 14,
             }}>
-            {' '}
+            {" "}
             Oops!
           </Text>
           <Image
             style={LrChatScreenStyle.hurryUpIconStyle}
             source={icons.icExpiring}
-            resizeMode={'contain'}
+            resizeMode={"contain"}
           />
           <Text
             style={{
               fontSize: 14,
-              fontWeight: '700',
-              color: 'black',
-              alignSelf: 'center',
+              fontWeight: "700",
+              color: "black",
+              alignSelf: "center",
               marginTop: 14,
               marginBottom: 14,
             }}>
-            {`${_chat?.listener.fullName} is busy with another user. Try booking a session with other listeners.`}{' '}
+            {`${_chat?.listener.fullName} is busy with another user. Try booking a session with other listeners.`}{" "}
           </Text>
           <TouchableOpacity
             onPress={() => {
@@ -675,12 +677,12 @@ const ListenerChatScreen = props => {
             style={LrChatScreenStyle.hurryUpButtonStyle}>
             <Text
               style={{
-                color: 'white',
+                color: "white",
                 fontSize: 16,
-                fontWeight: '700',
-                textAlign: 'center',
+                fontWeight: "700",
+                textAlign: "center",
               }}>
-              {' '}
+              {" "}
               Ok
             </Text>
           </TouchableOpacity>
@@ -707,7 +709,7 @@ const ListenerChatScreen = props => {
           <Image
             style={LrChatScreenStyle.msgWarningIconStyle}
             source={icons.icWarning}
-            resizeMode={'contain'}
+            resizeMode={"contain"}
           />
           <Text style={LrChatScreenStyle.msgWarningTextStyle}> {msg}</Text>
         </View>
@@ -719,25 +721,25 @@ const ListenerChatScreen = props => {
   const RateUs = msg => {
     AsyncStorage.setItem(
       AsynstorageKey.listnerDetailsObject,
-      JSON.stringify(_chat.listener),
+      JSON.stringify(_chat.listener)
     );
-    navigation.navigate('ListenerRatingReviewScreen', {
+    navigation.navigate("ListenerRatingReviewScreen", {
       chat: _chat,
       message: msg ? msg : false,
     });
   };
 
   const buttonClicked = event => {
-    console.log('BUTTON CLICK EVENT : ' + JSON.stringify(event));
+    console.log("BUTTON CLICK EVENT : " + JSON.stringify(event));
   };
 
   const optionals = () => {
-    console.log('CHAT EXPIRED 599 :: ' + _chatExpired);
+    console.log("CHAT EXPIRED 599 :: " + _chatExpired);
     if (history) return;
     if (_chatExpired)
       return Warning(
-        'Your chat ended as you ran out of time. you may recharge and start the chat again. For any issues contact customer support.',
-        true,
+        "Your chat ended as you ran out of time. you may recharge and start the chat again. For any issues contact customer support.",
+        true
       );
 
     if (!_chatStarted && !_chatExpired && !history) return startSoon();
@@ -755,9 +757,9 @@ const ListenerChatScreen = props => {
           style={[LrChatScreenStyle.msgSendStyle]}
           onPress={() => sendMessage(false, false, false, false)}>
           <Image
-            source={require('../../../assets/images/chat_send_white.png')}
-            style={{ width: 16, height: 16, zIndex: 5, alignSelf: 'center' }}
-            resizeMode={'contain'}
+            source={require("../../../assets/images/chat_send_white.png")}
+            style={{ width: 16, height: 16, zIndex: 5, alignSelf: "center" }}
+            resizeMode={"contain"}
           />
         </TouchableOpacity>
       </>
@@ -768,19 +770,19 @@ const ListenerChatScreen = props => {
     <Loader />
   ) : (
     <KeyboardAvoidingView
-      keyboardVerticalOffset={Platform.OS == 'android' ? 'auto' : null}
-      behavior={'height'}
+      keyboardVerticalOffset={Platform.OS == "android" ? "auto" : null}
+      behavior={"height"}
       style={{ flex: 1 }}>
       <View
         style={[
           LrCommonStyle.mainViewStyle,
           LrCommonStyle.uIViewStyle,
-          { width: '100%', height: '100%' },
+          { width: "100%", height: "100%" },
         ]}>
         <View
           style={[
             styles.headerViewStyle,
-            Platform.OS == 'ios' && { minHeight: 60, marginTop: 30 },
+            Platform.OS == "ios" && { minHeight: 60, marginTop: 30 },
           ]}>
           <TouchableOpacity
             style={styles.btnBackTouchableStyle}
@@ -790,7 +792,7 @@ const ListenerChatScreen = props => {
             <Image
               style={styles.backImgStyle}
               source={icons.ic_arrow_left}
-              resizeMode={'contain'}
+              resizeMode={"contain"}
             />
           </TouchableOpacity>
 
@@ -798,7 +800,7 @@ const ListenerChatScreen = props => {
             style={[
               LrChatScreenStyle.flMainViewStyle,
               LrChatScreenStyle.listenerHeadingStyle,
-              { backgroundColor: '#2E1730' },
+              { backgroundColor: "#2E1730" },
             ]}
             onPress={() => {}}>
             {/* <View style={LrChatScreenStyle.imgUserStyle} /> */}
@@ -815,14 +817,14 @@ const ListenerChatScreen = props => {
             <View style={[LrChatScreenStyle.userNameViewStyle]}>
               <View
                 style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  marginTop: '1%',
+                  flexDirection: "row",
+                  alignItems: "center",
+                  marginTop: "1%",
                 }}>
                 <Text
                   style={[
                     LrChatScreenStyle.userNameTextStyle,
-                    { maxWidth: '85%', color: 'white' },
+                    { maxWidth: "85%", color: "white" },
                   ]}
                   numberOfLines={1}
                   ellipsizeMode="tail">
@@ -853,13 +855,13 @@ const ListenerChatScreen = props => {
                     style={
                       ([LrChatScreenStyle.timerStyle],
                       {
-                        position: 'absolute',
+                        position: "absolute",
                         right: 20,
                         padding: 5,
                         paddingHorizontal: 10,
                         borderWidth: 1,
                         borderRadius: 10,
-                        borderColor: 'white',
+                        borderColor: "white",
                       })
                     }
                     activeOpacity={0.7}
@@ -878,15 +880,15 @@ const ListenerChatScreen = props => {
 
               <View
                 style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
+                  flexDirection: "row",
+                  alignItems: "center",
                   marginLeft: 1,
                 }}>
                 <View
                   style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    paddingRight: '2%',
+                    flexDirection: "row",
+                    alignItems: "center",
+                    paddingRight: "2%",
                   }}></View>
               </View>
             </View>
@@ -899,12 +901,12 @@ const ListenerChatScreen = props => {
         <View
           style={[
             LrChatScreenStyle.roundUIViewStyle,
-            { height: '100%', paddingHorizontal: '3%' },
+            { height: "100%", paddingHorizontal: "3%" },
           ]}>
           <View
             style={{
-              width: '100%',
-              height: _chatExpired ? '68%' : '88%',
+              width: "100%",
+              height: _chatExpired ? "68%" : "88%",
               marginTop: 4,
               marginBottom: 5,
             }}>
@@ -917,7 +919,7 @@ const ListenerChatScreen = props => {
                 <Image
                   style={LrChatScreenStyle.icChatWaitStyle}
                   source={icons.icChatWait}
-                  resizeMode={'contain'}
+                  resizeMode={"contain"}
                 />
               )}
 
@@ -925,13 +927,13 @@ const ListenerChatScreen = props => {
                 key={144}
                 style={[
                   LrChatScreenStyle.msgStyle,
-                  ' item.sender' == _userId
+                  " item.sender" == _userId
                     ? LrChatScreenStyle.myMsg
                     : {
-                        backgroundColor: '#F5B70033',
-                        maxWidth: '100%',
-                        width: '100%',
-                        position: 'relative',
+                        backgroundColor: "#F5B70033",
+                        maxWidth: "100%",
+                        width: "100%",
+                        position: "relative",
                         top: 0,
                       },
                 ]}>
@@ -939,7 +941,7 @@ const ListenerChatScreen = props => {
                   <Image
                     style={LrChatScreenStyle.msgWarningIconStyle}
                     source={icons.icWarning}
-                    resizeMode={'contain'}
+                    resizeMode={"contain"}
                   />
                   This chat is completely safe & secure to open up
                 </Text>
@@ -948,7 +950,7 @@ const ListenerChatScreen = props => {
               {(history || _chatStarted) &&
                 _messages.map((item, index) => {
                   switch (item.type) {
-                    case 'system':
+                    case "system":
                       if (
                         item.sender == item.receiver &&
                         item.sender == _userId
@@ -960,17 +962,17 @@ const ListenerChatScreen = props => {
                               key={index}
                               style={[
                                 LrChatScreenStyle.msgStyle,
-                                ' item.sender' == _userId
+                                " item.sender" == _userId
                                   ? LrChatScreenStyle.myMsg
                                   : {
-                                      backgroundColor: '#EF425533',
-                                      maxWidth: '100%',
-                                      width: '100%',
+                                      backgroundColor: "#EF425533",
+                                      maxWidth: "100%",
+                                      width: "100%",
 
-                                      alignSelf: 'center',
+                                      alignSelf: "center",
                                       borderRadius: 7,
                                       padding: 12,
-                                      alignItems: 'center',
+                                      alignItems: "center",
                                     },
                               ]}>
                               <Text
@@ -997,13 +999,13 @@ const ListenerChatScreen = props => {
                               style={[
                                 LrChatScreenStyle.msgTextStyle,
                                 item.sender == _userId
-                                  ? { color: 'white' }
+                                  ? { color: "white" }
                                   : {},
                               ]}>
                               {item.text}
                             </Text>
                             <Text style={LrChatScreenStyle.msgTimeStyle}>
-                              {parseTimeStamp(item.time, 'time')}
+                              {parseTimeStamp(item.time, "time")}
                             </Text>
                           </View>
                         </>
