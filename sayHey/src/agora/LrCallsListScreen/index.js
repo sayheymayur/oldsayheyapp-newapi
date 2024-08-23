@@ -79,7 +79,7 @@ const LrCallsListScreen = props => {
       if(doc.data()?.userJoinStatus=='declined')
         setListenerCallbackVisible(false);
 
-      if(doc.data()?.listenerJoinStatus=='online')
+      if(doc.data()?.listenerJoinStatus=='online' && doc.data()?.callStatus!='started')
         goToActiveCallScreen()
 
       if(doc.data()?.listenerJoinStatus=='declined')
@@ -99,6 +99,10 @@ const LrCallsListScreen = props => {
   const goToActiveCallScreen=async()=>{
     let listenerData= await AsyncStorage.getItem(_sessionId)
 
+    updateDoc(doc(db, "calls", _sessionId), {
+      callStatus: "started",
+      
+    });
     console.log('listener details before navigation',JSON.parse(listenerData))
     navigation.navigate('ActiveCallScreen', {
       listenerDetails:listenerData,

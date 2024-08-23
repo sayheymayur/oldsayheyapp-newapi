@@ -16,6 +16,9 @@ import SpInAppUpdates, {
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {initAppsFlyer} from './src/services/AppsFlyerConfig'
+import InCallManager from 'react-native-incall-manager';
+
+InCallManager.stopProximitySensor()
 
 initAppsFlyer()
 
