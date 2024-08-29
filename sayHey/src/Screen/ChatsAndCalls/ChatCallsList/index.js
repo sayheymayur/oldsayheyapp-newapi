@@ -134,7 +134,8 @@ const ChatCallsList = props => {
               : {},
           ]}
           onPress={() => {
-            highlightMsg ? OnClickClose() : OnClickStart();
+            highlightMsg ? OnClickClose() :  (listenerData?.availStatus == 1 ||
+              listenerData?.availStatus == 3 ? OnClickStart() : () => {} );
           }}>
           {/* <View style={LrFlatlistStyle.imgUserStyle} /> */}
           <FastImage
