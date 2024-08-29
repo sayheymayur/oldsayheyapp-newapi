@@ -308,7 +308,7 @@ setListenerDetails(listenerDetails1)
           renderItem={({ item }) => (
             <ChatCallsList
               listenerData={item}
-              onPress={() => OnClickViewProfile(item)}
+              
               OnClickStart={() => OnClickCallStart(item)}
               invitees={_activeCallsList}
               btnVisible={1}

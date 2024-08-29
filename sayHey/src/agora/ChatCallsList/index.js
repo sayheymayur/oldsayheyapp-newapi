@@ -83,15 +83,21 @@ const ChatCallsList = props => {
     );
   };
 
+  const openListenerPopup=()=>{
+    if(sessionId==null){
+     if (listenerData.availStatus == 1 || listenerData.availStatus == 3){
+      OnClickStart()
+     }
+    }
+  }
+
   return (
     // adduserRate(),
     <View style={{width:'100%',padding:5}}>
         <View style={{width:'100%',backgroundColor:'white',elevation:1,paddingLeft:15,paddingRight:15,paddingTop:8,paddingBottom:8,borderRadius:15}}>
     <TouchableOpacity
       style={LrFlatlistStyle.flMainViewStyle}
-      onPress={() => {sessionId == null ?
-        OnClickStart():console.log('pending request exists!')
-      }}>
+      onPress={() =>openListenerPopup()}>
         
       {/* <View style={LrFlatlistStyle.imgUserStyle} /> */}
       <FastImage

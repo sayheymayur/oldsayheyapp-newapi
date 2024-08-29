@@ -101,6 +101,14 @@ const ChatCallsList = props => {
     );
   };
 
+  const openListenerPopup=()=>{
+    if(sessionId==null){
+     if (listenerData.availStatus == 1 || listenerData.availStatus == 3){
+      OnClickStart()
+     }
+    }
+  }
+
   return (
     // adduserRate(),
     <View style={{ width: "100%", padding: highlight ? 0 : 5 }}>
@@ -134,8 +142,7 @@ const ChatCallsList = props => {
               : {},
           ]}
           onPress={() => {
-            highlightMsg ? OnClickClose() :  (listenerData?.availStatus == 1 ||
-              listenerData?.availStatus == 3 ? OnClickStart() : () => {} );
+            highlightMsg ? OnClickClose() :  openListenerPopup() 
           }}>
           {/* <View style={LrFlatlistStyle.imgUserStyle} /> */}
           <FastImage
