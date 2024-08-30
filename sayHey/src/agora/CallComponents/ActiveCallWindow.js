@@ -51,15 +51,15 @@ const ActiveCallWindow = (props) => {
       
       endCall()
     }
-    if(secondsLeft === 60 ){
-      if(topupBalanceAvailable>1) //first 10 minutes started already
-      {
-        setShowTopup(true)
-        setTopupBalanceAvailable(prev=>prev-1)
-      }
+    // if(secondsLeft === 60 ){
+    //   if(topupBalanceAvailable>1) //first 10 minutes started already
+    //   {
+    //     setShowTopup(true)
+    //     setTopupBalanceAvailable(prev=>prev-1)
+    //   }
    
 
-    }
+    // }
   }, [secondsLeft])
 
 
@@ -115,7 +115,7 @@ const ActiveCallWindow = (props) => {
   }
   return (
     <>
-    {showTopup&&<TopupPopup topupDuration={()=>topupTimer()} closeTopupPopup={()=>setShowTopup(false)} />}
+    {/* {showTopup&&<TopupPopup topupDuration={()=>topupTimer()} closeTopupPopup={()=>setShowTopup(false)} />} */}
     {popupAlertMessage&&<PopupAlert message={popupAlertMessage} closePopup={()=>setPopupAlertMessage(null)} />}
   <AgoraUIKit
   timer={secondsLeft}
