@@ -360,7 +360,7 @@ export default class UserMobileRegister extends React.Component {
                         <Text style={styles.loginWithUserNameText} allowFontScaling={false}>Login using user name?</Text>
                     </TouchableOpacity> */}
 
-          <TouchableOpacity
+          {/* <TouchableOpacity
             style={styles.loginButton}
             activeOpacity={0.7}
             onPress={() => {
@@ -373,7 +373,7 @@ export default class UserMobileRegister extends React.Component {
             <Text style={styles.loginButtonText} allowFontScaling={false}>
               Login as Guest
             </Text>
-          </TouchableOpacity>
+          </TouchableOpacity> */}
           {/* </ScrollView> */}
           {Platform.OS == 'ios' && (
             <KeyboardAvoidingView behavior={'padding'} />
