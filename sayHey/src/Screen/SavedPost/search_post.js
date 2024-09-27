@@ -5,7 +5,6 @@ import {
   Platform,
   Text,
   TextInput,
-  AsyncStorage,
   Dimensions,
   StatusBar,
   Image,
@@ -21,6 +20,7 @@ import {
   ToastAndroid,
   AlertIOS,
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import ImageZoom from 'react-native-image-pan-zoom';
 import { Dialog, Portal, Provider } from 'react-native-paper';

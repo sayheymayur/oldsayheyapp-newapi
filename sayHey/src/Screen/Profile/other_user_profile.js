@@ -4,7 +4,6 @@ import {
   SafeAreaView,
   Platform,
   Text,
-  AsyncStorage,
   Dimensions,
   StatusBar,
   Image,
@@ -20,6 +19,7 @@ import {
   ToastAndroid,
   AlertIOS,
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   Paragraph,
   Dialog,

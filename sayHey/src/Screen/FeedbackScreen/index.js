@@ -8,9 +8,9 @@ import {
   Dimensions,
   KeyboardAvoidingView,
   ActivityIndicator,
-  BackHandler,
-  AsyncStorage,
+  BackHandler
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 
 import { launchCamera, launchImageLibrary } from 'react-native-image-picker';

@@ -4,7 +4,6 @@ import {
   SafeAreaView,
   Platform,
   Text,
-  AsyncStorage,
   Dimensions,
   StatusBar,
   Image,
@@ -16,6 +15,7 @@ import {
   KeyboardAvoidingView,
   Keyboard,
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { CommonActions } from '@react-navigation/native';
 import messaging from '@react-native-firebase/messaging';
 import CodeInput from 'react-native-confirmation-code-input';

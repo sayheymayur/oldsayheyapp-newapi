@@ -10,11 +10,11 @@ import {
   Animated,
   BackHandler,
   ActivityIndicator,
-  AsyncStorage,
   Alert,
   TouchableWithoutFeedback,
   Keyboard,
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import axios from 'axios';
 import Moment from 'moment';

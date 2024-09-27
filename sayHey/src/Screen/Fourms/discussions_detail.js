@@ -7,7 +7,6 @@ import {
   Text,
   Image,
   TouchableOpacity,
-  AsyncStorage,
   Alert,
   SafeAreaView,
   Dimensions,
@@ -23,6 +22,7 @@ import {
   KeyboardAvoidingView,
   ScrollView,
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import ReadMore from 'react-native-read-more-text';
 import { MaterialIndicator } from 'react-native-indicators';
@@ -910,7 +910,7 @@ export default class DiscussionDetail extends React.Component {
             }}>
 
             <View style={styles.mainViewTalkDetail}>
-              <View style={[styles.mainRowViewTalkDetail, { width: '90%' }]}>
+              <View style={[styles.mainRowViewTalkDetail, { width: '95%' }]}>
                 <Image
                   style={styles.userPostDescProfilePic}
                   resizeMode={'cover'}

@@ -7,8 +7,7 @@ import {
   SafeAreaView,
   TextInput,
   ActivityIndicator,
-  BackHandler,
-  AsyncStorage
+  BackHandler
 } from 'react-native';
 import axios from 'axios';
 import RazorpayCheckout from 'react-native-razorpay';
@@ -24,7 +23,7 @@ import LrFlatlistStyle from '../../style/LrFlatlistStyle';
 import LrTextInputStyle from '../../style/LrTextInputStyle';
 
 import { commonText, icons, colorName } from '../../theme';
-// import AsyncStorage from '@react-native-async-storage/async-storage';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import Common from '../../data/common';
 import appsFlyer from 'react-native-appsflyer';
 import { appsFlyerLogEvent } from '../../services/AppsFlyerConfig';

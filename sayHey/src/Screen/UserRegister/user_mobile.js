@@ -4,7 +4,6 @@ import {
   SafeAreaView,
   Platform,
   Text,
-  AsyncStorage,
   Dimensions,
   StatusBar,
   Image,
@@ -21,6 +20,7 @@ import {
   TouchableWithoutFeedback,
   Keyboard,
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import { DotIndicator } from 'react-native-indicators';
 import { Portal, Provider } from 'react-native-paper';
@@ -59,8 +59,8 @@ export default class UserMobileRegister extends React.Component {
   CheckAppPermission = async () => {
     if (Platform.OS === 'android') {
       try {
-        const userResponse = await PermissionsAndroid.request(
-          'android.permission.POST_NOTIFICATIONS',
+        const userResponse = await PermissionsAndroid.requestMultiple(
+          ['android.permission.POST_NOTIFICATIONS','android.permission.RECORD_AUDIO']
         );
         return userResponse;
       } catch (error) {}

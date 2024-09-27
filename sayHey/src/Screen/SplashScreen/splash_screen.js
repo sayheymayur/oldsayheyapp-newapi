@@ -3,7 +3,6 @@ import React from 'react';
 import {
   Platform,
   Text,
-  AsyncStorage,
   Dimensions,
   StatusBar,
   Image,
@@ -15,6 +14,7 @@ import {
   Linking,
   ScrollView,
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
 import dynamicLinks from '@react-native-firebase/dynamic-links';
 import Carousel, { Pagination } from 'react-native-snap-carousel';

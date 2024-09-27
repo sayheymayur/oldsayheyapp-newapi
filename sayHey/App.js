@@ -1,6 +1,6 @@
 import 'react-native-gesture-handler';
 import React, { useEffect } from 'react';
-import { Platform } from 'react-native';
+import { Platform,Text } from 'react-native';
 import AppContainer from './src/navigations/AppNavigation';
 import PushNotificationService from './src/pushNotification/pushNotification';
 const noti = new PushNotificationService();
@@ -23,7 +23,7 @@ InCallManager.stopProximitySensor()
 initAppsFlyer()
 
 const inAppUpdates = new SpInAppUpdates(
-  true, // isDebug
+  false // isDebug
 );
 // curVersion is optional if you don't provide it will automatically take from the app using react-native-device-info
 inAppUpdates.checkNeedsUpdate({}).then(result => {
@@ -37,6 +37,8 @@ inAppUpdates.checkNeedsUpdate({}).then(result => {
     }
     inAppUpdates.startUpdate(updateOptions);
   }
+}).catch(error=>{
+  console.log('inappupdate error '+error)
 });
 
 const imageRef = database().ref('/remote-config');

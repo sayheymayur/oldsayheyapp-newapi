@@ -8,10 +8,9 @@ import {
   View,
   Dimensions,
   Image,
-  AsyncStorage,
   ActivityIndicator
 } from 'react-native';
-
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import BackgroundTimer from 'react-native-background-timer';
 import { ApiUrl,AsynstorageKey } from '../../services';
 import Loader from '../../component/common/Loader';

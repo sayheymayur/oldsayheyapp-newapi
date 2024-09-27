@@ -733,7 +733,7 @@ export default function AppContainer() {
           link != null ? handleDynamicLinks(link) : null;
         });
 
-      return () => unsubscribe();
+      return unsubscribe
     }, []);
 
     return null;

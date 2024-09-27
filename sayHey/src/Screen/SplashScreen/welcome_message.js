@@ -3,7 +3,6 @@ import React from 'react';
 import {
   Platform,
   Text,
-  AsyncStorage,
   StatusBar,
   Image,
   Alert,
@@ -12,6 +11,7 @@ import {
   Dimensions,
   View,
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import dynamicLinks, { firebase } from '@react-native-firebase/dynamic-links';
 import analytics from '@react-native-firebase/analytics';
 import ScreenAnalytics from '../../data/ScreenAnalytics';

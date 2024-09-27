@@ -7,8 +7,8 @@ import {
   SafeAreaView,
   Dimensions,
   BackHandler,
-  AsyncStorage,
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import crashlytics from '@react-native-firebase/crashlytics';
 import { useIsFocused } from '@react-navigation/native';
 import axios from 'axios';

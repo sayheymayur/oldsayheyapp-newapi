@@ -4,7 +4,6 @@ import {
   SafeAreaView,
   Platform,
   Text,
-  AsyncStorage,
   Dimensions,
   StatusBar,
   Image,
@@ -18,6 +17,7 @@ import {
   ToastAndroid,
   AlertIOS,
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import SwipeUpDownModal from 'react-native-swipe-modal-up-down';
 import axios from 'axios';
 import Moment from 'moment';

@@ -32,13 +32,13 @@ const AgoraCall = (props) => {
     setupVoiceSDKEngine();
   }, []);
 
-  const getPermission = async () => {
-    if (Platform.OS === 'android') {
-      await PermissionsAndroid.requestMultiple([
-        PermissionsAndroid.PERMISSIONS.RECORD_AUDIO,
-      ]);
-    }
-  };
+  // const getPermission = async () => {
+  //   if (Platform.OS === 'android') {
+  //     await PermissionsAndroid.requestMultiple([
+  //       PermissionsAndroid.PERMISSIONS.RECORD_AUDIO,
+  //     ]);
+  //   }
+  // };
 
   const join = async () => {
     console.log('join()')
@@ -60,7 +60,7 @@ const AgoraCall = (props) => {
   const setupVoiceSDKEngine = async () => {
     try {
       if (Platform.OS === 'android') {
-        await getPermission();
+        // await getPermission();
       }
       agoraEngineRef.current = createAgoraRtcEngine();
       const agoraEngine = agoraEngineRef.current;

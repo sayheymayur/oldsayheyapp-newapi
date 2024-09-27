@@ -5,9 +5,9 @@ import {
   Text,
   Dimensions,
   Platform,
-  StyleSheet,
-  AsyncStorage,
+  StyleSheet
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import {
   icons,

@@ -7,7 +7,6 @@ import {
   Text,
   Image,
   TouchableOpacity,
-  AsyncStorage,
   Alert,
   Dimensions,
   BackHandler,
@@ -19,6 +18,7 @@ import {
   ToastAndroid,
   ActivityIndicator,
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import Moment from 'moment';
 import { Paragraph, Dialog, Portal, Provider } from 'react-native-paper';

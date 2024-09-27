@@ -8,10 +8,9 @@ import {
   View,
   Dimensions,
   Image,
-  AsyncStorage,
   ActivityIndicator
 } from 'react-native';
-
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const windowHeight = Dimensions.get('window').height;
 

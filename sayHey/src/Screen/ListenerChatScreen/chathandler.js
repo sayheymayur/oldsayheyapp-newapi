@@ -18,7 +18,8 @@ import { parseTimeStamp, generateKey } from "../../../utils/chat";
 import * as fdb from "../../../utils/firestore";
 import axios from "axios";
 
-import { Alert, AsyncStorage } from "react-native";
+import { Alert } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ApiUrl } from "../../services";
 import { appsFlyerLogEvent } from "../../services/AppsFlyerConfig";
 

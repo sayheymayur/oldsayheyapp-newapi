@@ -8,7 +8,6 @@ import {
   TouchableOpacity,
   Image,
   ScrollView,
-  AsyncStorage,
   Alert,
   Dimensions,
   Clipboard,
@@ -16,6 +15,7 @@ import {
   ToastAndroid,
   AlertIOS,
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import PropTypes from 'prop-types';
 import styles from './styles';

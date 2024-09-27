@@ -4,7 +4,6 @@ import {
   SafeAreaView,
   Platform,
   Text,
-  AsyncStorage,
   Dimensions,
   StatusBar,
   Image,
@@ -19,6 +18,7 @@ import {
   Alert,
   KeyboardAvoidingView,
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   Paragraph,
   Dialog,

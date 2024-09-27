@@ -4,7 +4,6 @@ import {
   SafeAreaView,
   Platform,
   Text,
-  AsyncStorage,
   Dimensions,
   StatusBar,
   Image,
@@ -14,6 +13,7 @@ import {
   Alert,
   ScrollView,
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import ScreenAnalytics from '../../data/ScreenAnalytics';
 import styles from './style';
 import ProgressDialog from '../../component/progress_dialog';

@@ -4,7 +4,6 @@ import {
   SafeAreaView,
   Platform,
   Text,
-  AsyncStorage,
   Dimensions,
   StatusBar,
   Image,
@@ -21,6 +20,7 @@ import {
   Modal,
   RefreshControl,
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Portal, Provider } from 'react-native-paper';
 import Carousel, { Pagination } from 'react-native-snap-carousel';
 import SwipeUpDownModal from 'react-native-swipe-modal-up-down';

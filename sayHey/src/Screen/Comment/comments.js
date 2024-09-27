@@ -7,7 +7,6 @@ import {
   Text,
   Image,
   TouchableOpacity,
-  AsyncStorage,
   Alert,
   SafeAreaView,
   Dimensions,
@@ -19,6 +18,7 @@ import {
   ToastAndroid,
   AlertIOS,
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import ScreenAnalytics from '../../data/ScreenAnalytics';
 import { MaterialIndicator } from 'react-native-indicators';

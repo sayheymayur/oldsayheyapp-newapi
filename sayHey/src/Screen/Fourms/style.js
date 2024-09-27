@@ -785,6 +785,7 @@ const styles = StyleSheet.create({
   mainViewTalkDetail: {
     alignSelf: 'center',
     margin: 10,
+    width:width
   },
   mainRowViewTalkDetail: {
     flexDirection: 'row',

@@ -4,7 +4,6 @@ import {
   SafeAreaView,
   Platform,
   Text,
-  AsyncStorage,
   Dimensions,
   StatusBar,
   Image,
@@ -21,6 +20,7 @@ import {
   KeyboardAvoidingView,
   Keyboard,
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Paragraph, Dialog, Portal, Provider } from 'react-native-paper';
 import axios from 'axios';
 import SwipeUpDownModal from 'react-native-swipe-modal-up-down';

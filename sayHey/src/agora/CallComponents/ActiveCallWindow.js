@@ -1,14 +1,17 @@
 import React, {useEffect, useRef, useState} from 'react';
 import AgoraUIKit from '../custom-agora-uikit';
 import { useNavigation } from '@react-navigation/native';
-import { Alert, View } from 'react-native';
+import { Alert, Platform, View } from 'react-native';
 import BackgroundTimer from 'react-native-background-timer';
 import TopupPopup from './TopupPopup';
 import PopupAlert from './PopupAlert';
 import { appsFlyerLogEvent } from '../../services/AppsFlyerConfig';
+import VIForegroundService from "@voximplant/react-native-foreground-service";
 
 
 let interval;
+
+
 
 const ActiveCallWindow = (props) => {
   const navigation = useNavigation();
@@ -31,11 +34,31 @@ const ActiveCallWindow = (props) => {
     };
   }, [timerOn]);
   
-  const startTimer = () => {
+  const startTimer = async() => {
 
       // AppsFlyerTracking
     appsFlyerLogEvent({eventName:'CallSessionStarted'})
+
+  if(Platform.OS==='android'){
+    const channelConfig = {
+      id: 'channelId',
+      name: 'Channel name',
+      description: 'Channel description',
+      enableVibration: false
+    };
+    await VIForegroundService.getInstance().createNotificationChannel(channelConfig);
+
+    const notificationConfig = {
+      channelId: 'channelId',
+      id: 3456,
+      title: 'Sayhey call is going on',
+      text: 'Microphone actively used by sayhey!',
+      icon: 'ic_launcher'
+  }
+
+  await VIForegroundService.getInstance().startService(notificationConfig)
   
+}
     BackgroundTimer.runBackgroundTimer(() => {
       setSecondsLeft(secs => {
         if (secs > 0) return secs - 1
@@ -70,9 +93,17 @@ const ActiveCallWindow = (props) => {
     tokenUrl:'https://agora-token-service-production-9363b.up.railway.app'
   };
 
+
+  const stopForegroundService=async()=>{
+    await VIForegroundService.getInstance().stopService()
+  }
   
 
   const endCall=()=>{
+
+    if(Platform.OS==='android'){
+    stopForegroundService()
+    }
     
     // AppsFlyerTracking
     appsFlyerLogEvent({eventName:'CallSessionEnded'})
@@ -83,6 +114,10 @@ const ActiveCallWindow = (props) => {
   }
 
   const endCallByListener=()=>{
+
+    if(Platform.OS==='android'){
+    stopForegroundService()
+    }
 
     // AppsFlyerTracking
     appsFlyerLogEvent({eventName:'CallSessionEnded'})

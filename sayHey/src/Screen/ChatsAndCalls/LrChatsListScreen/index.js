@@ -3,11 +3,11 @@ import {
   View,
   Text,
   FlatList,
-  AsyncStorage,
   TouchableOpacity,
   RefreshControl,
   Alert,
 } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useNavigation, useIsFocused } from "@react-navigation/native";
 import axios from "axios";
 

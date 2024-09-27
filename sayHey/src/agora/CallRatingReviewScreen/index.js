@@ -7,9 +7,9 @@ import {
   SafeAreaView,
   TouchableOpacity,
   ActivityIndicator,
-  AsyncStorage,
   BackHandler,
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import Moment from 'moment';
 import FastImage from 'react-native-fast-image';

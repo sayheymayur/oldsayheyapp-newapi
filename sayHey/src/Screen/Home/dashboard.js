@@ -8,7 +8,6 @@ import {
   Image,
   TextInput,
   TouchableOpacity,
-  AsyncStorage,
   Alert,
   SafeAreaView,
   Dimensions,
@@ -27,6 +26,7 @@ import {
   ActivityIndicator,
   Pressable,
 } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
 import dynamicLinks from "@react-native-firebase/dynamic-links";
 import { ScrollView } from "react-native-virtualized-view";
@@ -65,7 +65,7 @@ import SuccessErrorDailog from "../../component/success_error_dailog";
 import DashboardAvView from "../../component/DashboardAvView";
 import DataDeleteDailog from "../../component/data_delete_dailog";
 // import InAppUpdate from '../../component/InAppUpdate';
-import InAppUpdate from "react-native-in-app-update";
+// import InAppUpdate from "react-native-in-app-update";
 import { colorName, icons, images, screenName } from "../../theme";
 import { ApiUrl } from "../../services";
 import ReferEarnPopUpUI from "../../component/common/ReferClaimPopupUI/ReferEarnPopUpUI";
@@ -196,7 +196,7 @@ export default class Dashboard extends React.PureComponent {
 
       console.log("GET FCM token--", token);
       this.updateDeviceIdFCMToken(token);
-      if (user) return fdb.updateFcmToken(user, token);
+      // if (user) return fdb.updateFcmToken(user, token);
     } catch (e) {}
   };
 

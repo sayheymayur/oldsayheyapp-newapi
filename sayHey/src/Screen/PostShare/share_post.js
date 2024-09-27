@@ -4,7 +4,6 @@ import {
   SafeAreaView,
   Platform,
   Text,
-  AsyncStorage,
   Dimensions,
   StatusBar,
   Image,
@@ -22,6 +21,7 @@ import {
   AlertIOS,
   KeyboardAvoidingView,
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Paragraph, Dialog, Portal, Provider } from 'react-native-paper';
 import * as Progress from 'react-native-progress';
 import axios from 'axios';

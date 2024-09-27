@@ -8,7 +8,3 @@
 #   http://developer.android.com/guide/developing/tools/proguard.html
 
 # Add any project specific keep options here:
-
-#2023-11-02 ZegoCloud
--keep class **.zego.**  { *; }
--keep class **.**.zego_zpns.** { *; }

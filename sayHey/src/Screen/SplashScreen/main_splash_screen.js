@@ -3,7 +3,6 @@ import React from 'react';
 import {
   Platform,
   Text,
-  AsyncStorage,
   Dimensions,
   StatusBar,
   Image,
@@ -14,6 +13,7 @@ import {
   ImageBackground,
   Linking,
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import Moment from 'moment';
 import NetInfo from '@react-native-community/netinfo';
 import analytics from '@react-native-firebase/analytics';

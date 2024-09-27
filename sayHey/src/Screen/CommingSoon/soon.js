@@ -4,10 +4,10 @@ import {
     SafeAreaView,
     Platform,
     Text,
-    AsyncStorage,
     Dimensions,
     BackHandler,
 } from "react-native";
+import AsyncStorage from '@react-native-async-storage/async-storage';
 const { width, height } = Dimensions.get('window');
 
 export default class CommingSoon extends React.Component {
