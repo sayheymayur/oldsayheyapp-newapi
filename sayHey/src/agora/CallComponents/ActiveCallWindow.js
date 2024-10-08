@@ -36,29 +36,7 @@ const ActiveCallWindow = (props) => {
   
   const startTimer = async() => {
 
-      // AppsFlyerTracking
-    appsFlyerLogEvent({eventName:'CallSessionStarted'})
 
-  if(Platform.OS==='android'){
-    const channelConfig = {
-      id: 'channelId',
-      name: 'Channel name',
-      description: 'Channel description',
-      enableVibration: false
-    };
-    await VIForegroundService.getInstance().createNotificationChannel(channelConfig);
-
-    const notificationConfig = {
-      channelId: 'channelId',
-      id: 3456,
-      title: 'Sayhey call is going on',
-      text: 'Microphone actively used by sayhey!',
-      icon: 'ic_launcher'
-  }
-
-  await VIForegroundService.getInstance().startService(notificationConfig)
-  
-}
     BackgroundTimer.runBackgroundTimer(() => {
       setSecondsLeft(secs => {
         if (secs > 0) return secs - 1
@@ -66,6 +44,31 @@ const ActiveCallWindow = (props) => {
       })
       console.log('secondsleft',secondsLeft)
     }, 1000)
+
+          // AppsFlyerTracking
+          appsFlyerLogEvent({eventName:'CallSessionStarted'})
+
+          if(Platform.OS==='android'){
+            const channelConfig = {
+              id: 'channelId',
+              name: 'Channel name',
+              description: 'Channel description',
+              enableVibration: false
+            };
+            await VIForegroundService.getInstance().createNotificationChannel(channelConfig);
+        
+            const notificationConfig = {
+              channelId: 'channelId',
+              id: 3456,
+              title: 'Sayhey call is going on',
+              text: 'Microphone actively used by sayhey!',
+              icon: 'ic_launcher'
+          }
+        
+          await VIForegroundService.getInstance().startService(notificationConfig)
+          
+        }
+
   }
 
   useEffect(() => {

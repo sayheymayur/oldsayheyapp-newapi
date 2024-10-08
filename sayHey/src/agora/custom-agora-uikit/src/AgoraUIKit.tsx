@@ -2,7 +2,7 @@
  * @module AgoraUIKit
  */
 import React from 'react';
-import {View} from 'react-native';
+import {Text, View} from 'react-native';
 import RtcConfigure from './RtcConfigure';
 import {
   PropsProvider,
@@ -11,23 +11,26 @@ import {
   AgoraUIKitProps,
 } from './Contexts/PropsContext';
 import LocalControls from './Controls/LocalControls';
-import GridVideo from './Views/GridVideo';
-import PinnedVideo from './Views/PinnedVideo';
-import RtmConfigure from './RtmConfigure';
+// import GridVideo from './Views/GridVideo';
+// import PinnedVideo from './Views/PinnedVideo';
+// import RtmConfigure from './RtmConfigure';
 import LocalUserContext from './Contexts/LocalUserContext';
-import PopUp from './Controls/Remote/RemoteMutePopUp';
+// import PopUp from './Controls/Remote/RemoteMutePopUp';
 import CallingScreenView from './Views/CallingScreen/CallingScreenView';
+import ConnectingScreenView from './Views/CallingScreen/ConnectingScreenView';
 
 /**
  * Agora UIKit component following the v3 props
  * @returns Renders the UIKit
  */
 const AgoraUIKitv3: React.FC<PropsInterface> = (props) => {
-  console.log('listenerJoined===>',props.listenerJoined)
-  const {layout} = props.rtcProps;
+  // console.log('listenerJoined===>',props.listenerJoined)
+  // const {layout} = props.rtcProps;
   return (
     <PropsProvider value={props}>
       <View style={[containerStyle, props.styleProps?.UIKitContainer]}>
+        <ConnectingScreenView data={props.data}/>
+      {/* <Text style={{position:'absolute',color:'white',width:'100%',textAlign:'center',marginTop:'50%'}}>Connecting...</Text> */}
         <RtcConfigure key={props.rtcProps.channel} >
           <LocalUserContext>
             {/* {props.rtcProps.disableRtm ? (
@@ -43,13 +46,13 @@ const AgoraUIKitv3: React.FC<PropsInterface> = (props) => {
               </RtmConfigure>
             )} */}
 
-<RtmConfigure>
+{/* <RtmConfigure> */}
   <View style={{height:'100%',display:'flex',flexDirection:'column',justifyContent:'space-between'}}>
                 <CallingScreenView timer={props.timer} listenerJoined={props.listenerJoined} data={props.data}/>
                 
                 <LocalControls />
                 </View>
-              </RtmConfigure>
+              {/* </RtmConfigure> */}
           </LocalUserContext>
         </RtcConfigure>
       </View>
@@ -94,6 +97,6 @@ const AgoraUIKit: React.FC<AgoraUIKitProps> = (props) => {
   );
 };
 
-const containerStyle = {backgroundColor: '#000', flex: 1};
+const containerStyle = {backgroundColor: '#2E1730', flex: 1,position:'fixed'};
 
 export default AgoraUIKit;

@@ -14,7 +14,7 @@ import styles from './style';
 const CallingScreenView = props => {
  
   return (
-    <SafeAreaView>
+    <SafeAreaView style={{backgroundColor:'#2E1730'}}>
       <View style={[LrCommonStyle.mainViewStyle, LrCommonStyle.uIViewStyle,{height:'90%',borderRadius:0}]}>
         
         <View style={[styles.headerViewStyle,{justifyContent:'center'}]}>
@@ -51,7 +51,7 @@ const CallingScreenView = props => {
               style={[styles.nameTextStyle,{margin:'auto',color:'grey'}]}
               numberOfLines={1}
               ellipsizeMode="tail">
-              {props.listenerJoined=="no"?"Ringing":new Date(props.timer * 1000).toISOString().substring(14, 19)}
+              {new Date(props.timer * 1000).toISOString().substring(14, 19)}
             </Text>
             
           </View>
