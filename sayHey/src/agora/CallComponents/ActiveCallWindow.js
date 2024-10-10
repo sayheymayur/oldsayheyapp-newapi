@@ -33,13 +33,23 @@ const ActiveCallWindow = (props) => {
       BackgroundTimer.stopBackgroundTimer();
     };
   }, [timerOn]);
+
+  const differenceInSeconds=(start)=>{
+    
+const end = new Date().getTime();
+
+const diff = end - start;
+const seconds = Math.floor(diff / 1000);
+console.log('seconds...',seconds)
+return seconds
+  }
   
   const startTimer = async() => {
-
+    const startTime = new Date().getTime()
 
     BackgroundTimer.runBackgroundTimer(() => {
       setSecondsLeft(secs => {
-        if (secs > 0) return secs - 1
+        if (secs > 0) return 600-differenceInSeconds(startTime)
         else return 0
       })
       console.log('secondsleft',secondsLeft)
