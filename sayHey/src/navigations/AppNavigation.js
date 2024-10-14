@@ -140,7 +140,7 @@ const horizontalAnimation = {
 
 const NotificationListeners = () => {
   const { navigate } = useNavigation();
-  const unsubscribe = messaging().onMessage(async remoteMessage => {
+  messaging().onMessage(async remoteMessage => {
     console.log('A new FCM message arrived!', remoteMessage);
     onDisplayNotification(remoteMessage);
     console.log('MY NOTIFICATION : ' + JSON.stringify(remoteMessage));
@@ -189,7 +189,7 @@ const NotificationListeners = () => {
     }
   });
 
-  return unsubscribe;
+  return null
 };
 
 function MainNavigator() {
@@ -560,153 +560,6 @@ function MainNavigator() {
   );
 }
 
-// const Drawer = createDrawerNavigator();
-
-function DrawerStack() {
-  const navigation = useNavigation();
-  return (
-    <Drawer.Navigator
-      drawerPosition="left"
-      screenOptions={{ headerShown: false }}
-      drawerStyle={{
-        width: 250,
-      }}
-      drawerContent={props => <DrawerContainer {...props} />}>
-      <Drawer.Screen
-        name="Dashboard"
-        component={Dashboard}
-        options={{
-          headerStyle: {
-            backgroundColor: '#ffb447',
-          },
-          title: 'Dashboard',
-          headerTintColor: '#fff',
-          headerTitleStyle: {
-            fontWeight: 'normal',
-          },
-          headerLeft: () => (
-            <TouchableOpacity
-              style={{ padding: 10 }}
-              onPress={() => {
-                navigation.dispatch(DrawerActions.openDrawer());
-              }}>
-              <Image
-                style={{
-                  justifyContent: 'center',
-                  width: 20,
-                  height: 20,
-                  margin: 6,
-                }}
-                source={require('../../assets/icons/ic_drawer_menu.png')}
-              />
-            </TouchableOpacity>
-          ),
-          headerRight: () => (
-            <View
-              style={{
-                flexDirection: 'row',
-                justifyContent: 'flex-end',
-                marginRight: 20,
-                width: 120,
-              }}>
-              <TouchableOpacity
-                style={{ marginRight: 15 }}
-                onPress={() => {
-                  // AsyncStorage.clear();
-                  // AsyncStorage.removeItem('userName');
-                  // AsyncStorage.removeItem('sessionId');
-                  // navigation.replace('Welcome');
-                }}>
-                <Image
-                  style={{
-                    justifyContent: 'center',
-                    width: 25,
-                    height: 25,
-                    tintColor: '#fff',
-                  }}
-                  // source={require('../../assets/icons/ic_logout.png')}
-                />
-              </TouchableOpacity>
-            </View>
-          ),
-        }}
-      />
-    </Drawer.Navigator>
-  );
-}
-function DrawerStack1() {
-  const navigation = useNavigation();
-  return (
-    <Drawer.Navigator
-      drawerPosition="left"
-      screenOptions={{ headerShown: false }}
-      drawerStyle={{
-        width: 250,
-      }}
-      drawerContent={props => <DrawerContainer {...props} />}>
-      <Drawer.Screen
-        name="Discussion"
-        component={Discussion}
-        options={{
-          headerStyle: {
-            backgroundColor: '#ffb447',
-          },
-          title: 'Dashboard',
-          headerTintColor: '#fff',
-          headerTitleStyle: {
-            fontWeight: 'normal',
-          },
-          headerLeft: () => (
-            <TouchableOpacity
-              style={{ padding: 10 }}
-              onPress={() => {
-                navigation.dispatch(DrawerActions.openDrawer());
-              }}>
-              <Image
-                style={{
-                  justifyContent: 'center',
-                  width: 20,
-                  height: 20,
-                  margin: 6,
-                }}
-                source={require('../../assets/icons/ic_drawer_menu.png')}
-              />
-            </TouchableOpacity>
-          ),
-          headerRight: () => (
-            <View
-              style={{
-                flexDirection: 'row',
-                justifyContent: 'flex-end',
-                marginRight: 20,
-                width: 120,
-              }}>
-              <TouchableOpacity
-                style={{ marginRight: 15 }}
-                onPress={() => {
-                  // AsyncStorage.clear();
-                  // AsyncStorage.removeItem('userName');
-                  // AsyncStorage.removeItem('sessionId');
-                  // navigation.replace('Welcome');
-                }}>
-                <Image
-                  style={{
-                    justifyContent: 'center',
-                    width: 25,
-                    height: 25,
-                    tintColor: '#fff',
-                  }}
-                  // source={require('../../assets/icons/ic_logout.png')}
-                />
-              </TouchableOpacity>
-            </View>
-          ),
-        }}
-      />
-    </Drawer.Navigator>
-  );
-}
-
 export default function AppContainer() {
   const scheme = useColorScheme();
   const routeNameRef = React.useRef();
@@ -725,15 +578,14 @@ export default function AppContainer() {
       }, 3000);
     };
     useEffect(() => {
-      // const unsubscribe = dynamicLinks().onLink(handleDynamicLinks)
-
-      const unsubscribe = dynamicLinks()
+    // HandlingDeeplinks
+      dynamicLinks()
         .getInitialLink()
         .then(link => {
           link != null ? handleDynamicLinks(link) : null;
         });
 
-      return unsubscribe
+   
     }, []);
 
     return null;
