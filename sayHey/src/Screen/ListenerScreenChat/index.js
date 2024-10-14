@@ -6,7 +6,7 @@ import {
   Text,
   SafeAreaView,
   Dimensions,
-  BackHandler
+  BackHandler,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 // import crashlytics from '@react-native-firebase/crashlytics';
@@ -39,6 +39,8 @@ const ListenerScreenChat = props => {
   const [_highPrice, _setHighPrice] = useState(100);
   const [_selectLanguage, _setSelectLanguage] = useState('');
 
+  const [_chatEnabled, _setChatEnabled] = useState(true);
+
   useEffect(() => {
     // BackHandler.addEventListener('hardwareBackPress', OnClickPageBack);
     // GetLocalData();
@@ -70,6 +72,22 @@ const ListenerScreenChat = props => {
   // get user Local Data function
 
   const GetLocalData = async () => {
+    try {
+      const config = JSON.parse(await AsyncStorage.getItem('remoteconfig'));
+      if (!config.chat) {
+        console.log('Chat is disabled in remote config');
+
+        _setChatEnabled(config.chat);
+      }
+    } catch (e) {
+      console.log('Erro while reading chat remote config:');
+      console.log(e);
+    }
+
+    if (!_chatEnabled) {
+      console.log('Tried to access the chat page when chat was disabled');
+      // OnClickPageBack();
+    }
     try {
       const _userToken = await AsyncStorage.getItem('accessToken');
       _setUserToken(_userToken);
@@ -280,11 +298,18 @@ const ListenerScreenChat = props => {
               selectLanguage={_selectLanguage}
             />
           ) : null*/}
-          <LrChatsListScreen
-            lowPrice={_lowPrice}
-            highPrice={_highPrice}
-            selectLanguage={_selectLanguage}
-          />
+          {_chatEnabled ? (
+            <LrChatsListScreen
+              lowPrice={_lowPrice}
+              highPrice={_highPrice}
+              selectLanguage={_selectLanguage}
+            />
+          ) : (
+            <Text style={{ margin: 'auto', fontWeight: '700', fontSize: 18 }}>
+              {' '}
+              This feature is currently disabled
+            </Text>
+          )}
         </View>
 
         {_filterVisibile == true ? (

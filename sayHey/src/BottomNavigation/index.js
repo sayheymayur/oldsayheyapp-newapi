@@ -5,7 +5,7 @@ import {
   Text,
   Dimensions,
   Platform,
-  StyleSheet
+  StyleSheet,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -45,8 +45,8 @@ const BottomNavigation = props => {
   useEffect(() => {
     const remoteConfigRef = database().ref('/remote-config');
     remoteConfigRef.on('value', snapshot => {
-     const data = snapshot.val();
-     _setRemoteConfig(data)
+      const data = snapshot.val();
+      _setRemoteConfig(data);
     });
     GetLocalData(props.route.params?.walletNavigation);
   }, []);
@@ -77,91 +77,102 @@ const BottomNavigation = props => {
     }
   };
 
-  if(!_remoteConfig)
-    return(<Loader />)
+  if (!_remoteConfig) return <Loader />;
   else
-  return (
-    <Tab.Navigator
-      screenOptions={{
-        tabBarActiveTintColor: colorName.yellowColor,
-        tabBarInactiveTintColor: colorName.activeBtmColor,
-        tabBarActiveBackgroundColor: colorName.primaryColor,
-        tabBarInactiveBackgroundColor: colorName.primaryColor,
-        tabBarShowLabel: false,
-        tabBarStyle: {
-          height: Platform.OS == 'ios' ? '10%' : '8%',
-        },
-      }}>
-      {_remoteConfig?.community && (
+    return (
+      <Tab.Navigator
+        screenOptions={{
+          tabBarActiveTintColor: colorName.yellowColor,
+          tabBarInactiveTintColor: colorName.activeBtmColor,
+          tabBarActiveBackgroundColor: colorName.primaryColor,
+          tabBarInactiveBackgroundColor: colorName.primaryColor,
+          tabBarShowLabel: false,
+          tabBarStyle: {
+            height: Platform.OS == 'ios' ? '10%' : '8%',
+          },
+        }}>
+        {_remoteConfig?.community && (
+          <Tab.Screen
+            name={'SayHey'}
+            options={{
+              headerShown: false,
+              tabBarLabel: 'Home',
+              tabBarIcon: ({ color, size }) => (
+                <CustomIcon color={color} icon={icons.icHome} title={'Home'} />
+              ),
+            }}
+            component={Dashboard}
+          />
+        )}
+
+        {_remoteConfig?.chat && (
+          <Tab.Screen
+            name={'Chats'}
+            options={{
+              headerShown: false,
+              tabBarLabel: 'Chats',
+              tabBarIcon: ({ color, size }) => (
+                <CustomIcon
+                  color={color}
+                  icon={icons.icChatTab}
+                  title={'Chats'}
+                />
+              ),
+            }}
+            component={
+              _userToken == null ? UserMobileRegister : ListenerScreenChat
+            }
+          />
+        )}
+
         <Tab.Screen
-          name={'SayHey'}
+          name={screenName.ListenerScreen}
           options={{
             headerShown: false,
-            tabBarLabel: 'Home',
+            tabBarLabel: 'Calls',
             tabBarIcon: ({ color, size }) => (
-              <CustomIcon color={color} icon={icons.icHome} title={'Home'} />
+              <CustomIcon
+                color={color}
+                icon={icons.icCallTab}
+                title={'Calls'}
+              />
             ),
           }}
-          component={Dashboard}
+          component={_userToken == null ? UserMobileRegister : ListenerScreen}
         />
-      )}
 
-      <Tab.Screen
-        name={'Chats'}
-        options={{
-          headerShown: false,
-          tabBarLabel: 'Chats',
-          tabBarIcon: ({ color, size }) => (
-            <CustomIcon color={color} icon={icons.icChatTab} title={'Chats'} />
-          ),
-        }}
-        component={_userToken == null ? UserMobileRegister : ListenerScreenChat}
-      />
+        <Tab.Screen
+          name={'JournalDashboard'}
+          options={{
+            headerShown: false,
+            tabBarLabel: 'Journal',
+            tabBarIcon: ({ color, size }) => (
+              <CustomIcon
+                color={color}
+                icon={icons.icJournal}
+                title={'Journal'}
+              />
+            ),
+          }}
+          component={_userToken == null ? UserMobileRegister : JournalDashboard}
+        />
 
-      <Tab.Screen
-        name={screenName.ListenerScreen}
-        options={{
-          headerShown: false,
-          tabBarLabel: 'Calls',
-          tabBarIcon: ({ color, size }) => (
-            <CustomIcon color={color} icon={icons.icCallTab} title={'Calls'} />
-          ),
-        }}
-        component={_userToken == null ? UserMobileRegister : ListenerScreen}
-      />
-
-      <Tab.Screen
-        name={'JournalDashboard'}
-        options={{
-          headerShown: false,
-          tabBarLabel: 'Journal',
-          tabBarIcon: ({ color, size }) => (
-            <CustomIcon
-              color={color}
-              icon={icons.icJournal}
-              title={'Journal'}
-            />
-          ),
-        }}
-        component={_userToken == null ? UserMobileRegister : JournalDashboard}
-      />
-
-      <Tab.Screen
-        name={'ProileSetting'}
-        options={{
-          headerShown: false,
-          tabBarLabel: 'Profile',
-          tabBarIcon: ({ color, size }) => (
-            <CustomIcon
-              color={color}
-              icon={icons.icViewProfile}
-              title={'Profile'}
-            />
-          ),
-        }}
-        component={_userToken == null ? UserMobileRegister : ProileSetting}
-      />
-      {/* <Tab.Screen
+        <Tab.Screen
+          name={'ProileSetting'}
+          options={{
+            headerShown: false,
+            tabBarLabel: 'Profile',
+            tabBarIcon: ({ color, size }) => (
+              <CustomIcon
+                color={color}
+                icon={icons.icViewProfile}
+                title={'Profile'}
+              />
+            ),
+          }}
+          component={_userToken == null ? UserMobileRegister : ProileSetting}
+        />
+        {/* <Tab.Screen
         name={'AboutMe'}
         options={{
           headerShown: false,
@@ -177,8 +188,8 @@ const BottomNavigation = props => {
         // component={_userToken == null ? EditProfile : EditProfile}
         component={UserRegistration}
       /> */}
-    </Tab.Navigator>
-  );
+      </Tab.Navigator>
+    );
 };
 
 export default BottomNavigation;

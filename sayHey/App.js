@@ -45,9 +45,9 @@ const imageRef = database().ref('/remote-config');
 imageRef.on('value', snapshot => {
   const data = snapshot.val();
   let config = JSON.stringify(data);
-  console.log('INITIALIZING REMOTE CONFIG');
-  console.log(config);
   console.log('INITIALIZED REMOTE CONFIG');
+  console.log(config);
+
   AsyncStorage.setItem('remoteconfig', config);
 });
 
