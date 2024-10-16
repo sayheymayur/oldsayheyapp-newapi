@@ -103,7 +103,7 @@ export default class JournalDashboard extends React.Component {
       year: '',
       journalList: [],
       tempJournalList: [],
-      markedDates: '',
+      markedDates: {},
       isSetTodayMood: false,
       selectedMonthYear: '',
       selectedMoodName: '',

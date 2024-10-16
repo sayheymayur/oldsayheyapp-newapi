@@ -338,7 +338,7 @@ export default class VerifyUser extends React.Component {
           </View>
           <View style={styles.enterOTPView}>
             <CodeInput
-              ref="codeInputRef1"
+              // ref="codeInputRef1"
               secureTextEntry={false}
               codeLength={4}
               className={'border'}
@@ -353,8 +353,7 @@ export default class VerifyUser extends React.Component {
                 borderColor: 'white',
                 borderRadius: 10,
                 elevation: 0,
-                margin: 10,
-                color: 'black',
+                margin: 10
               }}
               activeColor="#000"
               inactiveColor="#161d6f"

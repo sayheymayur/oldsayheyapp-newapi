@@ -6,15 +6,7 @@ import {
     View
 } from "react-native";
 import {
-    BallIndicator,
-    BarIndicator,
-    DotIndicator,
-    MaterialIndicator,
-    PacmanIndicator,
-    PulseIndicator,
-    SkypeIndicator,
-    UIActivityIndicator,
-    WaveIndicator,
+    MaterialIndicator
 } from 'react-native-indicators';
 import { Portal, Provider } from 'react-native-paper';
 import styles from "./style";
