@@ -7,6 +7,7 @@ import App from './App';
 import { name as appName } from './app.json';
 import PushNotificationIOS from '@react-native-community/push-notification-ios';
 import PushNotification from 'react-native-push-notification';
+import './utils/call'
 
 
 // Must be outside of any component LifeCycle (such as `componentDidMount`).
