@@ -11,3 +11,29 @@ index b49cbfd..3512e0e 100644
      );
    }
  
+diff --git a/node_modules/react-native-indicators/src/components/material-indicator/index.js b/node_modules/react-native-indicators/src/components/material-indicator/index.js
+index bf7edc4..0bde608 100644
+--- a/node_modules/react-native-indicators/src/components/material-indicator/index.js
++++ b/node_modules/react-native-indicators/src/components/material-indicator/index.js
+@@ -107,7 +107,7 @@ export default class MaterialIndicator extends PureComponent {
+     };
+ 
+     return (
+-      <Animated.View style={styles.layer} {...{ key: index }}>
++      <Animated.View style={styles.layer} key={index}>
+         <Animated.View style={layerStyle}>
+           <Animated.View style={[containerStyle, offsetStyle]} collapsable={false}>
+             <Animated.View style={viewportStyle}>
+diff --git a/node_modules/react-native-indicators/src/components/skype-indicator/index.js b/node_modules/react-native-indicators/src/components/skype-indicator/index.js
+index 8a988df..1a0304f 100644
+--- a/node_modules/react-native-indicators/src/components/skype-indicator/index.js
++++ b/node_modules/react-native-indicators/src/components/skype-indicator/index.js
+@@ -68,7 +68,7 @@ export default class SkypeIndicator extends PureComponent {
+     };
+ 
+     return (
+-      <Animated.View style={[styles.layer, layerStyle]} {...{ key: index }}>
++      <Animated.View style={[styles.layer, layerStyle]} key={index}>
+         <Animated.View style={ballStyle} />
+       </Animated.View>
+     );
