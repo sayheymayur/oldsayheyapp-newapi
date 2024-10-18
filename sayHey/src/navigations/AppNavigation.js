@@ -176,10 +176,14 @@ const NotificationListeners = () => {
       }
     });
 
+    const goToCallScreen=()=>{
+      navigate('ListenerScreen')
+    }
+
   messaging().setBackgroundMessageHandler(async remoteMessage => {
     console.log('Message handled in the background!', remoteMessage);
     if(remoteMessage&&remoteMessage.notification.title=='sayhey listener call'){
-      displayListenerCall(remoteMessage.notification.body)
+      displayListenerCall(remoteMessage.notification.body,navigate)
     }
   });
 

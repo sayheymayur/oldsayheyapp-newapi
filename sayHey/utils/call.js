@@ -22,7 +22,7 @@ const options = {
 RNCallKeep.setup(options);
 RNCallKeep.setAvailable(true);
 
-const displayListenerCall=async(sessionId)=>{
+const displayListenerCall=async(sessionId,navigate)=>{
 let listenerData=JSON.parse(await AsyncStorage.getItem(sessionId))
 console.log('callkeep data',listenerData)
 RNCallKeep.displayIncomingCall(
@@ -34,9 +34,16 @@ RNCallKeep.displayIncomingCall(
   null
 );
 RNCallKeep.addEventListener('endCall', ({ callUUID }) => {
-  // RNCallKeep.rejectCall(callUUID);
   console.log('call ended',callUUID)
   OnClickCancelCallRequestByCallkeepDecline(callUUID)
+});
+RNCallKeep.addEventListener('answerCall', async ({callUUID}) => {
+  // this.props.navigation.navigate('Video');
+  console.log('answercall')
+  RNCallKeep.backToForeground()
+  RNCallKeep.reportEndCallWithUUID(callUUID, 4);
+  navigate('ListenerScreen')
+  OnClickCallJoin(callUUID)
 });
 }
 // const displayListenerCall=async(sessionId)=>{
@@ -51,6 +58,14 @@ RNCallKeep.addEventListener('endCall', ({ callUUID }) => {
 //       null
 //     );
 //     }
+
+const OnClickCallJoin = (_sessionId) => {
+  updateDoc(doc(db, "calls", _sessionId), {
+    userJoinStatus: "online",
+    
+  });
+  
+};
 
   // ================================== OnClick Cancel Call Request Function ==================================
 
