@@ -1,5 +1,9 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import axios from "axios";
 import RNCallKeep from "react-native-callkeep";
+import { ApiUrl } from "../src/services";
+import { doc, onSnapshot, updateDoc } from 'firebase/firestore';
+import { db } from "../firebase";
 
 
 const options = {
@@ -18,29 +22,61 @@ const options = {
 RNCallKeep.setup(options);
 RNCallKeep.setAvailable(true);
 
-// const displayListenerCall=async(sessionId)=>{
-// let listenerData=JSON.parse(await AsyncStorage.getItem(sessionId))
-// console.log('callkeep data',listenerData)
-// RNCallKeep.displayIncomingCall(
-//   listenerData.fullName,
-//   listenerData.fullName,
-//   'sayhey listener',
-//   "test listener",
-//   false,
-//   null
-// );
-// }
 const displayListenerCall=async(sessionId)=>{
-    // let listenerData=JSON.parse(await AsyncStorage.getItem(sessionId))
-    // console.log('callkeep data',listenerData)
-    RNCallKeep.displayIncomingCall(
-      "Test Listener",
-      "Test Listener",
-      'sayhey listener',
-      "test listener",
-      false,
-      null
-    );
-    }
+let listenerData=JSON.parse(await AsyncStorage.getItem(sessionId))
+console.log('callkeep data',listenerData)
+RNCallKeep.displayIncomingCall(
+  sessionId,
+  listenerData.fullName,
+  'sayhey listener',
+  "test listener",
+  false,
+  null
+);
+RNCallKeep.addEventListener('endCall', ({ callUUID }) => {
+  // RNCallKeep.rejectCall(callUUID);
+  console.log('call ended',callUUID)
+  OnClickCancelCallRequestByCallkeepDecline(callUUID)
+});
+}
+// const displayListenerCall=async(sessionId)=>{
+//     // let listenerData=JSON.parse(await AsyncStorage.getItem(sessionId))
+//     // console.log('callkeep data',listenerData)
+//     RNCallKeep.displayIncomingCall(
+//       "Test Listener",
+//       "Test Listener",
+//       'sayhey listener',
+//       "test listener",
+//       false,
+//       null
+//     );
+//     }
+
+  // ================================== OnClick Cancel Call Request Function ==================================
+
+  const OnClickCancelCallRequestByCallkeepDecline = async(_sessionId) => {
+    const _userToken=await AsyncStorage.getItem('accessToken')
+    const params = {};
+    await axios
+      .post(ApiUrl.CancelSessionRequest + _sessionId, params, {
+        headers: {
+          'content-type': 'application/json',
+          Authorization: `Bearer ${_userToken}`,
+        },
+      })
+      .then(async response => {
+        if (response.data.success == true) {
+          updateDoc(doc(db, "calls", _sessionId), {
+            userJoinStatus: "declined",
+            
+          });
+          console.log('call cancelled by callkeep decline',_sessionId)
+          
+        }
+      })
+      .catch(error => {
+        console.log('Cancel call callkeep error: ',error)
+      });
+  };
 
 export {displayListenerCall}
