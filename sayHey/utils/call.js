@@ -4,6 +4,7 @@ import RNCallKeep from "react-native-callkeep";
 import { ApiUrl } from "../src/services";
 import { doc, onSnapshot, updateDoc } from 'firebase/firestore';
 import { db } from "../firebase";
+// import { useNavigation } from "@react-navigation/native";
 
 
 const options = {
@@ -22,7 +23,9 @@ const options = {
 RNCallKeep.setup(options);
 RNCallKeep.setAvailable(true);
 
-const displayListenerCall=async(sessionId,navigate)=>{
+const displayListenerCall=async(sessionId)=>{
+  console.log('displayListenerCall called '+sessionId)
+  // const { navigate } = useNavigation();
 let listenerData=JSON.parse(await AsyncStorage.getItem(sessionId))
 console.log('callkeep data',listenerData)
 RNCallKeep.displayIncomingCall(
@@ -42,7 +45,7 @@ RNCallKeep.addEventListener('answerCall', async ({callUUID}) => {
   console.log('answercall')
   RNCallKeep.backToForeground()
   RNCallKeep.reportEndCallWithUUID(callUUID, 4);
-  navigate('ListenerScreen')
+  // navigate('ListenerScreen')
   OnClickCallJoin(callUUID)
 });
 }

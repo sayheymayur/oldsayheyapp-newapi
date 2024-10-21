@@ -17,6 +17,15 @@ import SpInAppUpdates, {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {initAppsFlyer} from './src/services/AppsFlyerConfig'
 import InCallManager from 'react-native-incall-manager';
+import messaging from '@react-native-firebase/messaging';
+import { displayListenerCall } from './utils/call';
+
+messaging().setBackgroundMessageHandler(async (remoteMessage) => {
+  console.log('Message handled in the background!!!', remoteMessage);
+  if(remoteMessage)
+    if(remoteMessage.data&&remoteMessage.data.type=='listenerAcceptedCall')
+      displayListenerCall(remoteMessage.data.sessionid)
+});
 
 InCallManager.stopProximitySensor()
 

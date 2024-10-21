@@ -143,13 +143,16 @@ const NotificationListeners = () => {
   const { navigate } = useNavigation();
   messaging().onMessage(async remoteMessage => {
     console.log('A new FCM message arrived!', remoteMessage);
-    onDisplayNotification(remoteMessage);
-    console.log('MY NOTIFICATION : ' + JSON.stringify(remoteMessage));
+    if(remoteMessage)
+      if(remoteMessage.data&&remoteMessage.data.type=='listenerAcceptedCall')
+        displayListenerCall(remoteMessage.data.sessionid)
+    // onDisplayNotification(remoteMessage);
+    // console.log('MY NOTIFICATION : ' + JSON.stringify(remoteMessage));
 
-    setTimeout(() => {
-      console.log('REDIRECTING...');
-      navigate(screenName.ListenerChatScreen);
-    }, 3100);
+    // setTimeout(() => {
+    //   console.log('REDIRECTING...');
+    //   navigate(screenName.ListenerChatScreen);
+    // }, 3100);
   });
 
   // Check whether an initial notification is available
@@ -180,12 +183,12 @@ const NotificationListeners = () => {
       navigate('ListenerScreen')
     }
 
-  messaging().setBackgroundMessageHandler(async remoteMessage => {
-    console.log('Message handled in the background!', remoteMessage);
-    if(remoteMessage&&remoteMessage.notification.title=='sayhey listener call'){
-      displayListenerCall(remoteMessage.notification.body,navigate)
-    }
-  });
+  // messaging().setBackgroundMessageHandler(async remoteMessage => {
+  //   console.log('Message handled in the background!', remoteMessage);
+  //   if(remoteMessage&&remoteMessage.notification.title=='sayhey listener call'){
+  //     displayListenerCall(remoteMessage.notification.body,navigate)
+  //   }
+  // });
 
   messaging().onNotificationOpenedApp(remoteMessage => {
     // console.log('onDisplayNotification-------', remoteMessage);
