@@ -24,7 +24,7 @@ messaging().setBackgroundMessageHandler(async (remoteMessage) => {
   console.log('Message handled in the background!!!', remoteMessage);
   if(remoteMessage)
     if(remoteMessage.data&&remoteMessage.data.type=='listenerAcceptedCall')
-      displayListenerCall(remoteMessage.data.sessionid)
+      displayListenerCall(remoteMessage.data.sessionId)
 });
 
 InCallManager.stopProximitySensor()
