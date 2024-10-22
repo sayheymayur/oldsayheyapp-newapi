@@ -157,6 +157,7 @@ export default class VerifyUser extends React.Component {
   }
 
   otpVerify(otp) {
+    console.log('fcmToken----', this.state.fcmToken);
     if (otp === '' || otp.length !== 4) {
       this.setState({
         isVisibleLogin: true,
