@@ -42,6 +42,7 @@ import styles from './style';
 import { colorName, fontName } from '../../theme';
 import { states } from '../../data/db';
 import MultiSelect from 'react-native-multiple-select';
+import messaging from '@react-native-firebase/messaging';
 const { width, height } = Dimensions.get('window');
 const screenWidth = Dimensions.get('screen').width;
 
@@ -156,6 +157,7 @@ export default class AboutMe extends React.Component {
       this.setState({
         fcmToken: token,
       });
+      console.log('fcmToken about me',token)
     } catch (e) { }
   };
 
@@ -349,7 +351,7 @@ export default class AboutMe extends React.Component {
     }
   };
 
-  userRegister() {
+  async userRegister() {
     let newState;
     if (this.state.dateOfBirth === '') {
       newState = {
@@ -388,8 +390,8 @@ export default class AboutMe extends React.Component {
         fcmToken: this.state.fcmToken,
         stateId: this.state._selectedState,
       });
-
-      axios
+      console.log('aboutme params',params)
+      await axios
         .post(`${common.getURL()}sayhey/registerAboutMe`, params, {
           headers: {
             'content-type': 'application/json',
@@ -397,6 +399,7 @@ export default class AboutMe extends React.Component {
           },
         })
         .then(res => {
+          console.log('aboutme res',res)
           if (res.data.success === true) {
             // AsyncStorage.setItem('accessToken', JSON.stringify(res.data.data));
             newState = {
