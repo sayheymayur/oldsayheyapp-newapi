@@ -145,7 +145,7 @@ const NotificationListeners = () => {
     console.log('A new FCM message arrived!', remoteMessage);
     if(remoteMessage)
       if(remoteMessage.data&&remoteMessage.data.type=='listenerAcceptedCall')
-        displayListenerCall(remoteMessage.data.sessionid)
+        displayListenerCall(remoteMessage.data.sessionId)
     // onDisplayNotification(remoteMessage);
     // console.log('MY NOTIFICATION : ' + JSON.stringify(remoteMessage));
 
