@@ -28,6 +28,7 @@ import PopupAlert from '../CallComponents/PopupAlert';
 import CustomBanner from '../../component/CustomBanner';
 import { ScrollView } from 'react-native-gesture-handler';
 import { appsFlyerLogEvent } from '../../services/AppsFlyerConfig';
+import '../../../utils/call'
 
 const LrCallsListScreen = props => {
   const { lowPrice, highPrice, selectLanguage } = props;
