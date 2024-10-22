@@ -205,7 +205,7 @@ export default class UserMobileRegister extends React.Component {
       })
       .then(res => {
         if (res.data.success === true) {
-          AsyncStorage.setItem('data', res.data.data);
+          // AsyncStorage.setItem('data', res.data.data);
           this.props.navigation.navigate('VerifyUser', {
             mobileNumber: this.state.mobileNumber,
             data: res.data.data,
