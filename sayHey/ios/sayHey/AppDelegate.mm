@@ -1,4 +1,5 @@
 #import "AppDelegate.h"
+#import "RNCallKeep.h"
 #import <Firebase.h>
 #import <React/RCTBundleURLProvider.h>
 
@@ -28,5 +29,14 @@
   return [[NSBundle mainBundle] URLForResource:@"main" withExtension:@"jsbundle"];
 #endif
 }
+
+ - (BOOL)application:(UIApplication *)application
+ continueUserActivity:(NSUserActivity *)userActivity
+   restorationHandler:(void(^)(NSArray<id<UIUserActivityRestoring>> * __nullable restorableObjects))restorationHandler
+ {
+   return [RNCallKeep application:application
+            continueUserActivity:userActivity
+              restorationHandler:restorationHandler];
+ }
 
 @end
