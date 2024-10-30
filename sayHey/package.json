@@ -47,6 +47,7 @@
     "react-native-appsflyer": "^6.13.0",
     "react-native-background-timer": "^2.4.1",
     "react-native-calendars": "^1.1306.0",
+    "react-native-callkeep": "^4.3.14",
     "react-native-camera-roll-picker": "^2.0.1",
     "react-native-compressor": "^1.8.25",
     "react-native-confirmation-code-input": "^1.0.4",

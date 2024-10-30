@@ -11,6 +11,7 @@
 		13B07FBC1A68108700A75B9A /* AppDelegate.mm in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB01A68108700A75B9A /* AppDelegate.mm */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		13B07FC11A68108700A75B9A /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB71A68108700A75B9A /* main.m */; };
+		18FE0DC42CCBBCDE00BDD4AE /* CallKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 18FE0DC32CCBBCDE00BDD4AE /* CallKit.framework */; };
 		33994EF0B84A4CACA6A6463F /* NunitoSans.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 50575965A802465F9172E3DA /* NunitoSans.ttf */; };
 		6AAD1F2161244D77BEFC734C /* Nunito-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = BFF831EB9AA14B048C8A58D1 /* Nunito-Bold.ttf */; };
 		7315B2868D98E8A0058065DA /* Pods_sayHey_sayHeyTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6F490D0AD2D5D922780D9AE8 /* Pods_sayHey_sayHeyTests.framework */; };
@@ -80,6 +81,8 @@
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = sayHey/Images.xcassets; sourceTree = "<group>"; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = sayHey/Info.plist; sourceTree = "<group>"; };
 		13B07FB71A68108700A75B9A /* main.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = main.m; path = sayHey/main.m; sourceTree = "<group>"; };
+		18FE0DC32CCBBCDE00BDD4AE /* CallKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CallKit.framework; path = System/Library/Frameworks/CallKit.framework; sourceTree = SDKROOT; };
+		18FE0DC52CCBBD3600BDD4AE /* Intents.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Intents.framework; path = System/Library/Frameworks/Intents.framework; sourceTree = SDKROOT; };
 		4511101D3915C50FFFC9DA6E /* Pods-sayHey.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-sayHey.debug.xcconfig"; path = "Target Support Files/Pods-sayHey/Pods-sayHey.debug.xcconfig"; sourceTree = "<group>"; };
 		47473795A75943B28869AE1B /* Nunito-Regular.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Nunito-Regular.ttf"; path = "../assets/fonts/Nunito-Regular.ttf"; sourceTree = "<group>"; };
 		50575965A802465F9172E3DA /* NunitoSans.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = NunitoSans.ttf; path = ../assets/fonts/NunitoSans.ttf; sourceTree = "<group>"; };
@@ -128,6 +131,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				18FE0DC42CCBBCDE00BDD4AE /* CallKit.framework in Frameworks */,
 				7FF73D75F56087EECDB19560 /* Pods_sayHey.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -169,6 +173,8 @@
 		2D16E6871FA4F8E400B85C8A /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+				18FE0DC52CCBBD3600BDD4AE /* Intents.framework */,
+				18FE0DC32CCBBCDE00BDD4AE /* CallKit.framework */,
 				ED297162215061F000B7C4FE /* JavaScriptCore.framework */,
 				530CDCCB5B261D872051FD18 /* Pods_sayHey.framework */,
 				6F490D0AD2D5D922780D9AE8 /* Pods_sayHey_sayHeyTests.framework */,
