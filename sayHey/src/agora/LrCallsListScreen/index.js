@@ -78,7 +78,10 @@ const LrCallsListScreen = props => {
       setListenerCallbackVisible(false);
 
       if(doc.data()?.userJoinStatus=='declined')
+      {
         setListenerCallbackVisible(false);
+        OnRefresh()
+      }
 
       if(doc.data()?.listenerJoinStatus=='online' && doc.data()?.callStatus!='started')
         goToActiveCallScreen()
