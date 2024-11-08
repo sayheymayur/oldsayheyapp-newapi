@@ -30,6 +30,7 @@ const ListenerCallBookingPopup = ({listenerData,OnRefresh, closePopup}) => {
   const [_isRunning, _setIsRunning] = useState(false);
   const [_minuteSecond, _setMinuteSecond] = useState(null);
   const [_sessionId, _setSessionId] = useState(null);
+  const [walletBalanceLoading,setWalletBalanceLoading]=useState(true)
 
 useEffect(()=>{
   console.log('listenerData',listenerData)
@@ -101,7 +102,7 @@ const secondsToMinutes = timerSecond => {
             setWalletModelVisibile(true);
             // OnClickCloseCallRequest();
           }
-
+          setWalletBalanceLoading(false)
           // _setLoadingVisible(false);
         }
       })
@@ -186,9 +187,16 @@ const secondsToMinutes = timerSecond => {
   }
 
  
+  if(walletModelVisible)
+    return (
+      <UserProfileView
+        listenerDetails={listenerData}
+        OnclickClose={closeCurrentPopup}
+        viewProfileFlag={0}
+      />)
 
+if(!walletModelVisible&&!walletBalanceLoading)
   return (
-   
     <Modal
       animationType="slide"
       transparent={true}
@@ -196,11 +204,7 @@ const secondsToMinutes = timerSecond => {
       onRequestClose={() => {
         closeCurrentPopup();
       }}>
-        { walletModelVisible?<UserProfileView
-    listenerDetails={listenerData}
-    OnclickClose={closeCurrentPopup}
-    viewProfileFlag={0}
-  />:
+       
       <TouchableOpacity onPress={() => closeCurrentPopup()} style={styles.popupBackground}>
         <View style={styles.centeredView}>
           <View style={styles.modalView}>
@@ -228,7 +232,7 @@ const secondsToMinutes = timerSecond => {
           
           </View>
         </View>
-      </TouchableOpacity>}
+      </TouchableOpacity>
     </Modal>
   );
 };

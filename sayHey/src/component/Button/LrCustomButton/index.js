@@ -2,9 +2,9 @@ import React, { useState, useEffect } from 'react';
 import {
   View,
   StyleSheet,
-  TouchableOpacity,
   Dimensions,
   Text,
+  Pressable,
 } from 'react-native';
 
 import { fontSize, fontName, colorName } from '../../../theme';
@@ -17,11 +17,11 @@ const LrCustomButton = props => {
 
   return (
     <View style={styles.btnViewStyle}>
-      <TouchableOpacity
+      <Pressable
         style={styles.btnTouchableStyle}
         onPress={() => Onclick()}>
         <Text style={styles.btnTextStyle}>{title}</Text>
-      </TouchableOpacity>
+      </Pressable>
     </View>
   );
 };

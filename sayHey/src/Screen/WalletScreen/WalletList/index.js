@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Image, TouchableOpacity, Text, Linking } from 'react-native';
+import { View, Image, TouchableOpacity, Text, Linking, Pressable } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import FastImage from 'react-native-fast-image';
 import Moment from 'moment';
@@ -25,7 +25,7 @@ const WalletList = props => {
   };
 
   return (
-    <View style={styles.flMainViewStyle}>
+    <Pressable style={styles.flMainViewStyle}>
       <View style={{ flexDirection: 'row' }}>
         <TouchableOpacity activeOpacity={0.7}>
           <FastImage
@@ -217,7 +217,7 @@ const WalletList = props => {
           </Text>
         </TouchableOpacity> */}
       </View>
-    </View>
+    </Pressable>
   );
 };
 

@@ -1,5 +1,5 @@
 // To continue the the jobcard flow while adding customer request
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Modal,
   StyleSheet,
@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import ListenerCallBookingPopup from './ListenerCallBookingPopup';
 import { icons } from '../../theme';
+import { appsFlyerLogEvent } from '../../services/AppsFlyerConfig';
 
 const windowHeight = Dimensions.get('window').height;
 
@@ -18,6 +19,14 @@ const ListenerBookingPopup = ({listenerData, closePopup,OnRefresh}) => {
   console.log('listenerData',listenerData)
   const [callBook,setCallBook]=useState(false)
 
+  useEffect(()=>{
+
+    if(callBook){
+      // AppsFlyerTracking
+      appsFlyerLogEvent({eventName:'StartCallButtonClicked'})
+    }
+
+  },[callBook])
   
 
   return (
