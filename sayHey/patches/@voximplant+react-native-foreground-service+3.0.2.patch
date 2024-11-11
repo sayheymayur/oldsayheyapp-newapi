@@ -24,6 +24,28 @@ index 7f9022f..65af1e9 100644
          versionCode 1
          versionName "1.0"
      }
+diff --git a/node_modules/@voximplant/react-native-foreground-service/android/build/.transforms/1cd343fcd4277a489597c2f3f8e06577/results.bin b/node_modules/@voximplant/react-native-foreground-service/android/build/.transforms/1cd343fcd4277a489597c2f3f8e06577/results.bin
+new file mode 100644
+index 0000000..0d259dd
+--- /dev/null
++++ b/node_modules/@voximplant/react-native-foreground-service/android/build/.transforms/1cd343fcd4277a489597c2f3f8e06577/results.bin
+@@ -0,0 +1 @@
++o/classes
+diff --git a/node_modules/@voximplant/react-native-foreground-service/android/build/.transforms/1cd343fcd4277a489597c2f3f8e06577/transformed/classes/classes_dex/classes.dex b/node_modules/@voximplant/react-native-foreground-service/android/build/.transforms/1cd343fcd4277a489597c2f3f8e06577/transformed/classes/classes_dex/classes.dex
+new file mode 100644
+index 0000000..6e05666
+Binary files /dev/null and b/node_modules/@voximplant/react-native-foreground-service/android/build/.transforms/1cd343fcd4277a489597c2f3f8e06577/transformed/classes/classes_dex/classes.dex differ
+diff --git a/node_modules/@voximplant/react-native-foreground-service/android/build/.transforms/49218d0d7d9232b43382acc4bd62ccc8/results.bin b/node_modules/@voximplant/react-native-foreground-service/android/build/.transforms/49218d0d7d9232b43382acc4bd62ccc8/results.bin
+new file mode 100644
+index 0000000..0d259dd
+--- /dev/null
++++ b/node_modules/@voximplant/react-native-foreground-service/android/build/.transforms/49218d0d7d9232b43382acc4bd62ccc8/results.bin
+@@ -0,0 +1 @@
++o/classes
+diff --git a/node_modules/@voximplant/react-native-foreground-service/android/build/.transforms/49218d0d7d9232b43382acc4bd62ccc8/transformed/classes/classes_dex/classes.dex b/node_modules/@voximplant/react-native-foreground-service/android/build/.transforms/49218d0d7d9232b43382acc4bd62ccc8/transformed/classes/classes_dex/classes.dex
+new file mode 100644
+index 0000000..d1ebc4c
+Binary files /dev/null and b/node_modules/@voximplant/react-native-foreground-service/android/build/.transforms/49218d0d7d9232b43382acc4bd62ccc8/transformed/classes/classes_dex/classes.dex differ
 diff --git a/node_modules/@voximplant/react-native-foreground-service/android/build/.transforms/72314c5db742ac8151335415a0392a99/results.bin b/node_modules/@voximplant/react-native-foreground-service/android/build/.transforms/72314c5db742ac8151335415a0392a99/results.bin
 new file mode 100644
 index 0000000..0d259dd
@@ -33,8 +55,7 @@ index 0000000..0d259dd
 +o/classes
 diff --git a/node_modules/@voximplant/react-native-foreground-service/android/build/.transforms/72314c5db742ac8151335415a0392a99/transformed/classes/classes_dex/classes.dex b/node_modules/@voximplant/react-native-foreground-service/android/build/.transforms/72314c5db742ac8151335415a0392a99/transformed/classes/classes_dex/classes.dex
 new file mode 100644
-index 0000000..b254f30
-Binary files /dev/null and b/node_modules/@voximplant/react-native-foreground-service/android/build/.transforms/72314c5db742ac8151335415a0392a99/transformed/classes/classes_dex/classes.dex differ
+index 0000000..e69de29
 diff --git a/node_modules/@voximplant/react-native-foreground-service/android/build/.transforms/8ca76480dd1b50b58474669f20ed1ced/results.bin b/node_modules/@voximplant/react-native-foreground-service/android/build/.transforms/8ca76480dd1b50b58474669f20ed1ced/results.bin
 new file mode 100644
 index 0000000..0d259dd
@@ -44,8 +65,7 @@ index 0000000..0d259dd
 +o/classes
 diff --git a/node_modules/@voximplant/react-native-foreground-service/android/build/.transforms/8ca76480dd1b50b58474669f20ed1ced/transformed/classes/classes_dex/classes.dex b/node_modules/@voximplant/react-native-foreground-service/android/build/.transforms/8ca76480dd1b50b58474669f20ed1ced/transformed/classes/classes_dex/classes.dex
 new file mode 100644
-index 0000000..e3b7801
-Binary files /dev/null and b/node_modules/@voximplant/react-native-foreground-service/android/build/.transforms/8ca76480dd1b50b58474669f20ed1ced/transformed/classes/classes_dex/classes.dex differ
+index 0000000..e69de29
 diff --git a/node_modules/@voximplant/react-native-foreground-service/android/build/generated/source/buildConfig/debug/com/voximplant/foregroundservice/BuildConfig.java b/node_modules/@voximplant/react-native-foreground-service/android/build/generated/source/buildConfig/debug/com/voximplant/foregroundservice/BuildConfig.java
 new file mode 100644
 index 0000000..1bc6452
@@ -198,11 +218,11 @@ index 0000000..9e26dfe
 \ No newline at end of file
 diff --git a/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/compile_library_classes_jar/debug/bundleLibCompileToJarDebug/classes.jar b/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/compile_library_classes_jar/debug/bundleLibCompileToJarDebug/classes.jar
 new file mode 100644
-index 0000000..f4bed54
+index 0000000..01aa278
 Binary files /dev/null and b/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/compile_library_classes_jar/debug/bundleLibCompileToJarDebug/classes.jar differ
 diff --git a/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/compile_library_classes_jar/release/bundleLibCompileToJarRelease/classes.jar b/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/compile_library_classes_jar/release/bundleLibCompileToJarRelease/classes.jar
 new file mode 100644
-index 0000000..17cd0ba
+index 0000000..2f4cdb7
 Binary files /dev/null and b/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/compile_library_classes_jar/release/bundleLibCompileToJarRelease/classes.jar differ
 diff --git a/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/compile_r_class_jar/debug/generateDebugRFile/R.jar b/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/compile_r_class_jar/debug/generateDebugRFile/R.jar
 new file mode 100644
@@ -220,89 +240,89 @@ new file mode 100644
 index 0000000..e69de29
 diff --git a/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/incremental/debug/packageDebugResources/compile-file-map.properties b/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/incremental/debug/packageDebugResources/compile-file-map.properties
 new file mode 100644
-index 0000000..ed3d8a4
+index 0000000..4fa282f
 --- /dev/null
 +++ b/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/incremental/debug/packageDebugResources/compile-file-map.properties
 @@ -0,0 +1 @@
-+#Wed Sep 25 12:10:57 IST 2024
++#Thu Nov 07 16:50:45 IST 2024
 diff --git a/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/incremental/debug/packageDebugResources/merger.xml b/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/incremental/debug/packageDebugResources/merger.xml
 new file mode 100644
-index 0000000..8499b16
+index 0000000..5219abb
 --- /dev/null
 +++ b/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/incremental/debug/packageDebugResources/merger.xml
 @@ -0,0 +1,2 @@
 +<?xml version="1.0" encoding="utf-8"?>
-+<merger version="3"><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="main$Generated" generated="true" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheylatest/node_modules/@voximplant/react-native-foreground-service/android/src/main/res"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="main" generated-set="main$Generated" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheylatest/node_modules/@voximplant/react-native-foreground-service/android/src/main/res"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="debug$Generated" generated="true" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheylatest/node_modules/@voximplant/react-native-foreground-service/android/src/debug/res"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="debug" generated-set="debug$Generated" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheylatest/node_modules/@voximplant/react-native-foreground-service/android/src/debug/res"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="generated$Generated" generated="true" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheylatest/node_modules/@voximplant/react-native-foreground-service/android/build/generated/res/resValues/debug"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="generated" generated-set="generated$Generated" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheylatest/node_modules/@voximplant/react-native-foreground-service/android/build/generated/res/resValues/debug"/></dataSet><mergedItems/></merger>
++<merger version="3"><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="main$Generated" generated="true" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheyuser/sayHey/node_modules/@voximplant/react-native-foreground-service/android/src/main/res"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="main" generated-set="main$Generated" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheyuser/sayHey/node_modules/@voximplant/react-native-foreground-service/android/src/main/res"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="debug$Generated" generated="true" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheyuser/sayHey/node_modules/@voximplant/react-native-foreground-service/android/src/debug/res"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="debug" generated-set="debug$Generated" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheyuser/sayHey/node_modules/@voximplant/react-native-foreground-service/android/src/debug/res"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="generated$Generated" generated="true" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheyuser/sayHey/node_modules/@voximplant/react-native-foreground-service/android/build/generated/res/resValues/debug"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="generated" generated-set="generated$Generated" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheyuser/sayHey/node_modules/@voximplant/react-native-foreground-service/android/build/generated/res/resValues/debug"/></dataSet><mergedItems/></merger>
 \ No newline at end of file
 diff --git a/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/incremental/mergeDebugJniLibFolders/merger.xml b/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/incremental/mergeDebugJniLibFolders/merger.xml
 new file mode 100644
-index 0000000..999d022
+index 0000000..c4dea26
 --- /dev/null
 +++ b/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/incremental/mergeDebugJniLibFolders/merger.xml
 @@ -0,0 +1,2 @@
 +<?xml version="1.0" encoding="utf-8"?>
-+<merger version="3"><dataSet config="main" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheylatest/node_modules/@voximplant/react-native-foreground-service/android/src/main/jniLibs"/></dataSet><dataSet config="debug" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheylatest/node_modules/@voximplant/react-native-foreground-service/android/src/debug/jniLibs"/></dataSet></merger>
++<merger version="3"><dataSet config="main" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheyuser/sayHey/node_modules/@voximplant/react-native-foreground-service/android/src/main/jniLibs"/></dataSet><dataSet config="debug" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheyuser/sayHey/node_modules/@voximplant/react-native-foreground-service/android/src/debug/jniLibs"/></dataSet></merger>
 \ No newline at end of file
 diff --git a/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/incremental/mergeDebugShaders/merger.xml b/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/incremental/mergeDebugShaders/merger.xml
 new file mode 100644
-index 0000000..e681948
+index 0000000..b9b290c
 --- /dev/null
 +++ b/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/incremental/mergeDebugShaders/merger.xml
 @@ -0,0 +1,2 @@
 +<?xml version="1.0" encoding="utf-8"?>
-+<merger version="3"><dataSet config="main" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheylatest/node_modules/@voximplant/react-native-foreground-service/android/src/main/shaders"/></dataSet><dataSet config="debug" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheylatest/node_modules/@voximplant/react-native-foreground-service/android/src/debug/shaders"/></dataSet></merger>
++<merger version="3"><dataSet config="main" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheyuser/sayHey/node_modules/@voximplant/react-native-foreground-service/android/src/main/shaders"/></dataSet><dataSet config="debug" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheyuser/sayHey/node_modules/@voximplant/react-native-foreground-service/android/src/debug/shaders"/></dataSet></merger>
 \ No newline at end of file
 diff --git a/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/incremental/mergeReleaseJniLibFolders/merger.xml b/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/incremental/mergeReleaseJniLibFolders/merger.xml
 new file mode 100644
-index 0000000..dde2dfb
+index 0000000..7f0ed11
 --- /dev/null
 +++ b/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/incremental/mergeReleaseJniLibFolders/merger.xml
 @@ -0,0 +1,2 @@
 +<?xml version="1.0" encoding="utf-8"?>
-+<merger version="3"><dataSet config="main" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheylatest/node_modules/@voximplant/react-native-foreground-service/android/src/main/jniLibs"/></dataSet><dataSet config="release" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheylatest/node_modules/@voximplant/react-native-foreground-service/android/src/release/jniLibs"/></dataSet></merger>
++<merger version="3"><dataSet config="main" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheyuser/sayHey/node_modules/@voximplant/react-native-foreground-service/android/src/main/jniLibs"/></dataSet><dataSet config="release" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheyuser/sayHey/node_modules/@voximplant/react-native-foreground-service/android/src/release/jniLibs"/></dataSet></merger>
 \ No newline at end of file
 diff --git a/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/incremental/mergeReleaseShaders/merger.xml b/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/incremental/mergeReleaseShaders/merger.xml
 new file mode 100644
-index 0000000..9ad21c7
+index 0000000..e690b55
 --- /dev/null
 +++ b/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/incremental/mergeReleaseShaders/merger.xml
 @@ -0,0 +1,2 @@
 +<?xml version="1.0" encoding="utf-8"?>
-+<merger version="3"><dataSet config="main" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheylatest/node_modules/@voximplant/react-native-foreground-service/android/src/main/shaders"/></dataSet><dataSet config="release" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheylatest/node_modules/@voximplant/react-native-foreground-service/android/src/release/shaders"/></dataSet></merger>
++<merger version="3"><dataSet config="main" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheyuser/sayHey/node_modules/@voximplant/react-native-foreground-service/android/src/main/shaders"/></dataSet><dataSet config="release" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheyuser/sayHey/node_modules/@voximplant/react-native-foreground-service/android/src/release/shaders"/></dataSet></merger>
 \ No newline at end of file
 diff --git a/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/incremental/packageDebugAssets/merger.xml b/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/incremental/packageDebugAssets/merger.xml
 new file mode 100644
-index 0000000..34e57c5
+index 0000000..a5affbe
 --- /dev/null
 +++ b/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/incremental/packageDebugAssets/merger.xml
 @@ -0,0 +1,2 @@
 +<?xml version="1.0" encoding="utf-8"?>
-+<merger version="3"><dataSet config="main" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheylatest/node_modules/@voximplant/react-native-foreground-service/android/src/main/assets"/></dataSet><dataSet config="debug" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheylatest/node_modules/@voximplant/react-native-foreground-service/android/src/debug/assets"/></dataSet><dataSet config="generated" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheylatest/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/shader_assets/debug/compileDebugShaders/out"/></dataSet></merger>
++<merger version="3"><dataSet config="main" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheyuser/sayHey/node_modules/@voximplant/react-native-foreground-service/android/src/main/assets"/></dataSet><dataSet config="debug" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheyuser/sayHey/node_modules/@voximplant/react-native-foreground-service/android/src/debug/assets"/></dataSet><dataSet config="generated" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheyuser/sayHey/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/shader_assets/debug/compileDebugShaders/out"/></dataSet></merger>
 \ No newline at end of file
 diff --git a/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/incremental/packageReleaseAssets/merger.xml b/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/incremental/packageReleaseAssets/merger.xml
 new file mode 100644
-index 0000000..2c07d93
+index 0000000..2b7c37c
 --- /dev/null
 +++ b/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/incremental/packageReleaseAssets/merger.xml
 @@ -0,0 +1,2 @@
 +<?xml version="1.0" encoding="utf-8"?>
-+<merger version="3"><dataSet config="main" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheylatest/node_modules/@voximplant/react-native-foreground-service/android/src/main/assets"/></dataSet><dataSet config="release" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheylatest/node_modules/@voximplant/react-native-foreground-service/android/src/release/assets"/></dataSet><dataSet config="generated" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheylatest/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/shader_assets/release/compileReleaseShaders/out"/></dataSet></merger>
++<merger version="3"><dataSet config="main" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheyuser/sayHey/node_modules/@voximplant/react-native-foreground-service/android/src/main/assets"/></dataSet><dataSet config="release" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheyuser/sayHey/node_modules/@voximplant/react-native-foreground-service/android/src/release/assets"/></dataSet><dataSet config="generated" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheyuser/sayHey/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/shader_assets/release/compileReleaseShaders/out"/></dataSet></merger>
 \ No newline at end of file
 diff --git a/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/incremental/release/packageReleaseResources/compile-file-map.properties b/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/incremental/release/packageReleaseResources/compile-file-map.properties
 new file mode 100644
-index 0000000..4978ef8
+index 0000000..29ffbb5
 --- /dev/null
 +++ b/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/incremental/release/packageReleaseResources/compile-file-map.properties
 @@ -0,0 +1 @@
-+#Wed Sep 25 12:32:31 IST 2024
++#Fri Nov 08 11:16:45 IST 2024
 diff --git a/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/incremental/release/packageReleaseResources/merger.xml b/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/incremental/release/packageReleaseResources/merger.xml
 new file mode 100644
-index 0000000..16050ca
+index 0000000..dec5160
 --- /dev/null
 +++ b/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/incremental/release/packageReleaseResources/merger.xml
 @@ -0,0 +1,2 @@
 +<?xml version="1.0" encoding="utf-8"?>
-+<merger version="3"><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="main$Generated" generated="true" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheylatest/node_modules/@voximplant/react-native-foreground-service/android/src/main/res"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="main" generated-set="main$Generated" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheylatest/node_modules/@voximplant/react-native-foreground-service/android/src/main/res"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="release$Generated" generated="true" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheylatest/node_modules/@voximplant/react-native-foreground-service/android/src/release/res"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="release" generated-set="release$Generated" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheylatest/node_modules/@voximplant/react-native-foreground-service/android/src/release/res"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="generated$Generated" generated="true" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheylatest/node_modules/@voximplant/react-native-foreground-service/android/build/generated/res/resValues/release"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="generated" generated-set="generated$Generated" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheylatest/node_modules/@voximplant/react-native-foreground-service/android/build/generated/res/resValues/release"/></dataSet><mergedItems/></merger>
++<merger version="3"><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="main$Generated" generated="true" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheyuser/sayHey/node_modules/@voximplant/react-native-foreground-service/android/src/main/res"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="main" generated-set="main$Generated" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheyuser/sayHey/node_modules/@voximplant/react-native-foreground-service/android/src/main/res"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="release$Generated" generated="true" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheyuser/sayHey/node_modules/@voximplant/react-native-foreground-service/android/src/release/res"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="release" generated-set="release$Generated" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheyuser/sayHey/node_modules/@voximplant/react-native-foreground-service/android/src/release/res"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="generated$Generated" generated="true" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheyuser/sayHey/node_modules/@voximplant/react-native-foreground-service/android/build/generated/res/resValues/release"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="generated" generated-set="generated$Generated" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Projects/sayheyuser/sayHey/node_modules/@voximplant/react-native-foreground-service/android/build/generated/res/resValues/release"/></dataSet><mergedItems/></merger>
 \ No newline at end of file
 diff --git a/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/voximplant/foregroundservice/BuildConfig.class b/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/voximplant/foregroundservice/BuildConfig.class
 new file mode 100644
@@ -318,7 +338,7 @@ index 0000000..11481f4
 Binary files /dev/null and b/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/voximplant/foregroundservice/NotificationHelper.class differ
 diff --git a/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/voximplant/foregroundservice/VIForegroundService.class b/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/voximplant/foregroundservice/VIForegroundService.class
 new file mode 100644
-index 0000000..f0d83bc
+index 0000000..e7ae257
 Binary files /dev/null and b/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/voximplant/foregroundservice/VIForegroundService.class differ
 diff --git a/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/voximplant/foregroundservice/VIForegroundServiceModule$ForegroundReceiver.class b/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/voximplant/foregroundservice/VIForegroundServiceModule$ForegroundReceiver.class
 new file mode 100644
@@ -354,7 +374,7 @@ index 0000000..9df5611
 Binary files /dev/null and b/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/javac/release/compileReleaseJavaWithJavac/classes/com/voximplant/foregroundservice/VIForegroundServiceModule$ForegroundReceiver.class differ
 diff --git a/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/javac/release/compileReleaseJavaWithJavac/classes/com/voximplant/foregroundservice/VIForegroundServiceModule.class b/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/javac/release/compileReleaseJavaWithJavac/classes/com/voximplant/foregroundservice/VIForegroundServiceModule.class
 new file mode 100644
-index 0000000..64c704e
+index 0000000..6f74519
 Binary files /dev/null and b/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/javac/release/compileReleaseJavaWithJavac/classes/com/voximplant/foregroundservice/VIForegroundServiceModule.class differ
 diff --git a/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/javac/release/compileReleaseJavaWithJavac/classes/com/voximplant/foregroundservice/VIForegroundServicePackage.class b/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/javac/release/compileReleaseJavaWithJavac/classes/com/voximplant/foregroundservice/VIForegroundServicePackage.class
 new file mode 100644
@@ -464,11 +484,11 @@ index 0000000..08f4ebe
 \ No newline at end of file
 diff --git a/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/runtime_library_classes_jar/debug/bundleLibRuntimeToJarDebug/classes.jar b/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/runtime_library_classes_jar/debug/bundleLibRuntimeToJarDebug/classes.jar
 new file mode 100644
-index 0000000..ad66c0c
+index 0000000..1438858
 Binary files /dev/null and b/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/runtime_library_classes_jar/debug/bundleLibRuntimeToJarDebug/classes.jar differ
 diff --git a/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/runtime_library_classes_jar/release/bundleLibRuntimeToJarRelease/classes.jar b/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/runtime_library_classes_jar/release/bundleLibRuntimeToJarRelease/classes.jar
 new file mode 100644
-index 0000000..8d55238
+index 0000000..4504fc0
 Binary files /dev/null and b/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/runtime_library_classes_jar/release/bundleLibRuntimeToJarRelease/classes.jar differ
 diff --git a/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/symbol_list_with_package_name/debug/generateDebugRFile/package-aware-r.txt b/node_modules/@voximplant/react-native-foreground-service/android/build/intermediates/symbol_list_with_package_name/debug/generateDebugRFile/package-aware-r.txt
 new file mode 100644
@@ -486,70 +506,83 @@ index 0000000..3c2eb6d
 +com.voximplant.foregroundservice
 diff --git a/node_modules/@voximplant/react-native-foreground-service/android/build/outputs/logs/manifest-merger-debug-report.txt b/node_modules/@voximplant/react-native-foreground-service/android/build/outputs/logs/manifest-merger-debug-report.txt
 new file mode 100644
-index 0000000..5fc8e0c
+index 0000000..ef333b8
 --- /dev/null
 +++ b/node_modules/@voximplant/react-native-foreground-service/android/build/outputs/logs/manifest-merger-debug-report.txt
 @@ -0,0 +1,17 @@
 +-- Merging decision tree log ---
 +manifest
-+ADDED from /Users/apple/Projects/sayheylatest/node_modules/@voximplant/react-native-foreground-service/android/src/main/AndroidManifest.xml:2:1-5:12
-+INJECTED from /Users/apple/Projects/sayheylatest/node_modules/@voximplant/react-native-foreground-service/android/src/main/AndroidManifest.xml:2:1-5:12
++ADDED from /Users/apple/Projects/sayheyuser/sayHey/node_modules/@voximplant/react-native-foreground-service/android/src/main/AndroidManifest.xml:2:1-5:12
++INJECTED from /Users/apple/Projects/sayheyuser/sayHey/node_modules/@voximplant/react-native-foreground-service/android/src/main/AndroidManifest.xml:2:1-5:12
 +	package
-+		ADDED from /Users/apple/Projects/sayheylatest/node_modules/@voximplant/react-native-foreground-service/android/src/main/AndroidManifest.xml:3:11-53
-+		INJECTED from /Users/apple/Projects/sayheylatest/node_modules/@voximplant/react-native-foreground-service/android/src/main/AndroidManifest.xml
++		ADDED from /Users/apple/Projects/sayheyuser/sayHey/node_modules/@voximplant/react-native-foreground-service/android/src/main/AndroidManifest.xml:3:11-53
++		INJECTED from /Users/apple/Projects/sayheyuser/sayHey/node_modules/@voximplant/react-native-foreground-service/android/src/main/AndroidManifest.xml
 +	xmlns:android
-+		ADDED from /Users/apple/Projects/sayheylatest/node_modules/@voximplant/react-native-foreground-service/android/src/main/AndroidManifest.xml:2:11-69
++		ADDED from /Users/apple/Projects/sayheyuser/sayHey/node_modules/@voximplant/react-native-foreground-service/android/src/main/AndroidManifest.xml:2:11-69
 +uses-sdk
-+INJECTED from /Users/apple/Projects/sayheylatest/node_modules/@voximplant/react-native-foreground-service/android/src/main/AndroidManifest.xml reason: use-sdk injection requested
-+INJECTED from /Users/apple/Projects/sayheylatest/node_modules/@voximplant/react-native-foreground-service/android/src/main/AndroidManifest.xml
-+INJECTED from /Users/apple/Projects/sayheylatest/node_modules/@voximplant/react-native-foreground-service/android/src/main/AndroidManifest.xml
++INJECTED from /Users/apple/Projects/sayheyuser/sayHey/node_modules/@voximplant/react-native-foreground-service/android/src/main/AndroidManifest.xml reason: use-sdk injection requested
++INJECTED from /Users/apple/Projects/sayheyuser/sayHey/node_modules/@voximplant/react-native-foreground-service/android/src/main/AndroidManifest.xml
++INJECTED from /Users/apple/Projects/sayheyuser/sayHey/node_modules/@voximplant/react-native-foreground-service/android/src/main/AndroidManifest.xml
 +	android:targetSdkVersion
-+		INJECTED from /Users/apple/Projects/sayheylatest/node_modules/@voximplant/react-native-foreground-service/android/src/main/AndroidManifest.xml
++		INJECTED from /Users/apple/Projects/sayheyuser/sayHey/node_modules/@voximplant/react-native-foreground-service/android/src/main/AndroidManifest.xml
 +	android:minSdkVersion
-+		INJECTED from /Users/apple/Projects/sayheylatest/node_modules/@voximplant/react-native-foreground-service/android/src/main/AndroidManifest.xml
++		INJECTED from /Users/apple/Projects/sayheyuser/sayHey/node_modules/@voximplant/react-native-foreground-service/android/src/main/AndroidManifest.xml
 diff --git a/node_modules/@voximplant/react-native-foreground-service/android/build/outputs/logs/manifest-merger-release-report.txt b/node_modules/@voximplant/react-native-foreground-service/android/build/outputs/logs/manifest-merger-release-report.txt
 new file mode 100644
-index 0000000..5fc8e0c
+index 0000000..ef333b8
 --- /dev/null
 +++ b/node_modules/@voximplant/react-native-foreground-service/android/build/outputs/logs/manifest-merger-release-report.txt
 @@ -0,0 +1,17 @@
 +-- Merging decision tree log ---
 +manifest
-+ADDED from /Users/apple/Projects/sayheylatest/node_modules/@voximplant/react-native-foreground-service/android/src/main/AndroidManifest.xml:2:1-5:12
-+INJECTED from /Users/apple/Projects/sayheylatest/node_modules/@voximplant/react-native-foreground-service/android/src/main/AndroidManifest.xml:2:1-5:12
++ADDED from /Users/apple/Projects/sayheyuser/sayHey/node_modules/@voximplant/react-native-foreground-service/android/src/main/AndroidManifest.xml:2:1-5:12
++INJECTED from /Users/apple/Projects/sayheyuser/sayHey/node_modules/@voximplant/react-native-foreground-service/android/src/main/AndroidManifest.xml:2:1-5:12
 +	package
-+		ADDED from /Users/apple/Projects/sayheylatest/node_modules/@voximplant/react-native-foreground-service/android/src/main/AndroidManifest.xml:3:11-53
-+		INJECTED from /Users/apple/Projects/sayheylatest/node_modules/@voximplant/react-native-foreground-service/android/src/main/AndroidManifest.xml
++		ADDED from /Users/apple/Projects/sayheyuser/sayHey/node_modules/@voximplant/react-native-foreground-service/android/src/main/AndroidManifest.xml:3:11-53
++		INJECTED from /Users/apple/Projects/sayheyuser/sayHey/node_modules/@voximplant/react-native-foreground-service/android/src/main/AndroidManifest.xml
 +	xmlns:android
-+		ADDED from /Users/apple/Projects/sayheylatest/node_modules/@voximplant/react-native-foreground-service/android/src/main/AndroidManifest.xml:2:11-69
++		ADDED from /Users/apple/Projects/sayheyuser/sayHey/node_modules/@voximplant/react-native-foreground-service/android/src/main/AndroidManifest.xml:2:11-69
 +uses-sdk
-+INJECTED from /Users/apple/Projects/sayheylatest/node_modules/@voximplant/react-native-foreground-service/android/src/main/AndroidManifest.xml reason: use-sdk injection requested
-+INJECTED from /Users/apple/Projects/sayheylatest/node_modules/@voximplant/react-native-foreground-service/android/src/main/AndroidManifest.xml
-+INJECTED from /Users/apple/Projects/sayheylatest/node_modules/@voximplant/react-native-foreground-service/android/src/main/AndroidManifest.xml
++INJECTED from /Users/apple/Projects/sayheyuser/sayHey/node_modules/@voximplant/react-native-foreground-service/android/src/main/AndroidManifest.xml reason: use-sdk injection requested
++INJECTED from /Users/apple/Projects/sayheyuser/sayHey/node_modules/@voximplant/react-native-foreground-service/android/src/main/AndroidManifest.xml
++INJECTED from /Users/apple/Projects/sayheyuser/sayHey/node_modules/@voximplant/react-native-foreground-service/android/src/main/AndroidManifest.xml
 +	android:targetSdkVersion
-+		INJECTED from /Users/apple/Projects/sayheylatest/node_modules/@voximplant/react-native-foreground-service/android/src/main/AndroidManifest.xml
++		INJECTED from /Users/apple/Projects/sayheyuser/sayHey/node_modules/@voximplant/react-native-foreground-service/android/src/main/AndroidManifest.xml
 +	android:minSdkVersion
-+		INJECTED from /Users/apple/Projects/sayheylatest/node_modules/@voximplant/react-native-foreground-service/android/src/main/AndroidManifest.xml
-diff --git a/node_modules/@voximplant/react-native-foreground-service/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/VIForegroundServiceModule$ForegroundReceiver.class.uniqueId1 b/node_modules/@voximplant/react-native-foreground-service/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/VIForegroundServiceModule$ForegroundReceiver.class.uniqueId1
++		INJECTED from /Users/apple/Projects/sayheyuser/sayHey/node_modules/@voximplant/react-native-foreground-service/android/src/main/AndroidManifest.xml
+diff --git a/node_modules/@voximplant/react-native-foreground-service/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/VIForegroundService.class.uniqueId0 b/node_modules/@voximplant/react-native-foreground-service/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/VIForegroundService.class.uniqueId0
+new file mode 100644
+index 0000000..f0d83bc
+Binary files /dev/null and b/node_modules/@voximplant/react-native-foreground-service/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/VIForegroundService.class.uniqueId0 differ
+diff --git a/node_modules/@voximplant/react-native-foreground-service/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/VIForegroundServiceModule$ForegroundReceiver.class.uniqueId2 b/node_modules/@voximplant/react-native-foreground-service/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/VIForegroundServiceModule$ForegroundReceiver.class.uniqueId2
 new file mode 100644
 index 0000000..9df5611
-Binary files /dev/null and b/node_modules/@voximplant/react-native-foreground-service/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/VIForegroundServiceModule$ForegroundReceiver.class.uniqueId1 differ
-diff --git a/node_modules/@voximplant/react-native-foreground-service/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/VIForegroundServiceModule.class.uniqueId0 b/node_modules/@voximplant/react-native-foreground-service/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/VIForegroundServiceModule.class.uniqueId0
+Binary files /dev/null and b/node_modules/@voximplant/react-native-foreground-service/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/VIForegroundServiceModule$ForegroundReceiver.class.uniqueId2 differ
+diff --git a/node_modules/@voximplant/react-native-foreground-service/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/VIForegroundServiceModule.class.uniqueId1 b/node_modules/@voximplant/react-native-foreground-service/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/VIForegroundServiceModule.class.uniqueId1
 new file mode 100644
-index 0000000..64c704e
-Binary files /dev/null and b/node_modules/@voximplant/react-native-foreground-service/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/VIForegroundServiceModule.class.uniqueId0 differ
-diff --git a/node_modules/@voximplant/react-native-foreground-service/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/VIForegroundServicePackage.class.uniqueId2 b/node_modules/@voximplant/react-native-foreground-service/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/VIForegroundServicePackage.class.uniqueId2
-new file mode 100644
-index 0000000..efd399f
-Binary files /dev/null and b/node_modules/@voximplant/react-native-foreground-service/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/VIForegroundServicePackage.class.uniqueId2 differ
+index 0000000..6f74519
+Binary files /dev/null and b/node_modules/@voximplant/react-native-foreground-service/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/VIForegroundServiceModule.class.uniqueId1 differ
 diff --git a/node_modules/@voximplant/react-native-foreground-service/android/build/tmp/compileDebugJavaWithJavac/previous-compilation-data.bin b/node_modules/@voximplant/react-native-foreground-service/android/build/tmp/compileDebugJavaWithJavac/previous-compilation-data.bin
 new file mode 100644
-index 0000000..7193397
+index 0000000..259bca5
 Binary files /dev/null and b/node_modules/@voximplant/react-native-foreground-service/android/build/tmp/compileDebugJavaWithJavac/previous-compilation-data.bin differ
 diff --git a/node_modules/@voximplant/react-native-foreground-service/android/build/tmp/compileReleaseJavaWithJavac/previous-compilation-data.bin b/node_modules/@voximplant/react-native-foreground-service/android/build/tmp/compileReleaseJavaWithJavac/previous-compilation-data.bin
 new file mode 100644
-index 0000000..000f900
+index 0000000..d82f48c
 Binary files /dev/null and b/node_modules/@voximplant/react-native-foreground-service/android/build/tmp/compileReleaseJavaWithJavac/previous-compilation-data.bin differ
+diff --git a/node_modules/@voximplant/react-native-foreground-service/android/src/main/java/com/voximplant/foregroundservice/VIForegroundService.java b/node_modules/@voximplant/react-native-foreground-service/android/src/main/java/com/voximplant/foregroundservice/VIForegroundService.java
+index facc65a..f5943b8 100644
+--- a/node_modules/@voximplant/react-native-foreground-service/android/src/main/java/com/voximplant/foregroundservice/VIForegroundService.java
++++ b/node_modules/@voximplant/react-native-foreground-service/android/src/main/java/com/voximplant/foregroundservice/VIForegroundService.java
+@@ -29,7 +29,7 @@ public class VIForegroundService extends Service {
+                     if (notificationConfig != null && notificationConfig.containsKey("id")) {
+                         Notification notification = NotificationHelper.getInstance(getApplicationContext())
+                                 .buildNotification(getApplicationContext(), notificationConfig);
+-
++                        if (intent != null)
+                         startForeground((int)notificationConfig.getDouble("id"), notification);
+                     }
+                 }
 diff --git a/node_modules/@voximplant/react-native-foreground-service/android/src/main/java/com/voximplant/foregroundservice/VIForegroundServiceModule.java b/node_modules/@voximplant/react-native-foreground-service/android/src/main/java/com/voximplant/foregroundservice/VIForegroundServiceModule.java
 index afc578c..cc3da98 100644
 --- a/node_modules/@voximplant/react-native-foreground-service/android/src/main/java/com/voximplant/foregroundservice/VIForegroundServiceModule.java
