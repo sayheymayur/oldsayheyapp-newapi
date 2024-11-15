@@ -48,7 +48,7 @@ const ClaimPopUpUI = props => {
             <Text style={styles.titleTextStyle}>Congratulations</Text>
           </View>
           <View>
-            <Text style={styles.amountTextStyle}>₹50.00</Text>
+            <Text style={styles.amountTextStyle}>1 Free Session</Text>
           </View>
 
           <View>
@@ -56,8 +56,7 @@ const ClaimPopUpUI = props => {
               style={styles.contentTextStyle}
               numberOfLines={3}
               ellipsizeMode="tail">
-              we have added ₹50 to your wallet,{'\n'} claim it on your listening
-              session
+              We have added 1 free session for you!
             </Text>
           </View>
         </View>

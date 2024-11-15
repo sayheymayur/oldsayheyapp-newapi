@@ -14,6 +14,7 @@ const screenWidth = Dimensions.get('screen').width;
 const ChatCallsList = props => {
   const {
     listenerData,
+    freeSessionAvailable,
     onPress,
     OnClickStart,
     invitees,
@@ -49,7 +50,7 @@ const ChatCallsList = props => {
             style={LrFlatlistStyle.payTextStyle}
             numberOfLines={1}
             ellipsizeMode="tail">
-            ₹ {listenerData.userRate} / min
+            {freeSessionAvailable>0?'Free':`₹ ${listenerData.userRate} / min`}
           </Text>
         </TouchableOpacity>
 
@@ -77,7 +78,7 @@ const ChatCallsList = props => {
           style={LrFlatlistStyle.payTextStyle}
           numberOfLines={1}
           ellipsizeMode="tail">
-          ₹ {listenerData.userRate} / min
+          {freeSessionAvailable>0?'Free':`₹ ${listenerData.userRate} / min`}
         </Text>
       </TouchableOpacity>
     );
@@ -246,7 +247,7 @@ const ChatCallsList = props => {
             style={LrFlatlistStyle.payTextStyle}
             numberOfLines={1}
             ellipsizeMode="tail">
-            ₹ {listenerData.userRate} / min
+            {freeSessionAvailable>0?'Free':`₹ ${listenerData.userRate} / min`}
           </Text>
         </TouchableOpacity>
       )}

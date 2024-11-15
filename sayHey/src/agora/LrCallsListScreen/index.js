@@ -29,6 +29,7 @@ import CustomBanner from '../../component/CustomBanner';
 import { ScrollView } from 'react-native-gesture-handler';
 import { appsFlyerLogEvent } from '../../services/AppsFlyerConfig';
 import '../../../utils/call'
+import { cancelCallNotification } from '../../../utils/call';
 
 const LrCallsListScreen = props => {
   const { lowPrice, highPrice, selectLanguage } = props;
@@ -58,6 +59,7 @@ const LrCallsListScreen = props => {
 
   const [listenerBookingDetails,setListenerBookingDetails]=useState(null)
   const [popupAlertMessage,setPopupAlertMessage]=useState(null)
+  const [freeSessionAvailable,setFreeSessionAvailable]=useState(0)
 
   useEffect(() => {
     console.log('sessionId',_sessionId)
@@ -67,9 +69,34 @@ const LrCallsListScreen = props => {
     if(_sessionId?.length>0){
     const unsub = onSnapshot(doc(db, "calls", _sessionId), (doc) => {
       console.log("Current data: ", doc.data());
+
+      if(doc.data()?.callCancelledBySystem==true)
+        {
+          cancelCallNotification(_sessionId)
+          setListenerCallbackVisible(false);
+          setPopupAlertMessage(`Call request cancelled by system due to inactivity!`)
+          setListenerBookingDetails(null)
+          _setSessionId(null)
+
+          
+          
+        }
+
+        if(doc.data()?.userJoinStatus=="NoResponseFromUser")
+          {
+            cancelCallNotification(_sessionId)
+            setListenerCallbackVisible(false);
+            setPopupAlertMessage(`You have missed a session. Tap to book again!`)
+            setListenerBookingDetails(null)
+            _setSessionId(null)
+            OnRefresh()
+
+            
+            
+          }
        
       
-      if(doc.data()?.listenerJoinStatus=='waiting'&&doc.data()?.userJoinStatus!='declined')
+      if(doc.data()?.listenerJoinStatus=='waiting'&&doc.data()?.userJoinStatus!='declined'&&doc.data()?.userJoinStatus!='NoResponseFromUser'&&doc.data()?.callCancelledBySystem!=true)
         {
           setListenerCallbackVisible(true);
           setListenerBookingDetails(null)
@@ -94,6 +121,8 @@ const LrCallsListScreen = props => {
           _setSessionId(null)
           
         }    
+
+
       
   });
 }
@@ -102,7 +131,7 @@ const LrCallsListScreen = props => {
 
   const goToActiveCallScreen=async()=>{
     let listenerData= await AsyncStorage.getItem(_sessionId)
-
+    cancelCallNotification(_sessionId)
     updateDoc(doc(db, "calls", _sessionId), {
       callStatus: "started",
       
@@ -146,12 +175,36 @@ setListenerDetails(listenerDetails1)
     // return () => clearInterval(intervalId); // Cleanup the interval on component unmount
   }, [isFocused]);
 
+   // ================================== Get User Wallet Balance Function ==================================
+  // Get User Wallet Balance Api call Function
+  const GetUserWalletApiCall = async(_userToken) => {
+   
+
+   await axios
+      .get(ApiUrl.GetWalletBalance, {
+        headers: {
+          'content-type': 'application/json',
+          Authorization: `Bearer ${_userToken}`,
+        },
+      })
+      .then(async response => {
+        if (response.data.success == true) {
+          console.log('wallet balance',response.data.data)
+          setFreeSessionAvailable(response.data.data.freeSessionAvailable)
+        }
+      })
+      .catch(error => {
+        // _setLoadingVisible(false);
+      });
+  };
+
   // ================================== GetLocalData Function ==================================
   // get user Local Data function
 
   const GetLocalData = async _rechargeAmount => {
     try {
       GetActiveListenerListApiCall(await AsyncStorage.getItem('accessToken'));
+      GetUserWalletApiCall(await AsyncStorage.getItem('accessToken'));
 
       _setUserToken(await AsyncStorage.getItem('accessToken'));
       _setUserId(parseInt(await AsyncStorage.getItem('mobileNumber'), 10));
@@ -248,6 +301,7 @@ setListenerDetails(listenerDetails1)
   // ================================== OnClick Cancel Call Request Function ==================================
 
   const OnClickCancelCallRequest = () => {
+    cancelCallNotification(_sessionId)
     _setLoadingVisible(true);
     const params = {};
     axios
@@ -312,7 +366,7 @@ setListenerDetails(listenerDetails1)
           renderItem={({ item }) => (
             <ChatCallsList
               listenerData={item}
-              
+              freeSessionAvailable={freeSessionAvailable}
               OnClickStart={() => OnClickCallStart(item)}
               invitees={_activeCallsList}
               btnVisible={1}

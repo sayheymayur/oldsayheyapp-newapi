@@ -94,7 +94,7 @@ const secondsToMinutes = timerSecond => {
       })
       .then(async response => {
         if (response.data.success == true) {
-          if (walletBalance <= response.data.data.amount) {
+          if (walletBalance <= response.data.data.amount || response.data.data.freeSessionAvailable>0) {
             // alert('balance available')
             let topupBalanceAvailable=(response.data.data.amount / walletBalance )
                 BookListernerApiCall(userId,token,topupBalanceAvailable);

@@ -49,6 +49,11 @@ RNCallKeep.addEventListener('answerCall', async ({callUUID}) => {
   OnClickCallJoin(callUUID)
 });
 }
+
+
+const cancelCallNotification=(callUUID)=>{
+  RNCallKeep.reportEndCallWithUUID(callUUID, 4);
+}
 // const displayListenerCall=async(sessionId)=>{
 //     // let listenerData=JSON.parse(await AsyncStorage.getItem(sessionId))
 //     // console.log('callkeep data',listenerData)
@@ -97,4 +102,4 @@ const OnClickCallJoin = (_sessionId) => {
       });
   };
 
-export {displayListenerCall}
+export {displayListenerCall,cancelCallNotification}
