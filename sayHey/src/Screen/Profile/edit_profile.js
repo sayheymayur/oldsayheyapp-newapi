@@ -481,6 +481,7 @@ export default class EditProfile extends React.Component {
           }
         })
         .catch(err => {
+          console.log('profile update error',err)
           newState = {
             isSuccessUserDailog: false,
             showAlert: false,

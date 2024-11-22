@@ -39,7 +39,7 @@ const HeaderComponent = ({ handleInputChange, flatListRef, OnClickAddMoney, _err
           resizeMode={'contain'}
         />
         <Text style={styles.addiTextStyle}>
-          Get Additional 20% Bonus on every{'\n'}recharge above Rs.50
+          Get Additional 20% Bonus on every{'\n'}recharge of Rs. 100 and above.
         </Text>
       </View>
     );
@@ -69,11 +69,11 @@ const HeaderComponent = ({ handleInputChange, flatListRef, OnClickAddMoney, _err
         ) : null}
       </View>
       <View style={styles.amountViewStyle}>
-        <TouchableOpacity
+        {/* <TouchableOpacity
           style={styles.btnAmountStyle}
           onPress={() => _setAmount('50')}>
           <Text style={styles.amountTextStyle}>+ 50</Text>
-        </TouchableOpacity>
+        </TouchableOpacity> */}
         <TouchableOpacity
           style={[styles.btnAmountStyle, { marginLeft: '2%' }]}
           onPress={() => _setAmount('100')}>
@@ -88,6 +88,11 @@ const HeaderComponent = ({ handleInputChange, flatListRef, OnClickAddMoney, _err
           style={[styles.btnAmountStyle, { marginLeft: '2%' }]}
           onPress={() => _setAmount('500')}>
           <Text style={styles.amountTextStyle}>+ 500</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.btnAmountStyle, { marginLeft: '2%' }]}
+          onPress={() => _setAmount('1000')}>
+          <Text style={styles.amountTextStyle}>+ 1000</Text>
         </TouchableOpacity>
       </View>
       <View style={styles.btnViewStyle}>

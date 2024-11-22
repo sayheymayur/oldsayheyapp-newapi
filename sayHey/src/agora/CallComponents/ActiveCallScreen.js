@@ -28,6 +28,11 @@ const ActiveCallScreen = props => {
     _setListenerDetails(JSON.parse(props.route.params?.listenerDetails))
     _setSessionId(props.route.params?.sessionId)
     _setJoinCall('online')
+    const backHandler = BackHandler.addEventListener('hardwareBackPress', () => true)
+
+    return () => {
+      backHandler.remove()
+    };
   
   }, []);
 

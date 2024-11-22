@@ -61,6 +61,16 @@ const LrCallsListScreen = props => {
   const [popupAlertMessage,setPopupAlertMessage]=useState(null)
   const [freeSessionAvailable,setFreeSessionAvailable]=useState(0)
 
+  useEffect(()=>{
+    let interval = setInterval(() => {
+      GetActiveListenerListApiCall(_userToken);
+      console.log('onRefresh being called at every 3 seconds')
+    }, 3000);
+
+    ()=>clearInterval(interval)
+
+  },[])
+
   useEffect(() => {
     console.log('sessionId',_sessionId)
     if(_sessionId?.length>0){
@@ -295,6 +305,7 @@ setListenerDetails(listenerDetails1)
       userJoinStatus: "online",
       
     });
+    cancelCallNotification(_sessionId)
     
   };
 
@@ -350,11 +361,11 @@ setListenerDetails(listenerDetails1)
           </View>
         ) }
 
-        {_sessionId != null && !listenerDetails &&(
+        {/* {_sessionId != null && !listenerDetails &&(
           <View style={[styles.btnViewStyle,{marginTop:20}]}>
             <Text style={{color:'black',fontWeight:'bold'}}>Please note : There is a pending chat request!</Text>
           </View>
-        ) }
+        ) } */}
         {listenerBookingDetails&&<ListenerBookingPopup OnRefresh={()=>OnRefresh()} listenerData={listenerBookingDetails} closePopup={()=>setListenerBookingDetails(null)}/>}
         {listenerCallbackVisible&&listenerDetails&&<CallbackBanner data={listenerDetails} joinCall={()=>OnClickCallJoin()} declineCall={()=>OnClickCancelCallRequest()}/>}
         {popupAlertMessage&&<PopupAlert message={popupAlertMessage} closePopup={()=>setPopupAlertMessage(null)} />}

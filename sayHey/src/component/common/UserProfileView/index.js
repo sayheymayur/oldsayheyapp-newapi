@@ -164,7 +164,7 @@ const UserProfileView = props => {
               </View>
 
               <View style={[styles.btnViewStyle, { paddingTop: '5%' }]}>
-                <TouchableOpacity
+                {/* <TouchableOpacity
                   style={
                     _selectAmount == 50
                       ? styles.btnSelectTouchableStyle
@@ -177,7 +177,7 @@ const UserProfileView = props => {
                     ellipsizeMode="tail">
                     ₹ 50
                   </Text>
-                </TouchableOpacity>
+                </TouchableOpacity> */}
                 <TouchableOpacity
                   style={
                     _selectAmount == 100
@@ -218,6 +218,20 @@ const UserProfileView = props => {
                     numberOfLines={1}
                     ellipsizeMode="tail">
                     ₹ 300
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={
+                    _selectAmount == 400
+                      ? styles.btnSelectTouchableStyle
+                      : styles.btnTouchableStyle
+                  }
+                  onPress={() => OnClickSelectAmount(400)}>
+                  <Text
+                    style={styles.rsTextStyle}
+                    numberOfLines={1}
+                    ellipsizeMode="tail">
+                    ₹ 400
                   </Text>
                 </TouchableOpacity>
               </View>
