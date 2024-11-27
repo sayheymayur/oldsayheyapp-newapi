@@ -5,6 +5,7 @@ import {
   FlatList,
   RefreshControl,
   Alert,
+  AppState,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation, useIsFocused } from '@react-navigation/native';
@@ -60,16 +61,26 @@ const LrCallsListScreen = props => {
   const [listenerBookingDetails,setListenerBookingDetails]=useState(null)
   const [popupAlertMessage,setPopupAlertMessage]=useState(null)
   const [freeSessionAvailable,setFreeSessionAvailable]=useState(0)
+  const [refreshRenderCounter,setRefreshRenderCounter]=useState(0)
+  const [appStatus,setAppStatus]=useState(AppState.currentState)
 
   useEffect(()=>{
-    let interval = setInterval(() => {
-      GetActiveListenerListApiCall(_userToken);
-      console.log('onRefresh being called at every 3 seconds')
-    }, 3000);
-
-    ()=>clearInterval(interval)
-
+    AppState.addEventListener('change', _handleAppStateChange);
   },[])
+
+  _handleAppStateChange = (nextAppState) => {
+    console.log('appstatechanged',nextAppState)
+    setAppStatus(nextAppState)
+  }
+
+  useEffect(()=>{
+      GetActiveListenerListApiCall(_userToken);
+  },[refreshRenderCounter])
+
+  useEffect(()=>{
+    if(appStatus=='active' && isFocused)
+    setRefreshRenderCounter(refreshRenderCounter+1)
+  },[appStatus])
 
   useEffect(() => {
     console.log('sessionId',_sessionId)
@@ -175,15 +186,15 @@ setListenerDetails(listenerDetails1)
     };
   }, [isFocused, lowPrice, highPrice, selectLanguage]);
 
-  useEffect(() => {
-    if(isFocused)
-      _setSessionId(null)
-    setListenerDetails(null)
-    // const intervalId = setInterval(() => {
-    //   GetLocalData();
-    // }, 30000); // 30 seconds
-    // return () => clearInterval(intervalId); // Cleanup the interval on component unmount
-  }, [isFocused]);
+  // useEffect(() => {
+  //   if(isFocused)
+  //     _setSessionId(null)
+  //   setListenerDetails(null)
+  //   // const intervalId = setInterval(() => {
+  //   //   GetLocalData();
+  //   // }, 30000); // 30 seconds
+  //   // return () => clearInterval(intervalId); // Cleanup the interval on component unmount
+  // }, [isFocused]);
 
    // ================================== Get User Wallet Balance Function ==================================
   // Get User Wallet Balance Api call Function
@@ -229,6 +240,7 @@ setListenerDetails(listenerDetails1)
 
   //  Get Active Listner List Api call Function
   const GetActiveListenerListApiCall = _userToken => {
+    console.log('FetchingListenerList')
     _setLoadingVisible(true);
 
     axios
@@ -349,7 +361,7 @@ setListenerDetails(listenerDetails1)
 
   return (
     
-    <View style={{width:'100%',height:'100%'}}>
+    <View key={refreshRenderCounter} style={{width:'100%',height:'100%'}}>
       {/* FlatList UI View */}
       <View >
         {_sessionId != null && listenerDetails && listenerDetails.type=='call' && !listenerCallbackVisible &&(
