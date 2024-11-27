@@ -26,8 +26,19 @@
 	<string>????</string>
 	<key>CFBundleURLTypes</key>
 	<array>
-		<dict/>
+		<dict>
+  			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>fb1085186609297155</string>
+			</array>
+ 		 </dict>
 	</array>
+	<key>FacebookAppID</key>
+	<string>1085186609297155</string>
+	<key>FacebookClientToken</key>
+	<string>d9dfa0e256a9b3b4a525b7bd60ce9eeb</string>
+	<key>FacebookDisplayName</key>
+	<string>sayHey</string>	
 	<key>CFBundleVersion</key>
 	<string>1</string>
 	<key>FirebaseDynamicLinksCustomDomains</key>

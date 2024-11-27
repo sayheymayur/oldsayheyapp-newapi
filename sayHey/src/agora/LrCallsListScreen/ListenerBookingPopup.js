@@ -12,6 +12,7 @@ import {
 import ListenerCallBookingPopup from './ListenerCallBookingPopup';
 import { icons } from '../../theme';
 import { appsFlyerLogEvent } from '../../services/AppsFlyerConfig';
+import { AppEventsLogger } from 'react-native-fbsdk-next';
 
 const windowHeight = Dimensions.get('window').height;
 
@@ -24,6 +25,7 @@ const ListenerBookingPopup = ({listenerData, closePopup,OnRefresh}) => {
     if(callBook){
       // AppsFlyerTracking
       appsFlyerLogEvent({eventName:'StartCallButtonClicked'})
+      AppEventsLogger.logEvent('StartCallButtonClicked')
     }
 
   },[callBook])

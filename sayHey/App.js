@@ -19,6 +19,9 @@ import {initAppsFlyer} from './src/services/AppsFlyerConfig'
 import InCallManager from 'react-native-incall-manager';
 import messaging from '@react-native-firebase/messaging';
 import { displayListenerCall } from './utils/call';
+import {Settings} from 'react-native-fbsdk-next'
+
+Settings.setAdvertiserTrackingEnabled(true);
 
 messaging().setBackgroundMessageHandler(async (remoteMessage) => {
   console.log('Message handled in the background!!!', remoteMessage);

@@ -27,6 +27,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import Common from '../../data/common';
 import appsFlyer from 'react-native-appsflyer';
 import { appsFlyerLogEvent } from '../../services/AppsFlyerConfig';
+import { AppEventsLogger } from 'react-native-fbsdk-next';
 
 const PaymentScreen = props => {
   const [_userToken, _setUserToken] = useState('');
@@ -181,6 +182,7 @@ const PaymentScreen = props => {
 
     // AppsFlyerTracking
     appsFlyerLogEvent({eventName:'PaymentInitiated'})
+    AppEventsLogger.logEvent('PaymentInitiated')
     
 
     let finalAmount = _payableAmount * 100;
@@ -210,6 +212,7 @@ const PaymentScreen = props => {
 
     // AppsFlyerTracking
     appsFlyerLogEvent({eventName:'PaymentCompleted'})
+    AppEventsLogger.logEvent('PaymentCompleted')
 
         UpdateRazorPayOrderPaymentApiCall(
           data.razorpay_payment_id,
