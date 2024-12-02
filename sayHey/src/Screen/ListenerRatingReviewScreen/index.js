@@ -76,6 +76,12 @@ const ListenerRatingReviewScreen = props => {
       _setSessionId(await AsyncStorage.getItem(AsynstorageKey.sessionId));
       _setUserToken(await AsyncStorage.getItem(AsynstorageKey.userToken));
 
+      // SESSION END API CALL
+      // OnClickEndVoiceCall(
+      //   Moment(new Date()).format('YYYY-MM-DDTHH:mm:ss'),
+      //   await AsyncStorage.getItem(AsynstorageKey.userToken),
+      // );
+
       const userCallDetails = await AsyncStorage.getItem(
         AsynstorageKey.listnerDetailsObject,
       );
@@ -86,7 +92,40 @@ const ListenerRatingReviewScreen = props => {
     }
   };
 
+  // ================================== End Session API CALL Function ==================================
 
+  const OnClickEndVoiceCall = async (endTime, _userToken) => {
+    console.log('OnClickEndVoiceCall');
+
+    const dataBody = {
+      SessionId: await AsyncStorage.getItem(AsynstorageKey.sessionId),
+      SessionTime: endTime,
+      SessionType: 2,
+    };
+
+    axios
+      .post(ApiUrl.SeassionStartEnd, dataBody, {
+        headers: {
+          'content-type': 'application/json',
+          Authorization: `Bearer ${_userToken}`,
+        },
+      })
+      .then(async response => {
+        if (response.data.success == true) {
+          console.log(
+            ' user REVIEW End Api Call------------------------------------------------',
+          );
+
+          // props.navigation.navigate('LrBottomNavigation');
+
+          try {
+          } catch (e) {}
+        }
+      })
+      .catch(error => {
+        // console.log('error-- ', error);
+      });
+  };
 
   // ================================== Add Rating & Review Function ==================================
   // Add Rating & Review Api call Function

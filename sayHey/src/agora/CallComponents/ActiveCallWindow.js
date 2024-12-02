@@ -136,7 +136,7 @@ return seconds
     
     props.closeCall()
     setTimerOn(false)
-    navigation.navigate('ListenerRatingReviewScreen');
+    navigation.navigate('CallRatingReviewScreen');
   }
 
   const endCallByListener=()=>{
@@ -150,7 +150,7 @@ return seconds
     
     setPopupAlertMessage('The Listener has ended the call. Thank You for sharing with us.')
     setTimerOn(false)
-    navigation.navigate('ListenerRatingReviewScreen');
+    navigation.navigate('CallRatingReviewScreen');
   }
 
   const rtcCallbacks = {
