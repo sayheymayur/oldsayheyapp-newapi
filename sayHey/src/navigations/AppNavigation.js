@@ -94,6 +94,7 @@ import BottomNavigation from '../BottomNavigation';
 import ListenerChatScreen from '../Screen/ListenerChatScreen';
 import CallRatingReviewScreen from '../agora/CallRatingReviewScreen';
 import { displayListenerCall } from '../../utils/call';
+import Toast from 'react-native-toast-message';
 
 // const Tab = createBottomTabNavigator();
 const MyTheme = {
@@ -630,6 +631,7 @@ export default function AppContainer() {
 
       <MainNavigator />
       <NotificationListeners />
+      <Toast />
     </NavigationContainer>
   );
 }

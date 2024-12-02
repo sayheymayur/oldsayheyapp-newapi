@@ -7,11 +7,8 @@ import TopupPopup from './TopupPopup';
 import PopupAlert from './PopupAlert';
 import { appsFlyerLogEvent } from '../../services/AppsFlyerConfig';
 import VIForegroundService from "@voximplant/react-native-foreground-service";
-
-
-let interval;
-
-
+import { doc, onSnapshot, updateDoc } from 'firebase/firestore';
+import { db } from '../../../firebase';
 
 const ActiveCallWindow = (props) => {
   const navigation = useNavigation();
@@ -23,7 +20,27 @@ const ActiveCallWindow = (props) => {
   const [secondsLeft, setSecondsLeft] = useState(600);
   const [popupAlertMessage,setPopupAlertMessage]=useState(null)
 
- 
+  useEffect(() => {
+    console.log('callSessionId',props.data.sessionId)
+    let callSessionId=props.data.sessionId
+    if(callSessionId?.length>0){
+    const unsub = onSnapshot(doc(db, "calls", callSessionId), (doc) => {
+      console.log("Current data: ", doc.data());
+
+      if(doc.data()?.callEndedByListener==true)
+        {
+          endCallByListener()
+        }
+      })
+    }
+
+    return ()=>{
+      BackgroundTimer.stopBackgroundTimer();
+      if(Platform.OS==='android'){
+        stopForegroundService()
+        }
+    }
+  }, [])
   
   useEffect(() => {
     
@@ -87,15 +104,6 @@ return seconds
       
       endCall()
     }
-    // if(secondsLeft === 60 ){
-    //   if(topupBalanceAvailable>1) //first 10 minutes started already
-    //   {
-    //     setShowTopup(true)
-    //     setTopupBalanceAvailable(prev=>prev-1)
-    //   }
-   
-
-    // }
   }, [secondsLeft])
 
 
@@ -113,6 +121,11 @@ return seconds
   
 
   const endCall=()=>{
+
+    updateDoc(doc(db, "calls", props.data.sessionId), {
+      callEndedByUser: true,
+      
+    });
 
     if(Platform.OS==='android'){
     stopForegroundService()
@@ -143,15 +156,9 @@ return seconds
   const rtcCallbacks = {
     EndCall: () => endCall(),
     UserJoined:()=>{
-      // clearInterval(intervalIdRef.current);
-      // BackgroundTimer.stopBackgroundTimer()
       setListenerJoined('yes')
       setTimerOn(true)
       
-    },
-    UserOffline:()=>{
-      
-      endCallByListener()
     }
   };
   const topupTimer=()=>{

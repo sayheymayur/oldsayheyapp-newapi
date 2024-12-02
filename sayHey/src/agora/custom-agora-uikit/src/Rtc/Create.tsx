@@ -12,6 +12,7 @@ import requestCameraAndAudioPermission from '../Utils/permission';
 import {DispatchType} from '../Contexts/RtcContext';
 import PropsContext, {ToggleState} from '../Contexts/PropsContext';
 import quality from '../Utils/quality';
+import Toast from 'react-native-toast-message';
 
 const Create: React.FC<{
   dispatch: DispatchType;
@@ -148,7 +149,25 @@ const Create: React.FC<{
         });
 
         engine.current.addListener('onRtcStats', async (...args) => {
-          // console.log('stats',args);
+          console.log('stats',args);
+        });
+
+        engine.current.addListener('onNetworkQuality', async (...args) => {
+          console.log('onNetworkQuality',args);
+          if(args[2]!=1 || args[3]!=1){
+            if(args[1]==0)
+          Toast.show({
+            type: 'error',
+            text1: 'Network connection is poor',
+            text2: 'Please check your network connection!'
+          });
+          else
+          Toast.show({
+            type: 'info',
+            text1: 'Listener facing network issues',
+            text2: 'Please stay on the call. Listener will join the call shortly!'
+          });
+        }
         });
 
         engine.current.addListener('onUserJoined', (...args) => {

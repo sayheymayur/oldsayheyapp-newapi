@@ -78,7 +78,7 @@ const LrCallsListScreen = props => {
   },[refreshRenderCounter])
 
   useEffect(()=>{
-    if(appStatus=='active' && isFocused)
+    if(appStatus=='active' && isFocused && !_loadingVisible)
     setRefreshRenderCounter(refreshRenderCounter+1)
   },[appStatus])
 
@@ -240,7 +240,10 @@ setListenerDetails(listenerDetails1)
 
   //  Get Active Listner List Api call Function
   const GetActiveListenerListApiCall = _userToken => {
+    if(_loadingVisible)
+      return
     console.log('FetchingListenerList')
+    
     _setLoadingVisible(true);
 
     axios
