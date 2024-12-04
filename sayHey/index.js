@@ -8,6 +8,10 @@ import { name as appName } from './app.json';
 import PushNotificationIOS from '@react-native-community/push-notification-ios';
 import PushNotification from 'react-native-push-notification';
 import './utils/call';
+import {Settings} from 'react-native-fbsdk-next'
+
+Settings.initializeSDK();
+Settings.setAdvertiserTrackingEnabled(true);
 
 // Must be outside of any component LifeCycle (such as `componentDidMount`).
 PushNotification.configure({
