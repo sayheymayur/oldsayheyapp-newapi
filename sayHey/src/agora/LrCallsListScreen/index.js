@@ -128,6 +128,8 @@ const LrCallsListScreen = props => {
       if(doc.data()?.userJoinStatus=='declined')
       {
         setListenerCallbackVisible(false);
+        setListenerBookingDetails(null)
+        _setSessionId(null)
         OnRefresh()
       }
 

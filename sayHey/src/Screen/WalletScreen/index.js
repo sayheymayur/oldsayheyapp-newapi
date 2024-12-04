@@ -64,7 +64,7 @@ const HeaderComponent = ({ handleInputChange, flatListRef, OnClickAddMoney, _err
       <View style={styles.errorViewStyle}>
         {_errorFlag ? (
           <Text style={styles.errorTextStyle}>
-            {_errorFlag === 'empty' ? 'Please enter an amount' : 'Please Add amount minimum 50 rupees'}
+            {_errorFlag === 'empty' ? 'Please enter an amount' : 'Please add minimum amount 100 rupees'}
           </Text>
         ) : null}
       </View>
@@ -223,7 +223,7 @@ const WalletScreen = (props) => {
     if (!_amount) {
       _setErrorFlag('empty');
       return;
-    } else if (_amount < 50) {
+    } else if (_amount < 100) {
       _setErrorFlag('minimum');
       return;
     }
