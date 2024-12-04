@@ -27,20 +27,20 @@
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
-  			<key>CFBundleURLSchemes</key>
+			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>fb1085186609297155</string>
 			</array>
- 		 </dict>
+		</dict>
 	</array>
+	<key>CFBundleVersion</key>
+	<string>2</string>
 	<key>FacebookAppID</key>
 	<string>1085186609297155</string>
 	<key>FacebookClientToken</key>
 	<string>d9dfa0e256a9b3b4a525b7bd60ce9eeb</string>
 	<key>FacebookDisplayName</key>
-	<string>sayHey</string>	
-	<key>CFBundleVersion</key>
-	<string>1</string>
+	<string>sayHey</string>
 	<key>FirebaseDynamicLinksCustomDomains</key>
 	<array>
 		<string>https://sayhey.page.link/CategoryList</string>

@@ -324,12 +324,12 @@ export default class UserMobileRegister extends React.Component {
               Continue
             </Text>
           </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.loginWithUserNameButton1, { marginTop: 0 }]}
+          <View
+            style={[styles.loginWithUserNameButton1, { marginTop: 5 }]}
             activeOpacity={0.7}
             onPress={() => {
-              this.props.navigation.navigate('PolicyPages', {
-                pageTitle: 'terms',
+              this.props.navigation.navigate("GlobleWebView", {
+                callToAction: "https://sayhey.co.in/privacy",
               });
             }}>
             <Text
@@ -339,20 +339,37 @@ export default class UserMobileRegister extends React.Component {
               ]}
               allowFontScaling={false}>
               by continuing, you agree to our
+              <TouchableOpacity
+            
+            activeOpacity={0.7}
+            onPress={() => {
+              this.props.navigation.navigate("GlobleWebView", {
+                callToAction: "https://sayhey.co.in/terms/",
+              });
+            }}>
               <Text
-                style={{ marginBottom: 0, color: '#3185FC' }}
+                style={{ marginBottom: 0,marginLeft:3, color: '#3185FC' }}
                 allowFontScaling={false}>
-                {' '}
                 terms
               </Text>
+              </TouchableOpacity>
               <Text allowFontScaling={false}> and </Text>
+              <TouchableOpacity
+           
+            activeOpacity={0.7}
+            onPress={() => {
+              this.props.navigation.navigate("GlobleWebView", {
+                callToAction: "https://sayhey.co.in/privacy/",
+              });
+            }}>
               <Text
                 style={{ marginBottom: 0, color: '#3185FC' }}
                 allowFontScaling={false}>
-                conditions
+                privacy policy
               </Text>
+              </TouchableOpacity>
             </Text>
-          </TouchableOpacity>
+          </View>
 
           {/* <TouchableOpacity style={[styles.loginWithUserNameButton1,{alignItems:"flex-end",paddingRight:"5%"}]} activeOpacity={.7} onPress={() => {
                         this.userLoginWithUserName();
