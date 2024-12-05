@@ -54,3 +54,13 @@ export default {
   GetPostCommentListDeepLinking,
   SeassionStartEnd,
 };
+
+
+// Call cancel type
+// 0. Reason unknown
+// 1. Cancelled by user
+// 2. Declined by user
+// 3. Timeout at user
+// 4. Declined by listener
+// 5. Cancelled by server
+// 6. User timeout at listener

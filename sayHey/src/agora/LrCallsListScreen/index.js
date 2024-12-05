@@ -328,12 +328,12 @@ setListenerDetails(listenerDetails1)
 
   // ================================== OnClick Cancel Call Request Function ==================================
 
-  const OnClickCancelCallRequest = () => {
+  const OnClickCancelCallRequest = (cancellationType) => {
     cancelCallNotification(_sessionId)
     _setLoadingVisible(true);
     const params = {};
     axios
-      .post(ApiUrl.CancelSessionRequest + _sessionId, params, {
+      .post(ApiUrl.CancelSessionRequest + _sessionId +'&cancellationType='+cancellationType, params, {
         headers: {
           'content-type': 'application/json',
           Authorization: `Bearer ${_userToken}`,
@@ -373,7 +373,7 @@ setListenerDetails(listenerDetails1)
           <View style={[styles.btnViewStyle,{marginTop:20}]}>
             <LrCustomButton
               title={'Please Cancel Call Request'}
-              Onclick={OnClickCancelCallRequest}
+              Onclick={()=>OnClickCancelCallRequest(1)}
             />
           </View>
         ) }
@@ -384,7 +384,7 @@ setListenerDetails(listenerDetails1)
           </View>
         ) } */}
         {listenerBookingDetails&&<ListenerBookingPopup OnRefresh={()=>OnRefresh()} listenerData={listenerBookingDetails} closePopup={()=>setListenerBookingDetails(null)}/>}
-        {listenerCallbackVisible&&listenerDetails&&<CallbackBanner data={listenerDetails} joinCall={()=>OnClickCallJoin()} declineCall={()=>OnClickCancelCallRequest()}/>}
+        {listenerCallbackVisible&&listenerDetails&&<CallbackBanner data={listenerDetails} joinCall={()=>OnClickCallJoin()} declineCall={()=>OnClickCancelCallRequest(2)}/>}
         {popupAlertMessage&&<PopupAlert message={popupAlertMessage} closePopup={()=>setPopupAlertMessage(null)} />}
        
         <CustomBanner />

@@ -53,7 +53,7 @@ useEffect(() => {
     }, 1000);
   }
   if (_seconds === 0) {
-    OnClickCancelCallRequest()
+    OnClickCancelCallRequest(3)
     closeCurrentPopup();
   }
 
@@ -162,11 +162,11 @@ const secondsToMinutes = timerSecond => {
 
     // ================================== OnClick Cancel Call Request Function ==================================
 
-    const OnClickCancelCallRequest = () => {
+    const OnClickCancelCallRequest = (cancellationType) => {
       
       const params = {};
       axios
-        .post(ApiUrl.CancelSessionRequest + _sessionId, params, {
+        .post(ApiUrl.CancelSessionRequest + _sessionId +'&cancellationType='+cancellationType, params, {
           headers: {
             'content-type': 'application/json',
             Authorization: `Bearer ${userToken}`,
@@ -187,7 +187,7 @@ const secondsToMinutes = timerSecond => {
     closePopup()
   }
   const cancelRequest=()=>{
-    OnClickCancelCallRequest()
+    OnClickCancelCallRequest(1)
     closeCurrentPopup();
 
    }

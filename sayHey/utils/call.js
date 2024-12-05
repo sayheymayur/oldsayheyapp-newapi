@@ -81,7 +81,7 @@ const OnClickCallJoin = (_sessionId) => {
     const _userToken=await AsyncStorage.getItem('accessToken')
     const params = {};
     await axios
-      .post(ApiUrl.CancelSessionRequest + _sessionId, params, {
+      .post(ApiUrl.CancelSessionRequest + _sessionId +'&cancellationType=2', params, {
         headers: {
           'content-type': 'application/json',
           Authorization: `Bearer ${_userToken}`,
