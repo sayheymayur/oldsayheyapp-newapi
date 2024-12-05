@@ -17,6 +17,7 @@ import Loader from '../../component/common/Loader';
 
 import axios from 'axios';
 import UserProfileView from '../../component/common/UserProfileView';
+import LrCustomButton from '../../component/Button/LrCustomButton';
 
 const windowHeight = Dimensions.get('window').height;
 
@@ -185,7 +186,11 @@ const secondsToMinutes = timerSecond => {
     OnRefresh()
     closePopup()
   }
+  const cancelRequest=()=>{
+    OnClickCancelCallRequest()
+    closeCurrentPopup();
 
+   }
  
   if(walletModelVisible)
     return (
@@ -201,11 +206,13 @@ if(!walletModelVisible&&!walletBalanceLoading)
       animationType="slide"
       transparent={true}
       visible={true}
-      onRequestClose={() => {
-        closeCurrentPopup();
-      }}>
+      // onRequestClose={() => {
+      //   closeCurrentPopup();
+      // }}
+      >
        
-      <TouchableOpacity onPress={() => closeCurrentPopup()} style={styles.popupBackground}>
+      {/* <TouchableOpacity onPress={() => closeCurrentPopup()} style={styles.popupBackground}> */}
+      <View style={styles.popupBackground}>
         <View style={styles.centeredView}>
           <View style={styles.modalView}>
           {loading?<View style={{width:'100%',backgroundColor:'white',padding:20,borderRadius:15,height:400,display:'flex',justifyContent:'center',alignItems:'center'}}><ActivityIndicator size={32} color={'#2E1730'} /></View>:<View style={{width:'100%',backgroundColor:'white',padding:20,borderRadius:15}}>
@@ -223,16 +230,23 @@ if(!walletModelVisible&&!walletBalanceLoading)
                     <Image source={require('../../../assets/images/eye-off.png')} style={{width:24,height:24,marginRight:12}}/>
                     <Text>Don’t worry! You can go back and use the app. You wont be charged until your conversation starts </Text>
                 </View>
-                        <TouchableOpacity onPress={()=>closeCurrentPopup()} style={{width:'100%',borderColor:'#2E1730',borderWidth:1,borderRadius:5}}>
+                        <TouchableOpacity style={{width:'100%',borderColor:'#2E1730',borderWidth:1,borderRadius:5}}>
                             <Text style={{color:'#2E1730',textAlign:'center',padding:15,fontWeight:'bold'}}>Take a deep breath and wait</Text>
                         </TouchableOpacity>
+                        <View style={[{marginTop:20}]}>
+            <LrCustomButton
+              title={'Please Cancel Call Request'}
+              Onclick={()=>cancelRequest()}
+            />
+          </View>
                 </View>
+                
 
             </View>}
           
           </View>
         </View>
-      </TouchableOpacity>
+      </View>
     </Modal>
   );
 };

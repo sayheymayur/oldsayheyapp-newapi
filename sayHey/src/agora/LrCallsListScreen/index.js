@@ -78,7 +78,7 @@ const LrCallsListScreen = props => {
   },[refreshRenderCounter])
 
   useEffect(()=>{
-    if(appStatus=='active' && isFocused && !_loadingVisible)
+    if(appStatus=='active' && isFocused && !_loadingVisible &&!listenerBookingDetails)
     setRefreshRenderCounter(refreshRenderCounter+1)
   },[appStatus])
 
@@ -369,7 +369,7 @@ setListenerDetails(listenerDetails1)
     <View key={refreshRenderCounter} style={{width:'100%',height:'100%'}}>
       {/* FlatList UI View */}
       <View >
-        {_sessionId != null && listenerDetails && listenerDetails.type=='call' && !listenerCallbackVisible &&(
+        {_sessionId != null && !listenerBookingDetails && listenerDetails && listenerDetails.type=='call' && !listenerCallbackVisible &&(
           <View style={[styles.btnViewStyle,{marginTop:20}]}>
             <LrCustomButton
               title={'Please Cancel Call Request'}
