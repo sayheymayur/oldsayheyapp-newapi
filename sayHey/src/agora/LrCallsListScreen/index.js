@@ -364,11 +364,23 @@ setListenerDetails(listenerDetails1)
     }, 1500);
   };
 
+  const goToTestCallScreen=()=>{
+      let listenerData= 'TestListener'
+      navigation.navigate('AgoraVoiceCallScreen', {
+        listenerDetails:listenerData,
+        sessionId: 'TestSession',
+      });
+  }
+
   return (
     
     <View key={refreshRenderCounter} style={{width:'100%',height:'100%'}}>
       {/* FlatList UI View */}
       <View >
+            <LrCustomButton
+              title={'Test call screen'}
+              Onclick={()=>goToTestCallScreen()}
+            />
         {_sessionId != null && !listenerBookingDetails && listenerDetails && listenerDetails.type=='call' && !listenerCallbackVisible &&(
           <View style={[styles.btnViewStyle,{marginTop:20}]}>
             <LrCustomButton

@@ -95,6 +95,7 @@ import ListenerChatScreen from '../Screen/ListenerChatScreen';
 import CallRatingReviewScreen from '../agora/CallRatingReviewScreen';
 import { displayListenerCall } from '../../utils/call';
 import Toast from 'react-native-toast-message';
+import AgoraVoiceCallScreen from '../agora/AgoraVoiceCall/AgoraVoiceCallScreen';
 
 // const Tab = createBottomTabNavigator();
 const MyTheme = {
@@ -549,6 +550,11 @@ function MainNavigator() {
          <Stack.Screen
         name={'ActiveCallScreen'}
         component={ActiveCallScreen}
+        options={{ headerShown: false }}
+      />
+         <Stack.Screen
+        name={'AgoraVoiceCallScreen'}
+        component={AgoraVoiceCallScreen}
         options={{ headerShown: false }}
       />
       <Stack.Screen
