@@ -2,7 +2,7 @@
 // const webUrl = 'https://admin.sayhey.co.in';
 // const imageUrl = 'https://admin.sayhey.co.in/uploads/';
 // const noImageUrl = 'https://admin.sayhey.co.in/img/noimage.png';
-const Url = 'https://api.sayhey.co.in/api/';
+const Url = 'https://staging.sayhey.co.in/api/';
 const webUrl = 'https://sayhey.co.in';
 const imageUrl = 'https://sayhey.co.in/uploads/';
 const noImageUrl = 'https://sayhey.co.in/img/noimage.png';
