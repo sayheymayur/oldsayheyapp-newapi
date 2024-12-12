@@ -29,7 +29,7 @@ import PopupAlert from '../CallComponents/PopupAlert';
 import CustomBanner from '../../component/CustomBanner';
 import { ScrollView } from 'react-native-gesture-handler';
 import { appsFlyerLogEvent } from '../../services/AppsFlyerConfig';
-import '../../../utils/call'
+import '../../../utils/call';
 import { cancelCallNotification } from '../../../utils/call';
 
 const LrCallsListScreen = props => {
@@ -53,130 +53,122 @@ const LrCallsListScreen = props => {
   const [_highPrice, _setHighPrice] = useState(highPrice);
   const [_selectLanguage, _setSelectLanguage] = useState(selectLanguage);
 
+  const [listenerDetails, setListenerDetails] = useState(null);
+  const [listenerCallbackVisible, setListenerCallbackVisible] = useState(false);
+  const [joinCall, setJoinCall] = useState(false);
 
-  const [listenerDetails,setListenerDetails]=useState(null)
-  const [listenerCallbackVisible,setListenerCallbackVisible]=useState(false)
-  const [joinCall,setJoinCall]=useState(false)
-
-  const [listenerBookingDetails,setListenerBookingDetails]=useState(null)
-  const [popupAlertMessage,setPopupAlertMessage]=useState(null)
-  const [freeSessionAvailable,setFreeSessionAvailable]=useState(0)
-  const [refreshRenderCounter,setRefreshRenderCounter]=useState(0)
-  const [appStatus,setAppStatus]=useState(AppState.currentState)
-
-  useEffect(()=>{
-    AppState.addEventListener('change', _handleAppStateChange);
-  },[])
-
-  _handleAppStateChange = (nextAppState) => {
-    console.log('appstatechanged',nextAppState)
-    setAppStatus(nextAppState)
-  }
-
-  useEffect(()=>{
-      GetActiveListenerListApiCall(_userToken);
-  },[refreshRenderCounter])
-
-  useEffect(()=>{
-    if(appStatus=='active' && isFocused && !_loadingVisible &&!listenerBookingDetails)
-    setRefreshRenderCounter(refreshRenderCounter+1)
-  },[appStatus])
+  const [listenerBookingDetails, setListenerBookingDetails] = useState(null);
+  const [popupAlertMessage, setPopupAlertMessage] = useState(null);
+  const [freeSessionAvailable, setFreeSessionAvailable] = useState(0);
+  const [refreshRenderCounter, setRefreshRenderCounter] = useState(0);
+  const [appStatus, setAppStatus] = useState(AppState.currentState);
 
   useEffect(() => {
-    console.log('sessionId',_sessionId)
-    if(_sessionId?.length>0){
-      getListenerDetailsFromLocal()
+    AppState.addEventListener('change', _handleAppStateChange);
+  }, []);
+
+  _handleAppStateChange = nextAppState => {
+    console.log('appstatechanged', nextAppState);
+    setAppStatus(nextAppState);
+  };
+
+  useEffect(() => {
+    GetActiveListenerListApiCall(_userToken);
+  }, [refreshRenderCounter]);
+
+  useEffect(() => {
+    if (
+      appStatus == 'active' &&
+      isFocused &&
+      !_loadingVisible &&
+      !listenerBookingDetails
+    )
+      setRefreshRenderCounter(refreshRenderCounter + 1);
+  }, [appStatus]);
+
+  useEffect(() => {
+    console.log('sessionId', _sessionId);
+    if (_sessionId?.length > 0) {
+      getListenerDetailsFromLocal();
     }
-    if(_sessionId?.length>0){
-    const unsub = onSnapshot(doc(db, "calls", _sessionId), (doc) => {
-      console.log("Current data: ", doc.data());
+    if (_sessionId?.length > 0) {
+      const unsub = onSnapshot(doc(db, 'calls', _sessionId), doc => {
+        console.log('Current data: ', doc.data());
 
-      if(doc.data()?.callCancelledBySystem==true)
-        {
-          cancelCallNotification(_sessionId)
+        if (doc.data()?.callCancelledBySystem == true) {
+          cancelCallNotification(_sessionId);
           setListenerCallbackVisible(false);
-          setPopupAlertMessage(`Call request cancelled by system due to inactivity!`)
-          setListenerBookingDetails(null)
-          _setSessionId(null)
-
-          
-          
+          setPopupAlertMessage(
+            `Call request cancelled by system due to inactivity!`,
+          );
+          setListenerBookingDetails(null);
+          _setSessionId(null);
         }
 
-        if(doc.data()?.userJoinStatus=="NoResponseFromUser")
-          {
-            cancelCallNotification(_sessionId)
-            setListenerCallbackVisible(false);
-            setPopupAlertMessage(`You have missed a session. Tap to book again!`)
-            setListenerBookingDetails(null)
-            _setSessionId(null)
-            OnRefresh()
+        if (doc.data()?.userJoinStatus == 'NoResponseFromUser') {
+          cancelCallNotification(_sessionId);
+          setListenerCallbackVisible(false);
+          setPopupAlertMessage(`You have missed a session. Tap to book again!`);
+          setListenerBookingDetails(null);
+          _setSessionId(null);
+          OnRefresh();
+        }
 
-            
-            
-          }
-       
-      
-      if(doc.data()?.listenerJoinStatus=='waiting'&&doc.data()?.userJoinStatus!='declined'&&doc.data()?.userJoinStatus!='NoResponseFromUser'&&doc.data()?.callCancelledBySystem!=true)
-        {
+        if (
+          doc.data()?.listenerJoinStatus == 'waiting' &&
+          doc.data()?.userJoinStatus != 'declined' &&
+          doc.data()?.userJoinStatus != 'NoResponseFromUser' &&
+          doc.data()?.callCancelledBySystem != true
+        ) {
           setListenerCallbackVisible(true);
-          setListenerBookingDetails(null)
+          setListenerBookingDetails(null);
+        } else setListenerCallbackVisible(false);
+
+        if (doc.data()?.userJoinStatus == 'declined') {
+          setListenerCallbackVisible(false);
+          setListenerBookingDetails(null);
+          _setSessionId(null);
+          OnRefresh();
         }
-      else
-      setListenerCallbackVisible(false);
 
-      if(doc.data()?.userJoinStatus=='declined')
-      {
-        setListenerCallbackVisible(false);
-        setListenerBookingDetails(null)
-        _setSessionId(null)
-        OnRefresh()
-      }
+        if (
+          doc.data()?.listenerJoinStatus == 'online' &&
+          doc.data()?.callStatus != 'started'
+        )
+          goToActiveCallScreen();
 
-      if(doc.data()?.listenerJoinStatus=='online' && doc.data()?.callStatus!='started')
-        goToActiveCallScreen()
-
-      if(doc.data()?.listenerJoinStatus=='declined')
-        {
-          
-          setPopupAlertMessage(`${listenerBookingDetails.fullName} is busy with another user. Try booking a session with other listeners`)
-          setListenerBookingDetails(null)
-          _setSessionId(null)
-          
-        }    
-
-
-      
-  });
-}
-
+        if (doc.data()?.listenerJoinStatus == 'declined') {
+          setPopupAlertMessage(
+            `${listenerBookingDetails.fullName} is busy with another user. Try booking a session with other listeners`,
+          );
+          setListenerBookingDetails(null);
+          _setSessionId(null);
+        }
+      });
+    }
   }, [_sessionId]);
 
-  const goToActiveCallScreen=async()=>{
-    let listenerData= await AsyncStorage.getItem(_sessionId)
-    cancelCallNotification(_sessionId)
-    updateDoc(doc(db, "calls", _sessionId), {
-      callStatus: "started",
-      
+  const goToActiveCallScreen = async () => {
+    let listenerData = await AsyncStorage.getItem(_sessionId);
+    cancelCallNotification(_sessionId);
+    updateDoc(doc(db, 'calls', _sessionId), {
+      callStatus: 'started',
     });
-    console.log('listener details before navigation',JSON.parse(listenerData))
+    console.log('listener details before navigation', JSON.parse(listenerData));
     navigation.navigate('ActiveCallScreen', {
-      listenerDetails:listenerData,
+      listenerDetails: listenerData,
       sessionId: _sessionId,
     });
-  }
+  };
 
-
-  const getListenerDetailsFromLocal=async()=>{
-
-    let listenerData= await AsyncStorage.getItem(_sessionId)
-    let listenerDetails1=JSON.parse(listenerData)
-console.log('listener details1', listenerDetails1)
-console.log('listener fullname',listenerDetails1.fullName)
-   if(listenerDetails1 && listenerDetails1.type=='call')
-setListenerDetails(listenerDetails1)
-
-  }
+  const getListenerDetailsFromLocal = async () => {
+    let listenerData = await AsyncStorage.getItem(_sessionId);
+    let listenerDetails1 = JSON.parse(listenerData);
+    console.log('listener details1', listenerDetails1);
+    console.log('listener fullname', listenerDetails1.fullName);
+    if (listenerDetails1 && listenerDetails1.type == 'call')
+      setListenerDetails(listenerDetails1);
+  };
 
   useEffect(() => {
     if (isFocused) {
@@ -198,12 +190,10 @@ setListenerDetails(listenerDetails1)
   //   // return () => clearInterval(intervalId); // Cleanup the interval on component unmount
   // }, [isFocused]);
 
-   // ================================== Get User Wallet Balance Function ==================================
+  // ================================== Get User Wallet Balance Function ==================================
   // Get User Wallet Balance Api call Function
-  const GetUserWalletApiCall = async(_userToken) => {
-   
-
-   await axios
+  const GetUserWalletApiCall = async _userToken => {
+    await axios
       .get(ApiUrl.GetWalletBalance, {
         headers: {
           'content-type': 'application/json',
@@ -212,8 +202,8 @@ setListenerDetails(listenerDetails1)
       })
       .then(async response => {
         if (response.data.success == true) {
-          console.log('wallet balance',response.data.data)
-          setFreeSessionAvailable(response.data.data.freeSessionAvailable)
+          console.log('wallet balance', response.data.data);
+          setFreeSessionAvailable(response.data.data.freeSessionAvailable);
         }
       })
       .catch(error => {
@@ -231,8 +221,6 @@ setListenerDetails(listenerDetails1)
 
       _setUserToken(await AsyncStorage.getItem('accessToken'));
       _setUserId(parseInt(await AsyncStorage.getItem('mobileNumber'), 10));
-
-
     } catch (e) {
       // error reading value
     }
@@ -242,10 +230,9 @@ setListenerDetails(listenerDetails1)
 
   //  Get Active Listner List Api call Function
   const GetActiveListenerListApiCall = _userToken => {
-    if(_loadingVisible)
-      return
-    console.log('FetchingListenerList')
-    
+    if (_loadingVisible) return;
+    console.log('FetchingListenerList');
+
     _setLoadingVisible(true);
 
     axios
@@ -310,40 +297,43 @@ setListenerDetails(listenerDetails1)
     //   sessionId: _sessionId,
     // });
 
-    setListenerBookingDetails(item)
+    setListenerBookingDetails(item);
 
-       // AppsFlyerTracking
-        appsFlyerLogEvent({eventName:'ListenerProfileClickedAtCallPage'})
+    // AppsFlyerTracking
+    appsFlyerLogEvent({ eventName: 'ListenerProfileClickedAtCallPage' });
   };
 
-
   const OnClickCallJoin = () => {
-    updateDoc(doc(db, "calls", _sessionId), {
-      userJoinStatus: "online",
-      
+    updateDoc(doc(db, 'calls', _sessionId), {
+      userJoinStatus: 'online',
     });
-    cancelCallNotification(_sessionId)
-    
+    cancelCallNotification(_sessionId);
   };
 
   // ================================== OnClick Cancel Call Request Function ==================================
 
-  const OnClickCancelCallRequest = (cancellationType) => {
-    cancelCallNotification(_sessionId)
+  const OnClickCancelCallRequest = cancellationType => {
+    cancelCallNotification(_sessionId);
     _setLoadingVisible(true);
     const params = {};
     axios
-      .post(ApiUrl.CancelSessionRequest + _sessionId +'&cancellationType='+cancellationType, params, {
-        headers: {
-          'content-type': 'application/json',
-          Authorization: `Bearer ${_userToken}`,
+      .post(
+        ApiUrl.CancelSessionRequest +
+          _sessionId +
+          '&cancellationType=' +
+          cancellationType,
+        params,
+        {
+          headers: {
+            'content-type': 'application/json',
+            Authorization: `Bearer ${_userToken}`,
+          },
         },
-      })
+      )
       .then(async response => {
         if (response.data.success == true) {
-          updateDoc(doc(db, "calls", _sessionId), {
-            userJoinStatus: "declined",
-            
+          updateDoc(doc(db, 'calls', _sessionId), {
+            userJoinStatus: 'declined',
           });
           GetActiveListenerListApiCall(_userToken);
           _setLoadingVisible(false);
@@ -364,41 +354,49 @@ setListenerDetails(listenerDetails1)
     }, 1500);
   };
 
-  const goToTestCallScreen=()=>{
-      let listenerData= 'TestListener'
-      navigation.navigate('AgoraVoiceCallScreen', {
-        listenerDetails:listenerData,
-        sessionId: 'TestSession',
-      });
-  }
-
   return (
-    
-    <View key={refreshRenderCounter} style={{width:'100%',height:'100%'}}>
+    <View key={refreshRenderCounter} style={{ width: '100%', height: '100%' }}>
       {/* FlatList UI View */}
-      <View >
-            <LrCustomButton
-              title={'Test call screen'}
-              Onclick={()=>goToTestCallScreen()}
-            />
-        {_sessionId != null && !listenerBookingDetails && listenerDetails && listenerDetails.type=='call' && !listenerCallbackVisible &&(
-          <View style={[styles.btnViewStyle,{marginTop:20}]}>
-            <LrCustomButton
-              title={'Please Cancel Call Request'}
-              Onclick={()=>OnClickCancelCallRequest(1)}
-            />
-          </View>
-        ) }
+      <View>
+        {_sessionId != null &&
+          !listenerBookingDetails &&
+          listenerDetails &&
+          listenerDetails.type == 'call' &&
+          !listenerCallbackVisible && (
+            <View style={[styles.btnViewStyle, { marginTop: 20 }]}>
+              <LrCustomButton
+                title={'Please Cancel Call Request'}
+                Onclick={() => OnClickCancelCallRequest(1)}
+              />
+            </View>
+          )}
 
         {/* {_sessionId != null && !listenerDetails &&(
           <View style={[styles.btnViewStyle,{marginTop:20}]}>
             <Text style={{color:'black',fontWeight:'bold'}}>Please note : There is a pending chat request!</Text>
           </View>
         ) } */}
-        {listenerBookingDetails&&<ListenerBookingPopup OnRefresh={()=>OnRefresh()} listenerData={listenerBookingDetails} closePopup={()=>setListenerBookingDetails(null)}/>}
-        {listenerCallbackVisible&&listenerDetails&&<CallbackBanner data={listenerDetails} joinCall={()=>OnClickCallJoin()} declineCall={()=>OnClickCancelCallRequest(2)}/>}
-        {popupAlertMessage&&<PopupAlert message={popupAlertMessage} closePopup={()=>setPopupAlertMessage(null)} />}
-       
+        {listenerBookingDetails && (
+          <ListenerBookingPopup
+            OnRefresh={() => OnRefresh()}
+            listenerData={listenerBookingDetails}
+            closePopup={() => setListenerBookingDetails(null)}
+          />
+        )}
+        {listenerCallbackVisible && listenerDetails && (
+          <CallbackBanner
+            data={listenerDetails}
+            joinCall={() => OnClickCallJoin()}
+            declineCall={() => OnClickCancelCallRequest(2)}
+          />
+        )}
+        {popupAlertMessage && (
+          <PopupAlert
+            message={popupAlertMessage}
+            closePopup={() => setPopupAlertMessage(null)}
+          />
+        )}
+
         <CustomBanner />
         <FlatList
           data={_activeCallsList}
@@ -415,7 +413,7 @@ setListenerDetails(listenerDetails1)
           )}
           keyExtractor={(item, index) => index.toString()}
           showsVerticalScrollIndicator={false}
-          style={{ paddingHorizontal: '3%',marginTop:20 }}
+          style={{ paddingHorizontal: '3%', marginTop: 20 }}
           refreshControl={
             <RefreshControl refreshing={refreshing} onRefresh={OnRefresh} />
           }
@@ -423,7 +421,7 @@ setListenerDetails(listenerDetails1)
             <View>{_loadingVisible == true ? <Loader /> : null}</View>
           }
         />
-        
+
         {_userProfileVisibile == true ? (
           <UserProfileView
             listenerDetails={_userProfiledata}

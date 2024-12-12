@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Image, View, TouchableOpacity } from 'react-native';
 import InCallManager from 'react-native-incall-manager';
+import Toast from 'react-native-toast-message';
 
 InCallManager.start({ media: 'audio' });
 
@@ -21,6 +22,21 @@ const VoiceCallControls = props => {
       console.log('Incallmanager cleaned up');
     };
   }, []);
+
+  useEffect(() => {
+    if (speakerOn) {
+      Toast.show({
+        type: 'info',
+        text1: 'Loudspeaker is on!',
+      });
+    } else {
+      Toast.show({
+        type: 'info',
+        text1: 'Loudspeaker is off!',
+      });
+    }
+  }, [speakerOn]);
+
   return (
     <View
       style={{

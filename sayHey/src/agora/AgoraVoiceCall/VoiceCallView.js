@@ -16,7 +16,7 @@ const VoiceCallView = props => {
         style={[
           styles.mainViewStyle,
           styles.uIViewStyle,
-          { height: '90%', borderRadius: 0 },
+          { height: props.timerOn ? '90%' : '100%', borderRadius: 0 },
         ]}>
         <View style={[styles.headerViewStyle, { justifyContent: 'center' }]}>
           <Image
@@ -53,7 +53,9 @@ const VoiceCallView = props => {
               style={[styles.nameTextStyle, { margin: 'auto', color: 'grey' }]}
               numberOfLines={1}
               ellipsizeMode="tail">
-              {new Date(props.timer * 1000).toISOString().substring(14, 19)}
+              {!props.timerOn
+                ? 'Connecting...'
+                : new Date(props.timer * 1000).toISOString().substring(14, 19)}
             </Text>
           </View>
           <View style={styles.imgViewStyle}>

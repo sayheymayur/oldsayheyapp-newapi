@@ -83,7 +83,7 @@ import MoodTrackerScreen from '../Screen/MoodTrackerScreen';
 import FeedbackScreen from '../Screen/FeedbackScreen';
 import WalletScreen from '../Screen/WalletScreen';
 import ListenerScreen from '../Screen/ListenerScreen';
-import ActiveCallScreen from '../agora/CallComponents/ActiveCallScreen'
+import ActiveCallScreen from '../agora/CallComponents/ActiveCallScreen';
 import PaymentScreen from '../Screen/PaymentScreen';
 import ListenerSessionsScreen from '../Screen/ListenerSessions/ListenerSessionsScreen';
 import HelpAndSupportScreen from '../Screen/HelpAndSupport/HelpAndSupportScreen';
@@ -95,7 +95,6 @@ import ListenerChatScreen from '../Screen/ListenerChatScreen';
 import CallRatingReviewScreen from '../agora/CallRatingReviewScreen';
 import { displayListenerCall } from '../../utils/call';
 import Toast from 'react-native-toast-message';
-import AgoraVoiceCallScreen from '../agora/AgoraVoiceCall/AgoraVoiceCallScreen';
 
 // const Tab = createBottomTabNavigator();
 const MyTheme = {
@@ -145,9 +144,12 @@ const NotificationListeners = () => {
   const { navigate } = useNavigation();
   messaging().onMessage(async remoteMessage => {
     console.log('A new FCM message arrived!', remoteMessage);
-    if(remoteMessage)
-      if(remoteMessage.data&&remoteMessage.data.type=='listenerAcceptedCall')
-        displayListenerCall(remoteMessage.data.sessionId)
+    if (remoteMessage)
+      if (
+        remoteMessage.data &&
+        remoteMessage.data.type == 'listenerAcceptedCall'
+      )
+        displayListenerCall(remoteMessage.data.sessionId);
     // onDisplayNotification(remoteMessage);
     // console.log('MY NOTIFICATION : ' + JSON.stringify(remoteMessage));
 
@@ -181,9 +183,9 @@ const NotificationListeners = () => {
       }
     });
 
-    const goToCallScreen=()=>{
-      navigate('ListenerScreen')
-    }
+  const goToCallScreen = () => {
+    navigate('ListenerScreen');
+  };
 
   // messaging().setBackgroundMessageHandler(async remoteMessage => {
   //   console.log('Message handled in the background!', remoteMessage);
@@ -206,7 +208,7 @@ const NotificationListeners = () => {
     }
   });
 
-  return null
+  return null;
 };
 
 function MainNavigator() {
@@ -547,14 +549,9 @@ function MainNavigator() {
         component={ListenerBookScreen}
         options={{ headerShown: false }}
       />
-         <Stack.Screen
+      <Stack.Screen
         name={'ActiveCallScreen'}
         component={ActiveCallScreen}
-        options={{ headerShown: false }}
-      />
-         <Stack.Screen
-        name={'AgoraVoiceCallScreen'}
-        component={AgoraVoiceCallScreen}
         options={{ headerShown: false }}
       />
       <Stack.Screen
@@ -577,7 +574,6 @@ function MainNavigator() {
         component={BottomNavigation}
         options={{ headerShown: false }}
       />
-
     </Stack.Navigator>
   );
 }
@@ -600,14 +596,12 @@ export default function AppContainer() {
       }, 3000);
     };
     useEffect(() => {
-    // HandlingDeeplinks
+      // HandlingDeeplinks
       dynamicLinks()
         .getInitialLink()
         .then(link => {
           link != null ? handleDynamicLinks(link) : null;
         });
-
-   
     }, []);
 
     return null;
@@ -633,7 +627,6 @@ export default function AppContainer() {
         routeNameRef.current = currentRouteName;
       }}>
       <HandleDeepLinking />
-   
 
       <MainNavigator />
       <NotificationListeners />
