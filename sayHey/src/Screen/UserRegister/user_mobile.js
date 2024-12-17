@@ -59,9 +59,10 @@ export default class UserMobileRegister extends React.Component {
   CheckAppPermission = async () => {
     if (Platform.OS === 'android') {
       try {
-        const userResponse = await PermissionsAndroid.requestMultiple(
-          ['android.permission.POST_NOTIFICATIONS','android.permission.RECORD_AUDIO']
-        );
+        const userResponse = await PermissionsAndroid.requestMultiple([
+          'android.permission.POST_NOTIFICATIONS',
+          'android.permission.RECORD_AUDIO',
+        ]);
         return userResponse;
       } catch (error) {}
     }
@@ -325,50 +326,84 @@ export default class UserMobileRegister extends React.Component {
             </Text>
           </TouchableOpacity>
           <View
-            style={[styles.loginWithUserNameButton1, { marginTop: 5 }]}
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              width: '100%',
+              marginTop: 5,
+              justifyContent: 'flex-start',
+              alignItems: 'flex-start',
+            }}
             activeOpacity={0.7}
             onPress={() => {
-              this.props.navigation.navigate("GlobleWebView", {
-                callToAction: "https://sayhey.co.in/privacy",
+              this.props.navigation.navigate('GlobleWebView', {
+                callToAction: 'https://sayhey.co.in/privacy',
               });
             }}>
             <Text
               style={[
                 styles.loginWithUserNameText,
-                { marginBottom: 0, color: '#CACACA', fontSize: 12 },
+                { color: '#CACACA', fontSize: 12 },
               ]}
               allowFontScaling={false}>
               by continuing, you agree to our
-              <TouchableOpacity
-            
-            activeOpacity={0.7}
-            onPress={() => {
-              this.props.navigation.navigate("GlobleWebView", {
-                callToAction: "https://sayhey.co.in/terms/",
-              });
-            }}>
+            </Text>
+
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={() => {
+                this.props.navigation.navigate('GlobleWebView', {
+                  callToAction: 'https://sayhey.co.in/terms/',
+                });
+              }}>
               <Text
-                style={{ marginBottom: 0,marginLeft:3, color: '#3185FC' }}
+                style={[
+                  styles.loginWithUserNameText,
+                  {
+                    marginLeft: 5,
+                    fontSize: 12,
+                    color: '#3185FC',
+                  },
+                ]}
                 allowFontScaling={false}>
                 terms
               </Text>
-              </TouchableOpacity>
-              <Text allowFontScaling={false}> and </Text>
-              <TouchableOpacity
-           
-            activeOpacity={0.7}
-            onPress={() => {
-              this.props.navigation.navigate("GlobleWebView", {
-                callToAction: "https://sayhey.co.in/privacy/",
-              });
-            }}>
+            </TouchableOpacity>
+            <Text
+              style={[
+                styles.loginWithUserNameText,
+                {
+                  marginBottom: 0,
+                  marginLeft: 5,
+                  marginRight: 5,
+                  color: '#CACACA',
+                  fontSize: 12,
+                },
+              ]}
+              allowFontScaling={false}>
+              and
+            </Text>
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={() => {
+                this.props.navigation.navigate('GlobleWebView', {
+                  callToAction: 'https://sayhey.co.in/privacy/',
+                });
+              }}>
               <Text
-                style={{ marginBottom: 0, color: '#3185FC' }}
+                style={[
+                  styles.loginWithUserNameText,
+                  {
+                    marginLeft: 0,
+                    marginBottom: 0,
+                    color: '#3185FC',
+                    fontSize: 12,
+                  },
+                ]}
                 allowFontScaling={false}>
                 privacy policy
               </Text>
-              </TouchableOpacity>
-            </Text>
+            </TouchableOpacity>
           </View>
 
           {/* <TouchableOpacity style={[styles.loginWithUserNameButton1,{alignItems:"flex-end",paddingRight:"5%"}]} activeOpacity={.7} onPress={() => {

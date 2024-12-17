@@ -363,11 +363,16 @@ const LrCallsListScreen = props => {
           listenerDetails &&
           listenerDetails.type == 'call' &&
           !listenerCallbackVisible && (
+            // <View style={[styles.btnViewStyle, { marginTop: 20 }]}>
+            //   <LrCustomButton
+            //     title={'Please Cancel Call Request'}
+            //     Onclick={() => OnClickCancelCallRequest(1)}
+            //   />
+            // </View>
             <View style={[styles.btnViewStyle, { marginTop: 20 }]}>
-              <LrCustomButton
-                title={'Please Cancel Call Request'}
-                Onclick={() => OnClickCancelCallRequest(1)}
-              />
+              <Text style={{ color: 'black', fontWeight: 'bold' }}>
+                Please note : There is a pending call request!
+              </Text>
             </View>
           )}
 
