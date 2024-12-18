@@ -193,7 +193,7 @@ const AgoraVoiceCall = props => {
     if (muteAudio) {
       Toast.show({
         type: 'info',
-        text1: 'Microphone is on mute!',
+        text1: 'Microphone muted!',
       });
     } else {
       Toast.show({
