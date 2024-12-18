@@ -1,4 +1,4 @@
-export const BaseUrl = 'https://staging.sayhey.co.in/api/';
+export const BaseUrl = 'https://api.sayhey.co.in/api/';
 export const BaseUrlSayhey = 'sayhey/';
 export const BaseUrlDoctor = 'doctor/';
 
@@ -54,7 +54,6 @@ export default {
   GetPostCommentListDeepLinking,
   SeassionStartEnd,
 };
-
 
 // Call cancel type
 // 0. Reason unknown
