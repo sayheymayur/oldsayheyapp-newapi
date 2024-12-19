@@ -320,12 +320,12 @@ const ListenerCallBookingPopup = ({ listenerData, OnRefresh, closePopup }) => {
                         Take a deep breath and wait
                       </Text>
                     </TouchableOpacity>
-                    {/* <View style={[{marginTop:20}]}>
-            <LrCustomButton
-              title={'Please Cancel Call Request'}
-              Onclick={()=>cancelRequest()}
-            />
-          </View> */}
+                    <View style={[{ marginTop: 20 }]}>
+                      <LrCustomButton
+                        title={'Cancel Request'}
+                        Onclick={() => cancelRequest()}
+                      />
+                    </View>
                   </View>
                 </View>
               )}
