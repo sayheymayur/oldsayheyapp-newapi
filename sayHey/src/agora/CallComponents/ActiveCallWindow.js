@@ -21,8 +21,13 @@ const ActiveCallWindow = props => {
   const [timerOn, setTimerOn] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(600);
   const [popupAlertMessage, setPopupAlertMessage] = useState(null);
+  const [userNetworkQualityGood, setUserNetworkQualityGood] = useState(false);
+  const [listenerNetworkQualityGood, setListenerNetworkQualityGood] =
+    useState(false);
+  const [connectingPageTimer, setConnectingPageTimer] = useState(0);
 
   useEffect(() => {
+    startConnectingPageTimer();
     console.log('callSessionId', props.data.sessionId);
     let callSessionId = props.data.sessionId;
     if (callSessionId?.length > 0) {
@@ -31,6 +36,10 @@ const ActiveCallWindow = props => {
 
         if (doc.data()?.callEndedByListener == true) {
           endCallByListener();
+        }
+
+        if (doc.data()?.callCancelledByNetworkIssue == true) {
+          endCallByNetworkIssue();
         }
       });
     }
@@ -42,6 +51,32 @@ const ActiveCallWindow = props => {
       }
     };
   }, []);
+
+  const startConnectingPageTimer = async () => {
+    const startTime = new Date().getTime();
+    await BackgroundTimer.stopBackgroundTimer();
+    BackgroundTimer.runBackgroundTimer(() => {
+      console.log('connectingPageTimer Started');
+      const endTime = new Date().getTime();
+      const diffTime = endTime - startTime;
+      const counter = Math.floor(diffTime / 1000);
+      setConnectingPageTimer(counter);
+    }, 1000);
+  };
+
+  useEffect(() => {
+    console.log(
+      'connectingPageTimer',
+      connectingPageTimer,
+      userNetworkQualityGood,
+      listenerNetworkQualityGood,
+    );
+    if (connectingPageTimer >= 60)
+      if (!userNetworkQualityGood || !listenerNetworkQualityGood) {
+        console.log('CallClosedDueToNetworkQuality');
+        endCallByNetworkIssue();
+      }
+  }, [connectingPageTimer]);
 
   useEffect(() => {
     if (timerOn) startTimer();
@@ -147,6 +182,17 @@ const ActiveCallWindow = props => {
     navigation.navigate('CallRatingReviewScreen');
   };
 
+  const endCallByNetworkIssue = async () => {
+    await BackgroundTimer.stopBackgroundTimer();
+    if (Platform.OS === 'android') {
+      stopForegroundService();
+    }
+
+    setPopupAlertMessage('Call session cancelled due to network issue');
+    setTimerOn(false);
+    navigation.navigate('CallRatingReviewScreen');
+  };
+
   const rtcCallbacks = {
     EndCall: () => endCall(),
     UserJoined: () => {
@@ -158,6 +204,14 @@ const ActiveCallWindow = props => {
     setSecondsLeft(prev => prev + 600);
     setShowTopup(false);
   };
+
+  useEffect(() => {
+    if (userNetworkQualityGood && listenerNetworkQualityGood) {
+      console.log('Sesstion Start Initiated');
+      setTimerOn(true);
+    }
+  }, [userNetworkQualityGood, listenerNetworkQualityGood]);
+
   return (
     <>
       {/* {showTopup&&<TopupPopup topupDuration={()=>topupTimer()} closeTopupPopup={()=>setShowTopup(false)} />} */}
@@ -178,7 +232,8 @@ rtcCallbacks={rtcCallbacks} /> */}
         timer={secondsLeft}
         data={props.data}
         onEndCall={() => endCall()}
-        onUserJoined={() => setTimerOn(true)}
+        userNetworkQualityStatus={() => setUserNetworkQualityGood(true)}
+        listenerNetworkQualityStatus={() => setListenerNetworkQualityGood(true)}
       />
     </>
   );

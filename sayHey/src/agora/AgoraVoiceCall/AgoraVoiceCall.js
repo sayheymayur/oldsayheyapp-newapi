@@ -34,6 +34,7 @@ const AgoraVoiceCall = props => {
 
     // Release memory when the App is closed
     return () => {
+      leave();
       agoraEngineRef.current?.unregisterEventHandler();
       agoraEngineRef.current?.release();
     };
@@ -82,7 +83,6 @@ const AgoraVoiceCall = props => {
         onUserJoined: (_connection, uid) => {
           console.log('Remote user ' + uid + ' joined');
           setRemoteUid(uid);
-          props.onUserJoined();
         },
         onUserOffline: (_connection, uid) => {
           console.log('Remote user ' + uid + ' left the channel');
@@ -104,6 +104,14 @@ const AgoraVoiceCall = props => {
                 text2:
                   'Please stay on the call. Listener will join the call shortly!',
               });
+          }
+
+          if (args[2] == 1 && args[3] == 1) {
+            if (args[1] == 0) {
+              props.userNetworkQualityStatus();
+            } else {
+              props.listenerNetworkQualityStatus();
+            }
           }
         },
       };
