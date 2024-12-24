@@ -63,3 +63,4 @@ export default {
 // 4. Declined by listener
 // 5. Cancelled by server
 // 6. User timeout at listener
+// 7. Call cancelled due to network issues
