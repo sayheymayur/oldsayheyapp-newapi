@@ -90,29 +90,24 @@ const AgoraVoiceCall = props => {
         },
         onNetworkQuality: async (...args) => {
           console.log('onNetworkQuality', args);
-          if (args[2] != 1 || args[3] != 1) {
-            if (args[1] == 0)
-              Toast.show({
-                type: 'error',
-                text1: 'Network connection is poor',
-                text2: 'Please check your network connection!',
-              });
-            else
-              Toast.show({
-                type: 'info',
-                text1: 'Listener facing network issues',
-                text2:
-                  'Please stay on the call. Listener will join the call shortly!',
-              });
-          }
 
-          if (args[2] == 1 && args[3] == 1) {
-            if (args[1] == 0) {
-              props.userNetworkQualityStatus();
-            } else {
-              props.listenerNetworkQualityStatus();
-            }
-          }
+          if (args[1] == 0 && args[2] != 1)
+            Toast.show({
+              type: 'error',
+              text1: 'Network connection is poor',
+              text2: 'Please check your network connection!',
+            });
+          if (args[1] != 0 && args[2] != 1)
+            Toast.show({
+              type: 'info',
+              text1: 'Listener facing network issues',
+              text2:
+                'Please stay on the call. Listener will join the call shortly!',
+            });
+
+          if (args[1] == 0 && args[2] == 1) props.userNetworkQualityStatus();
+          if (args[1] != 0 && args[2] == 1)
+            props.listenerNetworkQualityStatus();
         },
       };
       // Register the event handler

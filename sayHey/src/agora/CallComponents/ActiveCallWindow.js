@@ -25,6 +25,8 @@ const ActiveCallWindow = props => {
   const [listenerNetworkQualityGood, setListenerNetworkQualityGood] =
     useState(false);
   const [connectingPageTimer, setConnectingPageTimer] = useState(0);
+  const [callCancelledByNetworkIssue, setCallCancelledByNetworkIssue] =
+    useState(false);
 
   useEffect(() => {
     startConnectingPageTimer();
@@ -39,7 +41,7 @@ const ActiveCallWindow = props => {
         }
 
         if (doc.data()?.callCancelledByNetworkIssue == true) {
-          endCallByNetworkIssue();
+          if (!callCancelledByNetworkIssue) endCallByNetworkIssue();
         }
       });
     }
@@ -75,6 +77,7 @@ const ActiveCallWindow = props => {
       if (!userNetworkQualityGood || !listenerNetworkQualityGood) {
         console.log('CallClosedDueToNetworkQuality');
         endCallByNetworkIssue();
+        OnClickCancelSessionRequestApiCall(7);
       }
   }, [connectingPageTimer]);
 
@@ -183,14 +186,46 @@ const ActiveCallWindow = props => {
   };
 
   const endCallByNetworkIssue = async () => {
+    setCallCancelledByNetworkIssue(true);
+    // setPopupAlertMessage('Call session cancelled due to network issue');
+    setTimerOn(false);
     await BackgroundTimer.stopBackgroundTimer();
     if (Platform.OS === 'android') {
       stopForegroundService();
     }
 
-    setPopupAlertMessage('Call session cancelled due to network issue');
-    setTimerOn(false);
+    alert('Unable to start the call due to network issues');
     navigation.navigate('CallRatingReviewScreen');
+  };
+
+  const OnClickCancelSessionRequestApiCall = async cancellationType => {
+    await BackgroundTimer.stopBackgroundTimer();
+    const _userToken = await AsyncStorage.getItem('accessToken');
+
+    const params = {};
+    axios
+      .post(
+        ApiUrl.CancelSessionRequest +
+          props.data.sessionId +
+          '&cancellationType=' +
+          cancellationType,
+        params,
+        {
+          headers: {
+            'content-type': 'application/json',
+            Authorization: `Bearer ${_userToken}`,
+          },
+        },
+      )
+      .then(async response => {
+        if (response.data.success == true) {
+          console.log('Call cancelled due to network issues');
+        }
+      })
+      .catch(error => {
+        console.log('error', error);
+        console.log('Unable to start the call due to network issues');
+      });
   };
 
   const rtcCallbacks = {
@@ -227,14 +262,18 @@ const ActiveCallWindow = props => {
   anotherUserJoined={listenerJoined}
   connectionData={connectionData}
 rtcCallbacks={rtcCallbacks} /> */}
-      <AgoraVoiceCall
-        timerOn={timerOn}
-        timer={secondsLeft}
-        data={props.data}
-        onEndCall={() => endCall()}
-        userNetworkQualityStatus={() => setUserNetworkQualityGood(true)}
-        listenerNetworkQualityStatus={() => setListenerNetworkQualityGood(true)}
-      />
+      {!callCancelledByNetworkIssue && (
+        <AgoraVoiceCall
+          timerOn={timerOn}
+          timer={secondsLeft}
+          data={props.data}
+          onEndCall={() => endCall()}
+          userNetworkQualityStatus={() => setUserNetworkQualityGood(true)}
+          listenerNetworkQualityStatus={() =>
+            setListenerNetworkQualityGood(true)
+          }
+        />
+      )}
     </>
   );
 };
