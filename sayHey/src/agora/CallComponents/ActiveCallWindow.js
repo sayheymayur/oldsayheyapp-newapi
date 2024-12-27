@@ -9,6 +9,8 @@ import VIForegroundService from '@voximplant/react-native-foreground-service';
 import { doc, onSnapshot, updateDoc } from 'firebase/firestore';
 import { db } from '../../../firebase';
 import AgoraVoiceCall from '../AgoraVoiceCall/AgoraVoiceCall';
+import { ApiUrl } from '../../services';
+import axios from 'axios';
 
 const ActiveCallWindow = props => {
   const navigation = useNavigation();
@@ -27,13 +29,16 @@ const ActiveCallWindow = props => {
   const [connectingPageTimer, setConnectingPageTimer] = useState(0);
   const [callCancelledByNetworkIssue, setCallCancelledByNetworkIssue] =
     useState(false);
+  const [callEndedByListenerManually, setCallEndedByListenerManually] =
+    useState(false);
 
   useEffect(() => {
+    let unsub;
     startConnectingPageTimer();
     console.log('callSessionId', props.data.sessionId);
     let callSessionId = props.data.sessionId;
     if (callSessionId?.length > 0) {
-      const unsub = onSnapshot(doc(db, 'calls', callSessionId), doc => {
+      unsub = onSnapshot(doc(db, 'calls', callSessionId), doc => {
         console.log('Current data: ', doc.data());
 
         if (doc.data()?.callEndedByListener == true) {
@@ -48,9 +53,10 @@ const ActiveCallWindow = props => {
 
     return () => {
       BackgroundTimer.stopBackgroundTimer();
-      if (Platform.OS === 'android') {
-        stopForegroundService();
-      }
+      unsub();
+      // if (Platform.OS === 'android') {
+      //   stopForegroundService();
+      // }
     };
   }, []);
 
@@ -76,8 +82,8 @@ const ActiveCallWindow = props => {
     if (connectingPageTimer >= 60)
       if (!userNetworkQualityGood || !listenerNetworkQualityGood) {
         console.log('CallClosedDueToNetworkQuality');
-        endCallByNetworkIssue();
         OnClickCancelSessionRequestApiCall(7);
+        endCallByNetworkIssue();
       }
   }, [connectingPageTimer]);
 
@@ -112,27 +118,27 @@ const ActiveCallWindow = props => {
     // AppsFlyerTracking
     appsFlyerLogEvent({ eventName: 'CallSessionStarted' });
 
-    if (Platform.OS === 'android') {
-      const channelConfig = {
-        id: 'channelId',
-        name: 'Channel name',
-        description: 'Channel description',
-        enableVibration: false,
-      };
-      await VIForegroundService.getInstance().createNotificationChannel(
-        channelConfig,
-      );
+    // if (Platform.OS === 'android') {
+    //   const channelConfig = {
+    //     id: 'channelId',
+    //     name: 'Channel name',
+    //     description: 'Channel description',
+    //     enableVibration: false,
+    //   };
+    //   await VIForegroundService.getInstance().createNotificationChannel(
+    //     channelConfig,
+    //   );
 
-      const notificationConfig = {
-        channelId: 'channelId',
-        id: 3456,
-        title: 'Sayhey call is going on',
-        text: 'Microphone actively used by sayhey!',
-        icon: 'ic_launcher',
-      };
+    //   const notificationConfig = {
+    //     channelId: 'channelId',
+    //     id: 3456,
+    //     title: 'Sayhey call is going on',
+    //     text: 'Microphone actively used by sayhey!',
+    //     icon: 'ic_launcher',
+    //   };
 
-      await VIForegroundService.getInstance().startService(notificationConfig);
-    }
+    //   await VIForegroundService.getInstance().startService(notificationConfig);
+    // }
   };
 
   useEffect(() => {
@@ -149,39 +155,41 @@ const ActiveCallWindow = props => {
     tokenUrl: 'https://agora-token-service-production-9363b.up.railway.app',
   };
 
-  const stopForegroundService = async () => {
-    await VIForegroundService.getInstance().stopService();
-  };
+  // const stopForegroundService = async () => {
+  //   await VIForegroundService.getInstance().stopService();
+  // };
 
   const endCall = () => {
-    updateDoc(doc(db, 'calls', props.data.sessionId), {
-      callEndedByUser: true,
-    });
+    if (!callEndedByListenerManually) {
+      updateDoc(doc(db, 'calls', props.data.sessionId), {
+        callEndedByUser: true,
+      });
 
-    if (Platform.OS === 'android') {
-      stopForegroundService();
+      // if (Platform.OS === 'android') {
+      //   stopForegroundService();
+      // }
+
+      // AppsFlyerTracking
+      appsFlyerLogEvent({ eventName: 'CallSessionEnded' });
+
+      props.closeCall();
+      setTimerOn(false);
+      navigation.navigate('CallRatingReviewScreen');
     }
-
-    // AppsFlyerTracking
-    appsFlyerLogEvent({ eventName: 'CallSessionEnded' });
-
-    props.closeCall();
-    setTimerOn(false);
-    navigation.navigate('CallRatingReviewScreen');
   };
 
   const endCallByListener = () => {
-    if (Platform.OS === 'android') {
-      stopForegroundService();
-    }
+    // if (Platform.OS === 'android') {
+    //   stopForegroundService();
+    // }
+    setCallEndedByListenerManually(true);
 
     // AppsFlyerTracking
     appsFlyerLogEvent({ eventName: 'CallSessionEnded' });
 
-    setPopupAlertMessage(
-      'The Listener has ended the call. Thank You for sharing with us.',
-    );
+    alert('The Listener has ended the call. Thank You for sharing with us.');
     setTimerOn(false);
+    console.log('redirect due to listener ends call');
     navigation.navigate('CallRatingReviewScreen');
   };
 
@@ -190,20 +198,21 @@ const ActiveCallWindow = props => {
     // setPopupAlertMessage('Call session cancelled due to network issue');
     setTimerOn(false);
     await BackgroundTimer.stopBackgroundTimer();
-    if (Platform.OS === 'android') {
-      stopForegroundService();
-    }
+    // if (Platform.OS === 'android') {
+    //   stopForegroundService();
+    // }
 
     alert('Unable to start the call due to network issues');
     navigation.navigate('CallRatingReviewScreen');
   };
 
   const OnClickCancelSessionRequestApiCall = async cancellationType => {
+    console.log('cancelCallInitiated');
     await BackgroundTimer.stopBackgroundTimer();
     const _userToken = await AsyncStorage.getItem('accessToken');
 
     const params = {};
-    axios
+    await axios
       .post(
         ApiUrl.CancelSessionRequest +
           props.data.sessionId +
@@ -262,7 +271,7 @@ const ActiveCallWindow = props => {
   anotherUserJoined={listenerJoined}
   connectionData={connectionData}
 rtcCallbacks={rtcCallbacks} /> */}
-      {!callCancelledByNetworkIssue && (
+      {!callCancelledByNetworkIssue && !callEndedByListenerManually && (
         <AgoraVoiceCall
           timerOn={timerOn}
           timer={secondsLeft}

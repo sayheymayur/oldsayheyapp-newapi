@@ -133,7 +133,9 @@ const LrCallsListScreen = props => {
 
         if (
           doc.data()?.listenerJoinStatus == 'online' &&
-          doc.data()?.callStatus != 'started'
+          doc.data()?.callStatus != 'started' &&
+          doc.data()?.callEndedByListener != true &&
+          doc.data()?.callEndedByUser != true
         )
           goToActiveCallScreen();
 
