@@ -33,6 +33,8 @@ const ActiveCallScreen = props => {
       startForegroundService();
     } else _setJoinCall('online');
 
+    updateSessionStatus(props.route.params?.sessionId);
+
     return () => {
       backHandler.remove();
       if (Platform.OS === 'android') {
@@ -40,6 +42,16 @@ const ActiveCallScreen = props => {
       }
     };
   }, []);
+
+  const updateSessionStatus = async sessionId => {
+    let listenerData = JSON.parse(await AsyncStorage.getItem(sessionId));
+    listenerData.callLocalStatus = 'initiated';
+    await AsyncStorage.setItem(sessionId, JSON.stringify(listenerData));
+    console.log(
+      'listenerDataAtConnectingScreen',
+      JSON.parse(await AsyncStorage.getItem(sessionId)),
+    );
+  };
 
   const startForegroundService = async () => {
     if (Platform.OS === 'android') {
