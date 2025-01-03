@@ -15,7 +15,7 @@ import axios from 'axios';
 const ActiveCallWindow = props => {
   const navigation = useNavigation();
   const [listenerJoined, setListenerJoined] = useState('no');
-  const [timer, setTimer] = useState(600);
+  const [timer, setTimer] = useState(0);
   const [showTopup, setShowTopup] = useState(false);
   const [topupBalanceAvailable, setTopupBalanceAvailable] = useState(
     props.data.topupBalanceAvailable,
@@ -108,11 +108,11 @@ const ActiveCallWindow = props => {
     const startTime = new Date().getTime();
 
     BackgroundTimer.runBackgroundTimer(() => {
-      setSecondsLeft(secs => {
-        if (secs > 0) return 600 - differenceInSeconds(startTime);
-        else return 0;
+      setTimer(secs => {
+        if (secs < 600) return differenceInSeconds(startTime);
+        else return 600;
       });
-      console.log('secondsleft', secondsLeft);
+      console.log('timer', timer);
     }, 1000);
 
     // AppsFlyerTracking
@@ -142,12 +142,12 @@ const ActiveCallWindow = props => {
   };
 
   useEffect(() => {
-    if (secondsLeft === 0) {
+    if (timer === 600) {
       BackgroundTimer.stopBackgroundTimer();
 
       endCall();
     }
-  }, [secondsLeft]);
+  }, [timer]);
 
   const connectionData = {
     appId: '12d9ef79b2f64664be83b3b86aa884a0',
@@ -244,10 +244,10 @@ const ActiveCallWindow = props => {
       setTimerOn(true);
     },
   };
-  const topupTimer = () => {
-    setSecondsLeft(prev => prev + 600);
-    setShowTopup(false);
-  };
+  // const topupTimer = () => {
+  //   setSecondsLeft(prev => prev + 600);
+  //   setShowTopup(false);
+  // };
 
   useEffect(() => {
     if (userNetworkQualityGood && listenerNetworkQualityGood) {
@@ -274,7 +274,7 @@ rtcCallbacks={rtcCallbacks} /> */}
       {!callCancelledByNetworkIssue && !callEndedByListenerManually && (
         <AgoraVoiceCall
           timerOn={timerOn}
-          timer={secondsLeft}
+          timer={timer}
           data={props.data}
           onEndCall={() => endCall()}
           userNetworkQualityStatus={() => setUserNetworkQualityGood(true)}
