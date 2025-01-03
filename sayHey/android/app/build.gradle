@@ -84,8 +84,8 @@ android {
         applicationId "com.sayhey"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 57
-        versionName "1.0.47"
+        versionCode 58
+        versionName "1.0.58"
     }
     signingConfigs {
         debug {
