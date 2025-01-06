@@ -6,6 +6,8 @@ import {
   RefreshControl,
   Alert,
   AppState,
+  PermissionsAndroid,
+  Platform,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation, useIsFocused } from '@react-navigation/native';
@@ -31,6 +33,8 @@ import { ScrollView } from 'react-native-gesture-handler';
 import { appsFlyerLogEvent } from '../../services/AppsFlyerConfig';
 import '../../../utils/call';
 import { cancelCallNotification } from '../../../utils/call';
+import { check, PERMISSIONS, request } from 'react-native-permissions';
+import PushNotificationIOS from '@react-native-community/push-notification-ios';
 
 const LrCallsListScreen = props => {
   const { lowPrice, highPrice, selectLanguage } = props;
@@ -62,10 +66,61 @@ const LrCallsListScreen = props => {
   const [freeSessionAvailable, setFreeSessionAvailable] = useState(0);
   const [refreshRenderCounter, setRefreshRenderCounter] = useState(0);
   const [appStatus, setAppStatus] = useState(AppState.currentState);
+  const [microphoneEnabled, setMicrophoneEnabled] = useState(false);
+  const [notificationsEnabled, setNotificationsEnabled] = useState(false);
+  const [phoneEnabled, setPhoneEnabled] = useState(false);
 
   useEffect(() => {
     AppState.addEventListener('change', _handleAppStateChange);
+    if (Platform.OS == 'android') getPermissions();
+    if (Platform.OS == 'ios') getPermissionsIos();
   }, []);
+
+  const getPermissions = async () => {
+    let message = '';
+    try {
+      const granted = await PermissionsAndroid.requestMultiple([
+        PermissionsAndroid.PERMISSIONS.RECORD_AUDIO,
+        PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
+      ]);
+      console.log('permissions', granted);
+      if (granted['android.permission.RECORD_AUDIO'] === 'granted') {
+        setMicrophoneEnabled(true);
+      } else {
+        message = 'Microphone permission is required! ';
+      }
+      if (granted['android.permission.POST_NOTIFICATIONS'] === 'granted') {
+        setNotificationsEnabled(true);
+      } else {
+        message = message + 'Notification permission is required! ';
+      }
+
+      if (message.length > 0) {
+        alert(message + ' Please enable in app settings.');
+      }
+    } catch (err) {
+      console.warn(err);
+    }
+  };
+
+  const getPermissionsIos = async () => {
+    let message = '';
+    await request(PERMISSIONS.IOS.MICROPHONE).then(status => {
+      console.log('ios microphone status', status);
+      if (status == 'granted') setMicrophoneEnabled(true);
+      else message = 'Microphone permission is required! ';
+    });
+
+    await PushNotificationIOS.requestPermissions().then(permissions => {
+      console.log('ios notification permission status', permissions);
+      if (permissions.alert) {
+        setNotificationsEnabled(true);
+      } else message = message + 'Notification permission is required! ';
+    });
+    if (message.length > 0) {
+      alert(message + ' Please enable in app settings.');
+    }
+  };
 
   _handleAppStateChange = nextAppState => {
     console.log('appstatechanged', nextAppState);
@@ -293,16 +348,17 @@ const LrCallsListScreen = props => {
 
   // ================================== OnClick Call Start Function ==================================
 
-  const OnClickCallStart = item => {
-    // navigation.navigate(screenName.ListenerBookScreen, {
-    //   listenerDetails: item,
-    //   sessionId: _sessionId,
-    // });
+  const OnClickCallStart = async item => {
+    if (Platform.OS == 'android') getPermissions();
+    else if (Platform.OS == 'ios') getPermissionsIos();
 
-    setListenerBookingDetails(item);
+    console.log('permissoin status', microphoneEnabled, notificationsEnabled);
+    if (microphoneEnabled && notificationsEnabled) {
+      setListenerBookingDetails(item);
 
-    // AppsFlyerTracking
-    appsFlyerLogEvent({ eventName: 'ListenerProfileClickedAtCallPage' });
+      // AppsFlyerTracking
+      appsFlyerLogEvent({ eventName: 'ListenerProfileClickedAtCallPage' });
+    }
   };
 
   const OnClickCallJoin = () => {
