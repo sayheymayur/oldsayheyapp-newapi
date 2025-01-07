@@ -7,9 +7,10 @@ import App from './App';
 import { name as appName } from './app.json';
 import PushNotificationIOS from '@react-native-community/push-notification-ios';
 import PushNotification from 'react-native-push-notification';
-import './utils/call';
-import {Settings} from 'react-native-fbsdk-next'
+import { Settings } from 'react-native-fbsdk-next';
+import { setupCallNotification } from './utils/call';
 
+setupCallNotification();
 Settings.initializeSDK();
 Settings.setAdvertiserTrackingEnabled(true);
 

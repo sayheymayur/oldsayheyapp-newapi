@@ -31,10 +31,13 @@ import PopupAlert from '../CallComponents/PopupAlert';
 import CustomBanner from '../../component/CustomBanner';
 import { ScrollView } from 'react-native-gesture-handler';
 import { appsFlyerLogEvent } from '../../services/AppsFlyerConfig';
-import '../../../utils/call';
-import { cancelCallNotification } from '../../../utils/call';
+import {
+  cancelCallNotification,
+  setupCallNotification,
+} from '../../../utils/call';
 import { check, PERMISSIONS, request } from 'react-native-permissions';
 import PushNotificationIOS from '@react-native-community/push-notification-ios';
+import RNCallKeep from 'react-native-callkeep';
 
 const LrCallsListScreen = props => {
   const { lowPrice, highPrice, selectLanguage } = props;
@@ -68,7 +71,8 @@ const LrCallsListScreen = props => {
   const [appStatus, setAppStatus] = useState(AppState.currentState);
   const [microphoneEnabled, setMicrophoneEnabled] = useState(false);
   const [notificationsEnabled, setNotificationsEnabled] = useState(false);
-  const [phoneEnabled, setPhoneEnabled] = useState(false);
+  const [callphoneEnabled, setCallphoneEnabled] = useState(false);
+  const [phoneAccountsEnabled, setPhoneAccountsEnabled] = useState(false);
 
   useEffect(() => {
     AppState.addEventListener('change', _handleAppStateChange);
@@ -82,6 +86,7 @@ const LrCallsListScreen = props => {
       const granted = await PermissionsAndroid.requestMultiple([
         PermissionsAndroid.PERMISSIONS.RECORD_AUDIO,
         PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
+        PermissionsAndroid.PERMISSIONS.CALL_PHONE,
       ]);
       console.log('permissions', granted);
       if (granted['android.permission.RECORD_AUDIO'] === 'granted') {
@@ -94,6 +99,16 @@ const LrCallsListScreen = props => {
       } else {
         message = message + 'Notification permission is required! ';
       }
+      if (granted['android.permission.CALL_PHONE'] === 'granted') {
+        setCallphoneEnabled(true);
+      } else {
+        message = message + 'Phone call permission is required! ';
+      }
+
+      RNCallKeep.checkPhoneAccountEnabled().then(enabled => {
+        if (enabled) setPhoneAccountsEnabled(true);
+        else setupCallNotification();
+      });
 
       if (message.length > 0) {
         alert(message + ' Please enable in app settings.');
@@ -352,8 +367,26 @@ const LrCallsListScreen = props => {
     if (Platform.OS == 'android') getPermissions();
     else if (Platform.OS == 'ios') getPermissionsIos();
 
-    console.log('permissoin status', microphoneEnabled, notificationsEnabled);
-    if (microphoneEnabled && notificationsEnabled) {
+    console.log(
+      'permissoin status',
+      microphoneEnabled,
+      notificationsEnabled,
+      callphoneEnabled,
+      phoneAccountsEnabled,
+    );
+
+    if (Platform.OS == 'ios' && microphoneEnabled && notificationsEnabled) {
+      setListenerBookingDetails(item);
+
+      // AppsFlyerTracking
+      appsFlyerLogEvent({ eventName: 'ListenerProfileClickedAtCallPage' });
+    } else if (
+      Platform.OS == 'android' &&
+      microphoneEnabled &&
+      notificationsEnabled &&
+      callphoneEnabled &&
+      phoneAccountsEnabled
+    ) {
       setListenerBookingDetails(item);
 
       // AppsFlyerTracking

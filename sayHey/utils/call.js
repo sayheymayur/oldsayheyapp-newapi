@@ -6,20 +6,24 @@ import { doc, onSnapshot, updateDoc } from 'firebase/firestore';
 import { db } from '../firebase';
 // import { useNavigation } from "@react-navigation/native";
 
-const options = {
-  ios: {
-    appName: 'sayHey',
-  },
-  android: {
-    alertTitle: 'Permissions required',
-    alertDescription: 'This application needs to access your phone accounts',
-    cancelButton: 'Cancel',
-    okButton: 'ok',
-    imageName: 'phone_account_icon',
-  },
+const setupCallNotification = async () => {
+  const options = {
+    ios: {
+      appName: 'sayHey',
+    },
+    android: {
+      alertTitle: 'Permissions required',
+      alertDescription: 'This application needs to access your phone accounts',
+      cancelButton: 'Cancel',
+      okButton: 'ok',
+      imageName: 'phone_account_icon',
+    },
+  };
+  await RNCallKeep.setup(options).then(accepted => {
+    console.log('callkepp status', accepted);
+  });
+  RNCallKeep.setAvailable(true);
 };
-RNCallKeep.setup(options);
-RNCallKeep.setAvailable(true);
 
 const displayListenerCall = async sessionId => {
   console.log('displayListenerCall called ' + sessionId);
@@ -104,4 +108,4 @@ const OnClickCancelCallRequestByCallkeepDecline = async _sessionId => {
     });
 };
 
-export { displayListenerCall, cancelCallNotification };
+export { setupCallNotification, displayListenerCall, cancelCallNotification };
