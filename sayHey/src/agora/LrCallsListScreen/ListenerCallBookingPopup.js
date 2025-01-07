@@ -32,6 +32,7 @@ const ListenerCallBookingPopup = ({ listenerData, OnRefresh, closePopup }) => {
   const [_minuteSecond, _setMinuteSecond] = useState(null);
   const [_sessionId, _setSessionId] = useState(null);
   const [walletBalanceLoading, setWalletBalanceLoading] = useState(true);
+  const [cancelPressed, setCancelPressed] = useState(false);
 
   useEffect(() => {
     console.log('listenerData', listenerData);
@@ -186,6 +187,9 @@ const ListenerCallBookingPopup = ({ listenerData, OnRefresh, closePopup }) => {
   };
   const cancelRequest = () => {
     OnClickCancelCallRequest(1);
+    alert(
+      'Oops, you canceled! Just remember . We’re here when you’re ready don’t wait too long to feel better!',
+    );
     closeCurrentPopup();
   };
 
@@ -303,29 +307,80 @@ const ListenerCallBookingPopup = ({ listenerData, OnRefresh, closePopup }) => {
                         be charged until your conversation starts{' '}
                       </Text>
                     </View>
-                    <TouchableOpacity
-                      style={{
-                        width: '100%',
-                        borderColor: '#2E1730',
-                        borderWidth: 1,
-                        borderRadius: 5,
-                      }}>
-                      <Text
+                    {!cancelPressed && (
+                      <TouchableOpacity
                         style={{
-                          color: '#2E1730',
-                          textAlign: 'center',
-                          padding: 15,
-                          fontWeight: 'bold',
+                          width: '100%',
+                          borderColor: '#2E1730',
+                          borderWidth: 1,
+                          borderRadius: 5,
                         }}>
-                        Take a deep breath and wait
-                      </Text>
-                    </TouchableOpacity>
-                    <View style={[{ marginTop: 20 }]}>
-                      <LrCustomButton
-                        title={'Cancel Request'}
-                        Onclick={() => cancelRequest()}
-                      />
-                    </View>
+                        <Text
+                          style={{
+                            color: '#2E1730',
+                            textAlign: 'center',
+                            padding: 15,
+                            fontWeight: 'bold',
+                          }}>
+                          Take a deep breath and wait
+                        </Text>
+                      </TouchableOpacity>
+                    )}
+                    {!cancelPressed && (
+                      <View style={[{ marginTop: 20 }]}>
+                        <LrCustomButton
+                          title={'Cancel Request'}
+                          Onclick={() => setCancelPressed(true)}
+                        />
+                      </View>
+                    )}
+
+                    {cancelPressed && (
+                      <View
+                        style={{
+                          width: '100%',
+                        }}>
+                        <Text
+                          style={{
+                            color: '#2E1730',
+                            textAlign: 'center',
+                            padding: 15,
+                            fontWeight: 'bold',
+                          }}>
+                          Someone's ready to listen to you. Don't hit
+                          cancel—your story matters!
+                        </Text>
+                      </View>
+                    )}
+                    {cancelPressed && (
+                      <TouchableOpacity
+                        onPress={() => setCancelPressed(false)}
+                        style={{
+                          width: '100%',
+                          borderColor: '#2E1730',
+                          backgroundColor: '#2E1730',
+                          borderWidth: 1,
+                          borderRadius: 5,
+                        }}>
+                        <Text
+                          style={{
+                            color: 'white',
+                            textAlign: 'center',
+                            padding: 15,
+                            fontWeight: 'bold',
+                          }}>
+                          Continue Request
+                        </Text>
+                      </TouchableOpacity>
+                    )}
+                    {cancelPressed && (
+                      <View style={[{ marginTop: 20 }]}>
+                        <LrCustomButton
+                          title={'Cancel Anyway'}
+                          Onclick={() => cancelRequest()}
+                        />
+                      </View>
+                    )}
                   </View>
                 </View>
               )}
