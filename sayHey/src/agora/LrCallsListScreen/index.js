@@ -35,7 +35,12 @@ import {
   cancelCallNotification,
   setupCallNotification,
 } from '../../../utils/call';
-import { check, PERMISSIONS, request } from 'react-native-permissions';
+import {
+  check,
+  PERMISSIONS,
+  request,
+  requestNotifications,
+} from 'react-native-permissions';
 import PushNotificationIOS from '@react-native-community/push-notification-ios';
 import RNCallKeep from 'react-native-callkeep';
 
@@ -85,31 +90,40 @@ const LrCallsListScreen = props => {
     try {
       const granted = await PermissionsAndroid.requestMultiple([
         PermissionsAndroid.PERMISSIONS.RECORD_AUDIO,
-        PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
         PermissionsAndroid.PERMISSIONS.CALL_PHONE,
       ]);
       console.log('permissions', granted);
       if (granted['android.permission.RECORD_AUDIO'] === 'granted') {
         setMicrophoneEnabled(true);
       } else {
+        setMicrophoneEnabled(false);
         message = 'Microphone permission is required! ';
-      }
-      if (granted['android.permission.POST_NOTIFICATIONS'] === 'granted') {
-        setNotificationsEnabled(true);
-      } else {
-        message = message + 'Notification permission is required! ';
       }
       if (granted['android.permission.CALL_PHONE'] === 'granted') {
         setCallphoneEnabled(true);
       } else {
+        setCallphoneEnabled(false);
         message = message + 'Phone call permission is required! ';
       }
-
-      RNCallKeep.checkPhoneAccountEnabled().then(enabled => {
-        if (enabled) setPhoneAccountsEnabled(true);
-        else setupCallNotification();
+      await requestNotifications([]).then(({ status }) => {
+        console.log('notification status', status);
+        if (status === 'granted') {
+          setNotificationsEnabled(true);
+        } else {
+          setNotificationsEnabled(false);
+          message = message + 'Notification permission is required! ';
+        }
       });
 
+      if (granted['android.permission.CALL_PHONE'] === 'granted')
+        RNCallKeep.checkPhoneAccountEnabled().then(enabled => {
+          if (enabled) setPhoneAccountsEnabled(true);
+          else {
+            setPhoneAccountsEnabled(false);
+            setupCallNotification();
+          }
+        });
+      console.log('permissionMessage', message);
       if (message.length > 0) {
         alert(message + ' Please enable in app settings.');
       }
@@ -123,14 +137,20 @@ const LrCallsListScreen = props => {
     await request(PERMISSIONS.IOS.MICROPHONE).then(status => {
       console.log('ios microphone status', status);
       if (status == 'granted') setMicrophoneEnabled(true);
-      else message = 'Microphone permission is required! ';
+      else {
+        setMicrophoneEnabled(false);
+        message = 'Microphone permission is required! ';
+      }
     });
 
     await PushNotificationIOS.requestPermissions().then(permissions => {
       console.log('ios notification permission status', permissions);
       if (permissions.alert) {
         setNotificationsEnabled(true);
-      } else message = message + 'Notification permission is required! ';
+      } else {
+        setNotificationsEnabled(false);
+        message = message + 'Notification permission is required! ';
+      }
     });
     if (message.length > 0) {
       alert(message + ' Please enable in app settings.');
