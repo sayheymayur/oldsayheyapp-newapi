@@ -95,6 +95,9 @@ import ListenerChatScreen from '../Screen/ListenerChatScreen';
 import CallRatingReviewScreen from '../agora/CallRatingReviewScreen';
 import { displayListenerCall } from '../../utils/call';
 import Toast from 'react-native-toast-message';
+import LoginScreen from '../newcodebase/Screens/LoginScreen/LoginScreen';
+
+const newCodebase = true;
 
 // const Tab = createBottomTabNavigator();
 const MyTheme = {
@@ -233,18 +236,33 @@ function MainNavigator() {
         }}
       />
 
-      <Stack.Screen
-        name="UserMobileRegister"
-        component={UserMobileRegister}
-        options={{
-          orientation: 'portrait',
-          headerShown: false,
-          transitionSpec: {
-            open: TransitionSpecs.TransitionIOSSpec,
-            close: TransitionSpecs.TransitionIOSSpec,
-          },
-        }}
-      />
+      {newCodebase ? (
+        <Stack.Screen
+          name="UserMobileRegister"
+          component={LoginScreen}
+          options={{
+            orientation: 'portrait',
+            headerShown: false,
+            transitionSpec: {
+              open: TransitionSpecs.TransitionIOSSpec,
+              close: TransitionSpecs.TransitionIOSSpec,
+            },
+          }}
+        />
+      ) : (
+        <Stack.Screen
+          name="UserMobileRegister"
+          component={UserMobileRegister}
+          options={{
+            orientation: 'portrait',
+            headerShown: false,
+            transitionSpec: {
+              open: TransitionSpecs.TransitionIOSSpec,
+              close: TransitionSpecs.TransitionIOSSpec,
+            },
+          }}
+        />
+      )}
 
       <Stack.Screen
         name="VerifyUser"
