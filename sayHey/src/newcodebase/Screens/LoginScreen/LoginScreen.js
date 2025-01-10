@@ -16,6 +16,14 @@ const LoginScreen = () => {
   const [mobileNumber, setMobileNumber] = useState('');
   const [isMobileNumberError, setIsMobileNumberError] = useState(false);
 
+  // ===============  Only Number Input ===============
+  const handleNumericInput = text => {
+    // Use a regular expression to allow only numeric input
+    const numericOnly = text.replace(/[^0-9]/g, '');
+
+    setMobileNumber(numericOnly);
+  };
+
   return (
     <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
       <View style={styles.Conainer}>
@@ -68,7 +76,7 @@ const LoginScreen = () => {
               maxLength={15}
               activeUnderlineColor="#0000000"
               placeholderTextColor="#8A8A8A"
-              // onChangeText={text => handleNumericInput(text)}
+              onChangeText={text => handleNumericInput(text)}
               style={styles.userMobileRegisterTextInput}
               allowFontScaling={false}
             />
