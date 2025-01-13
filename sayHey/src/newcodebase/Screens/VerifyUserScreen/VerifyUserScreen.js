@@ -57,12 +57,16 @@ const VerifyUserScreen = props => {
   useEffect(() => {
     console.log('verify user props', props);
     getFcmToken();
-    interval = setInterval(() => {
-      setTimer(prev => prev - 1);
-    }, 1000);
+    startTimer();
 
     return () => clearInterval(interval);
   }, []);
+
+  const startTimer = () => {
+    interval = setInterval(() => {
+      setTimer(prev => prev - 1);
+    }, 1000);
+  };
 
   useEffect(() => {
     console.log('timer', timer);
@@ -138,6 +142,27 @@ const VerifyUserScreen = props => {
       });
   };
 
+  const resendOTP = async () => {
+    setShowLoader(true);
+    await axios
+      .get(`${BaseUrl}sayhey/getOTP/${mobileNumber}`, {
+        headers: {
+          'content-type': 'application/json',
+        },
+      })
+      .then(res => {
+        if (res.data.success === true) {
+          setData(res.data.data);
+        }
+        setShowLoader(false);
+        setTimer(60);
+        startTimer();
+      })
+      .catch(err => {
+        setShowLoader(false);
+      });
+  };
+
   return (
     <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
       <View style={styles.Conainer}>
@@ -207,11 +232,17 @@ const VerifyUserScreen = props => {
               alignItems: 'center',
               marginTop: 10,
             }}>
-            <Text style={{ color: '#1D1B20', fontWeight: 400 }}>
-              0 : {timer}
-            </Text>
+            {timer > 0 ? (
+              <Text style={{ color: '#1D1B20', fontWeight: 400 }}>
+                0 : {timer}
+              </Text>
+            ) : (
+              <Text style={{ color: '#1D1B20', fontWeight: 400 }}>
+                Timer Expired
+              </Text>
+            )}
             {timer == 0 && (
-              <Pressable onPress={() => alert('test')}>
+              <Pressable onPress={() => resendOTP()}>
                 <Text style={{ color: '#0A3047', fontWeight: 600 }}>
                   RESEND OTP
                 </Text>
@@ -257,10 +288,8 @@ const styles = StyleSheet.create({
     width: width,
     height: height,
     backgroundColor: 'white',
-    alignContent: 'flex-start',
     alignItems: 'flex-start',
-    alignSelf: 'flex-start',
-    justifyContent: 'flex-start',
+    justifyContent: 'space-evenly',
   },
   userNameView: {
     height: 60,

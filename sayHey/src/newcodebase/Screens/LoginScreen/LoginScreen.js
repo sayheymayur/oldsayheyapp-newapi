@@ -140,19 +140,25 @@ const LoginScreen = () => {
             </Text>
           )}
         </View>
-        <TouchableOpacity
-          style={styles.loginButton}
-          activeOpacity={0.7}
-          onPress={() => {
-            validUserLogin();
-          }}>
-          <Text style={styles.loginButtonText}>Send me an OTP</Text>
-        </TouchableOpacity>
-        <Text style={{ padding: 24, fontSize: 10 }}>
-          By proceeding, you agree to our super straightforward terms and
-          privacy policy. In a nutshell, we don’t collect any data about you,
-          and we’re serious about privacy!
-        </Text>
+        <View>
+          <TouchableOpacity
+            style={[styles.loginButton]}
+            activeOpacity={0.7}
+            onPress={() => {
+              validUserLogin();
+            }}>
+            <Text style={styles.loginButtonText}>Send me an OTP</Text>
+          </TouchableOpacity>
+          <Text
+            style={{
+              padding: 24,
+              fontSize: 10,
+            }}>
+            By proceeding, you agree to our super straightforward terms and
+            privacy policy. In a nutshell, we don’t collect any data about you,
+            and we’re serious about privacy!
+          </Text>
+        </View>
         {showLoader && (
           <Provider>
             <Portal>
@@ -180,10 +186,8 @@ const styles = StyleSheet.create({
     width: width,
     height: height,
     backgroundColor: 'white',
-    alignContent: 'flex-start',
     alignItems: 'flex-start',
-    alignSelf: 'flex-start',
-    justifyContent: 'flex-start',
+    justifyContent: 'space-evenly',
   },
   userNameView: {
     height: 60,
