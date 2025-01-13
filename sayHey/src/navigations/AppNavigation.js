@@ -96,6 +96,7 @@ import CallRatingReviewScreen from '../agora/CallRatingReviewScreen';
 import { displayListenerCall } from '../../utils/call';
 import Toast from 'react-native-toast-message';
 import LoginScreen from '../newcodebase/Screens/LoginScreen/LoginScreen';
+import VerifyUserScreen from '../newcodebase/Screens/VerifyUserScreen/VerifyUserScreen';
 
 const newCodebase = true;
 
@@ -264,18 +265,33 @@ function MainNavigator() {
         />
       )}
 
-      <Stack.Screen
-        name="VerifyUser"
-        component={VerifyUser}
-        options={{
-          orientation: 'portrait',
-          headerShown: false,
-          transitionSpec: {
-            open: TransitionSpecs.TransitionIOSSpec,
-            close: TransitionSpecs.TransitionIOSSpec,
-          },
-        }}
-      />
+      {newCodebase ? (
+        <Stack.Screen
+          name="VerifyUser"
+          component={VerifyUserScreen}
+          options={{
+            orientation: 'portrait',
+            headerShown: false,
+            transitionSpec: {
+              open: TransitionSpecs.TransitionIOSSpec,
+              close: TransitionSpecs.TransitionIOSSpec,
+            },
+          }}
+        />
+      ) : (
+        <Stack.Screen
+          name="VerifyUser"
+          component={VerifyUser}
+          options={{
+            orientation: 'portrait',
+            headerShown: false,
+            transitionSpec: {
+              open: TransitionSpecs.TransitionIOSSpec,
+              close: TransitionSpecs.TransitionIOSSpec,
+            },
+          }}
+        />
+      )}
 
       <Stack.Screen
         name="UserRegistration"

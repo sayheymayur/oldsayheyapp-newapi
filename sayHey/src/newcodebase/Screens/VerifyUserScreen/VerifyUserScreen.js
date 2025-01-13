@@ -1,0 +1,376 @@
+import { useEffect, useState } from 'react';
+import {
+  Dimensions,
+  Keyboard,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  TouchableWithoutFeedback,
+  View,
+  Modal,
+  Platform,
+  Alert,
+  Pressable,
+} from 'react-native';
+import axios from 'axios';
+import { DotIndicator } from 'react-native-indicators';
+import { Portal, Provider } from 'react-native-paper';
+import GlobalStyle from '../../Styles/GlobalStyle';
+import messaging from '@react-native-firebase/messaging';
+import Colors from '../../Styles/Colors';
+import { useNavigation } from '@react-navigation/native';
+import {
+  CodeField,
+  Cursor,
+  useBlurOnFulfill,
+  useClearByFocusCell,
+} from 'react-native-confirmation-code-field';
+import { BaseUrl } from '../../Api/Url';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { appsFlyerLogEvent } from '../../../services/AppsFlyerConfig';
+
+const { width, height } = Dimensions.get('window');
+const screenWidth = Dimensions.get('screen').width;
+const CELL_COUNT = 4;
+let interval;
+
+const VerifyUserScreen = props => {
+  const navigation = useNavigation();
+  const [timer, setTimer] = useState(60);
+  const [moduleType, setModuleType] = useState(props.route.params.moduleType);
+  const [mobileNumber, setMobileNumber] = useState(
+    props.route.params.mobileNumber,
+  );
+  const [data, setData] = useState(props.route.params.data);
+  const [fcmToken, setFcmToken] = useState('');
+  const [platformName, setPlatformName] = useState(Platform.OS);
+  const [isMobileNumberError, setIsMobileNumberError] = useState(false);
+  const [showLoader, setShowLoader] = useState(false);
+  const [_otpCode, _setOtpCode] = useState('');
+  const ref = useBlurOnFulfill({ _otpCode, cellCount: CELL_COUNT });
+  const [getCellOnLayoutHandler] = useClearByFocusCell({
+    _otpCode,
+    _setOtpCode,
+  });
+
+  useEffect(() => {
+    console.log('verify user props', props);
+    getFcmToken();
+    interval = setInterval(() => {
+      setTimer(prev => prev - 1);
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
+    console.log('timer', timer);
+    if (timer == 0) {
+      clearInterval(interval);
+    }
+  }, [timer]);
+
+  // ============ GET FCM Token ============
+  const getFcmToken = async () => {
+    const token = await messaging().getToken();
+    console.log('fcmTokenGenerated', token);
+    setFcmToken(token);
+  };
+
+  const handleSubmitOtp = () => {
+    console.log(
+      'otpEntered',
+      _otpCode,
+      mobileNumber,
+      moduleType,
+      data,
+      fcmToken,
+    );
+    if (_otpCode.length == 4) {
+      console.log('checking module');
+      moduleType === 'login'
+        ? loginOTPVerify(_otpCode)
+        : alert('its not login');
+    }
+  };
+
+  const loginOTPVerify = async otp => {
+    console.log('fcmToken----', fcmToken);
+
+    setShowLoader(true);
+    const params = JSON.stringify({});
+    await axios
+      .get(
+        `${BaseUrl}sayhey/verifyOTPForLogin/${mobileNumber}/${otp}?fcmToken=${fcmToken}&platform=${platformName}`,
+        {
+          headers: {
+            'content-type': 'application/json',
+            verificationId: data,
+          },
+        },
+      )
+      .then(res => {
+        if (res.data.success === true) {
+          console.log('user data', res.data);
+          AsyncStorage.setItem('accessToken', res.data.data);
+          AsyncStorage.setItem('mobileNumber', mobileNumber);
+
+          // AppsFlyerTracking
+          appsFlyerLogEvent({ eventName: 'UserLoggedIn' });
+
+          // this.props.navigation.replace('BottomNavigation');
+
+          navigation.reset({
+            index: 0,
+            routes: [{ name: 'BottomNavigation' }],
+          });
+        }
+      })
+      .catch(err => {
+        setShowLoader(false);
+        Alert.alert(
+          'Error',
+          err.response.data.message,
+          [{ text: 'OK', onPress: () => null }],
+          { cancelable: false },
+        );
+      });
+  };
+
+  return (
+    <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+      <View style={styles.Conainer}>
+        <View
+          style={{
+            backgroundColor: '#8DBBCE1A',
+            height: 180,
+            margin: 24,
+            marginTop: 50,
+            width: width - 48,
+          }}></View>
+        <View style={{ padding: 24, marginTop: 30 }}>
+          <Text
+            style={{
+              marginBottom: 8,
+              fontSize: 24,
+              fontWeight: 'bold',
+              color: 'black',
+            }}>
+            Hey there!
+          </Text>
+          <Text
+            style={{
+              fontSize: 16,
+              fontWeight: '400',
+              color: 'black',
+            }}>
+            It’s okay not to be okay
+          </Text>
+        </View>
+
+        <View style={styles.userNameViewError}>
+          <Text style={{ color: 'black' }}>
+            SayHey to an app that gets it. Enter your number to get started on
+            your journey of wellbeing with our listeners, helpful community, and
+            lots more.
+          </Text>
+          <View style={styles.otpMainViewStyle}>
+            <CodeField
+              ref={ref}
+              value={_otpCode}
+              onChangeText={_setOtpCode}
+              cellCount={CELL_COUNT}
+              rootStyle={styles.otpFieldViewStyle}
+              keyboardType="number-pad"
+              textContentType="oneTimeCode"
+              renderCell={({ index, symbol, isFocused }) => (
+                <Text
+                  key={index}
+                  style={[
+                    styles.otpTextStyle,
+                    isFocused && styles.otpFieldfocusStyle,
+                  ]}
+                  // onLayout={getCellOnLayoutHandler(index)}
+                >
+                  {symbol || (isFocused ? <Cursor /> : null)}
+                </Text>
+              )}
+            />
+          </View>
+          <View
+            style={{
+              display: 'flex',
+              width: width - 48,
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              marginTop: 10,
+            }}>
+            <Text style={{ color: '#1D1B20', fontWeight: 400 }}>
+              0 : {timer}
+            </Text>
+            {timer == 0 && (
+              <Pressable onPress={() => alert('test')}>
+                <Text style={{ color: '#0A3047', fontWeight: 600 }}>
+                  RESEND OTP
+                </Text>
+              </Pressable>
+            )}
+          </View>
+        </View>
+        <TouchableOpacity
+          style={styles.loginButton}
+          activeOpacity={0.7}
+          onPress={() => handleSubmitOtp()}>
+          <Text style={styles.loginButtonText}>Submit OTP</Text>
+        </TouchableOpacity>
+        <Text style={{ padding: 24, fontSize: 10 }}>
+          By proceeding, you agree to our super straightforward terms and
+          privacy policy. In a nutshell, we don’t collect any data about you,
+          and we’re serious about privacy!
+        </Text>
+        {showLoader && (
+          <Provider>
+            <Portal>
+              <Modal
+                animationType="slide"
+                visible={true}
+                transparent={true}
+                onDismiss={() => setShowLoader(false)}
+                style={styles.progerssDialogs}>
+                <DotIndicator color={Colors.PrimaryBlue} />
+              </Modal>
+            </Portal>
+          </Provider>
+        )}
+      </View>
+    </TouchableWithoutFeedback>
+  );
+};
+
+export default VerifyUserScreen;
+
+const styles = StyleSheet.create({
+  Conainer: {
+    flex: 1,
+    width: width,
+    height: height,
+    backgroundColor: 'white',
+    alignContent: 'flex-start',
+    alignItems: 'flex-start',
+    alignSelf: 'flex-start',
+    justifyContent: 'flex-start',
+  },
+  userNameView: {
+    height: 60,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    alignContent: 'center',
+    alignSelf: 'center',
+    borderRadius: 5,
+    borderWidth: 1,
+    backgroundColor: '#E8EFF380',
+    borderColor: '#E8EFF380',
+    marginTop: 20,
+  },
+  userNameViewError: {
+    padding: 24,
+    width: width,
+    flexDirection: 'column',
+    justifyContent: 'center',
+    alignItems: 'flex-start',
+    marginBottom: 50,
+  },
+  userMobileRegisterMobileNumberText: {
+    color: 'black',
+    alignContent: 'center',
+    alignItems: 'center',
+    alignSelf: 'center',
+    fontSize: 16,
+    lineHeight: 19,
+    textAlign: 'center',
+    marginLeft: 20,
+  },
+  userMobileRegisterTextInput: {
+    top: 0,
+    color: '#121212',
+    height: 58,
+    flex: 1,
+    borderRadius: 5,
+    borderWidth: 0,
+    borderColor: 'transparent',
+    textAlign: 'left',
+    backgroundColor: 'transparent',
+    lineHeight: 22,
+    fontSize: 16,
+    left: 10,
+    right: 10,
+    marginRight: 20,
+  },
+  validPostcode: {
+    color: '#FF0000',
+    justifyContent: 'flex-start',
+    alignContent: 'flex-start',
+    textAlign: 'left',
+    alignItems: 'flex-start',
+    marginTop: 5,
+  },
+  loginButton: {
+    width: width - 48,
+    height: screenWidth / 8,
+    alignContent: 'center',
+    justifyContent: 'center',
+    alignItems: 'center',
+    alignSelf: 'center',
+    borderRadius: 5,
+    marginTop: 20,
+    marginBottom: 0,
+    borderWidth: 1,
+    borderColor: '#C4C4C4',
+  },
+  loginButtonText: {
+    color: 'black',
+    fontSize: 16,
+    lineHeight: 22,
+    textAlign: 'center',
+    alignContent: 'center',
+    alignSelf: 'center',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  otpFieldViewStyle: {
+    width: screenWidth - 48,
+  },
+  // OTP text field View Style
+  otpTextStyle: {
+    textAlign: 'center',
+    textAlignVertical: 'center',
+    width: screenWidth / 6,
+    height: screenWidth / 6,
+    justifyContent: 'center',
+    alignItems: 'center',
+    textAlign: 'center',
+    textAlignVertical: 'center',
+    lineHeight: 50,
+    borderRadius: 10,
+    backgroundColor: Colors.InputBackground,
+    overflow: 'hidden',
+    color: '#000',
+    fontSize: 34,
+  },
+
+  // OTP focus Style
+  otpFieldfocusStyle: {
+    backgroundColor: Colors.InputBackgroundFocus,
+  },
+  // OTP Main View Style
+  otpMainViewStyle: {
+    width: '100%',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: '3%',
+    marginTop: '5%',
+  },
+});

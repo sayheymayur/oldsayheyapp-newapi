@@ -50,6 +50,7 @@
     "react-native-callkeep": "^4.3.14",
     "react-native-camera-roll-picker": "^2.0.1",
     "react-native-compressor": "^1.8.25",
+    "react-native-confirmation-code-field": "^7.4.0",
     "react-native-confirmation-code-input": "^1.0.4",
     "react-native-device-info": "^13.0.0",
     "react-native-encrypted-storage": "^4.0.3",

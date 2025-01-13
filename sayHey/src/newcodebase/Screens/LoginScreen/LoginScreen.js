@@ -8,13 +8,24 @@ import {
   TouchableOpacity,
   TouchableWithoutFeedback,
   View,
+  Modal,
 } from 'react-native';
+import axios from 'axios';
+import { DotIndicator } from 'react-native-indicators';
+import { Portal, Provider } from 'react-native-paper';
+import GlobalStyle from '../../Styles/GlobalStyle';
+import Colors from '../../Styles/Colors';
+import { useNavigation } from '@react-navigation/native';
+import { BaseUrl } from '../../Api/Url';
+
 const { width, height } = Dimensions.get('window');
 const screenWidth = Dimensions.get('screen').width;
 
 const LoginScreen = () => {
+  const navigation = useNavigation();
   const [mobileNumber, setMobileNumber] = useState('');
   const [isMobileNumberError, setIsMobileNumberError] = useState(false);
+  const [showLoader, setShowLoader] = useState(false);
 
   // ===============  Only Number Input ===============
   const handleNumericInput = text => {
@@ -22,6 +33,48 @@ const LoginScreen = () => {
     const numericOnly = text.replace(/[^0-9]/g, '');
 
     setMobileNumber(numericOnly);
+  };
+
+  const validUserLogin = () => {
+    const phoneNumberRegex = /^[0-9]{10}$/;
+    if (mobileNumber === '') {
+      setIsMobileNumberError(true);
+    } else if (!phoneNumberRegex.test(mobileNumber)) {
+      setIsMobileNumberError(true);
+      return;
+    } else {
+      setIsMobileNumberError(false);
+      setShowLoader(true);
+      checkExistingUser();
+    }
+  };
+
+  const checkExistingUser = async () => {
+    await axios
+      .get(`${BaseUrl}sayhey/getOTPForLogin/${mobileNumber}`, {
+        headers: {
+          'content-type': 'application/json',
+        },
+      })
+      .then(res => {
+        if (res.data.success === true) {
+          res.data.message !== 'success'
+            ? checkValidUser()
+            : navigation.navigate('VerifyUser', {
+                mobileNumber: mobileNumber,
+                data: res.data.data,
+                moduleType: 'login',
+              });
+          setShowLoader(false);
+        }
+      })
+      .catch(err => {
+        console.log('login error', err);
+      });
+  };
+
+  const checkValidUser = () => {
+    console.log('checkValidUser');
   };
 
   return (
@@ -81,8 +134,8 @@ const LoginScreen = () => {
               allowFontScaling={false}
             />
           </View>
-          {isMobileNumberError === false && (
-            <Text style={styles.validPostcode} allowFontScaling={false}>
+          {isMobileNumberError === true && (
+            <Text style={GlobalStyle.ErrorText}>
               That phone number looks invalid
             </Text>
           )}
@@ -91,17 +144,29 @@ const LoginScreen = () => {
           style={styles.loginButton}
           activeOpacity={0.7}
           onPress={() => {
-            console.log('login button clicked');
+            validUserLogin();
           }}>
-          <Text style={styles.loginButtonText} allowFontScaling={false}>
-            Get Started
-          </Text>
+          <Text style={styles.loginButtonText}>Send me an OTP</Text>
         </TouchableOpacity>
         <Text style={{ padding: 24, fontSize: 10 }}>
           By proceeding, you agree to our super straightforward terms and
           privacy policy. In a nutshell, we don’t collect any data about you,
           and we’re serious about privacy!
         </Text>
+        {showLoader && (
+          <Provider>
+            <Portal>
+              <Modal
+                animationType="slide"
+                visible={true}
+                transparent={true}
+                onDismiss={() => setShowLoader(false)}
+                style={styles.progerssDialogs}>
+                <DotIndicator color={Colors.PrimaryBlue} />
+              </Modal>
+            </Portal>
+          </Provider>
+        )}
       </View>
     </TouchableWithoutFeedback>
   );
@@ -143,7 +208,6 @@ const styles = StyleSheet.create({
   },
   userMobileRegisterMobileNumberText: {
     color: 'black',
-    fontFamily: 'Nunito-Regular',
     alignContent: 'center',
     alignItems: 'center',
     alignSelf: 'center',
@@ -154,7 +218,6 @@ const styles = StyleSheet.create({
   },
   userMobileRegisterTextInput: {
     top: 0,
-    fontFamily: 'Nunito-Regular',
     color: '#121212',
     height: 58,
     flex: 1,
@@ -176,7 +239,6 @@ const styles = StyleSheet.create({
     textAlign: 'left',
     alignItems: 'flex-start',
     marginTop: 5,
-    fontFamily: 'Nunito-Regular',
   },
   loginButton: {
     width: width - 48,
@@ -195,8 +257,6 @@ const styles = StyleSheet.create({
     color: 'black',
     fontSize: 16,
     lineHeight: 22,
-    // height: 100,
-    fontFamily: 'Nunito-SemiBold',
     textAlign: 'center',
     alignContent: 'center',
     alignSelf: 'center',
