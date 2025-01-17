@@ -69,12 +69,33 @@ const LoginScreen = () => {
         }
       })
       .catch(err => {
-        console.log('login error', err);
+        if (err.response.data.message === 'Mobile No. does not exists') {
+          checkValidUser();
+        }
       });
   };
 
-  const checkValidUser = () => {
+  const checkValidUser = async () => {
     console.log('checkValidUser');
+    await axios
+      .get(`${BaseUrl}sayhey/getOTP/${mobileNumber}`, {
+        headers: {
+          'content-type': 'application/json',
+        },
+      })
+      .then(res => {
+        if (res.data.success === true) {
+          navigation.navigate('VerifyUser', {
+            mobileNumber: mobileNumber,
+            data: res.data.data,
+            moduleType: 'register',
+          });
+          setShowLoader(false);
+        }
+      })
+      .catch(err => {
+        console.log('checkExistingUser error', err);
+      });
   };
 
   return (

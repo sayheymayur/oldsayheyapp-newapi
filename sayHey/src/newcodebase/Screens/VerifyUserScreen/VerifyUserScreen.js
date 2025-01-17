@@ -95,7 +95,7 @@ const VerifyUserScreen = props => {
       console.log('checking module');
       moduleType === 'login'
         ? loginOTPVerify(_otpCode)
-        : alert('its not login');
+        : newUserOtpVerify(_otpCode);
     }
   };
 
@@ -129,9 +129,48 @@ const VerifyUserScreen = props => {
             index: 0,
             routes: [{ name: 'BottomNavigation' }],
           });
+          setShowLoader(false);
         }
       })
       .catch(err => {
+        setShowLoader(false);
+        Alert.alert(
+          'Error',
+          err.response.data.message,
+          [{ text: 'OK', onPress: () => null }],
+          { cancelable: false },
+        );
+      });
+  };
+
+  const newUserOtpVerify = async otp => {
+    console.log('fcmTokenRegister----', fcmToken);
+    setShowLoader(true);
+    const params = JSON.stringify({
+      // "UserId": 0,
+    });
+    axios
+      .post(
+        `${BaseUrl}sayhey/verifyOTP/${otp}?fcmToken=${fcmToken}&platform=${platformName}`,
+        params,
+        {
+          headers: {
+            'content-type': 'application/json',
+            verificationId: data,
+          },
+        },
+      )
+      .then(res => {
+        if (res.data.success === true) {
+          navigation.replace('UserRegistration', {
+            mobileNumber: mobileNumber,
+            data: data,
+          });
+        }
+        setShowLoader(false);
+      })
+      .catch(err => {
+        console.log('register otp verify error', err);
         setShowLoader(false);
         Alert.alert(
           'Error',

@@ -97,6 +97,7 @@ import { displayListenerCall } from '../../utils/call';
 import Toast from 'react-native-toast-message';
 import LoginScreen from '../newcodebase/Screens/LoginScreen/LoginScreen';
 import VerifyUserScreen from '../newcodebase/Screens/VerifyUserScreen/VerifyUserScreen';
+import UserRegistrationScreen from '../newcodebase/Screens/UserRegistrationScreen/UserRegistrationScreen';
 
 const newCodebase = true;
 
@@ -293,18 +294,33 @@ function MainNavigator() {
         />
       )}
 
-      <Stack.Screen
-        name="UserRegistration"
-        component={UserRegistration}
-        options={{
-          orientation: 'portrait',
-          headerShown: false,
-          transitionSpec: {
-            open: TransitionSpecs.TransitionIOSSpec,
-            close: TransitionSpecs.TransitionIOSSpec,
-          },
-        }}
-      />
+      {newCodebase ? (
+        <Stack.Screen
+          name="UserRegistration"
+          component={UserRegistrationScreen}
+          options={{
+            orientation: 'portrait',
+            headerShown: false,
+            transitionSpec: {
+              open: TransitionSpecs.TransitionIOSSpec,
+              close: TransitionSpecs.TransitionIOSSpec,
+            },
+          }}
+        />
+      ) : (
+        <Stack.Screen
+          name="UserRegistration"
+          component={UserRegistration}
+          options={{
+            orientation: 'portrait',
+            headerShown: false,
+            transitionSpec: {
+              open: TransitionSpecs.TransitionIOSSpec,
+              close: TransitionSpecs.TransitionIOSSpec,
+            },
+          }}
+        />
+      )}
 
       <Stack.Screen
         name="AboutMe"

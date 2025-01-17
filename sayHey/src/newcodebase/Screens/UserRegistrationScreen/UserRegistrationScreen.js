@@ -31,8 +31,10 @@ const screenWidth = Dimensions.get('screen').width;
 const UserRegistrationScreen = props => {
   const navigation = useNavigation();
 
-  const [mobileNumber, setMobileNumber] = useState('8870002892');
-  const [data, setData] = useState('123');
+  const [mobileNumber, setMobileNumber] = useState(
+    props.route.params.mobileNumber,
+  );
+  const [data, setData] = useState(props.route.params.data);
   const [fcmToken, setFcmToken] = useState('');
   const [platformName, setPlatformName] = useState(Platform.OS);
 
