@@ -24,6 +24,8 @@ import { useNavigation } from '@react-navigation/native';
 import { BaseUrl } from '../../Api/Url';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { appsFlyerLogEvent } from '../../../services/AppsFlyerConfig';
+import { AppEventsLogger } from 'react-native-fbsdk-next';
+import { uniqueNamesGenerator, names } from 'unique-names-generator';
 
 const { width, height } = Dimensions.get('window');
 const screenWidth = Dimensions.get('screen').width;
@@ -34,67 +36,32 @@ const UserRegistrationScreen = props => {
   const [mobileNumber, setMobileNumber] = useState(
     props.route.params.mobileNumber,
   );
-  const [data, setData] = useState(props.route.params.data);
-  const [fcmToken, setFcmToken] = useState('');
-  const [platformName, setPlatformName] = useState(Platform.OS);
-
   const [showLoader, setShowLoader] = useState(false);
 
-  useEffect(() => {
-    console.log('verify user props', props);
-    getFcmToken();
-  }, []);
-
-  // ============ GET FCM Token ============
-  const getFcmToken = async () => {
-    const token = await messaging().getToken();
-    console.log('fcmTokenGenerated', token);
-    setFcmToken(token);
-  };
-
-  const handleSubmitOtp = () => {
-    console.log(
-      'otpEntered',
-      _otpCode,
-      mobileNumber,
-      moduleType,
-      data,
-      fcmToken,
-    );
-    if (_otpCode.length == 4) {
-      console.log('checking module');
-      moduleType === 'login'
-        ? loginOTPVerify(_otpCode)
-        : alert('its not login');
-    }
-  };
-
-  const loginOTPVerify = async otp => {
-    console.log('fcmToken----', fcmToken);
-
+  const registerUser = async uname => {
     setShowLoader(true);
-    const params = JSON.stringify({});
+    const params = JSON.stringify({
+      userName: uname,
+      password: '',
+      mobileNo: mobileNumber,
+    });
     await axios
-      .get(
-        `${BaseUrl}sayhey/verifyOTPForLogin/${mobileNumber}/${otp}?fcmToken=${fcmToken}&platform=${platformName}`,
-        {
-          headers: {
-            'content-type': 'application/json',
-            verificationId: data,
-          },
+      .post(`${BaseUrl}sayhey/register`, params, {
+        headers: {
+          'content-type': 'application/json',
         },
-      )
+      })
       .then(res => {
         if (res.data.success === true) {
-          console.log('user data', res.data);
           AsyncStorage.setItem('accessToken', res.data.data);
-          AsyncStorage.setItem('mobileNumber', mobileNumber);
-
           // AppsFlyerTracking
-          appsFlyerLogEvent({ eventName: 'UserLoggedIn' });
-
-          // this.props.navigation.replace('BottomNavigation');
-
+          appsFlyerLogEvent({ eventName: 'UserSignedUp' });
+          AppEventsLogger.logEvent('UserSignedUp');
+          setShowLoader(false);
+          // navigation.navigate('AboutMe', {
+          //   mobileNumber: mobileNumber,
+          //   userName: uname,
+          // });
           navigation.reset({
             index: 0,
             routes: [{ name: 'BottomNavigation' }],
@@ -102,35 +69,33 @@ const UserRegistrationScreen = props => {
         }
       })
       .catch(err => {
-        setShowLoader(false);
-        Alert.alert(
-          'Error',
-          err.response.data.message,
-          [{ text: 'OK', onPress: () => null }],
-          { cancelable: false },
-        );
+        if (err.response.data.message === 'Username already exists') {
+          generateUsernameAndRegister();
+        } else {
+          setShowLoader(false);
+          console.log(
+            'user registration error',
+            err,
+            err.response.data.message,
+          );
+          Alert.alert(
+            'Error',
+            err.response.data.message,
+            [{ text: 'OK', onPress: () => null }],
+            { cancelable: false },
+          );
+        }
       });
   };
 
-  const resendOTP = async () => {
-    setShowLoader(true);
-    await axios
-      .get(`${BaseUrl}sayhey/getOTP/${mobileNumber}`, {
-        headers: {
-          'content-type': 'application/json',
-        },
-      })
-      .then(res => {
-        if (res.data.success === true) {
-          setData(res.data.data);
-        }
-        setShowLoader(false);
-        setTimer(60);
-        startTimer();
-      })
-      .catch(err => {
-        setShowLoader(false);
-      });
+  const generateUsernameAndRegister = () => {
+    const username = uniqueNamesGenerator({
+      dictionaries: [names],
+      length: 1,
+      separator: '-',
+    });
+    console.log('username', username);
+    registerUser(username);
   };
 
   return (
@@ -260,7 +225,7 @@ const UserRegistrationScreen = props => {
         <TouchableOpacity
           style={styles.loginButton}
           activeOpacity={0.7}
-          onPress={() => handleSubmitOtp()}>
+          onPress={() => generateUsernameAndRegister()}>
           <Text style={styles.loginButtonText}>Create Account</Text>
         </TouchableOpacity>
         <Text
