@@ -9,6 +9,8 @@ import {
   TouchableWithoutFeedback,
   View,
   Modal,
+  ScrollView,
+  KeyboardAvoidingView,
 } from 'react-native';
 import axios from 'axios';
 import { DotIndicator } from 'react-native-indicators';
@@ -17,6 +19,7 @@ import GlobalStyle from '../../Styles/GlobalStyle';
 import Colors from '../../Styles/Colors';
 import { useNavigation } from '@react-navigation/native';
 import { BaseUrl } from '../../Api/Url';
+import Background from './Background';
 
 const { width, height } = Dimensions.get('window');
 const screenWidth = Dimensions.get('screen').width;
@@ -99,8 +102,16 @@ const LoginScreen = () => {
   };
 
   return (
-    <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
-      <View style={styles.Conainer}>
+    <ScrollView
+      scrollEnabled={false}
+      onPress={Keyboard.dismiss}
+      accessible={false}>
+      <Background
+        width={width}
+        height={height}
+        style={{ zIndex: -1, elevation: -1, position: 'absolute' }}
+      />
+      <KeyboardAvoidingView behavior="position" style={styles.Conainer}>
         <View
           style={{
             backgroundColor: '#8DBBCE1A',
@@ -194,8 +205,8 @@ const LoginScreen = () => {
             </Portal>
           </Provider>
         )}
-      </View>
-    </TouchableWithoutFeedback>
+      </KeyboardAvoidingView>
+    </ScrollView>
   );
 };
 
@@ -203,10 +214,9 @@ export default LoginScreen;
 
 const styles = StyleSheet.create({
   Conainer: {
-    flex: 1,
     width: width,
     height: height,
-    backgroundColor: 'white',
+
     alignItems: 'flex-start',
     justifyContent: 'space-evenly',
   },
