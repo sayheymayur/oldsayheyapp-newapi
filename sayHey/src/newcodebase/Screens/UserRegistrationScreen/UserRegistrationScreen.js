@@ -12,6 +12,8 @@ import {
   Platform,
   Alert,
   Pressable,
+  ScrollView,
+  KeyboardAvoidingView,
 } from 'react-native';
 import axios from 'axios';
 import { DotIndicator } from 'react-native-indicators';
@@ -26,6 +28,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { appsFlyerLogEvent } from '../../../services/AppsFlyerConfig';
 import { AppEventsLogger } from 'react-native-fbsdk-next';
 import { uniqueNamesGenerator, names } from 'unique-names-generator';
+import BackgroundBlue from '../../Components/Background/BackgroundBlue';
 
 const { width, height } = Dimensions.get('window');
 const screenWidth = Dimensions.get('screen').width;
@@ -123,8 +126,13 @@ const UserRegistrationScreen = props => {
   // };
 
   return (
-    <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
-      <View style={styles.Conainer}>
+    <ScrollView scrollEnabled={false} onPress={Keyboard.dismiss}>
+      <BackgroundBlue
+        width={width}
+        height={height}
+        style={{ zIndex: -1, elevation: -1, position: 'absolute' }}
+      />
+      <KeyboardAvoidingView behavior="position" style={styles.Conainer}>
         <View
           style={{
             backgroundColor: '#8DBBCE1A',
@@ -277,8 +285,8 @@ const UserRegistrationScreen = props => {
             </Portal>
           </Provider>
         )}
-      </View>
-    </TouchableWithoutFeedback>
+      </KeyboardAvoidingView>
+    </ScrollView>
   );
 };
 
@@ -286,14 +294,11 @@ export default UserRegistrationScreen;
 
 const styles = StyleSheet.create({
   Conainer: {
-    flex: 1,
     width: width,
     height: height,
-    backgroundColor: 'white',
-    alignContent: 'flex-start',
+
     alignItems: 'flex-start',
-    alignSelf: 'flex-start',
-    justifyContent: 'flex-start',
+    justifyContent: 'space-evenly',
   },
   userNameView: {
     height: 60,

@@ -19,7 +19,7 @@ import GlobalStyle from '../../Styles/GlobalStyle';
 import Colors from '../../Styles/Colors';
 import { useNavigation } from '@react-navigation/native';
 import { BaseUrl } from '../../Api/Url';
-import Background from './Background';
+import BackgroundBlue from '../../Components/Background/BackgroundBlue';
 
 const { width, height } = Dimensions.get('window');
 const screenWidth = Dimensions.get('screen').width;
@@ -106,7 +106,7 @@ const LoginScreen = () => {
       scrollEnabled={false}
       onPress={Keyboard.dismiss}
       accessible={false}>
-      <Background
+      <BackgroundBlue
         width={width}
         height={height}
         style={{ zIndex: -1, elevation: -1, position: 'absolute' }}

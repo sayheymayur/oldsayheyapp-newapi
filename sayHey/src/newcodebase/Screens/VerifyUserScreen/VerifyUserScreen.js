@@ -12,6 +12,8 @@ import {
   Platform,
   Alert,
   Pressable,
+  ScrollView,
+  KeyboardAvoidingView,
 } from 'react-native';
 import axios from 'axios';
 import { DotIndicator } from 'react-native-indicators';
@@ -29,6 +31,7 @@ import {
 import { BaseUrl } from '../../Api/Url';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { appsFlyerLogEvent } from '../../../services/AppsFlyerConfig';
+import BackgroundBlue from '../../Components/Background/BackgroundBlue';
 
 const { width, height } = Dimensions.get('window');
 const screenWidth = Dimensions.get('screen').width;
@@ -203,8 +206,13 @@ const VerifyUserScreen = props => {
   };
 
   return (
-    <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
-      <View style={styles.Conainer}>
+    <ScrollView scrollEnabled={false} onPress={Keyboard.dismiss}>
+      <BackgroundBlue
+        width={width}
+        height={height}
+        style={{ zIndex: -1, elevation: -1, position: 'absolute' }}
+      />
+      <KeyboardAvoidingView behavior="position" style={styles.Conainer}>
         <View
           style={{
             backgroundColor: '#8DBBCE1A',
@@ -314,8 +322,8 @@ const VerifyUserScreen = props => {
             </Portal>
           </Provider>
         )}
-      </View>
-    </TouchableWithoutFeedback>
+      </KeyboardAvoidingView>
+    </ScrollView>
   );
 };
 
@@ -323,10 +331,9 @@ export default VerifyUserScreen;
 
 const styles = StyleSheet.create({
   Conainer: {
-    flex: 1,
     width: width,
     height: height,
-    backgroundColor: 'white',
+
     alignItems: 'flex-start',
     justifyContent: 'space-evenly',
   },
