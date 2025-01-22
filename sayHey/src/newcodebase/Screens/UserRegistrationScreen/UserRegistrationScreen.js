@@ -36,14 +36,27 @@ const UserRegistrationScreen = props => {
   const [mobileNumber, setMobileNumber] = useState(
     props.route.params.mobileNumber,
   );
+  const [fcmToken, setFcmToken] = useState('');
   const [showLoader, setShowLoader] = useState(false);
 
-  const registerUser = async uname => {
+  useEffect(() => {
+    getFCMToken();
+  }, []);
+  const getFCMToken = async () => {
+    try {
+      const token = await messaging().getToken();
+      setFcmToken(token);
+    } catch (e) {
+      console.log('error in getting fcm token', e);
+    }
+  };
+
+  const registerUser = async () => {
     setShowLoader(true);
     const params = JSON.stringify({
-      userName: uname,
-      password: '',
+      userName: 'Anonymous',
       mobileNo: mobileNumber,
+      fcmToken: fcmToken,
     });
     await axios
       .post(`${BaseUrl}sayhey/register`, params, {
@@ -62,6 +75,9 @@ const UserRegistrationScreen = props => {
           //   mobileNumber: mobileNumber,
           //   userName: uname,
           // });
+          alert(
+            'Your account created successfully with Anonymous as your username! You can update your details in profile page!',
+          );
           navigation.reset({
             index: 0,
             routes: [{ name: 'BottomNavigation' }],
@@ -69,34 +85,42 @@ const UserRegistrationScreen = props => {
         }
       })
       .catch(err => {
-        if (err.response.data.message === 'Username already exists') {
-          generateUsernameAndRegister();
-        } else {
-          setShowLoader(false);
-          console.log(
-            'user registration error',
-            err,
-            err.response.data.message,
-          );
-          Alert.alert(
-            'Error',
-            err.response.data.message,
-            [{ text: 'OK', onPress: () => null }],
-            { cancelable: false },
-          );
-        }
+        setShowLoader(false);
+        console.log('user registration error', err, err.response.data.message);
+        Alert.alert(
+          'Error',
+          err.response.data.message,
+          [{ text: 'OK', onPress: () => null }],
+          { cancelable: false },
+        );
+        // if (err.response.data.message === 'Username already exists') {
+        //   generateUsernameAndRegister();
+        // } else {
+        //   setShowLoader(false);
+        //   console.log(
+        //     'user registration error',
+        //     err,
+        //     err.response.data.message,
+        //   );
+        //   Alert.alert(
+        //     'Error',
+        //     err.response.data.message,
+        //     [{ text: 'OK', onPress: () => null }],
+        //     { cancelable: false },
+        //   );
+        // }
       });
   };
 
-  const generateUsernameAndRegister = () => {
-    const username = uniqueNamesGenerator({
-      dictionaries: [names],
-      length: 1,
-      separator: '-',
-    });
-    console.log('username', username);
-    registerUser(username);
-  };
+  // const generateUsernameAndRegister = () => {
+  //   const username = uniqueNamesGenerator({
+  //     dictionaries: [names],
+  //     length: 1,
+  //     separator: '-',
+  //   });
+  //   console.log('username', username);
+  //   registerUser(username);
+  // };
 
   return (
     <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
@@ -225,7 +249,7 @@ const UserRegistrationScreen = props => {
         <TouchableOpacity
           style={styles.loginButton}
           activeOpacity={0.7}
-          onPress={() => generateUsernameAndRegister()}>
+          onPress={() => registerUser()}>
           <Text style={styles.loginButtonText}>Create Account</Text>
         </TouchableOpacity>
         <Text
