@@ -126,7 +126,7 @@ const UserRegistrationScreen = props => {
   // };
 
   return (
-    <ScrollView scrollEnabled={false} onPress={Keyboard.dismiss}>
+    <ScrollView scrollEnabled={false}>
       <BackgroundBlue
         width={width}
         height={height}

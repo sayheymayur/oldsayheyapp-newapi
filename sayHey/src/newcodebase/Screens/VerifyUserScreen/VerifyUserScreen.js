@@ -206,7 +206,10 @@ const VerifyUserScreen = props => {
   };
 
   return (
-    <ScrollView scrollEnabled={false} onPress={Keyboard.dismiss}>
+    <ScrollView
+      scrollEnabled={false}
+      onPress={Keyboard.dismiss}
+      keyboardShouldPersistTaps="handled">
       <BackgroundBlue
         width={width}
         height={height}

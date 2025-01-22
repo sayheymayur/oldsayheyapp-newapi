@@ -105,7 +105,7 @@ const LoginScreen = () => {
     <ScrollView
       scrollEnabled={false}
       onPress={Keyboard.dismiss}
-      accessible={false}>
+      keyboardShouldPersistTaps="handled">
       <BackgroundBlue
         width={width}
         height={height}
