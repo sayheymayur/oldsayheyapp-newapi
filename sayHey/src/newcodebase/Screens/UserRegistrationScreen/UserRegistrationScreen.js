@@ -57,12 +57,11 @@ const UserRegistrationScreen = props => {
   const registerUser = async () => {
     setShowLoader(true);
     const params = JSON.stringify({
-      userName: 'Anonymous',
       mobileNo: mobileNumber,
       fcmToken: fcmToken,
     });
     await axios
-      .post(`${BaseUrl}sayhey/register`, params, {
+      .post(`${BaseUrl}sayhey/v2/register`, params, {
         headers: {
           'content-type': 'application/json',
         },
