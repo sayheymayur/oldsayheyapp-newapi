@@ -215,102 +215,129 @@ const VerifyUserScreen = props => {
         height={height}
         style={{ zIndex: -1, elevation: -1, position: 'absolute' }}
       />
-      <KeyboardAvoidingView behavior="position" style={styles.Conainer}>
-        <View
-          style={{
-            backgroundColor: '#8DBBCE1A',
-            height: 180,
-            margin: 24,
-            marginTop: 50,
-            width: width - 48,
-          }}></View>
-        <View style={{ padding: 24, marginTop: 30 }}>
-          <Text
+      <KeyboardAvoidingView behavior="position">
+        <View style={styles.Conainer}>
+          <View
             style={{
-              marginBottom: 8,
-              fontSize: 24,
-              fontWeight: 'bold',
-              color: 'black',
+              height: '35%',
+              marginTop: Platform.OS == 'ios' ? 20 : 80,
             }}>
-            Hey there!
-          </Text>
-          <Text
-            style={{
-              fontSize: 16,
-              fontWeight: '400',
-              color: 'black',
-            }}>
-            It’s okay not to be okay
-          </Text>
-        </View>
-
-        <View style={styles.userNameViewError}>
-          <Text style={{ color: 'black' }}>
-            SayHey to an app that gets it. Enter your number to get started on
-            your journey of wellbeing with our listeners, helpful community, and
-            lots more.
-          </Text>
-          <View style={styles.otpMainViewStyle}>
-            <CodeField
-              ref={ref}
-              value={_otpCode}
-              onChangeText={_setOtpCode}
-              cellCount={CELL_COUNT}
-              rootStyle={styles.otpFieldViewStyle}
-              keyboardType="number-pad"
-              textContentType="oneTimeCode"
-              renderCell={({ index, symbol, isFocused }) => (
-                <Text
-                  key={index}
-                  style={[
-                    styles.otpTextStyle,
-                    isFocused && styles.otpFieldfocusStyle,
-                  ]}
-                  // onLayout={getCellOnLayoutHandler(index)}
-                >
-                  {symbol || (isFocused ? <Cursor /> : null)}
-                </Text>
-              )}
-            />
+            <View
+              style={{
+                backgroundColor: '#8DBBCE1A',
+                height: 200,
+              }}></View>
           </View>
           <View
             style={{
-              display: 'flex',
-              width: width - 48,
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              marginTop: 10,
+              height: '10%',
             }}>
-            {timer > 0 ? (
-              <Text style={{ color: '#1D1B20', fontWeight: 400 }}>
-                0 : {timer}
+            <View>
+              <Text
+                style={{
+                  fontSize: 24,
+                  fontWeight: 'bold',
+                  color: 'black',
+                }}>
+                Hey there!
               </Text>
-            ) : (
-              <Text style={{ color: '#1D1B20', fontWeight: 400 }}>
-                Timer Expired
+              <Text
+                style={{
+                  fontSize: 16,
+                  fontWeight: '400',
+                  color: 'black',
+                }}>
+                It’s okay not to be okay
               </Text>
-            )}
-            {timer == 0 && (
-              <Pressable onPress={() => resendOTP()}>
-                <Text style={{ color: '#0A3047', fontWeight: 600 }}>
-                  RESEND OTP
-                </Text>
-              </Pressable>
-            )}
+            </View>
+          </View>
+          <View
+            style={{
+              justifyContent: 'center',
+              height: '25%',
+            }}>
+            <View style={styles.userNameViewError}>
+              <Text style={{ color: 'black' }}>
+                SayHey to an app that gets it. Enter your number to get started
+                on your journey of wellbeing with our listeners, helpful
+                community, and lots more.
+              </Text>
+              <View style={styles.otpMainViewStyle}>
+                <CodeField
+                  ref={ref}
+                  value={_otpCode}
+                  onChangeText={_setOtpCode}
+                  cellCount={CELL_COUNT}
+                  rootStyle={styles.otpFieldViewStyle}
+                  keyboardType="number-pad"
+                  textContentType="oneTimeCode"
+                  renderCell={({ index, symbol, isFocused }) => (
+                    <Text
+                      key={index}
+                      style={[
+                        styles.otpTextStyle,
+                        isFocused && styles.otpFieldfocusStyle,
+                      ]}
+                      // onLayout={getCellOnLayoutHandler(index)}
+                    >
+                      {symbol || (isFocused ? <Cursor /> : null)}
+                    </Text>
+                  )}
+                />
+              </View>
+              <View
+                style={{
+                  display: 'flex',
+                  width: '100%',
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  marginTop: 10,
+                }}>
+                {timer > 0 ? (
+                  <Text style={{ color: '#1D1B20', fontWeight: 400 }}>
+                    0 : {timer}
+                  </Text>
+                ) : (
+                  <Text style={{ color: '#1D1B20', fontWeight: 400 }}>
+                    Timer Expired
+                  </Text>
+                )}
+                {timer == 0 && (
+                  <Pressable onPress={() => resendOTP()}>
+                    <Text style={{ color: '#0A3047', fontWeight: 600 }}>
+                      RESEND OTP
+                    </Text>
+                  </Pressable>
+                )}
+              </View>
+            </View>
+          </View>
+          <View
+            style={{
+              height: '15%',
+              display: 'flex',
+              justifyContent: 'flex-end',
+            }}>
+            <View>
+              <TouchableOpacity
+                style={styles.loginButton}
+                activeOpacity={0.7}
+                onPress={() => handleSubmitOtp()}>
+                <Text style={styles.loginButtonText}>Submit OTP</Text>
+              </TouchableOpacity>
+              <Text
+                style={{
+                  marginTop: 10,
+                  fontSize: 10,
+                  textAlign: 'center',
+                }}>
+                By proceeding, you agree to our super straightforward terms and
+                privacy policy.
+              </Text>
+            </View>
           </View>
         </View>
-        <TouchableOpacity
-          style={styles.loginButton}
-          activeOpacity={0.7}
-          onPress={() => handleSubmitOtp()}>
-          <Text style={styles.loginButtonText}>Submit OTP</Text>
-        </TouchableOpacity>
-        <Text style={{ padding: 24, fontSize: 10 }}>
-          By proceeding, you agree to our super straightforward terms and
-          privacy policy. In a nutshell, we don’t collect any data about you,
-          and we’re serious about privacy!
-        </Text>
         {showLoader && (
           <Provider>
             <Portal>
@@ -336,9 +363,13 @@ const styles = StyleSheet.create({
   Conainer: {
     width: width,
     height: height,
+    display: 'flex',
+    flexDirection: 'column',
+    justifyContent: 'space-between',
 
-    alignItems: 'flex-start',
-    justifyContent: 'space-evenly',
+    padding: width * 0.08,
+    paddingTop: Platform.OS == 'ios' ? width * 0.08 : 0,
+    paddingBottom: Platform.OS == 'ios' ? width * 0.08 : 0,
   },
   userNameView: {
     height: 60,
@@ -354,12 +385,10 @@ const styles = StyleSheet.create({
     marginTop: 20,
   },
   userNameViewError: {
-    padding: 24,
-    width: width,
+    width: '100%',
     flexDirection: 'column',
     justifyContent: 'center',
     alignItems: 'flex-start',
-    marginBottom: 50,
   },
   userMobileRegisterMobileNumberText: {
     color: 'black',

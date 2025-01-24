@@ -11,6 +11,7 @@ import {
   Modal,
   ScrollView,
   KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import axios from 'axios';
 import { DotIndicator } from 'react-native-indicators';
@@ -103,7 +104,6 @@ const LoginScreen = () => {
 
   return (
     <ScrollView
-      contentContainerStyle={styles.scrollView}
       scrollEnabled={false}
       onPress={Keyboard.dismiss}
       keyboardShouldPersistTaps="handled">
@@ -112,23 +112,26 @@ const LoginScreen = () => {
         height={height}
         style={{ zIndex: -1, elevation: -1, position: 'absolute' }}
       />
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'position'}
-        style={styles.keyboardAvoidingView}
-        keyboardVerticalOffset={0}>
-        <View style={styles.container}>
-          <View style={styles.view1}>
+      <KeyboardAvoidingView behavior="position">
+        <View style={styles.Conainer}>
+          <View
+            style={{
+              height: '35%',
+              marginTop: Platform.OS == 'ios' ? 20 : 80,
+            }}>
             <View
               style={{
                 backgroundColor: '#8DBBCE1A',
-                height: height * 0.25,
+                height: 200,
               }}></View>
           </View>
-          <View style={styles.view2}>
+          <View
+            style={{
+              height: '10%',
+            }}>
             <View>
               <Text
                 style={{
-                  marginBottom: 8,
                   fontSize: 24,
                   fontWeight: 'bold',
                   color: 'black',
@@ -145,8 +148,12 @@ const LoginScreen = () => {
               </Text>
             </View>
           </View>
-          <View style={styles.view3}>
-            <View>
+          <View
+            style={{
+              justifyContent: 'center',
+              height: '25%',
+            }}>
+            <View style={styles.userNameViewError}>
               <Text style={{ color: 'black' }}>
                 SayHey to an app that gets it. Enter your number to get started
                 on your journey of wellbeing with our listeners, helpful
@@ -179,26 +186,47 @@ const LoginScreen = () => {
               )}
             </View>
           </View>
-          <View style={styles.view4}>
-            <TouchableOpacity
-              style={[styles.loginButton]}
-              activeOpacity={0.7}
-              onPress={() => {
-                validUserLogin();
-              }}>
-              <Text style={styles.loginButtonText}>Send me an OTP</Text>
-            </TouchableOpacity>
-            <Text
-              style={{
-                fontSize: 10,
-                width: '100%',
-                textAlign: 'center',
-              }}>
-              By proceeding, you agree to our super straightforward terms and
-              privacy policy.
-            </Text>
+          <View
+            style={{
+              height: '15%',
+              display: 'flex',
+              justifyContent: 'flex-end',
+            }}>
+            <View>
+              <TouchableOpacity
+                style={[styles.loginButton]}
+                activeOpacity={0.7}
+                onPress={() => {
+                  validUserLogin();
+                }}>
+                <Text style={styles.loginButtonText}>Send me an OTP</Text>
+              </TouchableOpacity>
+              <Text
+                style={{
+                  marginTop: 10,
+                  fontSize: 10,
+                  textAlign: 'center',
+                }}>
+                By proceeding, you agree to our super straightforward terms and
+                privacy policy.
+              </Text>
+            </View>
           </View>
         </View>
+        {showLoader && (
+          <Provider>
+            <Portal>
+              <Modal
+                animationType="slide"
+                visible={true}
+                transparent={true}
+                onDismiss={() => setShowLoader(false)}
+                style={styles.progerssDialogs}>
+                <DotIndicator color={Colors.PrimaryBlue} />
+              </Modal>
+            </Portal>
+          </Provider>
+        )}
       </KeyboardAvoidingView>
     </ScrollView>
   );
@@ -207,35 +235,16 @@ const LoginScreen = () => {
 export default LoginScreen;
 
 const styles = StyleSheet.create({
-  scrollView: {
-    flexGrow: 1,
-  },
-  keyboardAvoidingView: {
-    flex: 1,
-  },
-  container: {
-    flex: 1,
+  Conainer: {
+    width: width,
+    height: height,
+    display: 'flex',
+    flexDirection: 'column',
     justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: width * 0.1,
-  },
-  view1: {
-    width: width * 0.9,
-    height: height * 0.3,
-  },
-  view2: {
-    display: 'flex',
 
-    justifyContent: 'center',
-    width: width * 0.9,
-    height: height * 0.15,
-  },
-  view3: {
-    display: 'flex',
-    alignItems: 'flex-end',
-    justifyContent: 'center',
-    width: width * 0.9,
-    height: height * 0.25,
+    padding: width * 0.08,
+    paddingTop: Platform.OS == 'ios' ? width * 0.08 : 0,
+    paddingBottom: Platform.OS == 'ios' ? width * 0.08 : 0,
   },
   userNameView: {
     height: 60,
@@ -249,6 +258,12 @@ const styles = StyleSheet.create({
     backgroundColor: '#E8EFF380',
     borderColor: '#E8EFF380',
     marginTop: 20,
+  },
+  userNameViewError: {
+    width: '100%',
+    flexDirection: 'column',
+    justifyContent: 'center',
+    alignItems: 'flex-start',
   },
   userMobileRegisterMobileNumberText: {
     color: 'black',
@@ -276,22 +291,24 @@ const styles = StyleSheet.create({
     right: 10,
     marginRight: 20,
   },
-  view4: {
-    display: 'flex',
-    alignItems: 'flex-end',
-    justifyContent: 'flex-end',
-    width: width * 0.9,
-    height: height * 0.15,
+  validPostcode: {
+    color: '#FF0000',
+    justifyContent: 'flex-start',
+    alignContent: 'flex-start',
+    textAlign: 'left',
+    alignItems: 'flex-start',
+    marginTop: 5,
   },
   loginButton: {
-    height: screenWidth / 8,
     width: '100%',
+    height: screenWidth / 8,
     alignContent: 'center',
     justifyContent: 'center',
     alignItems: 'center',
     alignSelf: 'center',
     borderRadius: 5,
-    marginBottom: 10,
+    marginTop: 20,
+    marginBottom: 0,
     borderWidth: 1,
     borderColor: '#C4C4C4',
   },
