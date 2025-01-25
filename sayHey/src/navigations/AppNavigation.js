@@ -241,7 +241,7 @@ function MainNavigator() {
       {newCodebase ? (
         <Stack.Screen
           name="UserMobileRegister"
-          component={LoginScreen}
+          component={UserRegistrationScreen}
           options={{
             orientation: 'portrait',
             headerShown: false,

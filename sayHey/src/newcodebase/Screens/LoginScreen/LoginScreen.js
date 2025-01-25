@@ -235,6 +235,7 @@ const styles = StyleSheet.create({
   },
   heading1: {
     fontSize: 24,
+    marginBottom: 8,
     fontWeight: 'bold',
     color: Colors.black,
   },
