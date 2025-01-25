@@ -14,6 +14,7 @@ import {
   Pressable,
   ScrollView,
   KeyboardAvoidingView,
+  StatusBar,
 } from 'react-native';
 import axios from 'axios';
 import { DotIndicator } from 'react-native-indicators';
@@ -221,7 +222,7 @@ const VerifyUserScreen = props => {
             styles.Conainer,
             {
               paddingTop:
-                Platform.OS == 'android' && textInputFocus
+                Platform.OS == 'android' && _otpCode.length > 0
                   ? width * 0.08 + StatusBar.currentHeight * 2
                   : Platform.OS == 'ios'
                   ? width * 0.08 * 2

@@ -98,13 +98,13 @@ const UserRegistrationScreen = props => {
   };
 
   return (
-    <ScrollView scrollEnabled={false}>
+    <ScrollView scrollEnabled={true}>
       <BackgroundBlue
         width={width}
         height={height}
         style={{ zIndex: -1, elevation: -1, position: 'absolute' }}
       />
-      <View style={styles.Conainer}>
+      <View style={styles.Container}>
         <View style={styles.section1}>
           <View style={styles.banner}></View>
         </View>
@@ -140,11 +140,11 @@ const UserRegistrationScreen = props => {
         <View style={styles.section4}>
           <View style={[styles.section4Container]}>
             <View style={styles.largeIconContainer}></View>
-            <View style={[styles.infoWrapper, { width: '50%' }]}>
+            <View style={[styles.infoWrapper, { width: '60%' }]}>
               <Text style={[styles.infoHeading, { fontWeight: '500' }]}>
                 First one’s on us!
               </Text>
-              <Text style={styles.infoText}>
+              <Text style={[styles.infoText, { fontSize: 12 }]}>
                 We’re giving you 50 coins to start your mental health journey!
                 Talk to a listener, connect with the community, and take the
                 first step towards a healthier mind.
@@ -187,38 +187,37 @@ const UserRegistrationScreen = props => {
 export default UserRegistrationScreen;
 
 const styles = StyleSheet.create({
-  Conainer: {
+  Container: {
     width: width,
-    height: height,
+    minHeight: height,
     display: 'flex',
     flexDirection: 'column',
     justifyContent: 'space-between',
-    padding: width * 0.08,
-    paddingTop: width * 0.08 * 2,
-    paddingBottom: width * 0.08,
+    paddingLeft: width * 0.08,
+    paddingRight: width * 0.08,
+    paddingTop: Platform.OS == 'ios' ? width * 0.1 : width * 0.08,
+    paddingBottom: Platform.OS == 'ios' ? width * 0.1 : width * 0.08,
   },
   section1: {
-    height: '12%',
+    height: '10%',
     justifyContent: 'flex-start',
   },
   section2: {
-    height: '10%',
+    height: '5%',
     justifyContent: 'flex-start',
   },
   section3: {
     height: '12%',
-    justifyContent: 'flex-start',
     width: '100%',
     flexDirection: 'row',
     justifyContent: 'flex-start',
     alignItems: 'flex-start',
-    marginBottom: 10,
   },
   section4: {
-    height: '25%',
+    height: '20%',
     justifyContent: 'center',
     backgroundColor: '#EDF9FF',
-    marginTop: 20,
+    marginTop: 10,
     borderRadius: 12,
   },
   section5: {
@@ -227,11 +226,13 @@ const styles = StyleSheet.create({
   },
   banner: {
     backgroundColor: '#8DBBCE1A',
-    height: 80,
+    height: 70,
+    marginTop: 10,
+    borderRadius: 12,
   },
   heading1: {
     fontSize: 24,
-    marginBottom: 8,
+    marginBottom: 5,
     fontWeight: '700',
     color: Colors.heading1text,
   },
@@ -250,11 +251,11 @@ const styles = StyleSheet.create({
   },
   largeIconContainer: {
     backgroundColor: '#E1F3FD',
-    width: '30%',
-    height: 120,
+    width: '28%',
+    height: 100,
 
     borderRadius: 12,
-    marginRight: 20,
+    marginRight: 15,
   },
   infoWrapper: {
     display: 'flex',
@@ -270,11 +271,11 @@ const styles = StyleSheet.create({
   },
   infoText: { color: Colors.heading1text, fontWeight: '400', marginTop: 5 },
   section4Container: {
-    paddingLeft: 24,
-    paddingRight: 24,
-    width: width,
+    paddingLeft: 12,
+    paddingRight: 12,
+    width: '100%',
     flexDirection: 'row',
-    justifyContent: 'flex-start',
+    justifyContent: 'center',
     alignItems: 'flex-start',
   },
 });
