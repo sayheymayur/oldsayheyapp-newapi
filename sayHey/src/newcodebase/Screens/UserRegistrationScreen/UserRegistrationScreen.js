@@ -36,7 +36,7 @@ const UserRegistrationScreen = props => {
   const navigation = useNavigation();
 
   const [mobileNumber, setMobileNumber] = useState(
-    'props.route.params.mobileNumber',
+    props.route.params.mobileNumber,
   );
   const [fcmToken, setFcmToken] = useState('');
   const [showLoader, setShowLoader] = useState(false);
