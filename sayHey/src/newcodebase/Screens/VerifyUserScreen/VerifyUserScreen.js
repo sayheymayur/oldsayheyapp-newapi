@@ -309,7 +309,7 @@ const VerifyUserScreen = props => {
                 transparent={true}
                 onDismiss={() => setShowLoader(false)}
                 style={styles.progerssDialogs}>
-                <DotIndicator color={Colors.black} />
+                <DotIndicator color={Colors.primaryBlue950} />
               </Modal>
             </Portal>
           </Provider>
@@ -350,8 +350,8 @@ const styles = StyleSheet.create({
   heading1: {
     fontSize: 24,
     marginBottom: 8,
-    fontWeight: 'bold',
-    color: Colors.black,
+    fontWeight: '700',
+    color: Colors.heading1text,
   },
   subHeading: {
     fontSize: 16,
@@ -367,8 +367,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: 10,
   },
-  timerText: { color: '#1D1B20', fontWeight: 400 },
-  resendText: { color: '#0A3047', fontWeight: 600 },
+  timerText: { color: Colors.heading1text, fontWeight: '400' },
+  resendText: { color: Colors.primaryBlue950, fontWeight: '600' },
   otpFieldViewStyle: {
     width: screenWidth - 48,
   },
@@ -382,7 +382,8 @@ const styles = StyleSheet.create({
     lineHeight: screenWidth / 6,
     borderRadius: 10,
     backgroundColor: Colors.InputBackground,
-    color: Colors.black,
+    color: Colors.primaryBlue950,
+    fontWeight: '600',
     fontSize: 34,
   },
 

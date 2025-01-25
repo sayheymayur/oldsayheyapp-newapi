@@ -195,7 +195,7 @@ const LoginScreen = () => {
                 visible={true}
                 transparent={true}
                 onDismiss={() => setShowLoader(false)}>
-                <DotIndicator color={Colors.black} />
+                <DotIndicator color={Colors.primaryBlue950} />
               </Modal>
             </Portal>
           </Provider>
@@ -236,8 +236,8 @@ const styles = StyleSheet.create({
   heading1: {
     fontSize: 24,
     marginBottom: 8,
-    fontWeight: 'bold',
-    color: Colors.black,
+    fontWeight: '700',
+    color: Colors.heading1text,
   },
   subHeading: {
     fontSize: 16,
@@ -252,7 +252,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignContent: 'center',
     alignSelf: 'center',
-    borderRadius: 5,
+    borderRadius: 12,
     borderWidth: 1,
     backgroundColor: Colors.InputBackground,
     borderColor: Colors.InputBackground,
@@ -265,7 +265,8 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   mobileCountryCode: {
-    color: Colors.black,
+    color: Colors.primaryBlue950,
+    fontWeight: '600',
     alignContent: 'center',
     alignItems: 'center',
     alignSelf: 'center',
@@ -275,6 +276,8 @@ const styles = StyleSheet.create({
     marginLeft: 20,
   },
   mobileInput: {
+    color: Colors.primaryBlue950,
+    fontWeight: '600',
     top: 0,
     height: screenWidth / 8,
     flex: 1,

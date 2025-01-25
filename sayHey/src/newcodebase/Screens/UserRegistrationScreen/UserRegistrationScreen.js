@@ -174,7 +174,7 @@ const UserRegistrationScreen = props => {
                 transparent={true}
                 onDismiss={() => setShowLoader(false)}
                 style={styles.progerssDialogs}>
-                <DotIndicator color={Colors.black} />
+                <DotIndicator color={Colors.primaryBlue950} />
               </Modal>
             </Portal>
           </Provider>
@@ -232,8 +232,8 @@ const styles = StyleSheet.create({
   heading1: {
     fontSize: 24,
     marginBottom: 8,
-    fontWeight: 'bold',
-    color: Colors.black,
+    fontWeight: '700',
+    color: Colors.heading1text,
   },
   subHeading: {
     fontSize: 16,
@@ -241,7 +241,7 @@ const styles = StyleSheet.create({
     color: Colors.black,
   },
   smalIconContainer: {
-    backgroundColor: '#E1F3FD',
+    backgroundColor: Colors.primaryBlue300,
     width: '25%',
     height: 80,
 
@@ -263,12 +263,15 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
     alignItems: 'flex-start',
   },
-  infoHeading: { fontSize: 18, fontWeight: 500, color: 'black' },
-  infoText: { color: Colors.black, marginTop: 5 },
+  infoHeading: {
+    fontSize: 18,
+    fontWeight: '500',
+    color: Colors.primaryBlue950,
+  },
+  infoText: { color: Colors.heading1text, fontWeight: '400', marginTop: 5 },
   section4Container: {
     paddingLeft: 24,
     paddingRight: 24,
-    marginTop: 30,
     width: width,
     flexDirection: 'row',
     justifyContent: 'flex-start',
