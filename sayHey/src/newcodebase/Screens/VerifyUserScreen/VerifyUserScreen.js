@@ -215,49 +215,36 @@ const VerifyUserScreen = props => {
         height={height}
         style={{ zIndex: -1, elevation: -1, position: 'absolute' }}
       />
-      <KeyboardAvoidingView behavior="position">
-        <View style={styles.Conainer}>
-          <View
-            style={{
-              height: '35%',
-              marginTop: Platform.OS == 'ios' ? 20 : 80,
-            }}>
+      <KeyboardAvoidingView keyboardVerticalOffset={0} behavior="position">
+        <View
+          style={[
+            styles.Conainer,
+            {
+              paddingTop:
+                Platform.OS == 'android' && textInputFocus
+                  ? width * 0.08 + StatusBar.currentHeight * 2
+                  : Platform.OS == 'ios'
+                  ? width * 0.08 * 2
+                  : width * 0.08,
+              paddingBottom: width * 0.08,
+            },
+          ]}>
+          <View style={styles.section1}>
             <View
               style={{
                 backgroundColor: '#8DBBCE1A',
                 height: 200,
               }}></View>
           </View>
-          <View
-            style={{
-              height: '10%',
-            }}>
+          <View style={styles.section2}>
             <View>
-              <Text
-                style={{
-                  fontSize: 24,
-                  fontWeight: 'bold',
-                  color: 'black',
-                }}>
-                Hey there!
-              </Text>
-              <Text
-                style={{
-                  fontSize: 16,
-                  fontWeight: '400',
-                  color: 'black',
-                }}>
-                It’s okay not to be okay
-              </Text>
+              <Text style={styles.heading1}>Hey there!</Text>
+              <Text style={styles.subHeading}>It’s okay not to be okay</Text>
             </View>
           </View>
-          <View
-            style={{
-              justifyContent: 'center',
-              height: '25%',
-            }}>
-            <View style={styles.userNameViewError}>
-              <Text style={{ color: 'black' }}>
+          <View style={styles.section3}>
+            <View style={styles.section3Container}>
+              <Text style={styles.infoText}>
                 SayHey to an app that gets it. Enter your number to get started
                 on your journey of wellbeing with our listeners, helpful
                 community, and lots more.
@@ -285,57 +272,32 @@ const VerifyUserScreen = props => {
                   )}
                 />
               </View>
-              <View
-                style={{
-                  display: 'flex',
-                  width: '100%',
-                  flexDirection: 'row',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  marginTop: 10,
-                }}>
+              <View style={styles.timerResendContainer}>
                 {timer > 0 ? (
-                  <Text style={{ color: '#1D1B20', fontWeight: 400 }}>
-                    0 : {timer}
-                  </Text>
+                  <Text style={styles.timerText}>0 : {timer}</Text>
                 ) : (
-                  <Text style={{ color: '#1D1B20', fontWeight: 400 }}>
-                    Timer Expired
-                  </Text>
+                  <Text style={styles.timerText}>Timer Expired</Text>
                 )}
                 {timer == 0 && (
                   <Pressable onPress={() => resendOTP()}>
-                    <Text style={{ color: '#0A3047', fontWeight: 600 }}>
-                      RESEND OTP
-                    </Text>
+                    <Text style={styles.resendText}>RESEND OTP</Text>
                   </Pressable>
                 )}
               </View>
             </View>
           </View>
-          <View
-            style={{
-              height: '15%',
-              display: 'flex',
-              justifyContent: 'flex-end',
-            }}>
-            <View>
-              <TouchableOpacity
-                style={styles.loginButton}
-                activeOpacity={0.7}
-                onPress={() => handleSubmitOtp()}>
-                <Text style={styles.loginButtonText}>Submit OTP</Text>
-              </TouchableOpacity>
-              <Text
-                style={{
-                  marginTop: 10,
-                  fontSize: 10,
-                  textAlign: 'center',
-                }}>
-                By proceeding, you agree to our super straightforward terms and
-                privacy policy.
-              </Text>
-            </View>
+          <View style={styles.section4}>
+            <TouchableOpacity
+              style={GlobalStyle.fullBtn}
+              onPress={() => {
+                handleSubmitOtp();
+              }}>
+              <Text style={GlobalStyle.fullBtnText}>Submit OTP</Text>
+            </TouchableOpacity>
+            <Text style={GlobalStyle.agreementText}>
+              By proceeding, you agree to our super straightforward terms and
+              privacy policy.
+            </Text>
           </View>
         </View>
         {showLoader && (
@@ -347,7 +309,7 @@ const VerifyUserScreen = props => {
                 transparent={true}
                 onDismiss={() => setShowLoader(false)}
                 style={styles.progerssDialogs}>
-                <DotIndicator color={Colors.PrimaryBlue} />
+                <DotIndicator color={Colors.black} />
               </Modal>
             </Portal>
           </Provider>
@@ -366,105 +328,60 @@ const styles = StyleSheet.create({
     display: 'flex',
     flexDirection: 'column',
     justifyContent: 'space-between',
-
-    padding: width * 0.08,
-    paddingTop: Platform.OS == 'ios' ? width * 0.08 : 0,
-    paddingBottom: Platform.OS == 'ios' ? width * 0.08 : 0,
+    paddingLeft: width * 0.08,
+    paddingRight: width * 0.08,
   },
-  userNameView: {
-    height: 60,
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    alignContent: 'center',
-    alignSelf: 'center',
-    borderRadius: 5,
-    borderWidth: 1,
-    backgroundColor: '#E8EFF380',
-    borderColor: '#E8EFF380',
-    marginTop: 20,
-  },
-  userNameViewError: {
-    width: '100%',
-    flexDirection: 'column',
-    justifyContent: 'center',
-    alignItems: 'flex-start',
-  },
-  userMobileRegisterMobileNumberText: {
-    color: 'black',
-    alignContent: 'center',
-    alignItems: 'center',
-    alignSelf: 'center',
-    fontSize: 16,
-    lineHeight: 19,
-    textAlign: 'center',
-    marginLeft: 20,
-  },
-  userMobileRegisterTextInput: {
-    top: 0,
-    color: '#121212',
-    height: 58,
-    flex: 1,
-    borderRadius: 5,
-    borderWidth: 0,
-    borderColor: 'transparent',
-    textAlign: 'left',
-    backgroundColor: 'transparent',
-    lineHeight: 22,
-    fontSize: 16,
-    left: 10,
-    right: 10,
-    marginRight: 20,
-  },
-  validPostcode: {
-    color: '#FF0000',
+  section1: {
+    height: '40%',
     justifyContent: 'flex-start',
-    alignContent: 'flex-start',
-    textAlign: 'left',
-    alignItems: 'flex-start',
-    marginTop: 5,
   },
-  loginButton: {
-    width: width - 48,
-    height: screenWidth / 8,
-    alignContent: 'center',
-    justifyContent: 'center',
-    alignItems: 'center',
-    alignSelf: 'center',
-    borderRadius: 5,
-    marginTop: 20,
-    marginBottom: 0,
-    borderWidth: 1,
-    borderColor: '#C4C4C4',
+  section2: {
+    height: '15%',
+    justifyContent: 'flex-start',
   },
-  loginButtonText: {
-    color: 'black',
+  section3: {
+    height: '25%',
+    justifyContent: 'flex-start',
+  },
+  section4: {
+    height: '15%',
+    justifyContent: 'flex-end',
+  },
+  heading1: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: Colors.black,
+  },
+  subHeading: {
     fontSize: 16,
-    lineHeight: 22,
-    textAlign: 'center',
-    alignContent: 'center',
-    alignSelf: 'center',
-    alignItems: 'center',
-    justifyContent: 'center',
+    fontWeight: '400',
+    color: Colors.black,
   },
+  infoText: { color: Colors.black },
+  timerResendContainer: {
+    display: 'flex',
+    width: '100%',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 10,
+  },
+  timerText: { color: '#1D1B20', fontWeight: 400 },
+  resendText: { color: '#0A3047', fontWeight: 600 },
   otpFieldViewStyle: {
     width: screenWidth - 48,
   },
-  // OTP text field View Style
   otpTextStyle: {
-    textAlign: 'center',
-    textAlignVertical: 'center',
     width: screenWidth / 6,
     height: screenWidth / 6,
     justifyContent: 'center',
     alignItems: 'center',
     textAlign: 'center',
     textAlignVertical: 'center',
-    lineHeight: 50,
+    lineHeight: screenWidth / 6,
     borderRadius: 10,
     backgroundColor: Colors.InputBackground,
-    overflow: 'hidden',
-    color: '#000',
+    color: Colors.black,
     fontSize: 34,
   },
 

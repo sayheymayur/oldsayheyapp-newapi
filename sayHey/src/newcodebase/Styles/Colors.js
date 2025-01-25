@@ -3,4 +3,6 @@ export default Colors = {
   PrimaryBlue: '#CAECFC',
   InputBackground: '#E8EFF380',
   InputBackgroundFocus: '#EDF9FF',
+  black: 'black',
+  borderGrey: '#C4C4C4',
 };

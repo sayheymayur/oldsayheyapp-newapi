@@ -12,6 +12,7 @@ import {
   ScrollView,
   KeyboardAvoidingView,
   Platform,
+  StatusBar,
 } from 'react-native';
 import axios from 'axios';
 import { DotIndicator } from 'react-native-indicators';
@@ -30,7 +31,7 @@ const LoginScreen = () => {
   const [mobileNumber, setMobileNumber] = useState('');
   const [isMobileNumberError, setIsMobileNumberError] = useState(false);
   const [showLoader, setShowLoader] = useState(false);
-
+  const [textInputFocus, setTextInputFocus] = useState(false);
   // ===============  Only Number Input ===============
   const handleNumericInput = text => {
     // Use a regular expression to allow only numeric input
@@ -112,60 +113,46 @@ const LoginScreen = () => {
         height={height}
         style={{ zIndex: -1, elevation: -1, position: 'absolute' }}
       />
-      <KeyboardAvoidingView behavior="position">
-        <View style={styles.Conainer}>
-          <View
-            style={{
-              height: '35%',
-              marginTop: Platform.OS == 'ios' ? 20 : 80,
-            }}>
+      <KeyboardAvoidingView keyboardVerticalOffset={0} behavior="position">
+        <View
+          style={[
+            styles.Conainer,
+            {
+              paddingTop:
+                Platform.OS == 'android' && textInputFocus
+                  ? width * 0.08 + StatusBar.currentHeight * 2
+                  : Platform.OS == 'ios'
+                  ? width * 0.08 * 2
+                  : width * 0.08,
+              paddingBottom: width * 0.08,
+            },
+          ]}>
+          <View style={styles.section1}>
             <View
               style={{
                 backgroundColor: '#8DBBCE1A',
                 height: 200,
               }}></View>
           </View>
-          <View
-            style={{
-              height: '10%',
-            }}>
+          <View style={styles.section2}>
             <View>
-              <Text
-                style={{
-                  fontSize: 24,
-                  fontWeight: 'bold',
-                  color: 'black',
-                }}>
-                Hey there!
-              </Text>
-              <Text
-                style={{
-                  fontSize: 16,
-                  fontWeight: '400',
-                  color: 'black',
-                }}>
-                It’s okay not to be okay
-              </Text>
+              <Text style={styles.heading1}>Hey there!</Text>
+              <Text style={styles.subHeading}>It’s okay not to be okay</Text>
             </View>
           </View>
-          <View
-            style={{
-              justifyContent: 'center',
-              height: '25%',
-            }}>
-            <View style={styles.userNameViewError}>
-              <Text style={{ color: 'black' }}>
+          <View style={styles.section3}>
+            <View style={styles.section3Container}>
+              <Text style={styles.infoText}>
                 SayHey to an app that gets it. Enter your number to get started
                 on your journey of wellbeing with our listeners, helpful
                 community, and lots more.
               </Text>
-              <View style={styles.userNameView}>
-                <Text
-                  style={styles.userMobileRegisterMobileNumberText}
-                  allowFontScaling={false}>
+              <View style={styles.mobileInputContainer}>
+                <Text style={styles.mobileCountryCode} allowFontScaling={false}>
                   +91
                 </Text>
                 <TextInput
+                  onFocus={() => setTextInputFocus(true)}
                   placeholder="Mobile Number"
                   value={mobileNumber}
                   keyboardType={'phone-pad'}
@@ -175,7 +162,7 @@ const LoginScreen = () => {
                   activeUnderlineColor="#0000000"
                   placeholderTextColor="#8A8A8A"
                   onChangeText={text => handleNumericInput(text)}
-                  style={styles.userMobileRegisterTextInput}
+                  style={styles.mobileInput}
                   allowFontScaling={false}
                 />
               </View>
@@ -186,31 +173,18 @@ const LoginScreen = () => {
               )}
             </View>
           </View>
-          <View
-            style={{
-              height: '15%',
-              display: 'flex',
-              justifyContent: 'flex-end',
-            }}>
-            <View>
-              <TouchableOpacity
-                style={[styles.loginButton]}
-                activeOpacity={0.7}
-                onPress={() => {
-                  validUserLogin();
-                }}>
-                <Text style={styles.loginButtonText}>Send me an OTP</Text>
-              </TouchableOpacity>
-              <Text
-                style={{
-                  marginTop: 10,
-                  fontSize: 10,
-                  textAlign: 'center',
-                }}>
-                By proceeding, you agree to our super straightforward terms and
-                privacy policy.
-              </Text>
-            </View>
+          <View style={styles.section4}>
+            <TouchableOpacity
+              style={GlobalStyle.fullBtn}
+              onPress={() => {
+                validUserLogin();
+              }}>
+              <Text style={GlobalStyle.fullBtnText}>Send me an OTP</Text>
+            </TouchableOpacity>
+            <Text style={GlobalStyle.agreementText}>
+              By proceeding, you agree to our super straightforward terms and
+              privacy policy.
+            </Text>
           </View>
         </View>
         {showLoader && (
@@ -220,9 +194,8 @@ const LoginScreen = () => {
                 animationType="slide"
                 visible={true}
                 transparent={true}
-                onDismiss={() => setShowLoader(false)}
-                style={styles.progerssDialogs}>
-                <DotIndicator color={Colors.PrimaryBlue} />
+                onDismiss={() => setShowLoader(false)}>
+                <DotIndicator color={Colors.black} />
               </Modal>
             </Portal>
           </Provider>
@@ -241,12 +214,37 @@ const styles = StyleSheet.create({
     display: 'flex',
     flexDirection: 'column',
     justifyContent: 'space-between',
-
-    padding: width * 0.08,
-    paddingTop: Platform.OS == 'ios' ? width * 0.08 : 0,
-    paddingBottom: Platform.OS == 'ios' ? width * 0.08 : 0,
+    paddingLeft: width * 0.08,
+    paddingRight: width * 0.08,
   },
-  userNameView: {
+  section1: {
+    height: '40%',
+    justifyContent: 'flex-start',
+  },
+  section2: {
+    height: '15%',
+    justifyContent: 'flex-start',
+  },
+  section3: {
+    height: '25%',
+    justifyContent: 'flex-start',
+  },
+  section4: {
+    height: '15%',
+    justifyContent: 'flex-end',
+  },
+  heading1: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: Colors.black,
+  },
+  subHeading: {
+    fontSize: 16,
+    fontWeight: '400',
+    color: Colors.black,
+  },
+  infoText: { color: Colors.black },
+  mobileInputContainer: {
     height: 60,
     flexDirection: 'row',
     justifyContent: 'center',
@@ -255,18 +253,18 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     borderRadius: 5,
     borderWidth: 1,
-    backgroundColor: '#E8EFF380',
-    borderColor: '#E8EFF380',
+    backgroundColor: Colors.InputBackground,
+    borderColor: Colors.InputBackground,
     marginTop: 20,
   },
-  userNameViewError: {
+  section3Container: {
     width: '100%',
     flexDirection: 'column',
     justifyContent: 'center',
     alignItems: 'flex-start',
   },
-  userMobileRegisterMobileNumberText: {
-    color: 'black',
+  mobileCountryCode: {
+    color: Colors.black,
     alignContent: 'center',
     alignItems: 'center',
     alignSelf: 'center',
@@ -275,9 +273,8 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginLeft: 20,
   },
-  userMobileRegisterTextInput: {
+  mobileInput: {
     top: 0,
-    color: '#121212',
     height: screenWidth / 8,
     flex: 1,
     borderRadius: 5,
@@ -290,36 +287,5 @@ const styles = StyleSheet.create({
     left: 10,
     right: 10,
     marginRight: 20,
-  },
-  validPostcode: {
-    color: '#FF0000',
-    justifyContent: 'flex-start',
-    alignContent: 'flex-start',
-    textAlign: 'left',
-    alignItems: 'flex-start',
-    marginTop: 5,
-  },
-  loginButton: {
-    width: '100%',
-    height: screenWidth / 8,
-    alignContent: 'center',
-    justifyContent: 'center',
-    alignItems: 'center',
-    alignSelf: 'center',
-    borderRadius: 5,
-    marginTop: 20,
-    marginBottom: 0,
-    borderWidth: 1,
-    borderColor: '#C4C4C4',
-  },
-  loginButtonText: {
-    color: 'black',
-    fontSize: 16,
-    lineHeight: 22,
-    textAlign: 'center',
-    alignContent: 'center',
-    alignSelf: 'center',
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 });
