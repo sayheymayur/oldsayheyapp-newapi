@@ -72,13 +72,6 @@ const UserRegistrationScreen = props => {
           appsFlyerLogEvent({ eventName: 'UserSignedUp' });
           AppEventsLogger.logEvent('UserSignedUp');
           setShowLoader(false);
-          // navigation.navigate('AboutMe', {
-          //   mobileNumber: mobileNumber,
-          //   userName: uname,
-          // });
-          alert(
-            'Your account created successfully with Anonymous as your username! You can update your details in profile page!',
-          );
           navigation.reset({
             index: 0,
             routes: [{ name: 'BottomNavigation' }],
