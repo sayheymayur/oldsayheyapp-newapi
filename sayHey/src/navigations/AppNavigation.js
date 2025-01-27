@@ -98,6 +98,7 @@ import Toast from 'react-native-toast-message';
 import LoginScreen from '../newcodebase/Screens/LoginScreen/LoginScreen';
 import VerifyUserScreen from '../newcodebase/Screens/VerifyUserScreen/VerifyUserScreen';
 import UserRegistrationScreen from '../newcodebase/Screens/UserRegistrationScreen/UserRegistrationScreen';
+import BottomNavigationTabs from '../newcodebase/Navigations/BottomNavigationTabs';
 
 const newCodebase = true;
 
@@ -319,6 +320,19 @@ function MainNavigator() {
               close: TransitionSpecs.TransitionIOSSpec,
             },
           }}
+        />
+      )}
+      {newCodebase ? (
+        <Stack.Screen
+          name={screenName.BottomNavigation}
+          component={BottomNavigationTabs}
+          options={{ headerShown: false }}
+        />
+      ) : (
+        <Stack.Screen
+          name={screenName.BottomNavigation}
+          component={BottomNavigation}
+          options={{ headerShown: false }}
         />
       )}
 
@@ -617,11 +631,6 @@ function MainNavigator() {
       <Stack.Screen
         name={'CallRatingReviewScreen'}
         component={CallRatingReviewScreen}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name={screenName.BottomNavigation}
-        component={BottomNavigation}
         options={{ headerShown: false }}
       />
     </Stack.Navigator>

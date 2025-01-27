@@ -2,6 +2,7 @@ export default Colors = {
   ErrorRed: '#B3261E',
   PrimaryBlue: '#CAECFC',
   primaryBlue300: '#E1F3FD',
+  primaryBlue400: '#CAECFC',
   primaryBlue950: '#0A3047',
   InputBackground: '#E8EFF380',
   InputBackgroundFocus: '#EDF9FF',
