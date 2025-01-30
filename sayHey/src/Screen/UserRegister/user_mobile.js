@@ -50,7 +50,7 @@ export default class UserMobileRegister extends React.Component {
 
     this.mobileRef.focus();
     BackHandler.addEventListener('hardwareBackPress', this.handleBackButton);
-    this.CheckAppPermission();
+    // this.CheckAppPermission();
   }
   componentWillUnmount() {
     BackHandler.removeEventListener('hardwareBackPress', this.handleBackButton);
