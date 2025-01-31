@@ -35,6 +35,7 @@ import Colors from '../Styles/Colors';
 import listenersTabIcon from './listenersTabIcon.png';
 import communityTabIcon from './communityTabIcon.png';
 import profileTabIcon from './profileTabIcon.png';
+import ListenersScreen from '../Screens/ListenersScreen/ListenersScreen';
 
 var BottomBar_Icon_height_width = 20;
 
@@ -87,7 +88,7 @@ const BottomNavigationTabs = props => {
           tabBarInactiveBackgroundColor: 'white',
           tabBarShowLabel: false,
           tabBarStyle: {
-            height: Platform.OS == 'ios' ? '10%' : '8%',
+            height: Platform.OS == 'ios' ? '10%' : '10%',
           },
         }}>
         <Tab.Screen
@@ -104,7 +105,7 @@ const BottomNavigationTabs = props => {
               />
             ),
           }}
-          component={_userToken == null ? UserMobileRegister : ListenersList}
+          component={_userToken == null ? UserMobileRegister : ListenersScreen}
         />
 
         <Tab.Screen
@@ -193,14 +194,6 @@ const CustomIcon = props => {
       </View>
 
       <Text style={[styles.lableTextStyle, { color: color }]}>{title}</Text>
-    </View>
-  );
-};
-
-const ListenersList = () => {
-  return (
-    <View style={{ backgroundColor: 'white', height: 1200 }}>
-      <Text>Listener list screen</Text>
     </View>
   );
 };

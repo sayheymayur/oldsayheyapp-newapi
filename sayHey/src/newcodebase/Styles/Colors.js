@@ -11,4 +11,5 @@ export default Colors = {
   heading1text: '#1D1B20',
   btnText: '#1D1B20',
   agreementText: '#737373',
+  primaryGreen400: '#D2F5E5',
 };
