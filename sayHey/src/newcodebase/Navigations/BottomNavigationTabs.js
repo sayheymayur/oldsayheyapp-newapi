@@ -32,53 +32,37 @@ import ListenerScreenChat from '../../Screen/ListenerScreenChat';
 import database from '@react-native-firebase/database';
 import Loader from '../../component/common/Loader';
 import Colors from '../Styles/Colors';
-import listenersTabIcon from './listenersTabIcon.png';
-import communityTabIcon from './communityTabIcon.png';
-import profileTabIcon from './profileTabIcon.png';
+import listenersTabIcon from '../assets/listenersTabIcon.png';
+import communityTabIcon from '../assets/communityTabIcon.png';
+import profileTabIcon from '../assets/profileTabIcon.png';
 import ListenersScreen from '../Screens/ListenersScreen/ListenersScreen';
+import LoaderFullScreen from '../Components/LoaderFullScreen/LoaderFullScreen';
 
 var BottomBar_Icon_height_width = 20;
 
 const BottomNavigationTabs = props => {
   const [_userToken, _setUserToken] = useState('');
-  const [_remoteConfig, _setRemoteConfig] = useState(null);
+  const [remoteConfig, setRemoteConfig] = useState(null);
 
   useEffect(() => {
     const remoteConfigRef = database().ref('/remote-config');
     remoteConfigRef.on('value', snapshot => {
       const data = snapshot.val();
-      _setRemoteConfig(data);
+      setRemoteConfig(data);
     });
     GetLocalData(props.route.params?.walletNavigation);
   }, []);
 
-  // ================================== GetLocalData Function ==================================
-  // get user Local Data function
-
-  const GetLocalData = async walletNavigation => {
+  const GetLocalData = async () => {
     try {
       const _userToken = await AsyncStorage.getItem('accessToken');
       _setUserToken(await AsyncStorage.getItem(AsynstorageKey.userToken));
-      // console.log(
-      //   'AsynstorageKey.userToken---',
-      //   await AsyncStorage.getItem(AsynstorageKey.userToken),
-      // );
-
-      // setTimeout(() => {
-      //   if (walletNavigation == 1) {
-      //     props.navigation.navigate(screenName.WalletScreen);
-      //   }
-      // }, 2000);
-      // let config = await AsyncStorage.getItem('remoteconfig');
-      // let objConfig = JSON.parse(config);
-      // console.log('remoteConfig',objConfig)
-      // _setRemoteConfig(objConfig);
     } catch (e) {
-      // error reading value
+      console.log('GetLocalData Error', e);
     }
   };
 
-  if (!_remoteConfig) return <Loader />;
+  if (!remoteConfig) return <LoaderFullScreen />;
   else
     return (
       <Tab.Navigator

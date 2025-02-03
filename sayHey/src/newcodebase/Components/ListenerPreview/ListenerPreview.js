@@ -23,7 +23,7 @@ const ListenerPreview = () => {
           alignItems: 'flex-start',
         }}>
         <Image
-          source={require('./callIcon2.png')}
+          source={require('../../assets/callIcon2.png')}
           style={{
             width: 40,
             height: 40,
@@ -75,7 +75,7 @@ const ListenerPreview = () => {
             4.8
           </Text>
           <Image
-            source={require('./starIcon.png')}
+            source={require('../../assets/starIcon.png')}
             style={{ width: 12, height: 12 }}
           />
         </View>
@@ -99,7 +99,7 @@ const ListenerPreview = () => {
             { backgroundColor: '#DDF3F6', width: '48%' },
           ]}>
           <Image
-            source={require('./callIcon2.png')}
+            source={require('../../assets/callIcon2.png')}
             style={{ width: 12, height: 12 }}
           />
           <Text
@@ -118,7 +118,7 @@ const ListenerPreview = () => {
             { backgroundColor: '#DDF3F6', width: '48%' },
           ]}>
           <Image
-            source={require('./chatIcon1.png')}
+            source={require('../../assets/chatIcon1.png')}
             style={{ width: 16, height: 16 }}
           />
           <Text

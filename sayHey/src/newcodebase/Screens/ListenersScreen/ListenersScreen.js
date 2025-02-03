@@ -12,6 +12,7 @@ import Colors from '../../Styles/Colors';
 import GlobalStyle from '../../Styles/GlobalStyle';
 import { useState } from 'react';
 import ListenerPreview from '../../Components/ListenerPreview/ListenerPreview';
+import AvatarGroup from '../../Components/AvatarGroup/AvatarGroup';
 const { width, height } = Dimensions.get('window');
 
 const ListenersScreen = () => {
@@ -58,13 +59,25 @@ const ListenersScreen = () => {
       <View>
         <Text
           style={{
-            fontFamily: 'Nunito-Regular',
-            fontWeight: '800',
-            color: Colors.black,
-            fontSize: 32,
-            marginTop: 15,
+            flex: 1,
+            flexDirection: 'row',
           }}>
-          Connect with a real person
+          <Text
+            style={{
+              fontFamily: 'Nunito-Regular',
+              fontWeight: '800',
+              color: Colors.black,
+              fontSize: 32,
+            }}>
+            Connect with a real person
+          </Text>
+          <AvatarGroup
+            urls={[
+              'https://placehold.co/100x100/orange/orange.jpg',
+              'https://placehold.co/100x100/blue/blue.jpg',
+              'https://placehold.co/100x100/green/green.jpg',
+            ]}
+          />
         </Text>
         <Text
           style={{
@@ -93,7 +106,7 @@ const ListenersScreen = () => {
               },
             ]}>
             <Image
-              source={require('./callIcon1.png')}
+              source={require('../../assets/callIcon1.png')}
               style={{ width: 16, height: 16 }}
             />
             <Text
@@ -123,7 +136,7 @@ const ListenersScreen = () => {
       </View>
       <View>
         {listenerData.map((item, index) => {
-          return <ListenerPreview />;
+          return <ListenerPreview key={index} />;
         })}
       </View>
     </ScrollView>
