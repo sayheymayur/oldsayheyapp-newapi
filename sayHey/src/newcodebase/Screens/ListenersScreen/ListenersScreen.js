@@ -13,9 +13,11 @@ import GlobalStyle from '../../Styles/GlobalStyle';
 import { useState } from 'react';
 import ListenerPreview from '../../Components/ListenerPreview/ListenerPreview';
 import AvatarGroup from '../../Components/AvatarGroup/AvatarGroup';
+import { useNavigation } from '@react-navigation/native';
 const { width, height } = Dimensions.get('window');
 
 const ListenersScreen = () => {
+  const navigation = useNavigation();
   const [listenerData, setListenerData] = useState([
     {
       name: 'John Doe',
@@ -97,6 +99,7 @@ const ListenersScreen = () => {
             justifyContent: 'flex-start',
           }}>
           <TouchableOpacity
+            onPress={() => navigation.navigate('MatchListenerScreen')}
             style={[
               GlobalStyle.halfBtn,
               {

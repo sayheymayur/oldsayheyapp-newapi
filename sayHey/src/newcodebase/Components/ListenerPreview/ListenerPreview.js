@@ -46,10 +46,32 @@ const ListenerPreview = () => {
             style={{ fontSize: 16, fontWeight: '500', color: Colors.black }}>
             Arun Muttha
           </Text>
-          <View style={{ marginTop: 2 }}>
+          <View
+            style={{
+              marginTop: 2,
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}>
             <Text
-              style={{ fontSize: 12, fontWeight: '400', color: Colors.black }}>
+              style={{
+                fontSize: 12,
+                fontWeight: '400',
+                color: Colors.black,
+              }}>
               Male, 28 years
+            </Text>
+            <Image
+              source={require('../../assets/dotIcon1.png')}
+              style={{ width: 4, height: 4, marginLeft: 4, marginRight: 4 }}
+            />
+            <Text
+              style={{
+                fontSize: 12,
+                fontWeight: '400',
+                color: Colors.black,
+              }}>
+              297 people helped
             </Text>
           </View>
         </View>

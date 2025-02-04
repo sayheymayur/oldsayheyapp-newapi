@@ -99,6 +99,7 @@ import LoginScreen from '../newcodebase/Screens/LoginScreen/LoginScreen';
 import VerifyUserScreen from '../newcodebase/Screens/VerifyUserScreen/VerifyUserScreen';
 import UserRegistrationScreen from '../newcodebase/Screens/UserRegistrationScreen/UserRegistrationScreen';
 import BottomNavigationTabs from '../newcodebase/Navigations/BottomNavigationTabs';
+import MatchListenerScreen from '../newcodebase/Screens/MatchListenerScreen/MatchListenerScreen';
 
 const newCodebase = true;
 
@@ -332,6 +333,14 @@ function MainNavigator() {
         <Stack.Screen
           name={screenName.BottomNavigation}
           component={BottomNavigation}
+          options={{ headerShown: false }}
+        />
+      )}
+
+      {newCodebase && (
+        <Stack.Screen
+          name={'MatchListenerScreen'}
+          component={MatchListenerScreen}
           options={{ headerShown: false }}
         />
       )}
