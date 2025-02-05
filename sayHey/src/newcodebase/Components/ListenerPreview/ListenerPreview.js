@@ -2,37 +2,45 @@ import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Colors from '../../Styles/Colors';
 import GlobalStyle from '../../Styles/GlobalStyle';
 
-const ListenerPreview = () => {
+const ListenerPreview = props => {
   return (
     <View style={styles.container}>
       <View style={styles.headerWrapper}>
         <Image
-          source={require('../../assets/callIcon2.png')}
+          source={{ uri: props.listenerDetails.profilePhoto }}
           style={styles.avatar}
         />
         <View style={styles.listenerDataWrapper}>
-          <Text style={styles.listenerName}>Arun Muttha</Text>
+          <Text style={styles.listenerName}>
+            {props.listenerDetails.fullName}
+          </Text>
           <View style={styles.listenerDetails}>
-            <Text style={styles.listenerDetailsText}>Male, 28 years</Text>
+            <Text style={styles.listenerDetailsText}>xxxx, xx years</Text>
             <Image
               source={require('../../assets/dotIcon1.png')}
               style={{ width: 4, height: 4, marginLeft: 4, marginRight: 4 }}
             />
-            <Text style={styles.listenerDetailsText}>297 people helped</Text>
+            <Text style={styles.listenerDetailsText}>xxx people helped</Text>
           </View>
         </View>
         <View style={styles.ratingWrapper}>
-          <Text style={styles.ratingText}>4.8</Text>
+          <Text style={styles.ratingText}>
+            {props.listenerDetails.userRating}
+          </Text>
           <Image
             source={require('../../assets/starIcon.png')}
             style={{ width: 12, height: 12 }}
           />
         </View>
       </View>
-      <View style={{ marginTop: 20, marginBottom: 20 }}>
-        <Text style={styles.listenerDetailsText}>
-          I lost all my savings on stock trading, but managed to turn things
-          around and get my life back. You can too!
+      <View
+        style={{
+          width: '100%',
+          marginTop: 20,
+          marginBottom: 20,
+        }}>
+        <Text style={styles.listenerBioText}>
+          {props.listenerDetails.bio?.slice(0, 150)}
         </Text>
       </View>
       <View style={styles.buttonsWrapper}>
@@ -45,7 +53,7 @@ const ListenerPreview = () => {
             source={require('../../assets/callIcon2.png')}
             style={{ width: 12, height: 12 }}
           />
-          <Text style={styles.btnText}>Call Arun</Text>
+          <Text style={styles.btnText}>Call</Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={[
@@ -56,7 +64,7 @@ const ListenerPreview = () => {
             source={require('../../assets/chatIcon1.png')}
             style={{ width: 16, height: 16 }}
           />
-          <Text style={styles.btnText}>Start a Chat</Text>
+          <Text style={styles.btnText}>Chat</Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -87,8 +95,6 @@ const styles = StyleSheet.create({
     height: 40,
     backgroundColor: 'black',
     borderRadius: 20,
-    borderColor: 'black',
-    borderWidth: 2,
   },
   listenerDataWrapper: {
     marginLeft: 10,
@@ -106,6 +112,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   listenerDetailsText: {
+    fontSize: 12,
+    fontWeight: '400',
+    color: Colors.black,
+  },
+  listenerBioText: {
+    width: '100%',
+    textAlign: 'left',
     fontSize: 12,
     fontWeight: '400',
     color: Colors.black,

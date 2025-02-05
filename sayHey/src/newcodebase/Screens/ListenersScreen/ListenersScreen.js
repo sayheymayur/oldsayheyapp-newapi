@@ -11,10 +11,13 @@ import {
 import BackgroundBlue from '../../Components/Background/BackgroundBlue';
 import Colors from '../../Styles/Colors';
 import GlobalStyle from '../../Styles/GlobalStyle';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import ListenerPreview from '../../Components/ListenerPreview/ListenerPreview';
 import AvatarGroup from '../../Components/AvatarGroup/AvatarGroup';
 import { useNavigation } from '@react-navigation/native';
+import axios from 'axios';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { BaseUrl } from '../../Api/Url';
 const { width, height } = Dimensions.get('window');
 
 const ListenersScreen = () => {
@@ -45,6 +48,33 @@ const ListenersScreen = () => {
       age: 25,
     },
   ]);
+
+  useEffect(() => {
+    getListeners();
+  }, []);
+
+  const getListeners = async () => {
+    let userToken = await AsyncStorage.getItem('accessToken');
+    axios
+      .get(BaseUrl + 'sayhey/GetActiveListenerList', {
+        headers: {
+          'content-type': 'application/json',
+          Authorization: `Bearer ${userToken}`,
+        },
+      })
+      .then(async response => {
+        if (response.data.success == true) {
+          console.log('listenersData', response.data.data);
+          let availableListeners = response.data.data.filter(
+            i => i.availStatus == 3,
+          );
+          setListenerData(availableListeners);
+        }
+      })
+      .catch(error => {
+        console.log('getListeners api error', error);
+      });
+  };
   return (
     <ScrollView
       scrollEnabled={true}
@@ -97,7 +127,7 @@ const ListenersScreen = () => {
       </View>
       <View>
         {listenerData.map((item, index) => {
-          return <ListenerPreview key={index} />;
+          return <ListenerPreview key={index} listenerDetails={item} />;
         })}
       </View>
     </ScrollView>
