@@ -24,11 +24,7 @@ const LoaderFullScreen = props => {
         height={screenHeight}
         style={{ zIndex: -1, elevation: -1, position: 'absolute' }}
       />
-      <View
-        style={{
-          justifyContent: 'center',
-          alignItems: 'center',
-        }}>
+      <View style={styles.container}>
         <Modal
           animationType={'fade'}
           transparent={true}
@@ -50,6 +46,10 @@ const LoaderFullScreen = props => {
 export default LoaderFullScreen;
 
 const styles = StyleSheet.create({
+  container: {
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   loaderContainer: {
     width: '100%',
     height: '100%',

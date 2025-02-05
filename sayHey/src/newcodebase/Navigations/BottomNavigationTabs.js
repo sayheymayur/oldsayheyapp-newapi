@@ -125,22 +125,6 @@ const BottomNavigationTabs = props => {
           }}
           component={_userToken == null ? UserMobileRegister : ProileSetting}
         />
-        {/* <Tab.Screen
-        name={'AboutMe'}
-        options={{
-          headerShown: false,
-          tabBarLabel: 'EditProfile',
-          tabBarIcon: ({ color, size }) => (
-            <CustomIcon
-              color={color}
-              icon={icons.icViewProfile}
-              title={'EditProfile'}
-            />
-          ),
-        }}
-        // component={_userToken == null ? EditProfile : EditProfile}
-        component={UserRegistration}
-      /> */}
       </Tab.Navigator>
     );
 };

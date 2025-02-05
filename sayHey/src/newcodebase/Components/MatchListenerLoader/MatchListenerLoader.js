@@ -30,34 +30,13 @@ const MatchListenerLoader = () => {
             style={{ width: 14, height: 14 }}
           />
         </TouchableOpacity>
-        <Text
-          style={{
-            fontFamily: 'Nunito-Regular',
-            fontWeight: '800',
-            color: Colors.black,
-            fontSize: 32,
-          }}>
-          Give us a sec
-        </Text>
+        <Text style={styles.headingText}>Give us a sec</Text>
 
-        <Text
-          style={{
-            fontWeight: '400',
-            color: Colors.black,
-            fontSize: 16,
-            marginTop: 15,
-            marginBottom: 15,
-          }}>
+        <Text style={styles.paragraph}>
           We’re figuring out who’s the best match for you from our community of
           expertly trained listeners
         </Text>
-        <View
-          style={{
-            display: 'flex',
-            flexDirection: 'row',
-            justifyContent: 'flex-start',
-            alignItems: 'center',
-          }}>
+        <View style={styles.avatarWrapper}>
           <AvatarGroup
             urls={[
               'https://placehold.co/100x100/orange/orange.jpg',
@@ -67,53 +46,16 @@ const MatchListenerLoader = () => {
               'https://placehold.co/100x100/brown/brown.jpg',
             ]}
           />
-          <Text
-            style={{
-              marginLeft: 15,
-              fontSize: 12,
-              color: Colors.black,
-              fontWeight: '500',
-            }}>
-            + 600 more
-          </Text>
+          <Text style={styles.avatarMoreText}>+ 600 more</Text>
         </View>
       </View>
-      <View style={{ justifyContent: 'center', alignItems: 'center' }}>
-        <View
-          style={{
-            backgroundColor: '#DEF3F7',
-            minWidth: 150,
-            minHeight: 150,
-            borderRadius: 150,
-          }}></View>
+      <View style={styles.profileImageWrapper}>
+        <View style={styles.profileImagePlaceholder}></View>
       </View>
-      <View
-        style={{
-          flexDirection: 'row',
-          justifyContent: 'space-around',
-          marginBottom: 50,
-        }}>
-        <View
-          style={{
-            backgroundColor: '#DEF3F7',
-            minWidth: 60,
-            minHeight: 60,
-            borderRadius: 60,
-          }}></View>
-        <View
-          style={{
-            backgroundColor: '#DEF3F7',
-            minWidth: 60,
-            minHeight: 60,
-            borderRadius: 60,
-          }}></View>
-        <View
-          style={{
-            backgroundColor: '#DEF3F7',
-            minWidth: 60,
-            minHeight: 60,
-            borderRadius: 60,
-          }}></View>
+      <View style={styles.actionButtonWrapper}>
+        <View style={styles.actionButtonPlaceholder}></View>
+        <View style={styles.actionButtonPlaceholder}></View>
+        <View style={styles.actionButtonPlaceholder}></View>
       </View>
     </View>
   );
@@ -130,5 +72,48 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     justifyContent: 'space-between',
     padding: width * 0.08,
+  },
+  headingText: {
+    fontFamily: 'Nunito-Regular',
+    fontWeight: '800',
+    color: Colors.black,
+    fontSize: 32,
+  },
+  paragraph: {
+    fontWeight: '400',
+    color: Colors.black,
+    fontSize: 16,
+    marginTop: 15,
+    marginBottom: 15,
+  },
+  avatarWrapper: {
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'flex-start',
+    alignItems: 'center',
+  },
+  avatarMoreText: {
+    marginLeft: 15,
+    fontSize: 12,
+    color: Colors.black,
+    fontWeight: '500',
+  },
+  profileImageWrapper: { justifyContent: 'center', alignItems: 'center' },
+  profileImagePlaceholder: {
+    backgroundColor: '#DEF3F7',
+    minWidth: 150,
+    minHeight: 150,
+    borderRadius: 150,
+  },
+  actionButtonWrapper: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    marginBottom: 50,
+  },
+  actionButtonPlaceholder: {
+    backgroundColor: '#DEF3F7',
+    minWidth: 60,
+    minHeight: 60,
+    borderRadius: 60,
   },
 });

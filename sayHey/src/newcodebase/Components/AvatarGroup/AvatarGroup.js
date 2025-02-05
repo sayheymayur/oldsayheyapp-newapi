@@ -1,28 +1,14 @@
-import { Image, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 
 const AvatarGroup = props => {
   return (
-    <View
-      style={{
-        flexDirection: 'row',
-        justifyContent: 'center',
-        alignItems: 'center',
-      }}>
+    <View style={styles.avatarWrapper}>
       {props.urls.map((url, index) => {
         return (
           <Image
             key={index}
             source={{ uri: url }}
-            style={{
-              width: 30,
-              height: 30,
-              borderRadius: 30,
-              borderColor: 'white',
-              borderWidth: 2,
-              resizeMode: 'contain',
-              marginRight: -10,
-              zIndex: -index,
-            }}
+            style={[styles.avatar, { zIndex: -index }]}
           />
         );
       })}
@@ -31,3 +17,20 @@ const AvatarGroup = props => {
 };
 
 export default AvatarGroup;
+
+const styles = StyleSheet.create({
+  avatarWrapper: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  avatar: {
+    width: 30,
+    height: 30,
+    borderRadius: 30,
+    borderColor: 'white',
+    borderWidth: 2,
+    resizeMode: 'contain',
+    marginRight: -10,
+  },
+});

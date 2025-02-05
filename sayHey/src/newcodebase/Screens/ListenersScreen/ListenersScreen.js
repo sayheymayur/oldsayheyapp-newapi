@@ -2,6 +2,7 @@ import {
   Dimensions,
   Image,
   ScrollView,
+  StyleSheet,
   Text,
   Touchable,
   TouchableOpacity,
@@ -48,31 +49,15 @@ const ListenersScreen = () => {
     <ScrollView
       scrollEnabled={true}
       showsVerticalScrollIndicator={false}
-      contentContainerStyle={{
-        padding: width * 0.08,
-        minHeight: 1800,
-        backgroundColor: 'white',
-      }}>
+      contentContainerStyle={styles.container}>
       <BackgroundBlue
         width={width}
         height={height}
         style={{ zIndex: -1, elevation: -1, position: 'absolute' }}
       />
       <View>
-        <Text
-          style={{
-            flex: 1,
-            flexDirection: 'row',
-          }}>
-          <Text
-            style={{
-              fontFamily: 'Nunito-Regular',
-              fontWeight: '800',
-              color: Colors.black,
-              fontSize: 32,
-            }}>
-            Connect with a real person
-          </Text>
+        <Text style={styles.headingWrapper}>
+          <Text style={styles.headingText}>Connect with a real person</Text>
           <AvatarGroup
             urls={[
               'https://placehold.co/100x100/orange/orange.jpg',
@@ -81,23 +66,11 @@ const ListenersScreen = () => {
             ]}
           />
         </Text>
-        <Text
-          style={{
-            fontWeight: '400',
-            color: Colors.black,
-            fontSize: 16,
-            marginTop: 15,
-            marginBottom: 15,
-          }}>
+        <Text style={styles.paragraphText}>
           Let us match you with someone who understands you perfectly, and who
           reaaallly listens.
         </Text>
-        <View
-          style={{
-            display: 'flex',
-            flexDirection: 'row',
-            justifyContent: 'flex-start',
-          }}>
+        <View style={styles.btnContainer}>
           <TouchableOpacity
             onPress={() => navigation.navigate('MatchListenerScreen')}
             style={[
@@ -112,27 +85,12 @@ const ListenersScreen = () => {
               source={require('../../assets/callIcon1.png')}
               style={{ width: 16, height: 16 }}
             />
-            <Text
-              style={{
-                marginLeft: 10,
-                fontSize: 16,
-                fontWeight: '700',
-                color: '#1A4733',
-              }}>
-              Find a Friendly Voice
-            </Text>
+            <Text style={styles.btnText}>Find a Friendly Voice</Text>
           </TouchableOpacity>
         </View>
       </View>
       <View>
-        <Text
-          style={{
-            fontWeight: '400',
-            color: Colors.black,
-            fontSize: 16,
-            marginTop: 30,
-            marginBottom: 15,
-          }}>
+        <Text style={[styles.paragraphText, { marginTop: 30 }]}>
           Prefer to choose? Browse our diverse community of listeners, each with
           unique stories
         </Text>
@@ -147,3 +105,39 @@ const ListenersScreen = () => {
 };
 
 export default ListenersScreen;
+
+const styles = StyleSheet.create({
+  container: {
+    padding: width * 0.08,
+    minHeight: 1800,
+    backgroundColor: 'white',
+  },
+  headingWrapper: {
+    flex: 1,
+    flexDirection: 'row',
+  },
+  headingText: {
+    fontFamily: 'Nunito-Regular',
+    fontWeight: '800',
+    color: Colors.black,
+    fontSize: 32,
+  },
+  paragraphText: {
+    fontWeight: '400',
+    color: Colors.black,
+    fontSize: 16,
+    marginTop: 15,
+    marginBottom: 15,
+  },
+  btnContainer: {
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'flex-start',
+  },
+  btnText: {
+    marginLeft: 10,
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#1A4733',
+  },
+});
