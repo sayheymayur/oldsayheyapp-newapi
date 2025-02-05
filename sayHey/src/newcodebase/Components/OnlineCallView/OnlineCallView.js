@@ -22,63 +22,58 @@ const OnlineCallView = () => {
         height={height}
         style={{ zIndex: -1, elevation: -1, position: 'absolute' }}
       />
-      <View style={{ justifyContent: 'center', alignItems: 'center' }}>
-        <Text
-          style={{
-            fontWeight: '500',
-            color: Colors.black,
-            fontSize: 28,
-          }}>
-          Arun Mutha
-        </Text>
-        <View
-          style={{
-            flexDirection: 'row',
-            justifyContent: 'center',
-            alignItems: 'center',
-          }}>
+      <View style={styles.listenerNameWrapper}>
+        <Text style={styles.listenerName}>Arun Mutha</Text>
+        <View style={styles.listenerStatusWrapper}>
           <Image
             source={require('../../assets/onlineIcon.png')}
-            style={{ width: 7, height: 7, marginRight: 5 }}
+            style={styles.listenerStatusIndicator}
           />
-          <Text
-            style={{
-              fontWeight: '500',
-              color: Colors.black,
-              fontSize: 16,
-              marginTop: 15,
-              marginBottom: 15,
-            }}>
-            Online just now
-          </Text>
+          <Text style={styles.listenerStatusText}>Online just now</Text>
         </View>
 
-        <Text
-          style={{
-            fontSize: 12,
-            color: Colors.black,
-            fontWeight: '500',
-          }}>
-          00 : 05
-        </Text>
+        <Text style={styles.callDurationText}>00 : 05</Text>
       </View>
-      <View
-        style={{
-          justifyContent: 'center',
-          alignItems: 'center',
-        }}>
+      <View style={styles.profileImageWrapper}>
         <Image
           source={{ uri: 'https://placehold.co/100x100/orange/orange.jpg' }}
-          style={{
-            width: 150,
-            height: 150,
-            borderRadius: 150,
-            borderColor: 'white',
-            borderWidth: 2,
-            resizeMode: 'contain',
-          }}
+          style={styles.profileImage}
         />
-        <View
+        <View style={styles.listenerPreview.container}>
+          <View style={styles.listenerPreview.headerWrapper}>
+            <View style={styles.listenerPreview.listenerDataWrapper}>
+              <Text style={styles.listenerPreview.listenerName}>
+                Arun Muttha
+              </Text>
+              <View style={styles.listenerPreview.listenerDetails}>
+                <Text style={styles.listenerPreview.listenerDetailsText}>
+                  Male, 28 years
+                </Text>
+                <Image
+                  source={require('../../assets/dotIcon1.png')}
+                  style={{ width: 4, height: 4, marginLeft: 4, marginRight: 4 }}
+                />
+                <Text style={styles.listenerPreview.listenerDetailsText}>
+                  297 people helped
+                </Text>
+              </View>
+            </View>
+            <View style={styles.listenerPreview.ratingWrapper}>
+              <Text style={styles.listenerPreview.ratingText}>4.8</Text>
+              <Image
+                source={require('../../assets/starIcon.png')}
+                style={{ width: 12, height: 12 }}
+              />
+            </View>
+          </View>
+          <View style={{ marginTop: 20, marginBottom: 20 }}>
+            <Text style={styles.listenerPreview.listenerDetailsText}>
+              I lost all my savings on stock trading, but managed to turn things
+              around and get my life back. You can too!
+            </Text>
+          </View>
+        </View>
+        {/* <View
           style={{
             backgroundColor: '#E9F8FC',
             borderRadius: 8,
@@ -188,54 +183,22 @@ const OnlineCallView = () => {
               around and get my life back. You can too!
             </Text>
           </View>
-        </View>
+        </View> */}
       </View>
-      <View
-        style={{
-          flexDirection: 'row',
-          justifyContent: 'space-around',
-          marginBottom: 50,
-        }}>
-        <View
-          style={{
-            backgroundColor: Colors.primaryGreen400,
-            minWidth: 60,
-            minHeight: 60,
-            borderRadius: 60,
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-          }}>
+      <View style={styles.actionButtonWrapper}>
+        <View style={styles.loudSpeakerBtn}>
           <Image
             source={require('../../assets/loudSpeakerIcon.png')}
             style={{ width: 18, height: 18 }}
           />
         </View>
-        <View
-          style={{
-            backgroundColor: '#FFBCB8',
-            minWidth: 60,
-            minHeight: 60,
-            borderRadius: 60,
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-          }}>
+        <View style={styles.endCallBtn}>
           <Image
             source={require('../../assets/endCallIcon.png')}
             style={{ width: 24, height: 9 }}
           />
         </View>
-        <View
-          style={{
-            backgroundColor: Colors.primaryGreen400,
-            minWidth: 60,
-            minHeight: 60,
-            borderRadius: 60,
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-          }}>
+        <View style={styles.microphoneBtn}>
           <Image
             source={require('../../assets/microphoneIcon.png')}
             style={{ width: 14, height: 19 }}
@@ -257,5 +220,137 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     justifyContent: 'space-between',
     padding: width * 0.08,
+  },
+  listenerNameWrapper: { justifyContent: 'center', alignItems: 'center' },
+  listenerName: {
+    fontWeight: '500',
+    color: Colors.black,
+    fontSize: 28,
+  },
+  listenerStatusWrapper: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  listenerStatusIndicator: { width: 7, height: 7, marginRight: 5 },
+  listenerStatusText: {
+    fontWeight: '500',
+    color: Colors.black,
+    fontSize: 16,
+    marginTop: 15,
+    marginBottom: 15,
+  },
+  callDurationText: {
+    fontSize: 12,
+    color: Colors.black,
+    fontWeight: '500',
+  },
+  profileImageWrapper: {
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  profileImage: {
+    width: 150,
+    height: 150,
+    borderRadius: 150,
+    borderColor: 'white',
+    borderWidth: 2,
+    resizeMode: 'contain',
+  },
+  actionButtonWrapper: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    marginBottom: 50,
+  },
+  loudSpeakerBtn: {
+    backgroundColor: Colors.primaryGreen400,
+    minWidth: 60,
+    minHeight: 60,
+    borderRadius: 60,
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  endCallBtn: {
+    backgroundColor: '#FFBCB8',
+    minWidth: 60,
+    minHeight: 60,
+    borderRadius: 60,
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  microphoneBtn: {
+    backgroundColor: Colors.primaryGreen400,
+    minWidth: 60,
+    minHeight: 60,
+    borderRadius: 60,
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  listenerPreview: {
+    container: {
+      marginTop: 20,
+      backgroundColor: '#E9F8FC',
+      borderRadius: 8,
+      padding: 20,
+      marginBottom: 20,
+      display: 'flex',
+      flexDirection: 'column',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+    },
+    headerWrapper: {
+      width: '100%',
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'flex-start',
+    },
+    avatar: {
+      width: 40,
+      height: 40,
+      backgroundColor: 'black',
+      borderRadius: 20,
+      borderColor: 'black',
+      borderWidth: 2,
+    },
+    listenerDataWrapper: {
+      marginLeft: 10,
+      width: '70%',
+      display: 'flex',
+      flexDirection: 'column',
+      justifyContent: 'flex-start',
+      alignItems: 'flex-start',
+    },
+    listenerName: { fontSize: 16, fontWeight: '500', color: Colors.black },
+    listenerDetails: {
+      marginTop: 2,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    listenerDetailsText: {
+      fontSize: 12,
+      fontWeight: '400',
+      color: Colors.black,
+    },
+    ratingWrapper: {
+      display: 'flex',
+      flexDirection: 'row',
+      justifyContent: 'center',
+      alignItems: 'center',
+      backgroundColor: '#DDF3F6',
+      padding: 4,
+      paddingLeft: 6,
+      paddingRight: 6,
+      borderRadius: 4,
+    },
+    ratingText: {
+      marginRight: 5,
+      fontSize: 12,
+      fontWeight: '600',
+      color: Colors.primaryBlue950,
+    },
   },
 });
