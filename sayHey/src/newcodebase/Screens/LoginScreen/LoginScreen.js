@@ -254,8 +254,8 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     borderRadius: 12,
     borderWidth: 1,
-    backgroundColor: Colors.InputBackground,
-    borderColor: Colors.InputBackground,
+    backgroundColor: Colors.inputBackground,
+    borderColor: Colors.inputBackground,
     marginTop: 20,
   },
   section3Container: {

@@ -382,7 +382,7 @@ const styles = StyleSheet.create({
     textAlignVertical: 'center',
     lineHeight: screenWidth / 6,
     borderRadius: 10,
-    backgroundColor: Colors.InputBackground,
+    backgroundColor: Colors.inputBackground,
     color: Colors.primaryBlue950,
     fontWeight: '600',
     fontSize: 34,
@@ -390,7 +390,7 @@ const styles = StyleSheet.create({
 
   // OTP focus Style
   otpFieldfocusStyle: {
-    backgroundColor: Colors.InputBackgroundFocus,
+    backgroundColor: Colors.inputBackgroundFocus,
   },
   // OTP Main View Style
   otpMainViewStyle: {

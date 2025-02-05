@@ -5,7 +5,7 @@ const screenWidth = Dimensions.get('screen').width;
 
 export default GlobalStyle = StyleSheet.create({
   ErrorText: {
-    color: Colors.ErrorRed,
+    color: Colors.errorRed,
     textAlign: 'left',
     marginTop: 5,
   },
