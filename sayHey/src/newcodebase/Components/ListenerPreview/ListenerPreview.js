@@ -6,10 +6,12 @@ const ListenerPreview = props => {
   return (
     <View style={styles.container}>
       <View style={styles.headerWrapper}>
-        <Image
-          source={{ uri: props.listenerDetails.profilePhoto }}
-          style={styles.avatar}
-        />
+        {props.listenerDetails.profilePhoto && (
+          <Image
+            source={{ uri: props.listenerDetails.profilePhoto }}
+            style={styles.avatar}
+          />
+        )}
         <View style={styles.listenerDataWrapper}>
           <Text style={styles.listenerName}>
             {props.listenerDetails.fullName}
