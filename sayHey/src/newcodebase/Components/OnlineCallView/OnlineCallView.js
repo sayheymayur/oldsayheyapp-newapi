@@ -11,10 +11,13 @@ import AvatarGroup from '../AvatarGroup/AvatarGroup';
 import Colors from '../../Styles/Colors';
 import { useNavigation } from '@react-navigation/native';
 import ListenerPreview from '../ListenerPreview/ListenerPreview';
+import PaymentPopup from '../PaymentPopup/PaymentPopup';
+import { useState } from 'react';
 const { width, height } = Dimensions.get('window');
 
 const OnlineCallView = () => {
   const navigation = useNavigation();
+  const [showPaymentPopup, setShowPaymentPopup] = useState(true);
   return (
     <View style={styles.container}>
       <BackgroundBlue
@@ -22,6 +25,9 @@ const OnlineCallView = () => {
         height={height}
         style={{ zIndex: -1, elevation: -1, position: 'absolute' }}
       />
+      {showPaymentPopup && (
+        <PaymentPopup closePopup={() => setShowPaymentPopup(false)} />
+      )}
       <View style={styles.listenerNameWrapper}>
         <Text style={styles.listenerName}>Arun Mutha</Text>
         <View style={styles.listenerStatusWrapper}>
