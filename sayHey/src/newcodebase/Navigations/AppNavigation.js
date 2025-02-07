@@ -1,0 +1,82 @@
+import React from 'react';
+import { createStackNavigator, TransitionSpecs } from '@react-navigation/stack';
+import { NavigationContainer } from '@react-navigation/native';
+import MainSplashScreen from '../../Screen/SplashScreen/main_splash_screen';
+import LoginScreen from '../Screens/LoginScreen/LoginScreen';
+import VerifyUserScreen from '../Screens/VerifyUserScreen/VerifyUserScreen';
+import UserRegistrationScreen from '../Screens/UserRegistrationScreen/UserRegistrationScreen';
+import BottomNavigationTabs from '../Navigations/BottomNavigationTabs';
+import MatchListenerScreen from '../Screens/MatchListenerScreen/MatchListenerScreen';
+
+const Stack = createStackNavigator();
+
+const MainNavigator = () => {
+  return (
+    <Stack.Navigator>
+      <Stack.Screen
+        name="MainSplashScreen"
+        component={MainSplashScreen}
+        options={{ headerShown: false }}
+      />
+
+      <Stack.Screen
+        name="UserMobileRegister"
+        component={LoginScreen}
+        options={{
+          orientation: 'portrait',
+          headerShown: false,
+          transitionSpec: {
+            open: TransitionSpecs.TransitionIOSSpec,
+            close: TransitionSpecs.TransitionIOSSpec,
+          },
+        }}
+      />
+
+      <Stack.Screen
+        name="VerifyUser"
+        component={VerifyUserScreen}
+        options={{
+          orientation: 'portrait',
+          headerShown: false,
+          transitionSpec: {
+            open: TransitionSpecs.TransitionIOSSpec,
+            close: TransitionSpecs.TransitionIOSSpec,
+          },
+        }}
+      />
+
+      <Stack.Screen
+        name="UserRegistration"
+        component={UserRegistrationScreen}
+        options={{
+          orientation: 'portrait',
+          headerShown: false,
+          transitionSpec: {
+            open: TransitionSpecs.TransitionIOSSpec,
+            close: TransitionSpecs.TransitionIOSSpec,
+          },
+        }}
+      />
+
+      <Stack.Screen
+        name={'BottomNavigation'}
+        component={BottomNavigationTabs}
+        options={{ headerShown: false }}
+      />
+
+      <Stack.Screen
+        name={'MatchListenerScreen'}
+        component={MatchListenerScreen}
+        options={{ headerShown: false }}
+      />
+    </Stack.Navigator>
+  );
+};
+
+export default AppNavigation = () => {
+  return (
+    <NavigationContainer>
+      <MainNavigator />
+    </NavigationContainer>
+  );
+};

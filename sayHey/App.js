@@ -1,6 +1,6 @@
 import 'react-native-gesture-handler';
 import React, { useEffect } from 'react';
-import { Platform,Text } from 'react-native';
+import { Platform, Text } from 'react-native';
 import AppContainer from './src/navigations/AppNavigation';
 import PushNotificationService from './src/pushNotification/pushNotification';
 const noti = new PushNotificationService();
@@ -15,41 +15,44 @@ import SpInAppUpdates, {
 } from 'sp-react-native-in-app-updates';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {initAppsFlyer} from './src/services/AppsFlyerConfig'
+import { initAppsFlyer } from './src/services/AppsFlyerConfig';
 import InCallManager from 'react-native-incall-manager';
 import messaging from '@react-native-firebase/messaging';
 import { displayListenerCall } from './utils/call';
+import AppNavigation from './src/newcodebase/Navigations/AppNavigation';
 
-
-messaging().setBackgroundMessageHandler(async (remoteMessage) => {
+messaging().setBackgroundMessageHandler(async remoteMessage => {
   console.log('Message handled in the background!!!', remoteMessage);
-  if(remoteMessage)
-    if(remoteMessage.data&&remoteMessage.data.type=='listenerAcceptedCall')
-      displayListenerCall(remoteMessage.data.sessionId)
+  if (remoteMessage)
+    if (remoteMessage.data && remoteMessage.data.type == 'listenerAcceptedCall')
+      displayListenerCall(remoteMessage.data.sessionId);
 });
 
-InCallManager.stopProximitySensor()
+InCallManager.stopProximitySensor();
 
-initAppsFlyer()
+initAppsFlyer();
 
 const inAppUpdates = new SpInAppUpdates(
-  false // isDebug
+  false, // isDebug
 );
 // curVersion is optional if you don't provide it will automatically take from the app using react-native-device-info
-inAppUpdates.checkNeedsUpdate({}).then(result => {
-  if (result.shouldUpdate) {
-    let updateOptions = {};
-    if (Platform.OS === 'android') {
-      // android only, on iOS the user will be promped to go to your app store page
-      updateOptions = {
-        updateType: IAUUpdateKind.IMMEDIATE,
-      };
+inAppUpdates
+  .checkNeedsUpdate({})
+  .then(result => {
+    if (result.shouldUpdate) {
+      let updateOptions = {};
+      if (Platform.OS === 'android') {
+        // android only, on iOS the user will be promped to go to your app store page
+        updateOptions = {
+          updateType: IAUUpdateKind.IMMEDIATE,
+        };
+      }
+      inAppUpdates.startUpdate(updateOptions);
     }
-    inAppUpdates.startUpdate(updateOptions);
-  }
-}).catch(error=>{
-  console.log('inappupdate error '+error)
-});
+  })
+  .catch(error => {
+    console.log('inappupdate error ' + error);
+  });
 
 const imageRef = database().ref('/remote-config');
 imageRef.on('value', snapshot => {
@@ -62,5 +65,6 @@ imageRef.on('value', snapshot => {
 });
 
 export default function App() {
-  return <AppContainer />;
+  // return <AppContainer />;
+  return <AppNavigation />;
 }

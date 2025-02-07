@@ -95,13 +95,6 @@ import ListenerChatScreen from '../Screen/ListenerChatScreen';
 import CallRatingReviewScreen from '../agora/CallRatingReviewScreen';
 import { displayListenerCall } from '../../utils/call';
 import Toast from 'react-native-toast-message';
-import LoginScreen from '../newcodebase/Screens/LoginScreen/LoginScreen';
-import VerifyUserScreen from '../newcodebase/Screens/VerifyUserScreen/VerifyUserScreen';
-import UserRegistrationScreen from '../newcodebase/Screens/UserRegistrationScreen/UserRegistrationScreen';
-import BottomNavigationTabs from '../newcodebase/Navigations/BottomNavigationTabs';
-import MatchListenerScreen from '../newcodebase/Screens/MatchListenerScreen/MatchListenerScreen';
-
-const newCodebase = true;
 
 // const Tab = createBottomTabNavigator();
 const MyTheme = {
@@ -240,110 +233,44 @@ function MainNavigator() {
         }}
       />
 
-      {newCodebase ? (
-        <Stack.Screen
-          name="UserMobileRegister"
-          component={LoginScreen}
-          options={{
-            orientation: 'portrait',
-            headerShown: false,
-            transitionSpec: {
-              open: TransitionSpecs.TransitionIOSSpec,
-              close: TransitionSpecs.TransitionIOSSpec,
-            },
-          }}
-        />
-      ) : (
-        <Stack.Screen
-          name="UserMobileRegister"
-          component={UserMobileRegister}
-          options={{
-            orientation: 'portrait',
-            headerShown: false,
-            transitionSpec: {
-              open: TransitionSpecs.TransitionIOSSpec,
-              close: TransitionSpecs.TransitionIOSSpec,
-            },
-          }}
-        />
-      )}
+      <Stack.Screen
+        name="UserMobileRegister"
+        component={UserMobileRegister}
+        options={{
+          orientation: 'portrait',
+          headerShown: false,
+          transitionSpec: {
+            open: TransitionSpecs.TransitionIOSSpec,
+            close: TransitionSpecs.TransitionIOSSpec,
+          },
+        }}
+      />
 
-      {newCodebase ? (
-        <Stack.Screen
-          name="VerifyUser"
-          component={VerifyUserScreen}
-          options={{
-            orientation: 'portrait',
-            headerShown: false,
-            transitionSpec: {
-              open: TransitionSpecs.TransitionIOSSpec,
-              close: TransitionSpecs.TransitionIOSSpec,
-            },
-          }}
-        />
-      ) : (
-        <Stack.Screen
-          name="VerifyUser"
-          component={VerifyUser}
-          options={{
-            orientation: 'portrait',
-            headerShown: false,
-            transitionSpec: {
-              open: TransitionSpecs.TransitionIOSSpec,
-              close: TransitionSpecs.TransitionIOSSpec,
-            },
-          }}
-        />
-      )}
+      <Stack.Screen
+        name="VerifyUser"
+        component={VerifyUser}
+        options={{
+          orientation: 'portrait',
+          headerShown: false,
+          transitionSpec: {
+            open: TransitionSpecs.TransitionIOSSpec,
+            close: TransitionSpecs.TransitionIOSSpec,
+          },
+        }}
+      />
 
-      {newCodebase ? (
-        <Stack.Screen
-          name="UserRegistration"
-          component={UserRegistrationScreen}
-          options={{
-            orientation: 'portrait',
-            headerShown: false,
-            transitionSpec: {
-              open: TransitionSpecs.TransitionIOSSpec,
-              close: TransitionSpecs.TransitionIOSSpec,
-            },
-          }}
-        />
-      ) : (
-        <Stack.Screen
-          name="UserRegistration"
-          component={UserRegistration}
-          options={{
-            orientation: 'portrait',
-            headerShown: false,
-            transitionSpec: {
-              open: TransitionSpecs.TransitionIOSSpec,
-              close: TransitionSpecs.TransitionIOSSpec,
-            },
-          }}
-        />
-      )}
-      {newCodebase ? (
-        <Stack.Screen
-          name={screenName.BottomNavigation}
-          component={BottomNavigationTabs}
-          options={{ headerShown: false }}
-        />
-      ) : (
-        <Stack.Screen
-          name={screenName.BottomNavigation}
-          component={BottomNavigation}
-          options={{ headerShown: false }}
-        />
-      )}
-
-      {newCodebase && (
-        <Stack.Screen
-          name={'MatchListenerScreen'}
-          component={MatchListenerScreen}
-          options={{ headerShown: false }}
-        />
-      )}
+      <Stack.Screen
+        name="UserRegistration"
+        component={UserRegistration}
+        options={{
+          orientation: 'portrait',
+          headerShown: false,
+          transitionSpec: {
+            open: TransitionSpecs.TransitionIOSSpec,
+            close: TransitionSpecs.TransitionIOSSpec,
+          },
+        }}
+      />
 
       <Stack.Screen
         name="AboutMe"
@@ -640,6 +567,11 @@ function MainNavigator() {
       <Stack.Screen
         name={'CallRatingReviewScreen'}
         component={CallRatingReviewScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={screenName.BottomNavigation}
+        component={BottomNavigation}
         options={{ headerShown: false }}
       />
     </Stack.Navigator>

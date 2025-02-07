@@ -6,6 +6,7 @@ import {
   Dimensions,
   Platform,
   StyleSheet,
+  Pressable,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -37,6 +38,8 @@ import communityTabIcon from '../assets/communityTabIcon.png';
 import profileTabIcon from '../assets/profileTabIcon.png';
 import ListenersScreen from '../Screens/ListenersScreen/ListenersScreen';
 import LoaderFullScreen from '../Components/LoaderFullScreen/LoaderFullScreen';
+import ProfileScreen from '../Screens/ProfileScreen/ProfileScreen';
+import CommunityScreen from '../Screens/CommunityScreen/CommunityScreen';
 
 var BottomBar_Icon_height_width = 20;
 
@@ -106,7 +109,7 @@ const BottomNavigationTabs = props => {
               />
             ),
           }}
-          component={Dashboard}
+          component={CommunityScreen}
         />
 
         <Tab.Screen
@@ -123,7 +126,7 @@ const BottomNavigationTabs = props => {
               />
             ),
           }}
-          component={_userToken == null ? UserMobileRegister : ProileSetting}
+          component={_userToken == null ? UserMobileRegister : ProfileScreen}
         />
       </Tab.Navigator>
     );
