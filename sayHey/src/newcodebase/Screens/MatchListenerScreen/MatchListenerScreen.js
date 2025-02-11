@@ -17,9 +17,17 @@ const { width, height } = Dimensions.get('window');
 
 const MatchListenerScreen = () => {
   const navigation = useNavigation();
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
-  return <>{loading ? <MatchListenerLoader /> : <OnlineCallView />}</>;
+  return (
+    <>
+      {loading ? (
+        <MatchListenerLoader showCallUi={() => setLoading(false)} />
+      ) : (
+        <OnlineCallView />
+      )}
+    </>
+  );
 };
 
 export default MatchListenerScreen;

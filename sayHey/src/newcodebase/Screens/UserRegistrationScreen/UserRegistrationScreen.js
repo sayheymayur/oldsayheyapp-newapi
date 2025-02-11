@@ -28,6 +28,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { appsFlyerLogEvent } from '../../../services/AppsFlyerConfig';
 import { AppEventsLogger } from 'react-native-fbsdk-next';
 import BackgroundBlue from '../../Components/Background/BackgroundBlue';
+import AgreementInfo from '../../Components/AgreementInfo/AgreementInfo';
 
 const { width, height } = Dimensions.get('window');
 const screenWidth = Dimensions.get('screen').width;
@@ -153,10 +154,7 @@ const UserRegistrationScreen = props => {
             }}>
             <Text style={GlobalStyle.fullBtnText}>Create Account</Text>
           </TouchableOpacity>
-          <Text style={GlobalStyle.agreementText}>
-            By proceeding, you agree to our super straightforward terms and
-            privacy policy.
-          </Text>
+          <AgreementInfo />
         </View>
         {showLoader && (
           <Provider>

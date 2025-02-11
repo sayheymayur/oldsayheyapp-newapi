@@ -75,7 +75,7 @@ const BottomNavigationTabs = props => {
           tabBarInactiveBackgroundColor: 'white',
           tabBarShowLabel: false,
           tabBarStyle: {
-            height: Platform.OS == 'ios' ? '10%' : '10%',
+            height: Platform.OS == 'ios' ? 120 : 80,
           },
         }}>
         <Tab.Screen

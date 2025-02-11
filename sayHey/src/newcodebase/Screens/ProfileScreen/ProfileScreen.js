@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { Pressable, Text, View } from 'react-native';
+import { Platform, Pressable, Text, View } from 'react-native';
 import { BaseUrl } from '../../Api/Url';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
@@ -9,6 +9,9 @@ export default ProfileScreen = () => {
 
   const logoutUser = async () => {
     let userToken = await AsyncStorage.getItem('accessToken');
+    AsyncStorage.clear();
+    AsyncStorage.removeItem('accessToken');
+    navigation.navigate('UserMobileRegister');
     axios
       .get(`${BaseUrl}sayhey/logoutUser`, {
         headers: {
@@ -18,18 +21,19 @@ export default ProfileScreen = () => {
       })
       .then(res => {
         if (res.data.success === true) {
-          AsyncStorage.clear();
-          AsyncStorage.removeItem('accessToken');
-          navigation.navigate('UserMobileRegister');
+          console.log('user logout success');
         }
       })
       .catch(err => {
-        alert('Error in logout');
+        console.log('Error in logout');
       });
   };
 
   return (
-    <View>
+    <View
+      style={{
+        paddingTop: Platform.OS == 'ios' ? 60 : 20,
+      }}>
       <Text>Profile page</Text>
       <Pressable onPress={() => logoutUser()}>
         <Text>Logout</Text>

@@ -33,6 +33,7 @@ import { BaseUrl } from '../../Api/Url';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { appsFlyerLogEvent } from '../../../services/AppsFlyerConfig';
 import BackgroundBlue from '../../Components/Background/BackgroundBlue';
+import AgreementInfo from '../../Components/AgreementInfo/AgreementInfo';
 
 const { width, height } = Dimensions.get('window');
 const screenWidth = Dimensions.get('screen').width;
@@ -49,7 +50,7 @@ const VerifyUserScreen = props => {
   const [data, setData] = useState(props.route.params.data);
   const [fcmToken, setFcmToken] = useState('');
   const [platformName, setPlatformName] = useState(Platform.OS);
-  const [isMobileNumberError, setIsMobileNumberError] = useState(false);
+  const [isOtpError, setIsOtpError] = useState(false);
   const [showLoader, setShowLoader] = useState(false);
   const [_otpCode, _setOtpCode] = useState('');
   const ref = useBlurOnFulfill({ _otpCode, cellCount: CELL_COUNT });
@@ -79,6 +80,10 @@ const VerifyUserScreen = props => {
     }
   }, [timer]);
 
+  useEffect(() => {
+    if (isOtpError) setIsOtpError(false);
+  }, [_otpCode]);
+
   // ============ GET FCM Token ============
   const getFcmToken = async () => {
     const token = await messaging().getToken();
@@ -100,6 +105,8 @@ const VerifyUserScreen = props => {
       moduleType === 'login'
         ? loginOTPVerify(_otpCode)
         : newUserOtpVerify(_otpCode);
+    } else {
+      setIsOtpError(true);
     }
   };
 
@@ -138,12 +145,7 @@ const VerifyUserScreen = props => {
       })
       .catch(err => {
         setShowLoader(false);
-        Alert.alert(
-          'Error',
-          err.response.data.message,
-          [{ text: 'OK', onPress: () => null }],
-          { cancelable: false },
-        );
+        setIsOtpError(true);
       });
   };
 
@@ -186,6 +188,7 @@ const VerifyUserScreen = props => {
   };
 
   const resendOTP = async () => {
+    _setOtpCode('');
     setShowLoader(true);
     await axios
       .get(`${BaseUrl}sayhey/getOTP/${mobileNumber}`, {
@@ -273,6 +276,15 @@ const VerifyUserScreen = props => {
                   )}
                 />
               </View>
+              {isOtpError === true && (
+                <Text
+                  style={[
+                    GlobalStyle.ErrorText,
+                    { width: '100%', textAlign: 'left', marginTop: 10 },
+                  ]}>
+                  That’s not quite right
+                </Text>
+              )}
               <View style={styles.timerResendContainer}>
                 {timer > 0 ? (
                   <Text style={styles.timerText}>0 : {timer}</Text>
@@ -295,10 +307,7 @@ const VerifyUserScreen = props => {
               }}>
               <Text style={GlobalStyle.fullBtnText}>Submit OTP</Text>
             </TouchableOpacity>
-            <Text style={GlobalStyle.agreementText}>
-              By proceeding, you agree to our super straightforward terms and
-              privacy policy.
-            </Text>
+            <AgreementInfo />
           </View>
         </View>
         {showLoader && (

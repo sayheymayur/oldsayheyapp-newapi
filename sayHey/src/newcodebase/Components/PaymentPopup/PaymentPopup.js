@@ -21,7 +21,11 @@ export default PaymentPopup = props => {
       transparent={true}
       visible={true}
       onRequestClose={() => {}}>
-      <View onPress={() => {}} style={styles.popupBackground}>
+      <TouchableOpacity
+        onPress={() => {
+          props.closePopup();
+        }}
+        style={styles.popupBackground}>
         <View style={styles.centeredView}>
           <View style={styles.modalView}>
             <View style={styles.modelContent}>
@@ -170,7 +174,7 @@ export default PaymentPopup = props => {
             </View>
           </View>
         </View>
-      </View>
+      </TouchableOpacity>
     </Modal>
   );
 };
@@ -238,11 +242,11 @@ const styles = StyleSheet.create({
     fontWeight: '400',
     fontSize: 48,
     color: Colors.black,
-    margin: 20,
+    margin: 10,
   },
   paymentOptionScrollview: {
     flexDirection: 'row',
-    marginBottom: 50,
+    marginBottom: 20,
   },
   paymentOptionContainer: { margin: 20, marginLeft: 0 },
   paymentOption: {
@@ -299,7 +303,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 50,
+    marginBottom: 20,
   },
   securedImage: { width: 8, height: 10, marginRight: 5 },
   securedText: {

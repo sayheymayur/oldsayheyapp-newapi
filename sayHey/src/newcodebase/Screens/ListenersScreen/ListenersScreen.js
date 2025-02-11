@@ -1,6 +1,7 @@
 import {
   Dimensions,
   Image,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -64,7 +65,7 @@ const ListenersScreen = () => {
       })
       .then(async response => {
         if (response.data.success == true) {
-          console.log('listenersData', response.data.data);
+          // console.log('listenersData', response.data.data);
           let availableListeners = response.data.data.filter(
             i => i.availStatus == 3,
           );
@@ -107,6 +108,7 @@ const ListenersScreen = () => {
               GlobalStyle.halfBtn,
               {
                 width: width * 0.5,
+                minWidth: 220,
                 borderWidth: 0,
                 backgroundColor: Colors.primaryGreen400,
               },
@@ -139,8 +141,9 @@ export default ListenersScreen;
 const styles = StyleSheet.create({
   container: {
     padding: width * 0.08,
-    minHeight: 1800,
+    minHeight: 1200,
     backgroundColor: 'white',
+    paddingTop: Platform.OS == 'ios' ? width * 0.08 * 2 : width * 0.08,
   },
   headingWrapper: {
     flex: 1,

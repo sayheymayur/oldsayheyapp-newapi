@@ -22,6 +22,7 @@ import Colors from '../../Styles/Colors';
 import { useNavigation } from '@react-navigation/native';
 import { BaseUrl } from '../../Api/Url';
 import BackgroundBlue from '../../Components/Background/BackgroundBlue';
+import AgreementInfo from '../../Components/AgreementInfo/AgreementInfo';
 
 const { width, height } = Dimensions.get('window');
 const screenWidth = Dimensions.get('screen').width;
@@ -181,10 +182,11 @@ const LoginScreen = () => {
               }}>
               <Text style={GlobalStyle.fullBtnText}>Send me an OTP</Text>
             </TouchableOpacity>
-            <Text style={GlobalStyle.agreementText}>
+            {/* <Text style={GlobalStyle.agreementText}>
               By proceeding, you agree to our super straightforward terms and
               privacy policy.
-            </Text>
+            </Text> */}
+            <AgreementInfo />
           </View>
         </View>
         {showLoader && (

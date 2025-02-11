@@ -12,7 +12,7 @@ import Colors from '../../Styles/Colors';
 import { useNavigation } from '@react-navigation/native';
 const { width, height } = Dimensions.get('window');
 
-const MatchListenerLoader = () => {
+const MatchListenerLoader = props => {
   const navigation = useNavigation();
   return (
     <View style={styles.container}>
@@ -49,9 +49,11 @@ const MatchListenerLoader = () => {
           <Text style={styles.avatarMoreText}>+ 600 more</Text>
         </View>
       </View>
-      <View style={styles.profileImageWrapper}>
+      <TouchableOpacity
+        onPress={() => props.showCallUi()}
+        style={styles.profileImageWrapper}>
         <View style={styles.profileImagePlaceholder}></View>
-      </View>
+      </TouchableOpacity>
       <View style={styles.actionButtonWrapper}>
         <View style={styles.actionButtonPlaceholder}></View>
         <View style={styles.actionButtonPlaceholder}></View>
@@ -72,6 +74,7 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     justifyContent: 'space-between',
     padding: width * 0.08,
+    paddingTop: Platform.OS == 'ios' ? width * 0.08 * 2 : width * 0.08,
   },
   headingText: {
     fontFamily: 'Nunito-Regular',

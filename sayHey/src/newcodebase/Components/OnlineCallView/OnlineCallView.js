@@ -226,6 +226,7 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     justifyContent: 'space-between',
     padding: width * 0.08,
+    paddingTop: Platform.OS == 'ios' ? width * 0.08 * 2 : width * 0.08,
   },
   listenerNameWrapper: { justifyContent: 'center', alignItems: 'center' },
   listenerName: {
