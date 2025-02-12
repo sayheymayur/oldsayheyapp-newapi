@@ -47,6 +47,7 @@ const ListenerPreview = props => {
       </View>
       <View style={styles.buttonsWrapper}>
         <TouchableOpacity
+          onPress={() => props.onClickCallBtn(props.listenerDetails)}
           style={[
             GlobalStyle.smallBtn,
             { backgroundColor: '#DDF3F6', width: '48%' },

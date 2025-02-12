@@ -19,37 +19,13 @@ import { useNavigation } from '@react-navigation/native';
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { BaseUrl } from '../../Api/Url';
+import ListenerDetailsPopup from '../../Components/ListenerDetailsPopup/ListenerDetailsPopup';
 const { width, height } = Dimensions.get('window');
 
 const ListenersScreen = () => {
   const navigation = useNavigation();
-  const [listenerData, setListenerData] = useState([
-    {
-      name: 'John Doe',
-      age: 25,
-    },
-    {
-      name: 'John Doe',
-      age: 25,
-    },
-    {
-      name: 'John Doe',
-      age: 25,
-    },
-    {
-      name: 'John Doe',
-      age: 25,
-    },
-    {
-      name: 'John Doe',
-      age: 25,
-    },
-    {
-      name: 'John Doe',
-      age: 25,
-    },
-  ]);
-
+  const [listenerData, setListenerData] = useState([]);
+  const [selectedListenerDetails, setSelectedListenerDetails] = useState(null);
   useEffect(() => {
     getListeners();
   }, []);
@@ -76,6 +52,14 @@ const ListenersScreen = () => {
         console.log('getListeners api error', error);
       });
   };
+
+  const onClickCallBtn = async item => {
+    console.log('selected listener', item);
+    setSelectedListenerDetails(item);
+  };
+  const onRefresh = async () => {
+    console.log('onrefresh called');
+  };
   return (
     <ScrollView
       scrollEnabled={true}
@@ -86,6 +70,13 @@ const ListenersScreen = () => {
         height={height}
         style={{ zIndex: -1, elevation: -1, position: 'absolute' }}
       />
+      {selectedListenerDetails && (
+        <ListenerDetailsPopup
+          OnRefresh={() => onRefresh()}
+          listenerData={selectedListenerDetails}
+          closePopup={() => setSelectedListenerDetails(null)}
+        />
+      )}
       <View>
         <Text style={styles.headingWrapper}>
           <Text style={styles.headingText}>Connect with a real person</Text>
@@ -129,7 +120,15 @@ const ListenersScreen = () => {
       </View>
       <View>
         {listenerData.map((item, index) => {
-          return <ListenerPreview key={index} listenerDetails={item} />;
+          return (
+            <ListenerPreview
+              key={index}
+              listenerDetails={item}
+              onClickCallBtn={listenerDetails =>
+                onClickCallBtn(listenerDetails)
+              }
+            />
+          );
         })}
       </View>
     </ScrollView>
