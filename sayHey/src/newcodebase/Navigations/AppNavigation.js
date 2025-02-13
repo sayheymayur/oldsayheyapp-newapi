@@ -7,6 +7,8 @@ import VerifyUserScreen from '../Screens/VerifyUserScreen/VerifyUserScreen';
 import UserRegistrationScreen from '../Screens/UserRegistrationScreen/UserRegistrationScreen';
 import BottomNavigationTabs from '../Navigations/BottomNavigationTabs';
 import MatchListenerScreen from '../Screens/MatchListenerScreen/MatchListenerScreen';
+import CallScreen from '../Screens/CallScreen/CallScreen';
+import CallFeedbackScreen from '../Screens/CallFeedbackScreen/CallFeedbackScreen';
 
 const Stack = createStackNavigator();
 
@@ -67,6 +69,16 @@ const MainNavigator = () => {
       <Stack.Screen
         name={'MatchListenerScreen'}
         component={MatchListenerScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={'CallScreen'}
+        component={CallScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={'CallFeedbackScreen'}
+        component={CallFeedbackScreen}
         options={{ headerShown: false }}
       />
     </Stack.Navigator>

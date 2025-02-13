@@ -15,7 +15,7 @@ import { ApiUrl, AsynstorageKey } from '../../../services';
 
 import axios from 'axios';
 import UserProfileView from '../../../component/common/UserProfileView';
-import LrCustomButton from '../../../component/Button/LrCustomButton';
+import GlobalStyle from '../../Styles/GlobalStyle';
 
 const windowHeight = Dimensions.get('window').height;
 
@@ -329,12 +329,20 @@ export default ListenerCallWaitingTimerPopup = ({
                       </TouchableOpacity>
                     )}
                     {!cancelPressed && (
-                      <View style={[{ marginTop: 20 }]}>
-                        <LrCustomButton
-                          title={'Cancel Request'}
-                          Onclick={() => setCancelPressed(true)}
-                        />
-                      </View>
+                      <TouchableOpacity
+                        onPress={() => setCancelPressed(true)}
+                        style={[
+                          GlobalStyle.fullBtn,
+                          {
+                            marginTop: 20,
+                            backgroundColor: '#F5B700',
+                            borderColor: '#F5B700',
+                          },
+                        ]}>
+                        <Text style={{ color: 'white', fontWeight: 'bold' }}>
+                          Cancel Request
+                        </Text>
+                      </TouchableOpacity>
                     )}
 
                     {cancelPressed && (
@@ -376,12 +384,20 @@ export default ListenerCallWaitingTimerPopup = ({
                       </TouchableOpacity>
                     )}
                     {cancelPressed && (
-                      <View style={[{ marginTop: 20 }]}>
-                        <LrCustomButton
-                          title={'Cancel Anyway'}
-                          Onclick={() => cancelRequest()}
-                        />
-                      </View>
+                      <TouchableOpacity
+                        onPress={() => cancelRequest()}
+                        style={[
+                          GlobalStyle.fullBtn,
+                          {
+                            marginTop: 20,
+                            backgroundColor: '#F5B700',
+                            borderColor: '#F5B700',
+                          },
+                        ]}>
+                        <Text style={{ color: 'white', fontWeight: 'bold' }}>
+                          Cancel Request
+                        </Text>
+                      </TouchableOpacity>
                     )}
                   </View>
                 </View>

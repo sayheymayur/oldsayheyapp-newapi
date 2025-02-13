@@ -2,6 +2,7 @@ import {
   AppState,
   Dimensions,
   Image,
+  PermissionsAndroid,
   Platform,
   ScrollView,
   StyleSheet,
@@ -21,10 +22,13 @@ import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { BaseUrl } from '../../Api/Url';
 import ListenerDetailsPopup from '../../Components/ListenerDetailsPopup/ListenerDetailsPopup';
-import LrCustomButton from '../../../component/Button/LrCustomButton';
-import { doc, onSnapshot } from 'firebase/firestore';
+
+import { doc, onSnapshot, updateDoc } from 'firebase/firestore';
 import { db } from '../../../../firebase';
-import CallbackBanner from '../../../agora/LrCallsListScreen/CallbackBanner';
+import ListenerCallback from '../../Components/ListenerCallback/ListenerCallback';
+import { request, requestNotifications } from 'react-native-permissions';
+import PushNotificationIOS from '@react-native-community/push-notification-ios';
+import RNCallKeep from 'react-native-callkeep';
 const { width, height } = Dimensions.get('window');
 
 const ListenersScreen = () => {
@@ -38,10 +42,88 @@ const ListenersScreen = () => {
     useState(null);
   const [listenerCallbackVisible, setListenerCallbackVisible] = useState(false);
   const [selectedListenerDetails, setSelectedListenerDetails] = useState(null);
+  const [microphoneEnabled, setMicrophoneEnabled] = useState(false);
+  const [notificationsEnabled, setNotificationsEnabled] = useState(false);
+  const [callphoneEnabled, setCallphoneEnabled] = useState(false);
+  const [phoneAccountsEnabled, setPhoneAccountsEnabled] = useState(false);
 
   useEffect(() => {
     AppState.addEventListener('change', _handleAppStateChange);
+    if (Platform.OS == 'android') getPermissions();
+    if (Platform.OS == 'ios') getPermissionsIos();
   }, []);
+
+  const getPermissions = async () => {
+    let message = '';
+    try {
+      const granted = await PermissionsAndroid.requestMultiple([
+        PermissionsAndroid.PERMISSIONS.RECORD_AUDIO,
+        PermissionsAndroid.PERMISSIONS.CALL_PHONE,
+      ]);
+      console.log('permissions', granted);
+      if (granted['android.permission.RECORD_AUDIO'] === 'granted') {
+        setMicrophoneEnabled(true);
+      } else {
+        setMicrophoneEnabled(false);
+        message = 'Microphone permission is required! ';
+      }
+      if (granted['android.permission.CALL_PHONE'] === 'granted') {
+        setCallphoneEnabled(true);
+      } else {
+        setCallphoneEnabled(false);
+        message = message + 'Phone call permission is required! ';
+      }
+      await requestNotifications([]).then(({ status }) => {
+        console.log('notification status', status);
+        if (status === 'granted') {
+          setNotificationsEnabled(true);
+        } else {
+          setNotificationsEnabled(false);
+          message = message + 'Notification permission is required! ';
+        }
+      });
+
+      if (granted['android.permission.CALL_PHONE'] === 'granted')
+        RNCallKeep.checkPhoneAccountEnabled().then(enabled => {
+          if (enabled) setPhoneAccountsEnabled(true);
+          else {
+            setPhoneAccountsEnabled(false);
+            setupCallNotification();
+          }
+        });
+      console.log('permissionMessage', message);
+      if (message.length > 0) {
+        alert(message + ' Please enable in app settings.');
+      }
+    } catch (err) {
+      console.warn(err);
+    }
+  };
+
+  const getPermissionsIos = async () => {
+    let message = '';
+    await request(PERMISSIONS.IOS.MICROPHONE).then(status => {
+      console.log('ios microphone status', status);
+      if (status == 'granted') setMicrophoneEnabled(true);
+      else {
+        setMicrophoneEnabled(false);
+        message = 'Microphone permission is required! ';
+      }
+    });
+
+    await PushNotificationIOS.requestPermissions().then(permissions => {
+      console.log('ios notification permission status', permissions);
+      if (permissions.alert) {
+        setNotificationsEnabled(true);
+      } else {
+        setNotificationsEnabled(false);
+        message = message + 'Notification permission is required! ';
+      }
+    });
+    if (message.length > 0) {
+      alert(message + ' Please enable in app settings.');
+    }
+  };
 
   _handleAppStateChange = nextAppState => {
     console.log('appstatechanged', nextAppState);
@@ -112,7 +194,7 @@ const ListenersScreen = () => {
           doc.data()?.callEndedByListener != true &&
           doc.data()?.callEndedByUser != true
         )
-          console.log('goToActiveCallScreen!');
+          goToActiveCallScreen();
 
         if (doc.data()?.listenerJoinStatus == 'declined') {
           alert(
@@ -124,6 +206,19 @@ const ListenersScreen = () => {
       });
     }
   }, [sessionId]);
+
+  const goToActiveCallScreen = async () => {
+    let listenerData = await AsyncStorage.getItem(sessionId);
+    // cancelCallNotification(sessionId);
+    updateDoc(doc(db, 'calls', sessionId), {
+      callStatus: 'started',
+    });
+    // console.log('listener details before navigation', JSON.parse(listenerData));
+    navigation.navigate('CallScreen', {
+      listenerDetails: listenerData,
+      sessionId: sessionId,
+    });
+  };
 
   const getListenerDetailsFromLocal = async () => {
     let sessionLocalData = await AsyncStorage.getItem(sessionId);
@@ -146,7 +241,7 @@ const ListenersScreen = () => {
         if (response.data.success == true) {
           // console.log('listenersData', response.data.data);
           let availableListeners = response.data.data.filter(
-            i => i.availStatus == 3,
+            i => i.availStatus == 3 || i.availStatus == 1,
           );
           setListenerData(availableListeners.reverse());
 
@@ -185,21 +280,22 @@ const ListenersScreen = () => {
       .then(async response => {
         if (response.data.success == true) {
           setSessionId(null);
+          updateDoc(doc(db, 'calls', sessionId), {
+            userJoinStatus: 'declined',
+          });
           getListeners();
-          // updateDoc(doc(db, 'calls', _sessionId), {
-          //   userJoinStatus: 'declined',
-          // });
-          // getListeners();
-          // _setLoadingVisible(false);
         }
       })
       .catch(error => {
-        // _setLoadingVisible(false);
+        console.log('cancel call session error', error);
       });
   };
 
   const OnClickCallJoin = () => {
-    console.log('OnClickCallJoin');
+    updateDoc(doc(db, 'calls', sessionId), {
+      userJoinStatus: 'online',
+    });
+    // cancelCallNotification(_sessionId);
   };
 
   const onClickCallBtn = async item => {
@@ -229,7 +325,7 @@ const ListenersScreen = () => {
       )}
 
       {listenerCallbackVisible && pendingSessionListenerDetails && (
-        <CallbackBanner
+        <ListenerCallback
           data={pendingSessionListenerDetails}
           joinCall={() => OnClickCallJoin()}
           declineCall={() => OnClickCancelCallRequest(2)}
@@ -242,50 +338,55 @@ const ListenersScreen = () => {
         pendingSessionListenerDetails.type == 'call' &&
         !listenerCallbackVisible && (
           <View style={[styles.btnViewStyle, { marginTop: 20 }]}>
-            <LrCustomButton
-              title={'Cancel Request'}
-              Onclick={() => OnClickCancelCallRequest(1)}
-            />
+            <TouchableOpacity
+              onPress={() => OnClickCancelCallRequest(1)}
+              style={[
+                GlobalStyle.fullBtn,
+                { backgroundColor: '#F5B700', borderColor: '#F5B700' },
+              ]}>
+              <Text style={{ color: 'white', fontWeight: 'bold' }}>
+                Cancel Request
+              </Text>
+            </TouchableOpacity>
           </View>
         )}
 
-      {sessionId == null && (
-        <View>
-          <Text style={styles.headingWrapper}>
-            <Text style={styles.headingText}>Connect with a real person</Text>
-            <AvatarGroup
-              urls={[
-                'https://placehold.co/100x100/orange/orange.jpg',
-                'https://placehold.co/100x100/blue/blue.jpg',
-                'https://placehold.co/100x100/green/green.jpg',
-              ]}
+      <View pointerEvents={sessionId ? 'none' : 'auto'}>
+        <Text style={styles.headingWrapper}>
+          <Text style={styles.headingText}>Connect with a real person</Text>
+          <AvatarGroup
+            urls={[
+              'https://placehold.co/100x100/orange/orange.jpg',
+              'https://placehold.co/100x100/blue/blue.jpg',
+              'https://placehold.co/100x100/green/green.jpg',
+            ]}
+          />
+        </Text>
+        <Text style={styles.paragraphText}>
+          Let us match you with someone who understands you perfectly, and who
+          reaaallly listens.
+        </Text>
+        <View style={styles.btnContainer}>
+          <TouchableOpacity
+            onPress={() => navigation.navigate('MatchListenerScreen')}
+            style={[
+              GlobalStyle.halfBtn,
+              {
+                width: width * 0.5,
+                minWidth: 220,
+                borderWidth: 0,
+                backgroundColor: Colors.primaryGreen400,
+              },
+            ]}>
+            <Image
+              source={require('../../assets/callIcon1.png')}
+              style={{ width: 16, height: 16 }}
             />
-          </Text>
-          <Text style={styles.paragraphText}>
-            Let us match you with someone who understands you perfectly, and who
-            reaaallly listens.
-          </Text>
-          <View style={styles.btnContainer}>
-            <TouchableOpacity
-              onPress={() => navigation.navigate('MatchListenerScreen')}
-              style={[
-                GlobalStyle.halfBtn,
-                {
-                  width: width * 0.5,
-                  minWidth: 220,
-                  borderWidth: 0,
-                  backgroundColor: Colors.primaryGreen400,
-                },
-              ]}>
-              <Image
-                source={require('../../assets/callIcon1.png')}
-                style={{ width: 16, height: 16 }}
-              />
-              <Text style={styles.btnText}>Find a Friendly Voice</Text>
-            </TouchableOpacity>
-          </View>
+            <Text style={styles.btnText}>Find a Friendly Voice</Text>
+          </TouchableOpacity>
         </View>
-      )}
+      </View>
+
       <View>
         <Text style={[styles.paragraphText, { marginTop: 30 }]}>
           Prefer to choose? Browse our diverse community of listeners, each with
