@@ -243,7 +243,7 @@ const ListenersScreen = () => {
           let availableListeners = response.data.data.filter(
             i => i.availStatus == 3 || i.availStatus == 1,
           );
-          setListenerData(availableListeners.reverse());
+          setListenerData(availableListeners);
 
           if (response.data.message != 'success') {
             setSessionId(response.data.message);

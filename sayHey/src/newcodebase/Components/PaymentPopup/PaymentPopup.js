@@ -10,147 +10,194 @@ import {
   ScrollView,
 } from 'react-native';
 import Colors from '../../Styles/Colors';
+import { useNavigation } from '@react-navigation/native';
 
 const windowHeight = Dimensions.get('window').height;
 
 export default PaymentPopup = props => {
-  const [recommended, setRecommended] = useState(2);
+  const navigation = useNavigation();
+  const [recommended, setRecommended] = useState(200);
+  const [selectedAmount, setSelectedAmount] = useState(200);
+
+  const onPressMakePayment = () => {
+    navigation.navigate('PaymentScreen', {
+      _rechargeAmount: selectedAmount,
+    });
+  };
   return (
     <Modal
       animationType="slide"
       transparent={true}
       visible={true}
-      onRequestClose={() => {}}>
-      <TouchableOpacity
-        onPress={() => {
-          props.closePopup();
-        }}
-        style={styles.popupBackground}>
+      onRequestClose={() => props.closePopup()}>
+      <View style={styles.popupBackground}>
+        <TouchableOpacity
+          onPress={() => props.closePopup()}
+          style={{ flex: 1 }}>
+          {/* A pressable area to close the popup */}
+        </TouchableOpacity>
         <View style={styles.centeredView}>
           <View style={styles.modalView}>
             <View style={styles.modelContent}>
               <Text style={styles.heading}>Your talktime is running low</Text>
               <Text style={styles.infoText1}>
-                ₹4 remaining. Minimum balance of ₹10 is required
+                Your wallet balance is ₹{props.availableUserBalance}. Minimum
+                balance of ₹100 is required
               </Text>
               <Text style={styles.infoText2}>
-                Top up your wallet to connect to the call. Don’t worry, Arun
-                will wait!
+                Top up your wallet to connect on a call with{' '}
+                {props.listenerDetails?.fullName}
               </Text>
-              <Text style={styles.amountText}>₹0</Text>
+              <Text style={styles.amountText}>₹{selectedAmount}</Text>
               <ScrollView
                 showsHorizontalScrollIndicator={false}
                 horizontal={true}
                 scrollEnabled={true}
                 contentContainerStyle={styles.paymentOptionScrollview}>
-                <View style={styles.paymentOptionContainer}>
+                <TouchableOpacity
+                  onPress={() => setSelectedAmount(100)}
+                  style={styles.paymentOptionContainer}>
                   <View
                     style={
-                      recommended == 1
-                        ? styles.paymentOptionRecommended
+                      selectedAmount == 100
+                        ? styles.paymentOptionSelected
                         : styles.paymentOption
                     }>
                     <View style={{ marginRight: 10 }}>
-                      <Text style={styles.paymentOptionAmountText}>₹101</Text>
+                      <Text style={styles.paymentOptionAmountText}>₹100</Text>
                     </View>
-                    <View>
+                    {/* <View>
                       <Text style={styles.paymentOptionDetails}>
                         25 min talktime
                       </Text>
                       <Text style={styles.paymentOptionDetails}>
                         500 messages
                       </Text>
-                    </View>
+                    </View> */}
                   </View>
-                  {recommended == 1 && (
+                  {recommended == 100 && (
                     <View style={styles.recommendedIndicator}>
                       <Text style={styles.recommendedText}>Recommended</Text>
                     </View>
                   )}
-                </View>
+                </TouchableOpacity>
 
-                <View style={styles.paymentOptionContainer}>
+                <TouchableOpacity
+                  onPress={() => setSelectedAmount(200)}
+                  style={styles.paymentOptionContainer}>
                   <View
                     style={
-                      recommended == 2
-                        ? styles.paymentOptionRecommended
+                      selectedAmount == 200
+                        ? styles.paymentOptionSelected
                         : styles.paymentOption
                     }>
                     <View style={{ marginRight: 10 }}>
-                      <Text style={styles.paymentOptionAmountText}>₹102</Text>
+                      <Text style={styles.paymentOptionAmountText}>₹200</Text>
                     </View>
-                    <View>
+                    {/* <View>
                       <Text style={styles.paymentOptionDetails}>
                         25 min talktime
                       </Text>
                       <Text style={styles.paymentOptionDetails}>
                         500 messages
                       </Text>
-                    </View>
+                    </View> */}
                   </View>
-                  {recommended == 2 && (
+                  {recommended == 200 && (
                     <View style={styles.recommendedIndicator}>
                       <Text style={styles.recommendedText}>Recommended</Text>
                     </View>
                   )}
-                </View>
+                </TouchableOpacity>
 
-                <View style={styles.paymentOptionContainer}>
+                <TouchableOpacity
+                  onPress={() => setSelectedAmount(300)}
+                  style={styles.paymentOptionContainer}>
                   <View
                     style={
-                      recommended == 3
-                        ? styles.paymentOptionRecommended
+                      selectedAmount == 300
+                        ? styles.paymentOptionSelected
                         : styles.paymentOption
                     }>
                     <View style={{ marginRight: 10 }}>
-                      <Text style={styles.paymentOptionAmountText}>₹103</Text>
+                      <Text style={styles.paymentOptionAmountText}>₹300</Text>
                     </View>
-                    <View>
+                    {/* <View>
                       <Text style={styles.paymentOptionDetails}>
                         25 min talktime
                       </Text>
                       <Text style={styles.paymentOptionDetails}>
                         500 messages
                       </Text>
-                    </View>
+                    </View> */}
                   </View>
-                  {recommended == 3 && (
+                  {recommended == 300 && (
                     <View style={styles.recommendedIndicator}>
                       <Text style={styles.recommendedText}>Recommended</Text>
                     </View>
                   )}
-                </View>
+                </TouchableOpacity>
 
-                <View style={styles.paymentOptionContainer}>
+                <TouchableOpacity
+                  onPress={() => setSelectedAmount(400)}
+                  style={styles.paymentOptionContainer}>
                   <View
                     style={
-                      recommended == 4
-                        ? styles.paymentOptionRecommended
+                      selectedAmount == 400
+                        ? styles.paymentOptionSelected
                         : styles.paymentOption
                     }>
                     <View style={{ marginRight: 10 }}>
-                      <Text style={styles.paymentOptionAmountText}>₹104</Text>
+                      <Text style={styles.paymentOptionAmountText}>₹400</Text>
                     </View>
-                    <View>
+                    {/* <View>
                       <Text style={styles.paymentOptionDetails}>
                         25 min talktime
                       </Text>
                       <Text style={styles.paymentOptionDetails}>
                         500 messages
                       </Text>
-                    </View>
+                    </View> */}
                   </View>
-                  {recommended == 4 && (
+                  {recommended == 400 && (
                     <View style={styles.recommendedIndicator}>
                       <Text style={styles.recommendedText}>Recommended</Text>
                     </View>
                   )}
-                </View>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  onPress={() => setSelectedAmount(500)}
+                  style={styles.paymentOptionContainer}>
+                  <View
+                    style={
+                      selectedAmount == 500
+                        ? styles.paymentOptionSelected
+                        : styles.paymentOption
+                    }>
+                    <View style={{ marginRight: 10 }}>
+                      <Text style={styles.paymentOptionAmountText}>₹500</Text>
+                    </View>
+                    {/* <View>
+                      <Text style={styles.paymentOptionDetails}>
+                        25 min talktime
+                      </Text>
+                      <Text style={styles.paymentOptionDetails}>
+                        500 messages
+                      </Text>
+                    </View> */}
+                  </View>
+                  {recommended == 500 && (
+                    <View style={styles.recommendedIndicator}>
+                      <Text style={styles.recommendedText}>Recommended</Text>
+                    </View>
+                  )}
+                </TouchableOpacity>
               </ScrollView>
 
               <View style={styles.btnContainer}>
                 <TouchableOpacity
-                  onPress={() => navigation.navigate('MatchListenerScreen')}
+                  onPress={() => onPressMakePayment()}
                   style={[
                     GlobalStyle.halfBtn,
                     {
@@ -174,7 +221,7 @@ export default PaymentPopup = props => {
             </View>
           </View>
         </View>
-      </TouchableOpacity>
+      </View>
     </Modal>
   );
 };
@@ -248,7 +295,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     marginBottom: 20,
   },
-  paymentOptionContainer: { margin: 20, marginLeft: 0 },
+  paymentOptionContainer: { margin: 15, marginLeft: 0 },
   paymentOption: {
     backgroundColor: Colors.primaryBlue200,
     padding: 10,
@@ -259,7 +306,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.primaryBlue600,
     borderBottomLeftRadius: 8,
   },
-  paymentOptionRecommended: {
+  paymentOptionSelected: {
     backgroundColor: Colors.primaryBlue200,
     padding: 10,
 
@@ -277,7 +324,7 @@ const styles = StyleSheet.create({
   paymentOptionDetails: { color: '#246892', fontSize: 12 },
   recommendedIndicator: {
     backgroundColor: Colors.primaryBlue600,
-    width: '70%',
+    width: '90%',
     borderBottomLeftRadius: 2,
     borderBottomRightRadius: 2,
   },

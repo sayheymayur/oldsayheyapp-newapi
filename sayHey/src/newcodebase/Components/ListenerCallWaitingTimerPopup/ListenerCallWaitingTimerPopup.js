@@ -16,6 +16,7 @@ import { ApiUrl, AsynstorageKey } from '../../../services';
 import axios from 'axios';
 import UserProfileView from '../../../component/common/UserProfileView';
 import GlobalStyle from '../../Styles/GlobalStyle';
+import PaymentPopup from '../PaymentPopup/PaymentPopup';
 
 const windowHeight = Dimensions.get('window').height;
 
@@ -35,6 +36,7 @@ export default ListenerCallWaitingTimerPopup = ({
   const [_sessionId, _setSessionId] = useState(null);
   const [walletBalanceLoading, setWalletBalanceLoading] = useState(true);
   const [cancelPressed, setCancelPressed] = useState(false);
+  const [availableUserBalance, setAvailableUserBalance] = useState(null);
 
   useEffect(() => {
     console.log('listenerData', listenerData);
@@ -99,6 +101,7 @@ export default ListenerCallWaitingTimerPopup = ({
             BookListernerApiCall(userId, token, topupBalanceAvailable);
           } else {
             setWalletModelVisibile(true);
+            setAvailableUserBalance(response.data.data.amount);
             // OnClickCloseCallRequest();
           }
           setWalletBalanceLoading(false);
@@ -197,10 +200,15 @@ export default ListenerCallWaitingTimerPopup = ({
 
   if (walletModelVisible)
     return (
-      <UserProfileView
+      // <UserProfileView
+      //   listenerDetails={listenerData}
+      //   OnclickClose={closeCurrentPopup}
+      //   viewProfileFlag={0}
+      // />
+      <PaymentPopup
+        availableUserBalance={availableUserBalance}
         listenerDetails={listenerData}
-        OnclickClose={closeCurrentPopup}
-        viewProfileFlag={0}
+        closePopup={closeCurrentPopup}
       />
     );
 

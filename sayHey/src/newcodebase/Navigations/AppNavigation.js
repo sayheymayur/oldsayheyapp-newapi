@@ -9,6 +9,7 @@ import BottomNavigationTabs from '../Navigations/BottomNavigationTabs';
 import MatchListenerScreen from '../Screens/MatchListenerScreen/MatchListenerScreen';
 import CallScreen from '../Screens/CallScreen/CallScreen';
 import CallFeedbackScreen from '../Screens/CallFeedbackScreen/CallFeedbackScreen';
+import PaymentScreen from '../../Screen/PaymentScreen';
 
 const Stack = createStackNavigator();
 
@@ -79,6 +80,11 @@ const MainNavigator = () => {
       <Stack.Screen
         name={'CallFeedbackScreen'}
         component={CallFeedbackScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={'PaymentScreen'}
+        component={PaymentScreen}
         options={{ headerShown: false }}
       />
     </Stack.Navigator>
