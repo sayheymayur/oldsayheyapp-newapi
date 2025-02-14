@@ -10,6 +10,7 @@ import MatchListenerScreen from '../Screens/MatchListenerScreen/MatchListenerScr
 import CallScreen from '../Screens/CallScreen/CallScreen';
 import CallFeedbackScreen from '../Screens/CallFeedbackScreen/CallFeedbackScreen';
 import PaymentScreen from '../../Screen/PaymentScreen';
+import Toast from 'react-native-toast-message';
 
 const Stack = createStackNavigator();
 
@@ -95,6 +96,7 @@ export default AppNavigation = () => {
   return (
     <NavigationContainer>
       <MainNavigator />
+      <Toast />
     </NavigationContainer>
   );
 };

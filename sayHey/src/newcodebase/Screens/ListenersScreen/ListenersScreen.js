@@ -29,6 +29,7 @@ import ListenerCallback from '../../Components/ListenerCallback/ListenerCallback
 import { request, requestNotifications } from 'react-native-permissions';
 import PushNotificationIOS from '@react-native-community/push-notification-ios';
 import RNCallKeep from 'react-native-callkeep';
+import { cancelCallNotification } from '../../../../utils/call';
 const { width, height } = Dimensions.get('window');
 
 const ListenersScreen = () => {
@@ -155,7 +156,7 @@ const ListenersScreen = () => {
         // console.log('Current data: ', doc.data());
 
         if (doc.data()?.callCancelledBySystem == true) {
-          // cancelCallNotification(sessionId);
+          cancelCallNotification(sessionId);
           setListenerCallbackVisible(false);
           alert(`Call request cancelled by system due to inactivity!`);
           setSelectedListenerDetails(null);
@@ -163,7 +164,7 @@ const ListenersScreen = () => {
         }
 
         if (doc.data()?.userJoinStatus == 'NoResponseFromUser') {
-          // cancelCallNotification(sessionId);
+          cancelCallNotification(sessionId);
           setListenerCallbackVisible(false);
           alert(`You have missed a session. Tap to book again!`);
           setSelectedListenerDetails(null);
@@ -209,7 +210,7 @@ const ListenersScreen = () => {
 
   const goToActiveCallScreen = async () => {
     let listenerData = await AsyncStorage.getItem(sessionId);
-    // cancelCallNotification(sessionId);
+    cancelCallNotification(sessionId);
     updateDoc(doc(db, 'calls', sessionId), {
       callStatus: 'started',
     });
@@ -258,7 +259,7 @@ const ListenersScreen = () => {
   };
 
   const OnClickCancelCallRequest = async cancellationType => {
-    // cancelCallNotification(sessionId);
+    cancelCallNotification(sessionId);
     // _setLoadingVisible(true);
     let userToken = await AsyncStorage.getItem('accessToken');
     const params = {};
@@ -295,7 +296,7 @@ const ListenersScreen = () => {
     updateDoc(doc(db, 'calls', sessionId), {
       userJoinStatus: 'online',
     });
-    // cancelCallNotification(_sessionId);
+    cancelCallNotification(sessionId);
   };
 
   const onClickCallBtn = async item => {

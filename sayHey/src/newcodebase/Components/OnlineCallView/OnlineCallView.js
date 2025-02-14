@@ -12,12 +12,48 @@ import Colors from '../../Styles/Colors';
 import { useNavigation } from '@react-navigation/native';
 import ListenerPreview from '../ListenerPreview/ListenerPreview';
 import PaymentPopup from '../PaymentPopup/PaymentPopup';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import InCallManager from 'react-native-incall-manager';
+import Toast from 'react-native-toast-message';
 const { width, height } = Dimensions.get('window');
 
-const OnlineCallView = () => {
+InCallManager.start({ media: 'audio' });
+
+const OnlineCallView = props => {
   const navigation = useNavigation();
-  const [showPaymentPopup, setShowPaymentPopup] = useState(true);
+  // const [showPaymentPopup, setShowPaymentPopup] = useState(true);
+
+  const [speakerOn, setSpeakerOn] = useState(false);
+
+  const toggleSpeaker = () => {
+    InCallManager.setSpeakerphoneOn(!speakerOn);
+    setSpeakerOn(!speakerOn);
+  };
+  useEffect(() => {
+    InCallManager.start({ media: 'audio' });
+    InCallManager.startProximitySensor();
+    return () => {
+      setSpeakerOn(false);
+      InCallManager.stopProximitySensor();
+      InCallManager.stop();
+      console.log('Incallmanager cleaned up');
+    };
+  }, []);
+
+  useEffect(() => {
+    if (speakerOn) {
+      Toast.show({
+        type: 'info',
+        text1: 'Loudspeaker is on!',
+      });
+    } else {
+      Toast.show({
+        type: 'info',
+        text1: 'Loudspeaker is off!',
+      });
+    }
+  }, [speakerOn]);
+
   return (
     <View style={styles.container}>
       <BackgroundBlue
@@ -25,27 +61,33 @@ const OnlineCallView = () => {
         height={height}
         style={{ zIndex: -1, elevation: -1, position: 'absolute' }}
       />
-      {showPaymentPopup && (
+      {/* {showPaymentPopup && (
         <PaymentPopup closePopup={() => setShowPaymentPopup(false)} />
-      )}
+      )} */}
       <View style={styles.listenerNameWrapper}>
-        <Text style={styles.listenerName}>Arun Mutha</Text>
+        <Text style={styles.listenerName}>{props.data.listenerName}</Text>
         <View style={styles.listenerStatusWrapper}>
           <Image
             source={require('../../assets/onlineIcon.png')}
             style={styles.listenerStatusIndicator}
           />
-          <Text style={styles.listenerStatusText}>Online just now</Text>
+          <Text style={styles.listenerStatusText}>Listener status</Text>
         </View>
 
-        <Text style={styles.callDurationText}>00 : 05</Text>
+        <Text style={styles.callDurationText}>
+          {!props.timerOn
+            ? 'Connecting...'
+            : new Date(props.timer * 1000).toISOString().substring(14, 19)}
+        </Text>
       </View>
       <View style={styles.profileImageWrapper}>
         <Image
-          source={{ uri: 'https://placehold.co/100x100/orange/orange.jpg' }}
+          source={{
+            uri: props.data.profilePhoto,
+          }}
           style={styles.profileImage}
         />
-        <View style={styles.listenerPreview.container}>
+        {/* <View style={styles.listenerPreview.container}>
           <View style={styles.listenerPreview.headerWrapper}>
             <View style={styles.listenerPreview.listenerDataWrapper}>
               <Text style={styles.listenerPreview.listenerName}>
@@ -78,7 +120,7 @@ const OnlineCallView = () => {
               around and get my life back. You can too!
             </Text>
           </View>
-        </View>
+        </View> */}
         {/* <View
           style={{
             backgroundColor: '#E9F8FC',
@@ -192,24 +234,30 @@ const OnlineCallView = () => {
         </View> */}
       </View>
       <View style={styles.actionButtonWrapper}>
-        <View style={styles.loudSpeakerBtn}>
+        <TouchableOpacity
+          onPress={() => toggleSpeaker()}
+          style={styles.loudSpeakerBtn}>
           <Image
             source={require('../../assets/loudSpeakerIcon.png')}
             style={{ width: 18, height: 18 }}
           />
-        </View>
-        <View style={styles.endCallBtn}>
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => props.endCall()}
+          style={styles.endCallBtn}>
           <Image
             source={require('../../assets/endCallIcon.png')}
             style={{ width: 24, height: 9 }}
           />
-        </View>
-        <View style={styles.microphoneBtn}>
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => props.toggleMuteAudio()}
+          style={styles.microphoneBtn}>
           <Image
             source={require('../../assets/microphoneIcon.png')}
             style={{ width: 14, height: 19 }}
           />
-        </View>
+        </TouchableOpacity>
       </View>
     </View>
   );

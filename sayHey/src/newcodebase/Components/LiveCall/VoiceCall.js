@@ -12,6 +12,9 @@ import {
 import VoicCallView from './VoiceCallView';
 import VoiceCallControls from './VoiceCallControls';
 import Toast from 'react-native-toast-message';
+import OnlineCallView from '../OnlineCallView/OnlineCallView';
+import MatchListenerLoader from '../MatchListenerLoader/MatchListenerLoader';
+import CallConnectionLoader from '../CallConnectionLoader/CallConnectionLoader';
 
 // Define basic information
 const appId = '12d9ef79b2f64664be83b3b86aa884a0';
@@ -206,32 +209,48 @@ const VoiceCall = props => {
     }
   }, [muteAudio]);
 
-  // Render user interface
-  return (
-    <View
-      style={{
-        height: '100%',
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'space-between',
-      }}>
-      <VoicCallView
+  if (props.timerOn)
+    return (
+      <OnlineCallView
         data={{
           listenerName: props.data.listenerName,
           profilePhoto: props.data.profilePhoto,
         }}
         timer={props.timer}
         timerOn={props.timerOn}
+        muteAudio={muteAudio}
+        toggleMuteAudio={() => toggleMuteAudio()}
+        endCall={() => leave()}
       />
-      {props.timerOn && (
-        <VoiceCallControls
-          muteAudio={muteAudio}
-          toggleMuteAudio={() => toggleMuteAudio()}
-          endCall={() => leave()}
-        />
-      )}
-    </View>
-  );
+    );
+  else
+    return <CallConnectionLoader listenerFullName={props.data.listenerName} />;
+  // Render user interface
+  // return (
+  //   <View
+  //     style={{
+  //       height: '100%',
+  //       display: 'flex',
+  //       flexDirection: 'column',
+  //       justifyContent: 'space-between',
+  //     }}>
+  //     <VoicCallView
+  //       data={{
+  //         listenerName: props.data.listenerName,
+  //         profilePhoto: props.data.profilePhoto,
+  //       }}
+  //       timer={props.timer}
+  //       timerOn={props.timerOn}
+  //     />
+  //     {props.timerOn && (
+  //       <VoiceCallControls
+  //         muteAudio={muteAudio}
+  //         toggleMuteAudio={() => toggleMuteAudio()}
+  //         endCall={() => leave()}
+  //       />
+  //     )}
+  //   </View>
+  // );
 };
 
 export default VoiceCall;

@@ -141,7 +141,7 @@ export default LiveCall = props => {
 
       props.closeCall();
       setTimerOn(false);
-      navigation.navigate('CallRatingReviewScreen');
+      navigation.navigate('CallFeedbackScreen');
     }
   };
 
@@ -154,7 +154,7 @@ export default LiveCall = props => {
     alert('The Listener has ended the call. Thank You for sharing with us.');
     setTimerOn(false);
     console.log('redirect due to listener ends call');
-    navigation.navigate('CallRatingReviewScreen');
+    navigation.navigate('CallFeedbackScreen');
   };
 
   const endCallByNetworkIssue = async () => {
@@ -164,7 +164,7 @@ export default LiveCall = props => {
     await BackgroundTimer.stopBackgroundTimer();
 
     alert('Unable to start the call due to network issues');
-    navigation.navigate('CallRatingReviewScreen');
+    navigation.navigate('CallFeedbackScreen');
   };
 
   const OnClickCancelSessionRequestApiCall = async cancellationType => {

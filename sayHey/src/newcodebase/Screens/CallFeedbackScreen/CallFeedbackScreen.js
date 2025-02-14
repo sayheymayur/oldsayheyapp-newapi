@@ -15,7 +15,7 @@ import Moment from 'moment';
 import FastImage from 'react-native-fast-image';
 import Toast from 'react-native-simple-toast';
 
-import { ApiUrl, AsynstorageKey } from '../../../services';
+import { ApiUrl } from '../../../services';
 
 import {
   colorName,
@@ -65,13 +65,13 @@ export default CallFeedbackScreen = props => {
   // get user Local Data function
   const GetLocalData = async () => {
     try {
-      const _userToken = await AsyncStorage.getItem(AsynstorageKey.userToken);
+      const _userToken = await AsyncStorage.getItem('accessToken');
 
-      _setSessionId(await AsyncStorage.getItem(AsynstorageKey.sessionId));
-      _setUserToken(await AsyncStorage.getItem(AsynstorageKey.userToken));
+      _setSessionId(await AsyncStorage.getItem('sessionId'));
+      _setUserToken(await AsyncStorage.getItem('accessToken'));
 
       const userCallDetails = await AsyncStorage.getItem(
-        AsynstorageKey.listnerDetailsObject,
+        'listnerDetailsObject',
       );
       const userValue = JSON.parse(userCallDetails);
       _setUserRatingDetails(userValue);
@@ -104,7 +104,7 @@ export default CallFeedbackScreen = props => {
           Toast.show('Success', Toast.SHORT);
 
           OnClickBack();
-          await AsyncStorage.removeItem(AsynstorageKey.sessionId);
+          await AsyncStorage.removeItem('sessionId');
         }
         _setLoadingVisible(false);
       })

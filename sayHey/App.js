@@ -28,6 +28,13 @@ messaging().setBackgroundMessageHandler(async remoteMessage => {
       displayListenerCall(remoteMessage.data.sessionId);
 });
 
+messaging().onMessage(async remoteMessage => {
+  console.log('A new FCM message arrived!', remoteMessage);
+  if (remoteMessage)
+    if (remoteMessage.data && remoteMessage.data.type == 'listenerAcceptedCall')
+      displayListenerCall(remoteMessage.data.sessionId);
+});
+
 InCallManager.stopProximitySensor();
 
 initAppsFlyer();
