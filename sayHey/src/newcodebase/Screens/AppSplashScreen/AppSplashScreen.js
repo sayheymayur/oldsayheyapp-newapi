@@ -1,0 +1,48 @@
+import { Dimensions, Image, StyleSheet, View } from 'react-native';
+import BackgroundBlue from '../../Components/Background/BackgroundBlue';
+import { useEffect } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useNavigation } from '@react-navigation/native';
+const { width, height } = Dimensions.get('window');
+
+export default AppSplashScreen = () => {
+  const navigation = useNavigation();
+
+  useEffect(() => {
+    setTimeout(() => {
+      redirectScreen();
+    }, 1000);
+  }, []);
+
+  const redirectScreen = async () => {
+    let accessToken = await AsyncStorage.getItem('accessToken');
+    if (accessToken !== '') navigation.replace('UserMobileRegister');
+    else navigation.replace('BottomNavigation');
+  };
+  return (
+    <View style={styles.container}>
+      <BackgroundBlue
+        width={width}
+        height={height}
+        style={{ zIndex: -1, elevation: -1, position: 'absolute' }}
+      />
+      <Image
+        source={require('../../assets/SplashLogo.png')}
+        style={styles.logo}
+      />
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  logo: {
+    width: width * 0.6,
+    height: width * 0.2,
+  },
+});

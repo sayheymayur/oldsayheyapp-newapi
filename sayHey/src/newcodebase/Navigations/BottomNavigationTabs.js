@@ -23,15 +23,8 @@ import { AsynstorageKey } from '../../services';
 const Tab = createBottomTabNavigator();
 
 const screenWidth = Dimensions.get('screen').width;
-
-import Dashboard from '../../Screen/Home/dashboard';
-import ListenerScreen from '../../agora/ListenerScreen';
-import JournalDashboard from '../../Screen/Journal/journal_dashboard';
-import ProileSetting from '../../Screen/Profile/profile_setting';
-import UserMobileRegister from '../../Screen/UserRegister/user_mobile';
-import ListenerScreenChat from '../../Screen/ListenerScreenChat';
+import LoginScreen from '../Screens/LoginScreen/LoginScreen';
 import database from '@react-native-firebase/database';
-import Loader from '../../component/common/Loader';
 import Colors from '../Styles/Colors';
 import listenersIcon from '../assets/ListenersIcon.png';
 import communityIcon from '../assets/CommunityIcon.png';
@@ -92,7 +85,7 @@ const BottomNavigationTabs = props => {
               />
             ),
           }}
-          component={_userToken == null ? UserMobileRegister : ListenersScreen}
+          component={_userToken == null ? LoginScreen : ListenersScreen}
         />
 
         <Tab.Screen
@@ -126,7 +119,7 @@ const BottomNavigationTabs = props => {
               />
             ),
           }}
-          component={_userToken == null ? UserMobileRegister : ProfileScreen}
+          component={_userToken == null ? LoginScreen : ProfileScreen}
         />
       </Tab.Navigator>
     );

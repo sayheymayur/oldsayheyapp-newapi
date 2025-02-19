@@ -11,15 +11,21 @@ import CallScreen from '../Screens/CallScreen/CallScreen';
 import CallFeedbackScreen from '../Screens/CallFeedbackScreen/CallFeedbackScreen';
 import PaymentScreen from '../../Screen/PaymentScreen';
 import Toast from 'react-native-toast-message';
+import AppSplashScreen from '../Screens/AppSplashScreen/AppSplashScreen';
 
 const Stack = createStackNavigator();
 
 const MainNavigator = () => {
   return (
     <Stack.Navigator>
-      <Stack.Screen
+      {/* <Stack.Screen
         name="MainSplashScreen"
         component={MainSplashScreen}
+        options={{ headerShown: false }}
+      /> */}
+      <Stack.Screen
+        name="MainSplashScreen"
+        component={AppSplashScreen}
         options={{ headerShown: false }}
       />
 
