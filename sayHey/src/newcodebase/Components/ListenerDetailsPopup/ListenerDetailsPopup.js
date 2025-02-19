@@ -12,6 +12,7 @@ import { icons } from '../../../theme';
 import { appsFlyerLogEvent } from '../../../services/AppsFlyerConfig';
 import { AppEventsLogger } from 'react-native-fbsdk-next';
 import ListenerCallWaitingTimerPopup from '../ListenerCallWaitingTimerPopup/ListenerCallWaitingTimerPopup';
+import Colors from '../../Styles/Colors';
 
 const windowHeight = Dimensions.get('window').height;
 
@@ -38,162 +39,149 @@ export default ListenerDetailsPopup = ({
       closePopup={() => closePopup()}
     />
   ) : (
-    <Modal
-      animationType="slide"
-      transparent={true}
-      visible={true}
-      onRequestClose={() => {
-        closePopup();
-      }}>
-      <TouchableOpacity
-        onPress={() => closePopup()}
-        style={styles.popupBackground}>
+    <Modal animationType="slide" transparent={true} visible={true}>
+      <View style={styles.popupBackground}>
+        <TouchableOpacity onPress={() => closePopup()} style={{ flex: 1 }}>
+          {/* A pressable area to close the popup */}
+        </TouchableOpacity>
         <View style={styles.centeredView}>
           <View style={styles.modalView}>
+            <View style={styles.modelContent}>
+              {listenerData.profilePhoto && (
+                <Image
+                  source={{ uri: listenerData.profilePhoto }}
+                  style={styles.avatar}
+                />
+              )}
+
+              <Text style={styles.listenerName}>{listenerData.fullName}</Text>
+              <View style={styles.listenerDetails}>
+                <Text style={styles.listenerDetailsText}>xxxx, xx years</Text>
+                <Image
+                  source={require('../../assets/dotIcon1.png')}
+                  style={{ width: 4, height: 4, marginLeft: 4, marginRight: 4 }}
+                />
+                <Text style={styles.listenerDetailsText}>
+                  xxx people helped
+                </Text>
+              </View>
+              <Text style={styles.listenerBioText}>
+                {listenerData.bio?.slice(0, 250)}
+              </Text>
+              <View style={styles.buttonsWrapper}>
+                <TouchableOpacity
+                  onPress={() => setCallBook(true)}
+                  style={[
+                    GlobalStyle.smallBtn,
+                    { backgroundColor: '#DDF3F6', width: '48%' },
+                  ]}>
+                  <Image
+                    source={require('../../assets/callIcon2.png')}
+                    style={{ width: 12, height: 12 }}
+                  />
+                  <Text style={styles.btnText}>Call</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[
+                    GlobalStyle.smallBtn,
+                    { backgroundColor: '#DDF3F6', width: '48%' },
+                  ]}>
+                  <Image
+                    source={require('../../assets/chatIcon1.png')}
+                    style={{ width: 16, height: 16 }}
+                  />
+                  <Text style={styles.btnText}>Chat</Text>
+                </TouchableOpacity>
+              </View>
+
+              <View style={styles.ratingContainer}>
+                <Text
+                  style={{
+                    fontSize: 14,
+                    fontWeight: 400,
+                    color: Colors.black,
+                  }}>
+                  sdfsd sdfsdfds
+                </Text>
+                <View style={styles.ratingWrapper}>
+                  <Text style={styles.ratingText}>
+                    {listenerData.userRating}
+                  </Text>
+                  <Image
+                    source={require('../../assets/starIcon.png')}
+                    style={{ width: 12, height: 12 }}
+                  />
+                </View>
+              </View>
+            </View>
             <View
               style={{
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'center',
+                backgroundColor: '#F4FBFF',
+                height: 180,
                 width: '100%',
-                backgroundColor: 'white',
-                padding: 25,
-                borderRadius: 15,
+                borderTopWidth: 1,
+                borderTopColor: Colors.primaryBlue400,
+
+                alignItems: 'center',
               }}>
               <View
                 style={{
-                  display: 'flex',
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
+                  backgroundColor: 'white',
+                  height: 80,
+                  width: '80%',
+                  marginTop: 20,
+                  borderRadius: 8,
+                  borderWidth: 1,
+                  borderColor: '#F1F1F1',
+                  padding: 15,
                 }}>
-                <Image
-                  source={{ uri: listenerData.profilePhoto }}
-                  style={{
-                    width: 80,
-                    height: 80,
-                    borderRadius: 40,
-                    marginRight: 15,
-                  }}
-                />
                 <View
                   style={{
-                    flex: 1,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'flex-start',
-                  }}>
-                  <View
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                    }}>
-                    <Text
-                      style={{
-                        fontWeight: 'bold',
-                        color: '#2E1730',
-                        fontSize: 16,
-                        marginRight: 5,
-                        paddingLeft: 2,
-                      }}>
-                      {listenerData.fullName}
-                    </Text>
-                    <Image
-                      source={icons.icVerifiedTick}
-                      style={{ width: 15, height: 15 }}
-                    />
-                  </View>
-                  <View
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      marginTop: 5,
-                    }}>
-                    <Text style={{ fontWeight: 'bold', fontSize: 14 }}>
-                      {listenerData.languageKnown}
-                    </Text>
-                  </View>
-                  <View
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      marginTop: 5,
-                    }}>
-                    <Text
-                      style={{
-                        fontWeight: 'bold',
-                        color: '#2E1730',
-                        marginRight: 5,
-                        fontSize: 14,
-                        paddingLeft: 2,
-                      }}>
-                      {listenerData.userRating}
-                    </Text>
-                    <Image
-                      source={require('../../../../assets/images/star_icon.png')}
-                      style={{ width: 10, height: 10 }}
-                    />
-                  </View>
-                </View>
-                <View>
-                  <Text
-                    style={{
-                      fontWeight: 'bold',
-                      fontSize: 16,
-                      color: '#2E1730',
-                      textAlign: 'left',
-                    }}>
-                    ₹ {listenerData.userRate}/min
-                  </Text>
-                </View>
-              </View>
-              <View style={{ marginTop: 20, marginBottom: 20 }}>
-                <Text>{listenerData.bio}</Text>
-              </View>
-
-              <View
-                style={{
-                  marginTop: 20,
-                  marginBottom: 30,
-                  display: 'flex',
-                  flexDirection: 'row',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                }}>
-                <TouchableOpacity
-                  onPress={() => setCallBook(true)}
-                  style={{
-                    display: 'flex',
+                    marginBottom: 10,
                     flexDirection: 'row',
-                    justifyContent: 'center',
                     alignItems: 'center',
-                    width: '100%',
-                    backgroundColor: '#2E1730',
-                    borderRadius: 5,
                   }}>
-                  <Image
-                    source={require('../../../../assets/images/call_icon.png')}
-                    style={{ width: 18, height: 18 }}
-                  />
                   <Text
                     style={{
-                      color: 'white',
-                      textAlign: 'center',
-                      padding: 10,
-                      paddingLeft: 5,
-                      fontWeight: 'bold',
+                      fontWeight: '400',
+                      fontSize: 14,
+                      color: Colors.black,
+                      marginRight: 10,
                     }}>
-                    Start Call
+                    Feedback text...
                   </Text>
-                </TouchableOpacity>
+                  <Text
+                    style={{
+                      fontWeight: '500',
+                      fontSize: 12,
+                      color: '#8E8E8E',
+                    }}>
+                    Yesterday
+                  </Text>
+                </View>
+                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                  <Image
+                    source={require('../../assets/starIcon.png')}
+                    style={{ width: 12, height: 12 }}
+                  />
+                  <Image
+                    source={require('../../assets/starIcon.png')}
+                    style={{ width: 12, height: 12 }}
+                  />
+                  <Image
+                    source={require('../../assets/starIcon.png')}
+                    style={{ width: 12, height: 12 }}
+                  />
+                  <Image
+                    source={require('../../assets/starIcon.png')}
+                    style={{ width: 12, height: 12 }}
+                  />
+                </View>
               </View>
             </View>
           </View>
         </View>
-      </TouchableOpacity>
+      </View>
     </Modal>
   );
 };
@@ -203,29 +191,7 @@ const styles = StyleSheet.create({
     height: windowHeight,
     backgroundColor: 'rgba(0,0,0,0.3)',
   },
-  proceedBtn: {
-    width: '30%',
-    height: 50,
-    marginRight: 20,
-    backgroundColor: 'blue',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  proceedBtnNo: {
-    width: '30%',
-    height: 50,
-    marginRight: 20,
-    borderWidth: 2,
-    borderColor: 'blue',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  nextText: {
-    fontWeight: 'bold',
-    color: 'white',
-  },
   centeredView: {
-    flex: 1,
     justifyContent: 'flex-start',
     alignItems: 'flex-start',
     marginTop: 40,
@@ -250,11 +216,79 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 10,
   },
-  modalText: {
-    color: 'black',
-    padding: 30,
-    paddingBottom: 10,
-    textAlign: 'center',
-    fontWeight: 'bold',
+  modelContent: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: '100%',
+    backgroundColor: 'white',
+    padding: 25,
+    paddingTop: 40,
+    borderRadius: 15,
+  },
+  avatar: {
+    width: 100,
+    height: 100,
+    borderRadius: 100,
+    marginBottom: 15,
+  },
+  listenerName: { fontSize: 16, fontWeight: '500', color: Colors.black },
+  listenerDetails: {
+    marginTop: 2,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 20,
+  },
+  listenerDetailsText: {
+    fontSize: 12,
+    fontWeight: '400',
+    color: Colors.black,
+  },
+  listenerBioText: {
+    width: '100%',
+    textAlign: 'left',
+    fontSize: 12,
+    fontWeight: '400',
+    color: Colors.black,
+    marginBottom: 20,
+  },
+  buttonsWrapper: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    width: '100%',
+    flexDirection: 'row',
+    marginBottom: 20,
+  },
+  btnText: {
+    marginLeft: 10,
+    fontSize: 12,
+    fontWeight: '700',
+    color: Colors.primaryBlue950,
+  },
+  ratingContainer: {
+    width: '100%',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginBottom: 20,
+  },
+  ratingWrapper: {
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#DDF3F6',
+    padding: 4,
+    paddingLeft: 6,
+    paddingRight: 6,
+    borderRadius: 4,
+  },
+  ratingText: {
+    marginRight: 5,
+    fontSize: 12,
+    fontWeight: '600',
+    color: Colors.primaryBlue950,
   },
 });

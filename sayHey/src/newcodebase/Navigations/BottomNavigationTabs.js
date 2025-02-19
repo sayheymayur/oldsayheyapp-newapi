@@ -33,9 +33,9 @@ import ListenerScreenChat from '../../Screen/ListenerScreenChat';
 import database from '@react-native-firebase/database';
 import Loader from '../../component/common/Loader';
 import Colors from '../Styles/Colors';
-import listenersTabIcon from '../assets/listenersTabIcon.png';
-import communityTabIcon from '../assets/communityTabIcon.png';
-import profileTabIcon from '../assets/profileTabIcon.png';
+import listenersIcon from '../assets/ListenersIcon.png';
+import communityIcon from '../assets/CommunityIcon.png';
+import profileIcon from '../assets/ProfileIcon.png';
 import ListenersScreen from '../Screens/ListenersScreen/ListenersScreen';
 import LoaderFullScreen from '../Components/LoaderFullScreen/LoaderFullScreen';
 import ProfileScreen from '../Screens/ProfileScreen/ProfileScreen';
@@ -86,7 +86,7 @@ const BottomNavigationTabs = props => {
             tabBarIcon: ({ color, size, focused }) => (
               <CustomIcon
                 color={color}
-                icon={listenersTabIcon}
+                icon={listenersIcon}
                 title={'Listeners'}
                 focused={focused}
               />
@@ -103,7 +103,7 @@ const BottomNavigationTabs = props => {
             tabBarIcon: ({ color, size, focused }) => (
               <CustomIcon
                 color={color}
-                icon={communityTabIcon}
+                icon={communityIcon}
                 title={'Community'}
                 focused={focused}
               />
@@ -120,7 +120,7 @@ const BottomNavigationTabs = props => {
             tabBarIcon: ({ color, size, focused }) => (
               <CustomIcon
                 color={color}
-                icon={profileTabIcon}
+                icon={profileIcon}
                 title={'Profile'}
                 focused={focused}
               />
