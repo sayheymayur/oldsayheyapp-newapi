@@ -135,14 +135,14 @@ const CustomIcon = props => {
     <View>
       <View
         style={{
-          padding: 10,
+          padding: 8,
           paddingLeft: 20,
           paddingRight: 20,
           backgroundColor: focused ? Colors.primaryBlue400 : 'white',
-          borderTopRightRadius: 15,
-          borderTopLeftRadius: 15,
-          borderBottomRightRadius: 15,
-          borderBottomLeftRadius: 15,
+          borderTopRightRadius: 20,
+          borderTopLeftRadius: 20,
+          borderBottomRightRadius: 20,
+          borderBottomLeftRadius: 20,
         }}>
         <Image
           source={icon}

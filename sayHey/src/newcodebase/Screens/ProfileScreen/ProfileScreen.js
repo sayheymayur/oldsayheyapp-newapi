@@ -1,11 +1,24 @@
 import axios from 'axios';
-import { Platform, Pressable, Text, View } from 'react-native';
+import {
+  Dimensions,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { BaseUrl } from '../../Api/Url';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
+import Colors from '../../Styles/Colors';
+import { useState } from 'react';
+import AboutYou from '../../Components/AboutYou/AboutYou';
+const { width, height } = Dimensions.get('window');
 
 export default ProfileScreen = () => {
   const navigation = useNavigation();
+  const [activeTab, setActiveTab] = useState('aboutYou');
 
   const logoutUser = async () => {
     let userToken = await AsyncStorage.getItem('accessToken');
@@ -30,14 +43,73 @@ export default ProfileScreen = () => {
   };
 
   return (
-    <View
-      style={{
-        paddingTop: Platform.OS == 'ios' ? 60 : 20,
-      }}>
-      <Text>Profile page</Text>
-      <Pressable onPress={() => logoutUser()}>
-        <Text>Logout</Text>
-      </Pressable>
+    <View style={styles.container}>
+      <View
+        style={{
+          flexDirection: 'row',
+          justifyContent: 'center',
+          alignItems: 'center',
+        }}>
+        <TouchableOpacity
+          onPress={() => setActiveTab('aboutYou')}
+          style={
+            activeTab == 'aboutYou' ? styles.activeTab : styles.inActiveTab
+          }>
+          <Text
+            style={{
+              fontWeight: '700',
+              color:
+                activeTab == 'aboutYou' ? Colors.primaryBlue950 : Colors.black,
+            }}>
+            About You
+          </Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => setActiveTab('history')}
+          style={
+            activeTab == 'history' ? styles.activeTab : styles.inActiveTab
+          }>
+          <Text
+            style={{
+              fontWeight: '700',
+              color:
+                activeTab == 'history' ? Colors.primaryBlue950 : Colors.black,
+            }}>
+            History
+          </Text>
+        </TouchableOpacity>
+      </View>
+      {activeTab == 'aboutYou' ? (
+        <AboutYou logout={() => logoutUser()} />
+      ) : activeTab == 'history' ? (
+        <Text>History section</Text>
+      ) : null}
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  container: {
+    padding: width * 0.08,
+    minHeight: 1200,
+    backgroundColor: 'white',
+    paddingTop: Platform.OS == 'ios' ? width * 0.08 * 2 : width * 0.08,
+  },
+  activeTab: {
+    backgroundColor: Colors.primaryBlue400,
+    paddingTop: 8,
+    paddingBottom: 8,
+    paddingLeft: 16,
+    paddingRight: 16,
+    borderRadius: 8,
+    marginRight: 20,
+  },
+  inActiveTab: {
+    paddingTop: 8,
+    paddingBottom: 8,
+    paddingLeft: 16,
+    paddingRight: 16,
+    borderRadius: 8,
+    marginRight: 20,
+  },
+});

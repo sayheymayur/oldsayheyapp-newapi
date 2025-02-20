@@ -16,8 +16,9 @@ export default AppSplashScreen = () => {
 
   const redirectScreen = async () => {
     let accessToken = await AsyncStorage.getItem('accessToken');
-    if (accessToken !== '') navigation.replace('UserMobileRegister');
-    else navigation.replace('BottomNavigation');
+    console.log('accessToken', accessToken);
+    if (accessToken?.length > 0) navigation.replace('BottomNavigation');
+    else navigation.replace('UserMobileRegister');
   };
   return (
     <View style={styles.container}>
