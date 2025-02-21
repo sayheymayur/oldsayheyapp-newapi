@@ -1,0 +1,164 @@
+import {
+  Dimensions,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+  ScrollView,
+  SafeAreaView,
+  Image,
+  TextInput,
+} from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import Colors from '../../Styles/Colors';
+import { useState } from 'react';
+import PostsList from '../../Components/PostsList/PostsList';
+import Post from '../../Components/Post/Post';
+import CommentsList from '../../Components/CommentList/CommentsList';
+const { width, height } = Dimensions.get('window');
+
+export default CreatePostScreen = () => {
+  const navigation = useNavigation();
+  const [activeTab, setActiveTab] = useState('forYou');
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <View
+        style={{
+          marginTop: 20,
+          flexDirection: 'row',
+          alignItems: 'center',
+
+          paddingLeft: width * 0.08,
+        }}>
+        <TouchableOpacity onPress={() => navigation.goBack()}>
+          <Image
+            source={require('../../assets/closeIcon1.png')}
+            style={{ width: 16, height: 12, marginRight: 10 }}
+          />
+        </TouchableOpacity>
+        <Text style={{ fontSize: 16, fontWeight: '500', color: Colors.black }}>
+          Submit a post
+        </Text>
+      </View>
+
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          padding: width * 0.08,
+          paddingBottom: 20,
+        }}>
+        <Image
+          source={{
+            uri: 'https://placehold.co/100x100/lightblue/lightblue.jpg',
+          }}
+          style={styles.avatar}
+        />
+        <Text style={styles.listenerName}>Arun Mutha</Text>
+        <Image
+          source={require('../../assets/verifiedIcon.png')}
+          style={{ width: 12, height: 12 }}
+        />
+      </View>
+
+      <View style={styles.textInputWrapper}>
+        <TextInput
+          multiline={true}
+          numberOfLines={20}
+          placeholder="What’s on your mind?"
+          keyboardType="default"
+          placeholderTextColor="#B4B4B4"
+          onChangeText={text => console.log(text)}
+          style={styles.textInput}
+        />
+      </View>
+
+      <View
+        style={{
+          borderTopColor: Colors.primaryBlue400,
+          borderTopWidth: 1,
+          backgroundColor: '#F4FBFF',
+          flex: 1,
+        }}>
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            padding: width * 0.08,
+            paddingTop: width * 0.04,
+          }}>
+          <Text
+            style={{ fontWeight: '500', fontSize: 14, color: Colors.black }}>
+            Allow Comments
+          </Text>
+          <Text>Y|N</Text>
+        </View>
+        <TouchableOpacity
+          onPress={() => alert('test')}
+          style={styles.createPostButton}>
+          <Text style={styles.createPostText}>Submit</Text>
+        </TouchableOpacity>
+      </View>
+    </SafeAreaView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: 'white',
+  },
+
+  contentWrapper: {
+    flex: 1,
+  },
+  scrollContent: {
+    paddingVertical: 0,
+  },
+  avatar: {
+    width: 40,
+    height: 40,
+    backgroundColor: 'black',
+    borderRadius: 20,
+    marginRight: 10,
+  },
+  listenerName: {
+    marginRight: 5,
+    fontSize: 16,
+    fontFamily: 'Nunito-Regular',
+    fontWeight: '700',
+    color: Colors.black,
+  },
+  textInputWrapper: { height: 400 },
+
+  textInput: {
+    width: '100%',
+    color: Colors.primaryBlue950,
+    fontWeight: '600',
+
+    textAlign: 'left',
+    padding: width * 0.08,
+    paddingTop: 0,
+    fontSize: 16,
+    textAlignVertical: 'top',
+  },
+  createPostButton: {
+    position: 'absolute',
+    bottom: Platform.OS == 'ios' ? width * 0.16 : width * 0.08,
+    right: width * 0.08,
+    backgroundColor: Colors.primaryBlue400,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 12,
+  },
+  createPostText: {
+    fontWeight: '700',
+    fontSize: 16,
+    color: Colors.primaryBlue950,
+  },
+});
