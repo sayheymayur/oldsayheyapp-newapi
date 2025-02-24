@@ -9,7 +9,12 @@ const ListenerPreview = props => {
         {props.listenerDetails.profilePhoto && (
           <Image
             source={{ uri: props.listenerDetails.profilePhoto }}
-            style={styles.avatar}
+            style={
+              props.listenerDetails.availStatus == 1 ||
+              props.listenerDetails.availStatus == 3
+                ? styles.avatarOnline
+                : styles.avatar
+            }
           />
         )}
         <View style={styles.listenerDataWrapper}>
@@ -47,7 +52,12 @@ const ListenerPreview = props => {
       </View>
       <View style={styles.buttonsWrapper}>
         <TouchableOpacity
-          onPress={() => props.onClickCallBtn(props.listenerDetails)}
+          onPress={() =>
+            props.listenerDetails.availStatus == 1 ||
+            props.listenerDetails.availStatus == 3
+              ? props.onClickCallBtn(props.listenerDetails)
+              : null
+          }
           style={[
             GlobalStyle.smallBtn,
             { backgroundColor: '#DDF3F6', width: '48%' },
@@ -98,6 +108,14 @@ const styles = StyleSheet.create({
     height: 40,
     backgroundColor: 'black',
     borderRadius: 20,
+  },
+  avatarOnline: {
+    width: 40,
+    height: 40,
+    backgroundColor: 'black',
+    borderRadius: 20,
+    borderWidth: 2,
+    borderColor: '#46D393',
   },
   listenerDataWrapper: {
     marginLeft: 10,

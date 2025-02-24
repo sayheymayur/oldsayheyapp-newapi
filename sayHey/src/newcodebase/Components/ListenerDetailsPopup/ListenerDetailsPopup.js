@@ -70,7 +70,12 @@ export default ListenerDetailsPopup = ({
               </Text>
               <View style={styles.buttonsWrapper}>
                 <TouchableOpacity
-                  onPress={() => setCallBook(true)}
+                  onPress={() =>
+                    listenerData.availStatus == 1 ||
+                    listenerData.availStatus == 3
+                      ? setCallBook(true)
+                      : null
+                  }
                   style={[
                     GlobalStyle.smallBtn,
                     { backgroundColor: '#DDF3F6', width: '48%' },

@@ -20,11 +20,6 @@ const Stack = createStackNavigator();
 const MainNavigator = () => {
   return (
     <Stack.Navigator>
-      {/* <Stack.Screen
-        name="MainSplashScreen"
-        component={MainSplashScreen}
-        options={{ headerShown: false }}
-      /> */}
       <Stack.Screen
         name="MainSplashScreen"
         component={AppSplashScreen}

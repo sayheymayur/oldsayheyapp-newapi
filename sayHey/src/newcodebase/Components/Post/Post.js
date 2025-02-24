@@ -9,12 +9,16 @@ import {
 } from 'react-native';
 import Colors from '../../Styles/Colors';
 import { useNavigation } from '@react-navigation/native';
+import PostMenuPopup from '../PostMenuPopup/PostMenuPopup';
+import { useState } from 'react';
 const { width, height } = Dimensions.get('window');
 
 export default Post = props => {
   const navigation = useNavigation();
+  const [showMenu, setShowMenu] = useState(false);
   return (
     <View style={styles.container}>
+      {showMenu && <PostMenuPopup closePopup={() => setShowMenu(false)} />}
       <View style={styles.headerWrapper}>
         <Image
           source={{
@@ -43,7 +47,8 @@ export default Post = props => {
                 style={{ width: 12, height: 12 }}
               />
             </View>
-            <View
+            <TouchableOpacity
+              onPress={() => setShowMenu(true)}
               style={{
                 flexDirection: 'row',
                 justifyContent: 'center',
@@ -54,7 +59,7 @@ export default Post = props => {
                 source={require('../../assets/menuDotsIcon.png')}
                 style={{ width: 3, height: 12 }}
               />
-            </View>
+            </TouchableOpacity>
           </View>
           <TouchableOpacity
             onPress={() => navigation.navigate('ViewPostScreen')}

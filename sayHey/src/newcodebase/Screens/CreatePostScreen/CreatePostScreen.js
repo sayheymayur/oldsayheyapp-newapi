@@ -14,6 +14,7 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import Colors from '../../Styles/Colors';
 import { useState } from 'react';
+import Toggle from 'react-native-toggle-element';
 import PostsList from '../../Components/PostsList/PostsList';
 import Post from '../../Components/Post/Post';
 import CommentsList from '../../Components/CommentList/CommentsList';
@@ -22,6 +23,7 @@ const { width, height } = Dimensions.get('window');
 export default CreatePostScreen = () => {
   const navigation = useNavigation();
   const [activeTab, setActiveTab] = useState('forYou');
+  const [toggleValue, setToggleValue] = useState(true);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -94,7 +96,24 @@ export default CreatePostScreen = () => {
             style={{ fontWeight: '500', fontSize: 14, color: Colors.black }}>
             Allow Comments
           </Text>
-          <Text>Y|N</Text>
+          <Toggle
+            thumbButton={{
+              activeBackgroundColor: '#46ACD7',
+              inActiveBackgroundColor: 'grey',
+              width: 20,
+              height: 20,
+              radius: 20,
+            }}
+            trackBar={{
+              activeBackgroundColor: Colors.primaryBlue400,
+              inActiveBackgroundColor: 'lightgrey',
+              width: 40,
+              height: 20,
+              radius: 10,
+            }}
+            value={toggleValue}
+            onPress={val => setToggleValue(val)}
+          />
         </View>
         <TouchableOpacity
           onPress={() => alert('test')}
