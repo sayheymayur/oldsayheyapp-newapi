@@ -14,6 +14,7 @@ import { useNavigation } from '@react-navigation/native';
 import Colors from '../../Styles/Colors';
 import { useState } from 'react';
 import PostsList from '../../Components/PostsList/PostsList';
+import NotificationsList from '../../Components/NotificationsList/NotificationsList';
 const { width, height } = Dimensions.get('window');
 
 export default CommunityScreen = () => {
@@ -79,7 +80,7 @@ export default CommunityScreen = () => {
           ) : activeTab == 'trending' ? (
             <Text>Trending section</Text>
           ) : activeTab == 'notifications' ? (
-            <Text>Notifications section</Text>
+            <NotificationsList />
           ) : null}
         </ScrollView>
       </View>

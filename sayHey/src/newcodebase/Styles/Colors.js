@@ -10,6 +10,8 @@ export default Colors = {
   inputBackgroundFocus: '#EDF9FF',
   black: '#000000',
   borderGrey: '#C4C4C4',
+  gray700: '#374151',
+  gray800: '#1F2A37',
   heading1text: '#1D1B20',
   btnText: '#1D1B20',
   agreementText: '#737373',

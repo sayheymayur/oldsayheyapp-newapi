@@ -236,9 +236,18 @@ const OnlineCallView = props => {
       <View style={styles.actionButtonWrapper}>
         <TouchableOpacity
           onPress={() => toggleSpeaker()}
-          style={styles.loudSpeakerBtn}>
+          style={[
+            styles.loudSpeakerBtn,
+            {
+              backgroundColor: speakerOn ? Colors.primaryGreen400 : '#EBEFED',
+            },
+          ]}>
           <Image
-            source={require('../../assets/loudSpeakerIcon.png')}
+            source={
+              speakerOn
+                ? require('../../assets/speakerOn.png')
+                : require('../../assets/speakerOff.png')
+            }
             style={{ width: 18, height: 18 }}
           />
         </TouchableOpacity>
@@ -252,10 +261,21 @@ const OnlineCallView = props => {
         </TouchableOpacity>
         <TouchableOpacity
           onPress={() => props.toggleMuteAudio()}
-          style={styles.microphoneBtn}>
+          style={[
+            styles.microphoneBtn,
+            {
+              backgroundColor: props.muteAudio
+                ? '#EBEFED'
+                : Colors.primaryGreen400,
+            },
+          ]}>
           <Image
-            source={require('../../assets/microphoneIcon.png')}
-            style={{ width: 14, height: 19 }}
+            source={
+              props.muteAudio
+                ? require('../../assets/muteIcon.png')
+                : require('../../assets/unmuteIcon.png')
+            }
+            style={{ width: 24, height: 24 }}
           />
         </TouchableOpacity>
       </View>
@@ -318,7 +338,6 @@ const styles = StyleSheet.create({
     marginBottom: 50,
   },
   loudSpeakerBtn: {
-    backgroundColor: Colors.primaryGreen400,
     minWidth: 60,
     minHeight: 60,
     borderRadius: 60,
@@ -336,7 +355,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   microphoneBtn: {
-    backgroundColor: Colors.primaryGreen400,
     minWidth: 60,
     minHeight: 60,
     borderRadius: 60,

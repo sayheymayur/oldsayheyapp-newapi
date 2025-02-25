@@ -14,6 +14,7 @@ import { useNavigation } from '@react-navigation/native';
 import Colors from '../../Styles/Colors';
 import { useState } from 'react';
 import AboutYou from '../../Components/AboutYou/AboutYou';
+import SessionHistoryList from '../../Components/SessionHistoryList/SessionHistoryList';
 const { width, height } = Dimensions.get('window');
 
 export default ProfileScreen = () => {
@@ -82,7 +83,7 @@ export default ProfileScreen = () => {
       {activeTab == 'aboutYou' ? (
         <AboutYou logout={() => logoutUser()} />
       ) : activeTab == 'history' ? (
-        <Text>History section</Text>
+        <SessionHistoryList />
       ) : null}
     </View>
   );

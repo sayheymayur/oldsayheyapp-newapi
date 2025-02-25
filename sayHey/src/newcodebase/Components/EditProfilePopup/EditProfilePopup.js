@@ -13,15 +13,38 @@ import {
 import Colors from '../../Styles/Colors';
 import { ScrollView } from 'react-native-gesture-handler';
 import GlobalStyle from '../../Styles/GlobalStyle';
+import SelectionPopup from '../SelectionPopup/SelectionPopup';
+import { useState } from 'react';
 const windowHeight = Dimensions.get('window').height;
 const screenWidth = Dimensions.get('screen').width;
 
+const genderData = {
+  title: 'Select your gender',
+  options: ['Male', 'Female', 'Others', 'Prefer not to say'],
+};
+
 export default EditProfilePopup = props => {
+  const [showGenderSelectionPopup, setShowGenderSelectionPopup] =
+    useState(false);
+  const [selectedGender, setSelectedGender] = useState('');
+
+  const handleGenderChange = value => {
+    setSelectedGender(value);
+    setShowGenderSelectionPopup(false);
+  };
+
   return (
     <Modal animationType="slide" transparent={true} visible={true}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.popupBackground}>
+        {showGenderSelectionPopup && (
+          <SelectionPopup
+            updateSelection={option => handleGenderChange(option)}
+            selected={selectedGender}
+            data={genderData}
+          />
+        )}
         <View style={{ flex: 1 }}>
           {/* A pressable area to close the popup */}
         </View>
@@ -80,16 +103,50 @@ export default EditProfilePopup = props => {
               </View>
 
               <View style={styles.textInputContainer}>
-                <View style={styles.textInputWrapper}>
-                  <TextInput
-                    placeholder="Gender"
-                    keyboardType="default"
-                    placeholderTextColor="#8A8A8A"
-                    onChangeText={text => console.log(text)}
-                    style={styles.textInput}
-                    autoFocus={true}
+                <TouchableOpacity
+                  onPress={() => setShowGenderSelectionPopup(true)}
+                  style={{
+                    height: screenWidth / 8,
+                    width: '100%',
+                    flexDirection: 'row',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    alignContent: 'center',
+                    alignSelf: 'center',
+                    borderRadius: 12,
+                    borderWidth: 1,
+                    backgroundColor: Colors.inputBackground,
+                    borderColor: Colors.inputBackground,
+                    marginBottom: 5,
+                    paddingHorizontal: 15,
+                  }}>
+                  {selectedGender?.length > 0 ? (
+                    <Text
+                      style={{
+                        fontSize: 16,
+                        color: Colors.primaryBlue950,
+                        fontWeight: '600',
+                      }}>
+                      {selectedGender}
+                    </Text>
+                  ) : (
+                    <Text
+                      style={{
+                        fontSize: 16,
+                        fontWeight: '600',
+                        color: '#8A8A8A',
+                      }}>
+                      Gender
+                    </Text>
+                  )}
+                  <Image
+                    source={require('../../assets/dropdownIcon.png')}
+                    style={{
+                      width: 12,
+                      height: 8,
+                    }}
                   />
-                </View>
+                </TouchableOpacity>
                 <Text style={styles.instructionsText}>
                   Optional, to help match you with your preferred type of
                   listener
@@ -221,7 +278,7 @@ const styles = StyleSheet.create({
   textInput: {
     color: Colors.primaryBlue950,
     fontWeight: '600',
-    top: 0,
+    paddingHorizontal: 15,
     height: screenWidth / 8,
     flex: 1,
     borderRadius: 5,
@@ -231,8 +288,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
     lineHeight: 22,
     fontSize: 16,
-    left: 10,
-    right: 10,
+
     marginRight: 20,
   },
   instructionsText: { fontSize: 12, color: '#888888', fontWeight: '400' },
