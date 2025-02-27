@@ -28,7 +28,7 @@ export default AppSplashScreen = () => {
         style={{ zIndex: -1, elevation: -1, position: 'absolute' }}
       />
       <Image
-        source={require('../../assets/SplashLogo.png')}
+        source={require('../../assets/sayheyLogo1.png')}
         style={styles.logo}
       />
     </View>

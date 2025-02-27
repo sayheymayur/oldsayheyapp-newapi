@@ -30,6 +30,8 @@ import { request, requestNotifications } from 'react-native-permissions';
 import PushNotificationIOS from '@react-native-community/push-notification-ios';
 import RNCallKeep from 'react-native-callkeep';
 import { cancelCallNotification } from '../../../../utils/call';
+import Header from '../../Components/Header/Header';
+import CompleteProfileBanner from '../../Components/CompleteProfileBanner/CompleteProfileBanner';
 const { width, height } = Dimensions.get('window');
 
 const ListenersScreen = () => {
@@ -317,6 +319,8 @@ const ListenersScreen = () => {
         height={height}
         style={{ zIndex: -1, elevation: -1, position: 'absolute' }}
       />
+      <Header />
+      <CompleteProfileBanner />
       {selectedListenerDetails && (
         <ListenerDetailsPopup
           OnRefresh={() => onRefresh()}
@@ -352,7 +356,9 @@ const ListenersScreen = () => {
           </View>
         )}
 
-      <View pointerEvents={sessionId ? 'none' : 'auto'}>
+      <View
+        style={{ marginTop: 20 }}
+        pointerEvents={sessionId ? 'none' : 'auto'}>
         <Text style={styles.headingWrapper}>
           <Text style={styles.headingText}>Connect with a real person</Text>
           <AvatarGroup
@@ -418,15 +424,16 @@ const styles = StyleSheet.create({
     padding: width * 0.08,
     minHeight: 1200,
     backgroundColor: 'white',
-    paddingTop: Platform.OS == 'ios' ? width * 0.08 * 2 : width * 0.08,
+    paddingTop: Platform.OS == 'ios' ? width * 0.08 * 2 : 0,
   },
   headingWrapper: {
     flex: 1,
     flexDirection: 'row',
   },
   headingText: {
-    fontFamily: 'Nunito-Regular',
-    fontWeight: '800',
+    fontFamily: 'Nunito-Bold',
+
+    lineHeight: 36,
     color: Colors.black,
     fontSize: 32,
   },
