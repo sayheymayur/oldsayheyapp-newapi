@@ -22,6 +22,7 @@ export default ListenerCallback = props => {
         justifyContent: 'center',
         alignItems: 'center',
         marginBottom: 20,
+        marginTop: 20,
       }}>
       <View
         style={{

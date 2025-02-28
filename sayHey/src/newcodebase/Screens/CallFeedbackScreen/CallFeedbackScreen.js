@@ -1,40 +1,30 @@
-import React, { useState, createRef, useEffect } from 'react';
 import {
-  TextInput,
-  View,
-  Text,
   Dimensions,
-  SafeAreaView,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
   TouchableOpacity,
-  ActivityIndicator,
+  View,
+  ScrollView,
+  SafeAreaView,
+  Image,
+  TextInput,
   BackHandler,
+  ActivityIndicator,
 } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import axios from 'axios';
-import Moment from 'moment';
+import { useNavigation } from '@react-navigation/native';
+import Colors from '../../Styles/Colors';
+import { useEffect, useState } from 'react';
 import FastImage from 'react-native-fast-image';
-import Toast from 'react-native-simple-toast';
+import { BaseUrl } from '../../Api/Url';
+const { width, height } = Dimensions.get('window');
 
-import { ApiUrl } from '../../../services';
+export default CallFeedbackScreen = () => {
+  const navigation = useNavigation();
+  const [userToken, setUserToken] = useState();
 
-import {
-  colorName,
-  icons,
-  commonText,
-  fontName,
-  screenName,
-} from '../../../theme';
-
-import styles from './style';
-import LrCommonStyle from '../../../style/LrCommonStyle';
-
-const screenWidth = Dimensions.get('screen').width;
-
-export default CallFeedbackScreen = props => {
-  const [_userToken, _setUserToken] = useState();
-  const [_sessionId, _setSessionId] = useState();
   const [_userRatingDetails, _setUserRatingDetails] = useState(null);
-
   const [_inputReview, _setInputReview] = useState('');
   const [_rating, _setRating] = useState(0);
   const [_loadingVisible, _setLoadingVisible] = useState(false);
@@ -43,66 +33,42 @@ export default CallFeedbackScreen = props => {
     BackHandler.addEventListener('hardwareBackPress', OnClickBack);
 
     GetLocalData();
-    BackHandler.removeEventListener('hardwareBackPress', OnClickBack);
+    () => BackHandler.removeEventListener('hardwareBackPress');
   }, []);
 
-  // On Click Back Function
   const OnClickBack = () => {
-    // props.navigation.goBack();
-
-    // props.navigation.replace(screenName.BottomNavigation, {
-    //   screen: screenName.ListenerScreen,
-    // });
-
-    props.navigation.reset({
-      index: 0,
-      routes: [{ name: screenName.BottomNavigation }],
-    });
-    return true;
+    navigation.navigate('BottomNavigation');
   };
 
-  // ================================== GetLocalData Function ==================================
-  // get user Local Data function
   const GetLocalData = async () => {
-    try {
-      const _userToken = await AsyncStorage.getItem('accessToken');
+    setUserToken(await AsyncStorage.getItem('accessToken'));
 
-      _setSessionId(await AsyncStorage.getItem('sessionId'));
-      _setUserToken(await AsyncStorage.getItem('accessToken'));
-
-      const userCallDetails = await AsyncStorage.getItem(
-        'listnerDetailsObject',
-      );
-      const userValue = JSON.parse(userCallDetails);
-      _setUserRatingDetails(userValue);
-    } catch (e) {
-      // error reading value
-    }
+    const userCallDetails = await AsyncStorage.getItem('listnerDetailsObject');
+    const userValue = JSON.parse(userCallDetails);
+    console.log('userValue', userValue);
+    _setUserRatingDetails(userValue);
   };
 
-  // ================================== Add Rating & Review Function ==================================
-  // Add Rating & Review Api call Function
-  const OnClickAddRatingReview = () => {
+  const OnClickAddRatingReview = async () => {
     _setLoadingVisible(true);
-
+    const userCallDetails = await AsyncStorage.getItem('listnerDetailsObject');
+    console.log('review data', userCallDetails, dataBody);
     const dataBody = {
       ToUserId: _userRatingDetails.userId,
       Rating: _rating,
       Comment: _inputReview,
     };
+    console.log('review data', dataBody);
 
-    // console.log('dataBody----', dataBody);
     axios
-      .post(ApiUrl.AddSaveListenerRating, dataBody, {
+      .post(BaseUrl + 'sayhey/SaveListenerRating', dataBody, {
         headers: {
           'content-type': 'application/json',
-          Authorization: `Bearer ${_userToken}`,
+          Authorization: `Bearer ${userToken}`,
         },
       })
       .then(async response => {
         if (response.data.success == true) {
-          Toast.show('Success', Toast.SHORT);
-
           OnClickBack();
           await AsyncStorage.removeItem('sessionId');
         }
@@ -113,8 +79,6 @@ export default CallFeedbackScreen = props => {
         _setLoadingVisible(false);
       });
   };
-
-  // ==================================  Add Rating Function ==================================
 
   const AddUserRating = () => {
     const _isEmptyRating = [];
@@ -128,15 +92,15 @@ export default CallFeedbackScreen = props => {
             _setRating(i);
           }}>
           {isFilled ? (
-            <FastImage
+            <Image
               style={styles.icStarStyle}
-              source={require('../../../../assets/images/starFill.png')}
+              source={require('../../assets/starFilledIcon.png')}
               resizeMode={FastImage.resizeMode.contain}
             />
           ) : (
-            <FastImage
+            <Image
               style={styles.icStarStyle}
-              source={icons.icStarUnFill}
+              source={require('../../assets/starUnfilledIcon.png')}
               resizeMode={FastImage.resizeMode.contain}
             />
           )}
@@ -147,138 +111,202 @@ export default CallFeedbackScreen = props => {
   };
 
   return (
-    <SafeAreaView>
-      <View style={[LrCommonStyle.mainViewStyle, LrCommonStyle.uIViewStyle]}>
-        {/* <LrHeaderSignIn
-          icBack={icons.ic_arrow_left}
-          onClick={OnClickBack}
-          title={'Review'}
-        /> */}
+    <SafeAreaView style={styles.container}>
+      {/* Scrollable Content */}
+      <View style={styles.contentWrapper}>
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.scrollContent}>
+          <View
+            style={{
+              marginTop: 20,
+              flexDirection: 'row',
+              alignItems: 'center',
 
-        <View
-          style={[
-            styles.headerViewStyle,
-            { justifyContent: 'center', height: 80 },
-          ]}>
-          <Text style={{ color: 'white', fontWeight: 'bold', fontSize: 16 }}>
-            Thank you!
-          </Text>
-        </View>
+              paddingLeft: width * 0.08,
+            }}>
+            <TouchableOpacity onPress={() => OnClickBack()}>
+              <Image
+                source={require('../../assets/closeIcon1.png')}
+                style={{ width: 16, height: 12, marginRight: 10 }}
+              />
+            </TouchableOpacity>
+          </View>
 
-        <View style={LrCommonStyle.roundUIViewStyle}>
-          {/* UI View */}
-          <View style={styles.uiViewStyle}>
-            <FastImage
-              style={[styles.imgUserStyle, { marginTop: 20, marginBottom: 20 }]}
-              source={{
-                uri: _userRatingDetails?.profilePhoto,
-                priority: FastImage.priority.high,
-                cache: FastImage.cacheControl.immutable,
-              }}
-              resizeMode={FastImage.resizeMode.cover}
+          <View style={styles.dataContainer}>
+            <Image
+              source={{ uri: 'https://placehold.co/100x100/orange/orange.jpg' }}
+              style={styles.avatar}
             />
 
-            <Text style={{ color: '#2E1730', fontWeight: '500' }}>
-              Rate your experience with {_userRatingDetails?.fullName}!
-            </Text>
-
-            <View style={styles.starViewStyle}>{AddUserRating()}</View>
-            <View
-              style={[
-                styles.textInputViewStyle,
-                { height: screenWidth / 3, paddingTop: 12, marginTop: 30 },
-              ]}>
-              <TextInput
-                placeholder="describe your experience..."
-                value={_inputReview}
-                multiline={true}
-                numberOfLines={5}
-                blurOnSubmit={true}
-                maxLength={1000}
-                textAlignVertical="top"
-                placeholderTextColor="#8A8A8A"
-                onChangeText={_inputReview => {
-                  _setInputReview(_inputReview);
-                }}
-                style={styles.titleTextInputStyle}
-                allowFontScaling={false}
+            <Text style={styles.listenerName}>kjljkjk</Text>
+            <View style={styles.listenerDetails}>
+              <Text style={styles.listenerDetailsText}>xxxx, xx years</Text>
+              <Image
+                source={require('../../assets/dotIcon1.png')}
+                style={{ width: 4, height: 4, marginLeft: 4, marginRight: 4 }}
               />
-            </View>
-
-            {/* <View style={styles.btnSkipViewStyle}>
-              <TouchableOpacity
-                style={styles.btnSkipTuchableStyle}
-                onPress={() => OnClickBack()}>
-                <Text style={styles.btnSkipTextStyle}>Skip</Text>
-              </TouchableOpacity>
-            </View> */}
-
-            {_loadingVisible == true && (
-              <ActivityIndicator size="large" color={colorName.yellowColor} />
-            )}
-
-            <View style={styles.btnViewStyle}>
-              {/* <LrCustomButton
-                title={'Submit'}
-                Onclick={OnClickAddRatingReview}
-              /> */}
-              <View
-                style={{
-                  marginTop: 20,
-                  display: 'flex',
-                  flexDirection: 'row',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                }}>
-                <TouchableOpacity
-                  onPress={OnClickAddRatingReview}
-                  style={{
-                    marginRight: 20,
-                    display: 'flex',
-                    flexDirection: 'row',
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    width: '45%',
-                    borderColor: '#2E1730',
-                    borderWidth: 1,
-                    borderRadius: 5,
-                  }}>
-                  <Text
-                    style={{
-                      color: '#2E1730',
-                      textAlign: 'center',
-                      padding: 10,
-                      fontWeight: 'bold',
-                    }}>
-                    submit
-                  </Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={() => OnClickBack()}
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'row',
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    width: '45%',
-                    backgroundColor: '#2E1730',
-                    borderRadius: 5,
-                  }}>
-                  <Text
-                    style={{
-                      color: 'white',
-                      textAlign: 'center',
-                      padding: 10,
-                      fontWeight: 'bold',
-                    }}>
-                    Skip
-                  </Text>
-                </TouchableOpacity>
-              </View>
+              <Text style={styles.listenerDetailsText}>xxx people helped</Text>
             </View>
           </View>
-        </View>
+          <View
+            style={{
+              borderTopWidth: 8,
+              borderTopColor: '#EEEEEE',
+              padding: width * 0.08,
+            }}>
+            <Text
+              style={{ fontSize: 16, fontWeight: '500', color: Colors.black }}>
+              Rate your experience
+            </Text>
+          </View>
+
+          <View style={styles.starViewStyle}>{AddUserRating()}</View>
+
+          <View style={styles.textInputContainer}>
+            <View style={styles.textInputWrapper}>
+              <TextInput
+                multiline={true}
+                numberOfLines={5}
+                placeholder="What was your favorite part about the session?"
+                keyboardType="default"
+                placeholderTextColor="#8A8A8A"
+                onChangeText={text => _setInputReview(text)}
+                style={styles.textInput}
+                autoFocus={true}
+              />
+            </View>
+          </View>
+        </ScrollView>
+      </View>
+
+      <View
+        style={{
+          width: '100%',
+          height: Platform.OS == 'ios' ? 120 : 80,
+          justifyContent: 'center',
+          alignItems: 'center',
+          borderTopWidth: 1,
+          borderColor: '#DDDDDD',
+          paddingLeft: 25,
+          paddingRight: 25,
+        }}>
+        {_loadingVisible == true ? (
+          <ActivityIndicator size="large" color={Colors.black} />
+        ) : (
+          <TouchableOpacity
+            style={[
+              GlobalStyle.fullBtn,
+              {
+                backgroundColor: Colors.primaryBlue400,
+                borderWidth: 0,
+              },
+            ]}
+            onPress={() => OnClickAddRatingReview()}>
+            <Text style={GlobalStyle.fullBtnText}>Save</Text>
+          </TouchableOpacity>
+        )}
       </View>
     </SafeAreaView>
   );
 };
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: 'white',
+  },
+
+  contentWrapper: {
+    flex: 1,
+  },
+  scrollContent: {
+    paddingVertical: 0,
+  },
+
+  dataContainer: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: '100%',
+    backgroundColor: 'white',
+    padding: 25,
+    paddingTop: 40,
+    borderRadius: 15,
+  },
+  avatar: {
+    width: 100,
+    height: 100,
+    borderRadius: 100,
+    marginBottom: 15,
+  },
+  listenerName: {
+    fontSize: 24,
+    fontWeight: '500',
+    color: Colors.black,
+    marginBottom: 10,
+  },
+  listenerDetails: {
+    marginTop: 2,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 10,
+  },
+  listenerDetailsText: {
+    fontSize: 14,
+    fontWeight: '400',
+    color: Colors.black,
+  },
+  listenerBioText: {
+    width: '100%',
+    textAlign: 'left',
+    fontSize: 12,
+    fontWeight: '400',
+    color: Colors.black,
+    marginBottom: 20,
+  },
+  starViewStyle: {
+    flexDirection: 'row',
+    paddingHorizontal: width * 0.08,
+    justifyContent: 'flex-start',
+    marginBottom: 40,
+  },
+  icStarStyle: {
+    width: 24,
+    height: 24,
+    marginRight: 10,
+  },
+  textInputContainer: {
+    marginBottom: 20,
+    paddingLeft: 25,
+    paddingRight: 25,
+  },
+  textInputWrapper: {
+    minHeight: 80,
+    flexDirection: 'row',
+
+    borderRadius: 12,
+    borderWidth: 1,
+    backgroundColor: Colors.inputBackground,
+    borderColor: Colors.inputBackground,
+    marginBottom: 5,
+  },
+  textInput: {
+    color: Colors.primaryBlue950,
+    fontWeight: '600',
+    paddingHorizontal: 15,
+
+    flex: 1,
+    borderRadius: 5,
+    borderWidth: 0,
+    textAlignVertical: 'top',
+    borderColor: 'transparent',
+
+    lineHeight: 22,
+    fontSize: 16,
+
+    marginRight: 20,
+  },
+});
