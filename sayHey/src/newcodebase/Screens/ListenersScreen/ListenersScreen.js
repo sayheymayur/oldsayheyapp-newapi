@@ -357,7 +357,7 @@ const ListenersScreen = () => {
         )}
 
       <View
-        style={{ marginTop: 20 }}
+        style={{ marginTop: 20, marginBottom: 20 }}
         pointerEvents={sessionId ? 'none' : 'auto'}>
         <Text style={styles.headingWrapper}>
           <Text style={styles.headingText}>Connect with a real person</Text>
@@ -394,7 +394,7 @@ const ListenersScreen = () => {
         </View>
       </View>
 
-      <View>
+      <View style={{ borderTopWidth: 4, borderColor: '#EEEEEE' }}>
         <Text style={[styles.paragraphText, { marginTop: 30 }]}>
           Prefer to choose? Browse our diverse community of listeners, each with
           unique stories

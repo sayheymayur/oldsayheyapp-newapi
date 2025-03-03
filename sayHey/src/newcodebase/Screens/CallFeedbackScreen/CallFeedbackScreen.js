@@ -18,6 +18,8 @@ import Colors from '../../Styles/Colors';
 import { useEffect, useState } from 'react';
 import FastImage from 'react-native-fast-image';
 import { BaseUrl } from '../../Api/Url';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import axios from 'axios';
 const { width, height } = Dimensions.get('window');
 
 export default CallFeedbackScreen = () => {
@@ -37,10 +39,15 @@ export default CallFeedbackScreen = () => {
   }, []);
 
   const OnClickBack = () => {
-    navigation.navigate('BottomNavigation');
+    // navigation.navigate('BottomNavigation');
+    navigation.reset({
+      index: 0,
+      routes: [{ name: 'BottomNavigation' }],
+    });
   };
 
   const GetLocalData = async () => {
+    console.log('GetLocalData called in feedback screen!');
     setUserToken(await AsyncStorage.getItem('accessToken'));
 
     const userCallDetails = await AsyncStorage.getItem('listnerDetailsObject');
@@ -135,11 +142,13 @@ export default CallFeedbackScreen = () => {
 
           <View style={styles.dataContainer}>
             <Image
-              source={{ uri: 'https://placehold.co/100x100/orange/orange.jpg' }}
+              source={{ uri: _userRatingDetails?.profilePhoto }}
               style={styles.avatar}
             />
 
-            <Text style={styles.listenerName}>kjljkjk</Text>
+            <Text style={styles.listenerName}>
+              {_userRatingDetails?.fullName}
+            </Text>
             <View style={styles.listenerDetails}>
               <Text style={styles.listenerDetailsText}>xxxx, xx years</Text>
               <Image
@@ -180,33 +189,36 @@ export default CallFeedbackScreen = () => {
         </ScrollView>
       </View>
 
-      <View
-        style={{
-          width: '100%',
-          height: Platform.OS == 'ios' ? 120 : 80,
-          justifyContent: 'center',
-          alignItems: 'center',
-          borderTopWidth: 1,
-          borderColor: '#DDDDDD',
-          paddingLeft: 25,
-          paddingRight: 25,
-        }}>
-        {_loadingVisible == true ? (
-          <ActivityIndicator size="large" color={Colors.black} />
-        ) : (
-          <TouchableOpacity
-            style={[
-              GlobalStyle.fullBtn,
-              {
-                backgroundColor: Colors.primaryBlue400,
-                borderWidth: 0,
-              },
-            ]}
-            onPress={() => OnClickAddRatingReview()}>
-            <Text style={GlobalStyle.fullBtnText}>Save</Text>
-          </TouchableOpacity>
-        )}
-      </View>
+      {_rating > 0 && (
+        <View
+          style={{
+            width: '100%',
+            height: Platform.OS == 'ios' ? 120 : 80,
+            justifyContent: 'center',
+            alignItems: 'center',
+            borderTopWidth: 1,
+            borderColor: '#DDDDDD',
+            paddingLeft: 25,
+            paddingRight: 25,
+          }}>
+          {_loadingVisible == true && (
+            <ActivityIndicator size="large" color={Colors.black} />
+          )}
+          {_loadingVisible == false && (
+            <TouchableOpacity
+              style={[
+                GlobalStyle.fullBtn,
+                {
+                  backgroundColor: Colors.primaryBlue400,
+                  borderWidth: 0,
+                },
+              ]}
+              onPress={() => OnClickAddRatingReview()}>
+              <Text style={GlobalStyle.fullBtnText}>Save</Text>
+            </TouchableOpacity>
+          )}
+        </View>
+      )}
     </SafeAreaView>
   );
 };

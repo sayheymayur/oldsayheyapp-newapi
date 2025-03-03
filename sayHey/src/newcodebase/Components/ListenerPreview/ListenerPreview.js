@@ -88,14 +88,13 @@ export default ListenerPreview;
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#E9F8FC',
-    borderRadius: 8,
-    padding: 20,
-    marginBottom: 20,
+    paddingVertical: 25,
     display: 'flex',
     flexDirection: 'column',
     justifyContent: 'space-between',
     alignItems: 'center',
+    borderBottomColor: '#E8E8E8',
+    borderBottomWidth: 1,
   },
   headerWrapper: {
     width: '100%',
