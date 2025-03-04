@@ -3,11 +3,11 @@ import { Image, StyleSheet, View } from 'react-native';
 const AvatarGroup = props => {
   return (
     <View style={styles.avatarWrapper}>
-      {props.urls.map((url, index) => {
+      {props.data.slice(0, 6).map((item, index) => {
         return (
           <Image
             key={index}
-            source={{ uri: url }}
+            source={{ uri: item.profilePhoto }}
             style={[styles.avatar, { zIndex: -index }]}
           />
         );

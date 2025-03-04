@@ -7,12 +7,11 @@ import {
   Image,
 } from 'react-native';
 import BackgroundBlue from '../Background/BackgroundBlue';
-import AvatarGroup from '../AvatarGroup/AvatarGroup';
 import Colors from '../../Styles/Colors';
 import { useNavigation } from '@react-navigation/native';
 const { width, height } = Dimensions.get('window');
 
-const CallConnectionLoader = props => {
+export default CallConnectionLoader = props => {
   const navigation = useNavigation();
   return (
     <View style={styles.container}>
@@ -21,48 +20,159 @@ const CallConnectionLoader = props => {
         height={height}
         style={{ zIndex: -1, elevation: -1, position: 'absolute' }}
       />
-      <View>
-        <TouchableOpacity
-          onPress={() => navigation.goBack()}
-          style={{ marginBottom: 20 }}>
-          <Image
-            source={require('../../assets/closeIcon1.png')}
-            style={{ width: 14, height: 14 }}
-          />
-        </TouchableOpacity>
-        <Text style={styles.headingText}>Give us a sec</Text>
 
-        <Text style={styles.paragraph}>
-          {props.listenerFullName} is joining the call
+      <View style={styles.listenerNameWrapper}>
+        <Text style={styles.listenerName}>{props.data.fullName}</Text>
+        <View style={styles.listenerStatusWrapper}>
+          <Image
+            source={require('../../assets/onlineIcon.png')}
+            style={styles.listenerStatusIndicator}
+          />
+          <Text style={styles.listenerStatusText}>Listener status</Text>
+        </View>
+
+        <Text style={styles.callDurationText}>
+          Waiting for {props.data.fullName} to join
         </Text>
-        {/* <View style={styles.avatarWrapper}>
-            <AvatarGroup
-              urls={[
-                'https://placehold.co/100x100/orange/orange.jpg',
-                'https://placehold.co/100x100/lightblue/lightblue.jpg',
-                'https://placehold.co/100x100/green/green.jpg',
-                'https://placehold.co/100x100/purple/purple.jpg',
-                'https://placehold.co/100x100/brown/brown.jpg',
-              ]}
-            />
-            <Text style={styles.avatarMoreText}>+ 600 more</Text>
-          </View> */}
       </View>
-      <TouchableOpacity
-        onPress={() => props.showCallUi()}
-        style={styles.profileImageWrapper}>
-        <View style={styles.profileImagePlaceholder}></View>
-      </TouchableOpacity>
+      <View style={styles.profileImageWrapper}>
+        <Image
+          source={{
+            uri: props.data.profilePhoto,
+          }}
+          style={styles.profileImage}
+        />
+
+        <View
+          style={{
+            backgroundColor: '#E9F8FC',
+            borderRadius: 8,
+            padding: 20,
+
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginTop: 40,
+          }}>
+          <View
+            style={{
+              width: '100%',
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              alignItems: 'flex-start',
+            }}>
+            <View
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'flex-start',
+                alignItems: 'flex-start',
+              }}>
+              <Text
+                style={{
+                  fontSize: 16,
+                  fontWeight: '500',
+                  color: Colors.black,
+                }}>
+                {props.data.fullName}
+              </Text>
+              <View
+                style={{
+                  marginTop: 2,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}>
+                <Text
+                  style={{
+                    fontSize: 12,
+                    fontWeight: '400',
+                    color: Colors.black,
+                  }}>
+                  xxxx, xx years
+                </Text>
+                <Image
+                  source={require('../../assets/dotIcon1.png')}
+                  style={{ width: 4, height: 4, marginLeft: 4, marginRight: 4 }}
+                />
+                <Text
+                  style={{
+                    fontSize: 12,
+                    fontWeight: '400',
+                    color: Colors.black,
+                  }}>
+                  xxx people helped
+                </Text>
+              </View>
+            </View>
+            <View
+              style={{
+                display: 'flex',
+                flexDirection: 'row',
+                justifyContent: 'center',
+                alignItems: 'center',
+                backgroundColor: '#DDF3F6',
+                padding: 4,
+                paddingLeft: 6,
+                paddingRight: 6,
+                borderRadius: 4,
+              }}>
+              <Text
+                style={{
+                  marginRight: 5,
+                  fontSize: 12,
+                  fontWeight: 600,
+                  color: Colors.primaryBlue950,
+                }}>
+                {props.data.userRating}
+              </Text>
+              <Image
+                source={require('../../assets/starIcon.png')}
+                style={{ width: 12, height: 12 }}
+              />
+            </View>
+          </View>
+          <View
+            style={{
+              width: '100%',
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              alignItems: 'flex-start',
+              marginTop: 15,
+            }}>
+            <Text
+              style={{
+                color: Colors.black,
+                fontWeight: '400',
+                fontSize: 12,
+                textAlign: 'start',
+                width: '100%',
+              }}>
+              {props.data.bio}
+            </Text>
+          </View>
+        </View>
+      </View>
       <View style={styles.actionButtonWrapper}>
-        <View style={styles.actionButtonPlaceholder}></View>
-        <View style={styles.actionButtonPlaceholder}></View>
-        <View style={styles.actionButtonPlaceholder}></View>
+        <Image
+          source={require('../../assets/smallshader.png')}
+          style={{ width: 60, height: 60 }}
+        />
+
+        <Image
+          source={require('../../assets/smallshader.png')}
+          style={{ width: 60, height: 60 }}
+        />
+
+        <Image
+          source={require('../../assets/smallshader.png')}
+          style={{ width: 60, height: 60 }}
+        />
       </View>
     </View>
   );
 };
-
-export default CallConnectionLoader;
 
 const styles = StyleSheet.create({
   container: {
@@ -75,47 +185,138 @@ const styles = StyleSheet.create({
     padding: width * 0.08,
     paddingTop: Platform.OS == 'ios' ? width * 0.08 * 2 : width * 0.08,
   },
-  headingText: {
-    fontFamily: 'Nunito-Regular',
-    fontWeight: '800',
-    color: Colors.black,
-    fontSize: 32,
-  },
-  paragraph: {
-    fontWeight: '400',
-    color: Colors.black,
-    fontSize: 16,
-    marginTop: 15,
-    marginBottom: 15,
-  },
-  avatarWrapper: {
-    display: 'flex',
-    flexDirection: 'row',
-    justifyContent: 'flex-start',
+  listenerNameWrapper: {
+    marginTop: 30,
+    justifyContent: 'flex-end',
     alignItems: 'center',
   },
-  avatarMoreText: {
-    marginLeft: 15,
-    fontSize: 12,
+  listenerName: {
+    fontWeight: '500',
     color: Colors.black,
+    fontSize: 28,
+  },
+  listenerStatusWrapper: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 8,
+    marginBottom: 15,
+  },
+  listenerStatusIndicator: { width: 7, height: 7, marginRight: 5 },
+  listenerStatusText: {
+    fontWeight: '500',
+    color: Colors.black,
+    fontSize: 16,
+  },
+  callDurationText: {
+    fontSize: 20,
+    color: Colors.primaryGreen900,
     fontWeight: '500',
   },
-  profileImageWrapper: { justifyContent: 'center', alignItems: 'center' },
-  profileImagePlaceholder: {
-    backgroundColor: '#DEF3F7',
-    minWidth: 150,
-    minHeight: 150,
-    borderRadius: 150,
+  profileImageWrapper: {
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  profileImage: {
+    width: 190,
+    height: 190,
+    borderRadius: 190,
+    borderColor: 'white',
+    borderWidth: 2,
+    resizeMode: 'contain',
   },
   actionButtonWrapper: {
     flexDirection: 'row',
     justifyContent: 'space-around',
     marginBottom: 50,
   },
-  actionButtonPlaceholder: {
-    backgroundColor: '#DEF3F7',
+  loudSpeakerBtn: {
     minWidth: 60,
     minHeight: 60,
     borderRadius: 60,
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  endCallBtn: {
+    backgroundColor: '#FFBCB8',
+    minWidth: 60,
+    minHeight: 60,
+    borderRadius: 60,
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  microphoneBtn: {
+    minWidth: 60,
+    minHeight: 60,
+    borderRadius: 60,
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  listenerPreview: {
+    container: {
+      marginTop: 20,
+      backgroundColor: '#E9F8FC',
+      borderRadius: 8,
+      padding: 20,
+      marginBottom: 20,
+      display: 'flex',
+      flexDirection: 'column',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+    },
+    headerWrapper: {
+      width: '100%',
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'flex-start',
+    },
+    avatar: {
+      width: 40,
+      height: 40,
+      backgroundColor: 'black',
+      borderRadius: 20,
+      borderColor: 'black',
+      borderWidth: 2,
+    },
+    listenerDataWrapper: {
+      marginLeft: 10,
+      width: '70%',
+      display: 'flex',
+      flexDirection: 'column',
+      justifyContent: 'flex-start',
+      alignItems: 'flex-start',
+    },
+    listenerName: { fontSize: 16, fontWeight: '500', color: Colors.black },
+    listenerDetails: {
+      marginTop: 2,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    listenerDetailsText: {
+      fontSize: 12,
+      fontWeight: '400',
+      color: Colors.black,
+    },
+    ratingWrapper: {
+      display: 'flex',
+      flexDirection: 'row',
+      justifyContent: 'center',
+      alignItems: 'center',
+      backgroundColor: '#DDF3F6',
+      padding: 4,
+      paddingLeft: 6,
+      paddingRight: 6,
+      borderRadius: 4,
+    },
+    ratingText: {
+      marginRight: 5,
+      fontSize: 12,
+      fontWeight: '600',
+      color: Colors.primaryBlue950,
+    },
   },
 });

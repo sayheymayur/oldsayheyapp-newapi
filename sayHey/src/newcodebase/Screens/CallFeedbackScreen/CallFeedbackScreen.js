@@ -182,7 +182,6 @@ export default CallFeedbackScreen = () => {
                 placeholderTextColor="#8A8A8A"
                 onChangeText={text => _setInputReview(text)}
                 style={styles.textInput}
-                autoFocus={true}
               />
             </View>
           </View>

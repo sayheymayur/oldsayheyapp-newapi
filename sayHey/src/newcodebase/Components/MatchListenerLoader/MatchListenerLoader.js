@@ -38,12 +38,19 @@ const MatchListenerLoader = props => {
         </Text>
         <View style={styles.avatarWrapper}>
           <AvatarGroup
-            urls={[
-              'https://placehold.co/100x100/orange/orange.jpg',
-              'https://placehold.co/100x100/lightblue/lightblue.jpg',
-              'https://placehold.co/100x100/green/green.jpg',
-              'https://placehold.co/100x100/purple/purple.jpg',
-              'https://placehold.co/100x100/brown/brown.jpg',
+            data={[
+              {
+                profilePhoto: 'https://placehold.co/100x100/orange/orange.jpg',
+              },
+              {
+                profilePhoto:
+                  'https://placehold.co/100x100/lightblue/lightblue.jpg',
+              },
+              { profilePhoto: 'https://placehold.co/100x100/green/green.jpg' },
+              {
+                profilePhoto: 'https://placehold.co/100x100/purple/purple.jpg',
+              },
+              { profilePhoto: 'https://placehold.co/100x100/brown/brown.jpg' },
             ]}
           />
           <Text style={styles.avatarMoreText}>+ 600 more</Text>

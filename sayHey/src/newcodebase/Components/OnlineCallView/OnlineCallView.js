@@ -87,41 +87,8 @@ const OnlineCallView = props => {
           }}
           style={styles.profileImage}
         />
-        {/* <View style={styles.listenerPreview.container}>
-          <View style={styles.listenerPreview.headerWrapper}>
-            <View style={styles.listenerPreview.listenerDataWrapper}>
-              <Text style={styles.listenerPreview.listenerName}>
-                Arun Muttha
-              </Text>
-              <View style={styles.listenerPreview.listenerDetails}>
-                <Text style={styles.listenerPreview.listenerDetailsText}>
-                  Male, 28 years
-                </Text>
-                <Image
-                  source={require('../../assets/dotIcon1.png')}
-                  style={{ width: 4, height: 4, marginLeft: 4, marginRight: 4 }}
-                />
-                <Text style={styles.listenerPreview.listenerDetailsText}>
-                  297 people helped
-                </Text>
-              </View>
-            </View>
-            <View style={styles.listenerPreview.ratingWrapper}>
-              <Text style={styles.listenerPreview.ratingText}>4.8</Text>
-              <Image
-                source={require('../../assets/starIcon.png')}
-                style={{ width: 12, height: 12 }}
-              />
-            </View>
-          </View>
-          <View style={{ marginTop: 20, marginBottom: 20 }}>
-            <Text style={styles.listenerPreview.listenerDetailsText}>
-              I lost all my savings on stock trading, but managed to turn things
-              around and get my life back. You can too!
-            </Text>
-          </View>
-        </View> */}
-        {/* <View
+
+        <View
           style={{
             backgroundColor: '#E9F8FC',
             borderRadius: 8,
@@ -131,7 +98,7 @@ const OnlineCallView = props => {
             flexDirection: 'column',
             justifyContent: 'space-between',
             alignItems: 'center',
-            marginTop: 20,
+            marginTop: 40,
           }}>
           <View
             style={{
@@ -153,7 +120,7 @@ const OnlineCallView = props => {
                   fontWeight: '500',
                   color: Colors.black,
                 }}>
-                Arun Muttha
+                {props.listenerDetails.fullName}
               </Text>
               <View
                 style={{
@@ -168,7 +135,7 @@ const OnlineCallView = props => {
                     fontWeight: '400',
                     color: Colors.black,
                   }}>
-                  Male, 28 years
+                  xxx, xx years
                 </Text>
                 <Image
                   source={require('../../assets/dotIcon1.png')}
@@ -180,7 +147,7 @@ const OnlineCallView = props => {
                     fontWeight: '400',
                     color: Colors.black,
                   }}>
-                  297 people helped
+                  xxx people helped
                 </Text>
               </View>
             </View>
@@ -203,7 +170,7 @@ const OnlineCallView = props => {
                   fontWeight: 600,
                   color: Colors.primaryBlue950,
                 }}>
-                4.8
+                {props.listenerDetails.userRating}
               </Text>
               <Image
                 source={require('../../assets/starIcon.png')}
@@ -227,11 +194,10 @@ const OnlineCallView = props => {
                 textAlign: 'start',
                 width: '100%',
               }}>
-              I lost all my savings on stock trading, but managed to turn things
-              around and get my life back. You can too!
+              {props.listenerDetails.bio}
             </Text>
           </View>
-        </View> */}
+        </View>
       </View>
       <View style={styles.actionButtonWrapper}>
         <TouchableOpacity
@@ -296,7 +262,11 @@ const styles = StyleSheet.create({
     padding: width * 0.08,
     paddingTop: Platform.OS == 'ios' ? width * 0.08 * 2 : width * 0.08,
   },
-  listenerNameWrapper: { justifyContent: 'center', alignItems: 'center' },
+  listenerNameWrapper: {
+    marginTop: 30,
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+  },
   listenerName: {
     fontWeight: '500',
     color: Colors.black,
@@ -306,17 +276,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
+    marginTop: 8,
+    marginBottom: 15,
   },
   listenerStatusIndicator: { width: 7, height: 7, marginRight: 5 },
   listenerStatusText: {
     fontWeight: '500',
     color: Colors.black,
     fontSize: 16,
-    marginTop: 15,
-    marginBottom: 15,
   },
   callDurationText: {
-    fontSize: 12,
+    fontSize: 24,
     color: Colors.black,
     fontWeight: '500',
   },
@@ -325,9 +295,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   profileImage: {
-    width: 150,
-    height: 150,
-    borderRadius: 150,
+    width: 190,
+    height: 190,
+    borderRadius: 190,
     borderColor: 'white',
     borderWidth: 2,
     resizeMode: 'contain',

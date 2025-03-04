@@ -7,11 +7,12 @@ import {
   View,
 } from 'react-native';
 import Colors from '../../Styles/Colors';
+import GlobalStyle from '../../Styles/GlobalStyle';
 const { width, height } = Dimensions.get('window');
 
 export default CompleteProfileBanner = () => {
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, GlobalStyle.paddingHorizontal]}>
       <Image
         resizeMode="contain"
         source={require('../../assets/profileIcon.png')}
@@ -28,15 +29,11 @@ export default CompleteProfileBanner = () => {
 
 const styles = StyleSheet.create({
   container: {
-    width: width,
     height: 100,
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: Colors.primaryGreen400,
-
-    paddingHorizontal: width * 0.08,
-    marginLeft: -(width * 0.08),
   },
   profileIcon: { width: 24, height: 24, marginRight: 15 },
 

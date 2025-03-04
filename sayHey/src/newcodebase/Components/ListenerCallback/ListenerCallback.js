@@ -17,12 +17,11 @@ export default ListenerCallback = props => {
   return (
     <View
       style={{
-        width: '100%',
+        width: '90%',
         display: 'flex',
         justifyContent: 'center',
         alignItems: 'center',
-        marginBottom: 20,
-        marginTop: 20,
+        margin: 20,
       }}>
       <View
         style={{

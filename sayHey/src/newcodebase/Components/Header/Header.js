@@ -12,6 +12,7 @@ import { useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import { useNavigation } from '@react-navigation/native';
+import GlobalStyle from '../../Styles/GlobalStyle';
 const windowHeight = Dimensions.get('window').height;
 
 export default Header = () => {
@@ -44,7 +45,7 @@ export default Header = () => {
       });
   };
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, GlobalStyle.paddingHorizontal]}>
       <Image
         source={require('../../assets/sayheyLogo2.png')}
         style={{ width: 98, height: 25 }}

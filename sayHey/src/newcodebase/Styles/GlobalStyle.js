@@ -2,6 +2,7 @@ import { Dimensions, StyleSheet } from 'react-native';
 import Colors from './Colors';
 
 const screenWidth = Dimensions.get('screen').width;
+const width = Dimensions.get('window').width;
 
 export default GlobalStyle = StyleSheet.create({
   ErrorText: {
@@ -64,5 +65,8 @@ export default GlobalStyle = StyleSheet.create({
     color: Colors.agreementText,
     fontWeight: '500',
     lineHeight: 14,
+  },
+  paddingHorizontal: {
+    paddingHorizontal: screenWidth * 0.08,
   },
 });

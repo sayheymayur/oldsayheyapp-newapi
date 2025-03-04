@@ -212,6 +212,7 @@ const VoiceCall = props => {
   if (props.timerOn)
     return (
       <OnlineCallView
+        listenerDetails={props.listenerDetails}
         data={{
           listenerName: props.data.listenerName,
           profilePhoto: props.data.profilePhoto,
@@ -223,8 +224,7 @@ const VoiceCall = props => {
         endCall={() => leave()}
       />
     );
-  else
-    return <CallConnectionLoader listenerFullName={props.data.listenerName} />;
+  else return <CallConnectionLoader data={props.listenerDetails} />;
   // Render user interface
   // return (
   //   <View

@@ -13,8 +13,13 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import VIForegroundService from '@voximplant/react-native-foreground-service';
 import LiveCall from '../../Components/LiveCall/LiveCall';
+import { doc, onSnapshot, updateDoc } from 'firebase/firestore';
+import { db } from '../../../../firebase';
+import CallConnectionLoader from '../../Components/CallConnectionLoader/CallConnectionLoader';
+import { useNavigation } from '@react-navigation/native';
 
 export default CallScreen = props => {
+  const navigation = useNavigation();
   const [_userToken, _setUserToken] = useState('');
   const [_listenerDetails, _setListenerDetails] = useState(null);
   const [_sessionId, _setSessionId] = useState('');
@@ -22,7 +27,7 @@ export default CallScreen = props => {
 
   useEffect(() => {
     console.log('listenerDetails', props.route.params);
-    _setListenerDetails(JSON.parse(props.route.params?.listenerDetails));
+    _setListenerDetails(props.route.params?.listenerDetails);
     _setSessionId(props.route.params?.sessionId);
 
     const backHandler = BackHandler.addEventListener(
@@ -31,7 +36,7 @@ export default CallScreen = props => {
     );
     if (Platform.OS === 'android') {
       startForegroundService();
-    } else _setJoinCall('online');
+    }
 
     updateSessionStatus(props.route.params?.sessionId);
 
@@ -42,6 +47,52 @@ export default CallScreen = props => {
       }
     };
   }, []);
+
+  useEffect(() => {
+    if (_sessionId?.length > 0) {
+      const unsub = onSnapshot(doc(db, 'calls', _sessionId), doc => {
+        if (
+          doc.data()?.listenerJoinStatus == 'waiting' &&
+          doc.data()?.userJoinStatus != 'declined' &&
+          doc.data()?.userJoinStatus != 'NoResponseFromUser' &&
+          doc.data()?.userJoinStatus != 'online' &&
+          doc.data()?.callCancelledBySystem != true
+        )
+          updateUserStatus();
+
+        if (
+          doc.data()?.listenerJoinStatus == 'online' &&
+          doc.data()?.callStatus != 'started' &&
+          doc.data()?.callEndedByListener != true &&
+          doc.data()?.callEndedByUser != true
+        ) {
+          updateListenerStatus();
+        }
+
+        if (doc.data()?.listenerJoinStatus == 'declined') {
+          alert(
+            `${_listenerDetails?.fullName} is busy with another user. Try booking a session with other listeners`,
+          );
+          navigation.reset({
+            index: 0,
+            routes: [{ name: 'BottomNavigation' }],
+          });
+        }
+      });
+    }
+  }, [_sessionId]);
+
+  const updateUserStatus = () => {
+    updateDoc(doc(db, 'calls', _sessionId), {
+      userJoinStatus: 'online',
+    });
+  };
+  const updateListenerStatus = () => {
+    updateDoc(doc(db, 'calls', _sessionId), {
+      callStatus: 'started',
+    });
+    _setJoinCall('online');
+  };
 
   const updateSessionStatus = async sessionId => {
     let listenerData = JSON.parse(await AsyncStorage.getItem(sessionId));
@@ -74,7 +125,6 @@ export default CallScreen = props => {
       };
 
       await VIForegroundService.getInstance().startService(notificationConfig);
-      _setJoinCall('online');
     }
   };
 
@@ -84,6 +134,7 @@ export default CallScreen = props => {
 
   return _joinCall == 'online' && _listenerDetails ? (
     <LiveCall
+      listenerDetails={_listenerDetails}
       data={{
         profilePhoto: _listenerDetails?.profilePhoto,
         listenerName: _listenerDetails?.fullName,
@@ -93,18 +144,6 @@ export default CallScreen = props => {
       closeCall={() => _setJoinCall(false)}
     />
   ) : (
-    <View
-      style={{
-        width: '100%',
-        backgroundColor: 'white',
-        padding: 20,
-        borderRadius: 15,
-        display: 'flex',
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-      }}>
-      <ActivityIndicator size={32} color={'#2E1730'} />
-    </View>
+    <CallConnectionLoader data={props.route.params?.listenerDetails} />
   );
 };

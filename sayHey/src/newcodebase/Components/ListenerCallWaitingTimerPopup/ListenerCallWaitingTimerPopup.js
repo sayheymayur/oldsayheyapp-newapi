@@ -17,6 +17,7 @@ import axios from 'axios';
 import UserProfileView from '../../../component/common/UserProfileView';
 import GlobalStyle from '../../Styles/GlobalStyle';
 import PaymentPopup from '../PaymentPopup/PaymentPopup';
+import { useNavigation } from '@react-navigation/native';
 
 const windowHeight = Dimensions.get('window').height;
 
@@ -27,6 +28,7 @@ export default ListenerCallWaitingTimerPopup = ({
   OnRefresh,
   closePopup,
 }) => {
+  const navigation = useNavigation();
   const [userToken, setUserToken] = useState('');
   const [walletModelVisible, setWalletModelVisibile] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -43,38 +45,38 @@ export default ListenerCallWaitingTimerPopup = ({
     GetUserWalletApiCall(listenerData?.userRate * 10, listenerData?.userId);
   }, []);
 
-  useEffect(() => {
-    let interval;
+  // useEffect(() => {
+  //   let interval;
 
-    if (_isRunning && _seconds > 0) {
-      interval = BackgroundTimer.setInterval(() => {
-        _setSeconds(prevSeconds => prevSeconds - 1);
-        secondsToMinutes(_seconds);
-      }, 1000);
-    }
-    if (_seconds === 0) {
-      OnClickCancelCallRequest(3);
-      closeCurrentPopup();
-    }
+  //   if (_isRunning && _seconds > 0) {
+  //     interval = BackgroundTimer.setInterval(() => {
+  //       _setSeconds(prevSeconds => prevSeconds - 1);
+  //       secondsToMinutes(_seconds);
+  //     }, 1000);
+  //   }
+  //   if (_seconds === 0) {
+  //     OnClickCancelCallRequest(3);
+  //     closeCurrentPopup();
+  //   }
 
-    return () => {
-      BackgroundTimer.clearInterval(interval);
-    };
-  }, [_isRunning, _seconds]);
+  //   return () => {
+  //     BackgroundTimer.clearInterval(interval);
+  //   };
+  // }, [_isRunning, _seconds]);
 
-  const secondsToMinutes = timerSecond => {
-    const minutes = Math.floor(timerSecond / 60);
-    const remainingSeconds = timerSecond % 60;
+  // const secondsToMinutes = timerSecond => {
+  //   const minutes = Math.floor(timerSecond / 60);
+  //   const remainingSeconds = timerSecond % 60;
 
-    _setMinuteSecond(
-      minutes.toString().padStart(2, '0') +
-        ':' +
-        remainingSeconds.toString().padStart(2, '0'),
-    );
-    return `${minutes
-      .toString()
-      .padStart(2, '0')} minutes ${remainingSeconds} seconds`;
-  };
+  //   _setMinuteSecond(
+  //     minutes.toString().padStart(2, '0') +
+  //       ':' +
+  //       remainingSeconds.toString().padStart(2, '0'),
+  //   );
+  //   return `${minutes
+  //     .toString()
+  //     .padStart(2, '0')} minutes ${remainingSeconds} seconds`;
+  // };
 
   // ================================== Get User Wallet Balance Function ==================================
   // Get User Wallet Balance Api call Function
@@ -118,7 +120,7 @@ export default ListenerCallWaitingTimerPopup = ({
   const BookListernerApiCall = async (userId, token, topupBalanceAvailable) => {
     //  alert('token'+token)
     const params = {};
-
+    console.log('listenerBookApi', userId, token);
     await axios
       .post(ApiUrl.BookListenerSession + userId, params, {
         headers: {
@@ -148,6 +150,11 @@ export default ListenerCallWaitingTimerPopup = ({
             AsynstorageKey.listnerDetailsObject,
             JSON.stringify(data),
           );
+
+          navigation.navigate('CallScreen', {
+            listenerDetails: listenerData,
+            sessionId: response.data.data,
+          });
         } else if (response.data.success == false) {
           alert(response.data.message);
           closeCurrentPopup();
@@ -162,41 +169,41 @@ export default ListenerCallWaitingTimerPopup = ({
 
   // ================================== OnClick Cancel Call Request Function ==================================
 
-  const OnClickCancelCallRequest = cancellationType => {
-    const params = {};
-    axios
-      .post(
-        ApiUrl.CancelSessionRequest +
-          _sessionId +
-          '&cancellationType=' +
-          cancellationType,
-        params,
-        {
-          headers: {
-            'content-type': 'application/json',
-            Authorization: `Bearer ${userToken}`,
-          },
-        },
-      )
-      .then(async response => {
-        console.log('session cancelled after waiting timer', response);
-      })
-      .catch(error => {
-        console.log('cancel after waiting timer error', error);
-      });
-  };
+  // const OnClickCancelCallRequest = cancellationType => {
+  //   const params = {};
+  //   axios
+  //     .post(
+  //       ApiUrl.CancelSessionRequest +
+  //         _sessionId +
+  //         '&cancellationType=' +
+  //         cancellationType,
+  //       params,
+  //       {
+  //         headers: {
+  //           'content-type': 'application/json',
+  //           Authorization: `Bearer ${userToken}`,
+  //         },
+  //       },
+  //     )
+  //     .then(async response => {
+  //       console.log('session cancelled after waiting timer', response);
+  //     })
+  //     .catch(error => {
+  //       console.log('cancel after waiting timer error', error);
+  //     });
+  // };
 
   const closeCurrentPopup = () => {
     OnRefresh();
     closePopup();
   };
-  const cancelRequest = () => {
-    OnClickCancelCallRequest(1);
-    alert(
-      'Oops, you canceled! Just remember . We’re here when you’re ready don’t wait too long to feel better!',
-    );
-    closeCurrentPopup();
-  };
+  // const cancelRequest = () => {
+  //   OnClickCancelCallRequest(1);
+  //   alert(
+  //     'Oops, you canceled! Just remember . We’re here when you’re ready don’t wait too long to feel better!',
+  //   );
+  //   closeCurrentPopup();
+  // };
 
   if (walletModelVisible)
     return (
@@ -226,7 +233,20 @@ export default ListenerCallWaitingTimerPopup = ({
         <View style={styles.popupBackground}>
           <View style={styles.centeredView}>
             <View style={styles.modalView}>
-              {loading ? (
+              <View
+                style={{
+                  width: '100%',
+                  backgroundColor: 'white',
+                  padding: 20,
+                  borderRadius: 15,
+                  height: 400,
+                  display: 'flex',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }}>
+                <ActivityIndicator size={32} color={'#2E1730'} />
+              </View>
+              {/* {loading ? (
                 <View
                   style={{
                     width: '100%',
@@ -409,7 +429,7 @@ export default ListenerCallWaitingTimerPopup = ({
                     )}
                   </View>
                 </View>
-              )}
+              )} */}
             </View>
           </View>
         </View>

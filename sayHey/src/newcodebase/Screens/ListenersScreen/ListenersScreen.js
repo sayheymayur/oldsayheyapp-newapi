@@ -1,4 +1,5 @@
 import {
+  ActivityIndicator,
   AppState,
   Dimensions,
   Image,
@@ -153,61 +154,61 @@ const ListenersScreen = () => {
     if (sessionId?.length > 0) {
       getListenerDetailsFromLocal();
     }
-    if (sessionId?.length > 0) {
-      const unsub = onSnapshot(doc(db, 'calls', sessionId), doc => {
-        // console.log('Current data: ', doc.data());
+    // if (sessionId?.length > 0) {
+    //   const unsub = onSnapshot(doc(db, 'calls', sessionId), doc => {
+    //     // console.log('Current data: ', doc.data());
 
-        if (doc.data()?.callCancelledBySystem == true) {
-          cancelCallNotification(sessionId);
-          setListenerCallbackVisible(false);
-          alert(`Call request cancelled by system due to inactivity!`);
-          setSelectedListenerDetails(null);
-          setSessionId(null);
-        }
+    //     if (doc.data()?.callCancelledBySystem == true) {
+    //       cancelCallNotification(sessionId);
+    //       setListenerCallbackVisible(false);
+    //       alert(`Call request cancelled by system due to inactivity!`);
+    //       setSelectedListenerDetails(null);
+    //       setSessionId(null);
+    //     }
 
-        if (doc.data()?.userJoinStatus == 'NoResponseFromUser') {
-          cancelCallNotification(sessionId);
-          setListenerCallbackVisible(false);
-          alert(`You have missed a session. Tap to book again!`);
-          setSelectedListenerDetails(null);
-          setSessionId(null);
-          onRefresh();
-        }
+    //     if (doc.data()?.userJoinStatus == 'NoResponseFromUser') {
+    //       cancelCallNotification(sessionId);
+    //       setListenerCallbackVisible(false);
+    //       alert(`You have missed a session. Tap to book again!`);
+    //       setSelectedListenerDetails(null);
+    //       setSessionId(null);
+    //       onRefresh();
+    //     }
 
-        if (
-          doc.data()?.listenerJoinStatus == 'waiting' &&
-          doc.data()?.userJoinStatus != 'declined' &&
-          doc.data()?.userJoinStatus != 'NoResponseFromUser' &&
-          doc.data()?.callCancelledBySystem != true
-        ) {
-          setListenerCallbackVisible(true);
-          setSelectedListenerDetails(null);
-        } else setListenerCallbackVisible(false);
+    //     if (
+    //       doc.data()?.listenerJoinStatus == 'waiting' &&
+    //       doc.data()?.userJoinStatus != 'declined' &&
+    //       doc.data()?.userJoinStatus != 'NoResponseFromUser' &&
+    //       doc.data()?.callCancelledBySystem != true
+    //     ) {
+    //       setListenerCallbackVisible(true);
+    //       setSelectedListenerDetails(null);
+    //     } else setListenerCallbackVisible(false);
 
-        if (doc.data()?.userJoinStatus == 'declined') {
-          setListenerCallbackVisible(false);
-          setSelectedListenerDetails(null);
-          setSessionId(null);
-          onRefresh();
-        }
+    //     if (doc.data()?.userJoinStatus == 'declined') {
+    //       setListenerCallbackVisible(false);
+    //       setSelectedListenerDetails(null);
+    //       setSessionId(null);
+    //       onRefresh();
+    //     }
 
-        if (
-          doc.data()?.listenerJoinStatus == 'online' &&
-          doc.data()?.callStatus != 'started' &&
-          doc.data()?.callEndedByListener != true &&
-          doc.data()?.callEndedByUser != true
-        )
-          goToActiveCallScreen();
+    //     if (
+    //       doc.data()?.listenerJoinStatus == 'online' &&
+    //       doc.data()?.callStatus != 'started' &&
+    //       doc.data()?.callEndedByListener != true &&
+    //       doc.data()?.callEndedByUser != true
+    //     )
+    //       goToActiveCallScreen();
 
-        if (doc.data()?.listenerJoinStatus == 'declined') {
-          alert(
-            `${selectedListenerDetails.fullName} is busy with another user. Try booking a session with other listeners`,
-          );
-          setSelectedListenerDetails(null);
-          setSessionId(null);
-        }
-      });
-    }
+    //     if (doc.data()?.listenerJoinStatus == 'declined') {
+    //       alert(
+    //         `${selectedListenerDetails.fullName} is busy with another user. Try booking a session with other listeners`,
+    //       );
+    //       setSelectedListenerDetails(null);
+    //       setSessionId(null);
+    //     }
+    //   });
+    // }
   }, [sessionId]);
 
   const goToActiveCallScreen = async () => {
@@ -321,6 +322,7 @@ const ListenersScreen = () => {
       />
       <Header />
       <CompleteProfileBanner />
+
       {selectedListenerDetails && (
         <ListenerDetailsPopup
           OnRefresh={() => onRefresh()}
@@ -337,12 +339,12 @@ const ListenersScreen = () => {
         />
       )}
 
-      {sessionId != null &&
+      {/* {sessionId != null &&
         !selectedListenerDetails &&
         pendingSessionListenerDetails &&
         pendingSessionListenerDetails.type == 'call' &&
         !listenerCallbackVisible && (
-          <View style={[styles.btnViewStyle, { marginTop: 20 }]}>
+          <View style={[styles.btnViewStyle, { margin: 20 }]}>
             <TouchableOpacity
               onPress={() => OnClickCancelCallRequest(1)}
               style={[
@@ -354,24 +356,20 @@ const ListenersScreen = () => {
               </Text>
             </TouchableOpacity>
           </View>
-        )}
+        )} */}
 
       <View
-        style={{ marginTop: 20, marginBottom: 20 }}
+        style={[
+          { marginTop: 20, marginBottom: 30 },
+          GlobalStyle.paddingHorizontal,
+        ]}
         pointerEvents={sessionId ? 'none' : 'auto'}>
         <Text style={styles.headingWrapper}>
-          <Text style={styles.headingText}>Connect with a real person</Text>
-          <AvatarGroup
-            urls={[
-              'https://placehold.co/100x100/orange/orange.jpg',
-              'https://placehold.co/100x100/blue/blue.jpg',
-              'https://placehold.co/100x100/green/green.jpg',
-            ]}
-          />
+          <Text style={styles.headingText}>Talk to a real person</Text>
+          {listenerData?.length > 0 && <AvatarGroup data={listenerData} />}
         </Text>
         <Text style={styles.paragraphText}>
-          Let us match you with someone who understands you perfectly, and who
-          reaaallly listens.
+          Let us match you with someone who cares
         </Text>
         <View style={styles.btnContainer}>
           <TouchableOpacity
@@ -379,28 +377,64 @@ const ListenersScreen = () => {
             style={[
               GlobalStyle.halfBtn,
               {
-                width: width * 0.5,
-                minWidth: 220,
+                width: 140,
                 borderWidth: 0,
                 backgroundColor: Colors.primaryGreen400,
+                marginRight: 10,
               },
             ]}>
             <Image
               source={require('../../assets/callIcon1.png')}
               style={{ width: 16, height: 16 }}
             />
-            <Text style={styles.btnText}>Find a Friendly Voice</Text>
+            <Text style={styles.btnText}>Start a call</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[
+              GlobalStyle.halfBtn,
+              {
+                width: 140,
+                borderWidth: 0,
+                backgroundColor: Colors.primaryBlue300,
+              },
+            ]}>
+            <Image
+              source={require('../../assets/chatIcon1.png')}
+              style={{ width: 16, height: 16 }}
+            />
+            <Text style={styles.btnText}>Start a chat</Text>
           </TouchableOpacity>
         </View>
       </View>
 
-      <View style={{ borderTopWidth: 4, borderColor: '#EEEEEE' }}>
-        <Text style={[styles.paragraphText, { marginTop: 30 }]}>
-          Prefer to choose? Browse our diverse community of listeners, each with
-          unique stories
+      <View
+        style={[
+          { borderTopWidth: 4, borderColor: '#EEEEEE' },
+          GlobalStyle.paddingHorizontal,
+        ]}>
+        <Text
+          style={{
+            marginTop: 30,
+            fontFamily: 'Nunito-Bold',
+            fontSize: 18,
+            color: Colors.black,
+          }}>
+          Or, choose a listener at just{' '}
+          <Text style={{ color: '#25A4DA' }}>₹1 / min</Text> for calls and{' '}
+          <Text style={{ color: '#25A4DA' }}>₹0.5 / min</Text> for chats
         </Text>
       </View>
-      <View pointerEvents={sessionId ? 'none' : 'auto'}>
+      <View
+        style={GlobalStyle.paddingHorizontal}
+        pointerEvents={sessionId ? 'none' : 'auto'}>
+        {listenerData?.length == 0 && (
+          <ActivityIndicator
+            size="large"
+            color={Colors.primaryBlue950}
+            style={{ margin: 30 }}
+          />
+        )}
         {listenerData.map((item, index) => {
           return (
             <ListenerPreview
@@ -421,7 +455,6 @@ export default ListenersScreen;
 
 const styles = StyleSheet.create({
   container: {
-    padding: width * 0.08,
     minHeight: 1200,
     backgroundColor: 'white',
     paddingTop: Platform.OS == 'ios' ? width * 0.08 * 2 : 0,
