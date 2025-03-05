@@ -1,11 +1,25 @@
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import {
+  Image,
+  Pressable,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import Colors from '../../Styles/Colors';
 import GlobalStyle from '../../Styles/GlobalStyle';
 
 const ListenerPreview = props => {
   return (
     <View style={styles.container}>
-      <View style={styles.headerWrapper}>
+      <Pressable
+        onPress={() =>
+          props.listenerDetails.availStatus == 1 ||
+          props.listenerDetails.availStatus == 3
+            ? props.onClickCallBtn(props.listenerDetails, false)
+            : null
+        }
+        style={styles.headerWrapper}>
         {props.listenerDetails.profilePhoto && (
           <Image
             source={{ uri: props.listenerDetails.profilePhoto }}
@@ -39,7 +53,7 @@ const ListenerPreview = props => {
             style={{ width: 12, height: 12 }}
           />
         </View>
-      </View>
+      </Pressable>
       <View
         style={{
           width: '100%',
@@ -52,12 +66,7 @@ const ListenerPreview = props => {
       </View>
       <View style={styles.buttonsWrapper}>
         <TouchableOpacity
-          onPress={() =>
-            props.listenerDetails.availStatus == 1 ||
-            props.listenerDetails.availStatus == 3
-              ? props.onClickCallBtn(props.listenerDetails)
-              : null
-          }
+          onPress={() => props.onClickCallBtn(props.listenerDetails, true)}
           style={[
             GlobalStyle.smallBtn,
             { backgroundColor: '#DDF3F6', width: '48%' },

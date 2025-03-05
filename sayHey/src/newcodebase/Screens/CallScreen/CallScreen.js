@@ -26,9 +26,9 @@ export default CallScreen = props => {
   const [_joinCall, _setJoinCall] = useState(false);
 
   useEffect(() => {
-    console.log('listenerDetails', props.route.params);
-    _setListenerDetails(props.route.params?.listenerDetails);
-    _setSessionId(props.route.params?.sessionId);
+    console.log('listenerDetails', props);
+    _setListenerDetails(props?.listenerDetails);
+    _setSessionId(props?.sessionId);
 
     const backHandler = BackHandler.addEventListener(
       'hardwareBackPress',
@@ -38,7 +38,7 @@ export default CallScreen = props => {
       startForegroundService();
     }
 
-    updateSessionStatus(props.route.params?.sessionId);
+    updateSessionStatus(props?.sessionId);
 
     return () => {
       backHandler.remove();
@@ -144,6 +144,6 @@ export default CallScreen = props => {
       closeCall={() => _setJoinCall(false)}
     />
   ) : (
-    <CallConnectionLoader data={props.route.params?.listenerDetails} />
+    <CallConnectionLoader data={props?.listenerDetails} />
   );
 };

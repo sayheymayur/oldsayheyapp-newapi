@@ -22,7 +22,7 @@ export default ListenerDetailsPopup = ({
   OnRefresh,
 }) => {
   console.log('listenerData', listenerData);
-  const [callBook, setCallBook] = useState(false);
+  const [callBook, setCallBook] = useState(listenerData.immediateRequest);
 
   useEffect(() => {
     if (callBook) {

@@ -33,6 +33,7 @@ import RNCallKeep from 'react-native-callkeep';
 import { cancelCallNotification } from '../../../../utils/call';
 import Header from '../../Components/Header/Header';
 import CompleteProfileBanner from '../../Components/CompleteProfileBanner/CompleteProfileBanner';
+import CallWindow from '../../Components/CallWindow/CallWindow';
 const { width, height } = Dimensions.get('window');
 
 const ListenersScreen = () => {
@@ -302,9 +303,9 @@ const ListenersScreen = () => {
     cancelCallNotification(sessionId);
   };
 
-  const onClickCallBtn = async item => {
+  const onClickCallBtn = async (item, immediateRequest) => {
     console.log('selected listener', item);
-    setSelectedListenerDetails(item);
+    setSelectedListenerDetails({ ...item, immediateRequest });
   };
   const onRefresh = async () => {
     getListeners();
@@ -322,6 +323,13 @@ const ListenersScreen = () => {
       />
       <Header />
       <CompleteProfileBanner />
+
+      {sessionId && pendingSessionListenerDetails && (
+        <CallWindow
+          listenerDetails={pendingSessionListenerDetails}
+          sessionId={sessionId}
+        />
+      )}
 
       {selectedListenerDetails && (
         <ListenerDetailsPopup
@@ -440,8 +448,8 @@ const ListenersScreen = () => {
             <ListenerPreview
               key={index}
               listenerDetails={item}
-              onClickCallBtn={listenerDetails =>
-                onClickCallBtn(listenerDetails)
+              onClickCallBtn={(listenerDetails, immediateRequest) =>
+                onClickCallBtn(listenerDetails, immediateRequest)
               }
             />
           );

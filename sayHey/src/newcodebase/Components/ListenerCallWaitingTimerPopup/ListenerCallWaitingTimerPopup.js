@@ -151,10 +151,11 @@ export default ListenerCallWaitingTimerPopup = ({
             JSON.stringify(data),
           );
 
-          navigation.navigate('CallScreen', {
-            listenerDetails: listenerData,
-            sessionId: response.data.data,
-          });
+          // navigation.navigate('CallScreen', {
+          //   listenerDetails: listenerData,
+          //   sessionId: response.data.data,
+          // });
+          closeCurrentPopup();
         } else if (response.data.success == false) {
           alert(response.data.message);
           closeCurrentPopup();
@@ -239,7 +240,7 @@ export default ListenerCallWaitingTimerPopup = ({
                   backgroundColor: 'white',
                   padding: 20,
                   borderRadius: 15,
-                  height: 400,
+                  height: windowHeight,
                   display: 'flex',
                   justifyContent: 'center',
                   alignItems: 'center',
