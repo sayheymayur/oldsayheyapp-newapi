@@ -234,32 +234,34 @@ const ListenersScreen = () => {
   };
 
   const getListeners = async () => {
-    let userToken = await AsyncStorage.getItem('accessToken');
-    axios
-      .get(BaseUrl + 'sayhey/GetActiveListenerList', {
-        headers: {
-          'content-type': 'application/json',
-          Authorization: `Bearer ${userToken}`,
-        },
-      })
-      .then(async response => {
-        if (response.data.success == true) {
-          // console.log('listenersData', response.data.data);
-          let availableListeners = response.data.data.filter(
-            i => i.availStatus == 3 || i.availStatus == 1,
-          );
-          setListenerData(response.data.data);
+    if (sessionId == null) {
+      let userToken = await AsyncStorage.getItem('accessToken');
+      axios
+        .get(BaseUrl + 'sayhey/GetActiveListenerList', {
+          headers: {
+            'content-type': 'application/json',
+            Authorization: `Bearer ${userToken}`,
+          },
+        })
+        .then(async response => {
+          if (response.data.success == true) {
+            // console.log('listenersData', response.data.data);
+            let availableListeners = response.data.data.filter(
+              i => i.availStatus == 3 || i.availStatus == 1,
+            );
+            setListenerData(response.data.data);
 
-          if (response.data.message != 'success') {
-            setSessionId(response.data.message);
-          } else {
-            setSessionId(null);
+            if (response.data.message != 'success') {
+              setSessionId(response.data.message);
+            } else {
+              setSessionId(null);
+            }
           }
-        }
-      })
-      .catch(error => {
-        console.log('getListeners api error', error);
-      });
+        })
+        .catch(error => {
+          console.log('getListeners api error', error);
+        });
+    }
   };
 
   const OnClickCancelCallRequest = async cancellationType => {
@@ -325,7 +327,7 @@ const ListenersScreen = () => {
       <CompleteProfileBanner />
 
       {sessionId && pendingSessionListenerDetails && (
-        <CallWindow
+        <CallScreen
           listenerDetails={pendingSessionListenerDetails}
           sessionId={sessionId}
         />

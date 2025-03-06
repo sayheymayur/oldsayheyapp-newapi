@@ -9,6 +9,8 @@ import {
   BackHandler,
   Alert,
   ActivityIndicator,
+  StyleSheet,
+  Modal,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import VIForegroundService from '@voximplant/react-native-foreground-service';
@@ -17,6 +19,8 @@ import { doc, onSnapshot, updateDoc } from 'firebase/firestore';
 import { db } from '../../../../firebase';
 import CallConnectionLoader from '../../Components/CallConnectionLoader/CallConnectionLoader';
 import { useNavigation } from '@react-navigation/native';
+import Banner from '../../Components/CallWindow/Banner';
+const windowHeight = Dimensions.get('window').height;
 
 export default CallScreen = props => {
   const navigation = useNavigation();
@@ -24,6 +28,7 @@ export default CallScreen = props => {
   const [_listenerDetails, _setListenerDetails] = useState(null);
   const [_sessionId, _setSessionId] = useState('');
   const [_joinCall, _setJoinCall] = useState(false);
+  const [displayStatus, setDisplayStatus] = useState('Window');
 
   useEffect(() => {
     console.log('listenerDetails', props);
@@ -132,18 +137,48 @@ export default CallScreen = props => {
     await VIForegroundService.getInstance().stopService();
   };
 
-  return _joinCall == 'online' && _listenerDetails ? (
-    <LiveCall
-      listenerDetails={_listenerDetails}
-      data={{
-        profilePhoto: _listenerDetails?.profilePhoto,
-        listenerName: _listenerDetails?.fullName,
-        topupBalanceAvailable: _listenerDetails?.topupBalanceAvailable,
-        sessionId: _sessionId,
-      }}
-      closeCall={() => _setJoinCall(false)}
-    />
-  ) : (
-    <CallConnectionLoader data={props?.listenerDetails} />
+  return (
+    <>
+      {_joinCall == 'online' && _listenerDetails && (
+        <LiveCall
+          listenerDetails={_listenerDetails}
+          data={{
+            profilePhoto: _listenerDetails?.profilePhoto,
+            listenerName: _listenerDetails?.fullName,
+            topupBalanceAvailable: _listenerDetails?.topupBalanceAvailable,
+            sessionId: _sessionId,
+          }}
+          closeCall={() => _setJoinCall(false)}
+        />
+      )}
+      {_joinCall != 'online' && _listenerDetails && (
+        <CallConnectionLoader data={props?.listenerDetails} />
+      )}
+
+      {/* {displayStatus == 'Banner' &&
+        _joinCall != 'online' &&
+        _listenerDetails && (
+          <Banner
+            listenerDetails={props.listenerDetails}
+            backToCall={() => setDisplayStatus('Window')}
+          />
+        )} */}
+    </>
   );
 };
+
+const styles = StyleSheet.create({
+  popupBackground: {
+    height: windowHeight,
+    backgroundColor: 'white',
+  },
+  centeredView: {
+    flex: 1,
+    justifyContent: 'flex-start',
+    alignItems: 'flex-start',
+  },
+  modalView: {
+    width: '100%',
+    backgroundColor: 'white',
+  },
+});

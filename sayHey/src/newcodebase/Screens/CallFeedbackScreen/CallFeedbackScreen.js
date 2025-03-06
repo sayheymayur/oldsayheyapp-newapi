@@ -38,8 +38,8 @@ export default CallFeedbackScreen = () => {
     () => BackHandler.removeEventListener('hardwareBackPress');
   }, []);
 
-  const OnClickBack = () => {
-    // navigation.navigate('BottomNavigation');
+  const OnClickBack = async () => {
+    await AsyncStorage.removeItem('sessionId');
     navigation.reset({
       index: 0,
       routes: [{ name: 'BottomNavigation' }],
@@ -77,7 +77,6 @@ export default CallFeedbackScreen = () => {
       .then(async response => {
         if (response.data.success == true) {
           OnClickBack();
-          await AsyncStorage.removeItem('sessionId');
         }
         _setLoadingVisible(false);
       })

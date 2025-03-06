@@ -15,18 +15,37 @@ export default Banner = props => {
             />
           )}
           <View style={styles.listenerDataWrapper}>
-            <Text style={styles.listenerName}>
-              Call with {props.listenerDetails.fullName}
-            </Text>
-            <View style={styles.listenerDetails}>
-              <Text style={styles.listenerDetailsText}>
-                Waiting for {props.listenerDetails.fullName} to join
+            {props.displayTime ? (
+              <Text style={styles.listenerName}>
+                Ongoing Call with {props.listenerDetails.fullName}
               </Text>
-              {/* <Image
-                source={require('../../assets/dotIcon1.png')}
-                style={{ width: 4, height: 4, marginLeft: 4, marginRight: 4 }}
-              />
-              <Text style={styles.listenerDetailsText}>xxx people helped</Text> */}
+            ) : (
+              <Text style={styles.listenerName}>
+                Call with {props.listenerDetails.fullName}
+              </Text>
+            )}
+            <View style={styles.listenerDetails}>
+              {props.displayTime && (
+                <Text style={styles.listenerDetailsText}>
+                  {props.displayTime}
+                </Text>
+              )}
+              {props.displayTime && (
+                <Image
+                  source={require('../../assets/dotIcon1.png')}
+                  style={{ width: 4, height: 4, marginLeft: 4, marginRight: 4 }}
+                />
+              )}
+
+              {props.displayTime ? (
+                <Text style={styles.listenerDetailsText}>
+                  {props.listenerDetails.fullName} is waiting for you
+                </Text>
+              ) : (
+                <Text style={styles.listenerDetailsText}>
+                  Waiting for {props.listenerDetails.fullName} to join
+                </Text>
+              )}
             </View>
             <View style={styles.buttonsWrapper}>
               <TouchableOpacity

@@ -5,176 +5,219 @@ import {
   Text,
   TouchableOpacity,
   Image,
+  Modal,
 } from 'react-native';
 import BackgroundBlue from '../Background/BackgroundBlue';
 import Colors from '../../Styles/Colors';
 import { useNavigation } from '@react-navigation/native';
+import Banner from '../CallWindow/Banner';
+import { useState } from 'react';
 const { width, height } = Dimensions.get('window');
 
 export default CallConnectionLoader = props => {
   const navigation = useNavigation();
+  const [displayStatus, setDisplayStatus] = useState('Window');
   return (
-    <View style={styles.container}>
-      <BackgroundBlue
-        width={width}
-        height={height}
-        style={{ zIndex: -1, elevation: -1, position: 'absolute' }}
-      />
+    <>
+      {displayStatus == 'Window' && (
+        <Modal animationType="slide" transparent={true} visible={true}>
+          <View style={styles.popupBackground}>
+            <TouchableOpacity onPress={() => setDisplayStatus('Banner')}>
+              <Image
+                source={require('../../assets/closeIcon1.png')}
+                style={{ width: 16, height: 12, margin: 10 }}
+              />
+            </TouchableOpacity>
 
-      <View style={styles.listenerNameWrapper}>
-        <Text style={styles.listenerName}>{props.data.fullName}</Text>
-        <View style={styles.listenerStatusWrapper}>
-          <Image
-            source={require('../../assets/onlineIcon.png')}
-            style={styles.listenerStatusIndicator}
-          />
-          <Text style={styles.listenerStatusText}>Listener status</Text>
-        </View>
+            <View style={styles.container}>
+              <BackgroundBlue
+                width={width}
+                height={height}
+                style={{ zIndex: -1, elevation: -1, position: 'absolute' }}
+              />
 
-        <Text style={styles.callDurationText}>
-          Waiting for {props.data.fullName} to join
-        </Text>
-      </View>
-      <View style={styles.profileImageWrapper}>
-        <Image
-          source={{
-            uri: props.data.profilePhoto,
-          }}
-          style={styles.profileImage}
-        />
+              <View style={styles.listenerNameWrapper}>
+                <Text style={styles.listenerName}>{props.data.fullName}</Text>
+                <View style={styles.listenerStatusWrapper}>
+                  <Image
+                    source={require('../../assets/onlineIcon.png')}
+                    style={styles.listenerStatusIndicator}
+                  />
+                  <Text style={styles.listenerStatusText}>Listener status</Text>
+                </View>
 
-        <View
-          style={{
-            backgroundColor: '#E9F8FC',
-            borderRadius: 8,
-            padding: 20,
-
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            marginTop: 40,
-          }}>
-          <View
-            style={{
-              width: '100%',
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-              alignItems: 'flex-start',
-            }}>
-            <View
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'flex-start',
-                alignItems: 'flex-start',
-              }}>
-              <Text
-                style={{
-                  fontSize: 16,
-                  fontWeight: '500',
-                  color: Colors.black,
-                }}>
-                {props.data.fullName}
-              </Text>
-              <View
-                style={{
-                  marginTop: 2,
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}>
-                <Text
-                  style={{
-                    fontSize: 12,
-                    fontWeight: '400',
-                    color: Colors.black,
-                  }}>
-                  xxxx, xx years
-                </Text>
-                <Image
-                  source={require('../../assets/dotIcon1.png')}
-                  style={{ width: 4, height: 4, marginLeft: 4, marginRight: 4 }}
-                />
-                <Text
-                  style={{
-                    fontSize: 12,
-                    fontWeight: '400',
-                    color: Colors.black,
-                  }}>
-                  xxx people helped
+                <Text style={styles.callDurationText}>
+                  Waiting for {props.data.fullName} to join
                 </Text>
               </View>
-            </View>
-            <View
-              style={{
-                display: 'flex',
-                flexDirection: 'row',
-                justifyContent: 'center',
-                alignItems: 'center',
-                backgroundColor: '#DDF3F6',
-                padding: 4,
-                paddingLeft: 6,
-                paddingRight: 6,
-                borderRadius: 4,
-              }}>
-              <Text
-                style={{
-                  marginRight: 5,
-                  fontSize: 12,
-                  fontWeight: 600,
-                  color: Colors.primaryBlue950,
-                }}>
-                {props.data.userRating}
-              </Text>
-              <Image
-                source={require('../../assets/starIcon.png')}
-                style={{ width: 12, height: 12 }}
-              />
+              <View style={styles.profileImageWrapper}>
+                <Image
+                  source={{
+                    uri: props.data.profilePhoto,
+                  }}
+                  style={styles.profileImage}
+                />
+
+                <View
+                  style={{
+                    backgroundColor: '#E9F8FC',
+                    borderRadius: 8,
+                    padding: 20,
+
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    marginTop: 40,
+                  }}>
+                  <View
+                    style={{
+                      width: '100%',
+                      flexDirection: 'row',
+                      justifyContent: 'space-between',
+                      alignItems: 'flex-start',
+                    }}>
+                    <View
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        justifyContent: 'flex-start',
+                        alignItems: 'flex-start',
+                      }}>
+                      <Text
+                        style={{
+                          fontSize: 16,
+                          fontWeight: '500',
+                          color: Colors.black,
+                        }}>
+                        {props.data.fullName}
+                      </Text>
+                      <View
+                        style={{
+                          marginTop: 2,
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}>
+                        <Text
+                          style={{
+                            fontSize: 12,
+                            fontWeight: '400',
+                            color: Colors.black,
+                          }}>
+                          xxxx, xx years
+                        </Text>
+                        <Image
+                          source={require('../../assets/dotIcon1.png')}
+                          style={{
+                            width: 4,
+                            height: 4,
+                            marginLeft: 4,
+                            marginRight: 4,
+                          }}
+                        />
+                        <Text
+                          style={{
+                            fontSize: 12,
+                            fontWeight: '400',
+                            color: Colors.black,
+                          }}>
+                          xxx people helped
+                        </Text>
+                      </View>
+                    </View>
+                    <View
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'row',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        backgroundColor: '#DDF3F6',
+                        padding: 4,
+                        paddingLeft: 6,
+                        paddingRight: 6,
+                        borderRadius: 4,
+                      }}>
+                      <Text
+                        style={{
+                          marginRight: 5,
+                          fontSize: 12,
+                          fontWeight: 600,
+                          color: Colors.primaryBlue950,
+                        }}>
+                        {props.data.userRating}
+                      </Text>
+                      <Image
+                        source={require('../../assets/starIcon.png')}
+                        style={{ width: 12, height: 12 }}
+                      />
+                    </View>
+                  </View>
+                  <View
+                    style={{
+                      width: '100%',
+                      flexDirection: 'row',
+                      justifyContent: 'space-between',
+                      alignItems: 'flex-start',
+                      marginTop: 15,
+                    }}>
+                    <Text
+                      style={{
+                        color: Colors.black,
+                        fontWeight: '400',
+                        fontSize: 12,
+                        textAlign: 'start',
+                        width: '100%',
+                      }}>
+                      {props.data.bio}
+                    </Text>
+                  </View>
+                </View>
+              </View>
+              <View style={styles.actionButtonWrapper}>
+                <Image
+                  source={require('../../assets/smallshader.png')}
+                  style={{ width: 60, height: 60 }}
+                />
+
+                <Image
+                  source={require('../../assets/smallshader.png')}
+                  style={{ width: 60, height: 60 }}
+                />
+
+                <Image
+                  source={require('../../assets/smallshader.png')}
+                  style={{ width: 60, height: 60 }}
+                />
+              </View>
             </View>
           </View>
-          <View
-            style={{
-              width: '100%',
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-              alignItems: 'flex-start',
-              marginTop: 15,
-            }}>
-            <Text
-              style={{
-                color: Colors.black,
-                fontWeight: '400',
-                fontSize: 12,
-                textAlign: 'start',
-                width: '100%',
-              }}>
-              {props.data.bio}
-            </Text>
-          </View>
-        </View>
-      </View>
-      <View style={styles.actionButtonWrapper}>
-        <Image
-          source={require('../../assets/smallshader.png')}
-          style={{ width: 60, height: 60 }}
+        </Modal>
+      )}
+      {displayStatus == 'Banner' && (
+        <Banner
+          listenerDetails={props.data}
+          backToCall={() => setDisplayStatus('Window')}
         />
-
-        <Image
-          source={require('../../assets/smallshader.png')}
-          style={{ width: 60, height: 60 }}
-        />
-
-        <Image
-          source={require('../../assets/smallshader.png')}
-          style={{ width: 60, height: 60 }}
-        />
-      </View>
-    </View>
+      )}
+    </>
   );
 };
 
 const styles = StyleSheet.create({
+  popupBackground: {
+    height: height,
+    backgroundColor: 'white',
+  },
+  centeredView: {
+    flex: 1,
+    justifyContent: 'flex-start',
+    alignItems: 'flex-start',
+  },
+  modalView: {
+    width: '100%',
+    backgroundColor: 'white',
+  },
   container: {
     position: 'absolute',
     width: width,

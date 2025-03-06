@@ -5,6 +5,7 @@ import {
   Text,
   TouchableOpacity,
   Image,
+  Modal,
 } from 'react-native';
 import BackgroundBlue from '../Background/BackgroundBlue';
 import AvatarGroup from '../AvatarGroup/AvatarGroup';
@@ -15,6 +16,7 @@ import PaymentPopup from '../PaymentPopup/PaymentPopup';
 import { useEffect, useState } from 'react';
 import InCallManager from 'react-native-incall-manager';
 import Toast from 'react-native-toast-message';
+import Banner from '../CallWindow/Banner';
 const { width, height } = Dimensions.get('window');
 
 InCallManager.start({ media: 'audio' });
@@ -22,7 +24,7 @@ InCallManager.start({ media: 'audio' });
 const OnlineCallView = props => {
   const navigation = useNavigation();
   // const [showPaymentPopup, setShowPaymentPopup] = useState(true);
-
+  const [displayStatus, setDisplayStatus] = useState('Window');
   const [speakerOn, setSpeakerOn] = useState(false);
 
   const toggleSpeaker = () => {
@@ -55,203 +57,255 @@ const OnlineCallView = props => {
   }, [speakerOn]);
 
   return (
-    <View style={styles.container}>
-      <BackgroundBlue
-        width={width}
-        height={height}
-        style={{ zIndex: -1, elevation: -1, position: 'absolute' }}
-      />
-      {/* {showPaymentPopup && (
+    <>
+      {props.timerOn && displayStatus == 'Window' && (
+        <Modal animationType="slide" transparent={true} visible={true}>
+          <View style={styles.popupBackground}>
+            <TouchableOpacity onPress={() => setDisplayStatus('Banner')}>
+              <Image
+                source={require('../../assets/closeIcon1.png')}
+                style={{ width: 16, height: 12, margin: 10 }}
+              />
+            </TouchableOpacity>
+
+            <View style={styles.container}>
+              <BackgroundBlue
+                width={width}
+                height={height}
+                style={{ zIndex: -1, elevation: -1, position: 'absolute' }}
+              />
+              {/* {showPaymentPopup && (
         <PaymentPopup closePopup={() => setShowPaymentPopup(false)} />
       )} */}
-      <View style={styles.listenerNameWrapper}>
-        <Text style={styles.listenerName}>{props.data.listenerName}</Text>
-        <View style={styles.listenerStatusWrapper}>
-          <Image
-            source={require('../../assets/onlineIcon.png')}
-            style={styles.listenerStatusIndicator}
-          />
-          <Text style={styles.listenerStatusText}>Listener status</Text>
-        </View>
-
-        <Text style={styles.callDurationText}>
-          {!props.timerOn
-            ? 'Connecting...'
-            : new Date(props.timer * 1000).toISOString().substring(14, 19)}
-        </Text>
-      </View>
-      <View style={styles.profileImageWrapper}>
-        <Image
-          source={{
-            uri: props.data.profilePhoto,
-          }}
-          style={styles.profileImage}
-        />
-
-        <View
-          style={{
-            backgroundColor: '#E9F8FC',
-            borderRadius: 8,
-            padding: 20,
-
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            marginTop: 40,
-          }}>
-          <View
-            style={{
-              width: '100%',
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-              alignItems: 'flex-start',
-            }}>
-            <View
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'flex-start',
-                alignItems: 'flex-start',
-              }}>
-              <Text
-                style={{
-                  fontSize: 16,
-                  fontWeight: '500',
-                  color: Colors.black,
-                }}>
-                {props.listenerDetails.fullName}
-              </Text>
-              <View
-                style={{
-                  marginTop: 2,
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}>
-                <Text
-                  style={{
-                    fontSize: 12,
-                    fontWeight: '400',
-                    color: Colors.black,
-                  }}>
-                  xxx, xx years
+              <View style={styles.listenerNameWrapper}>
+                <Text style={styles.listenerName}>
+                  {props.data.listenerName}
                 </Text>
-                <Image
-                  source={require('../../assets/dotIcon1.png')}
-                  style={{ width: 4, height: 4, marginLeft: 4, marginRight: 4 }}
-                />
-                <Text
-                  style={{
-                    fontSize: 12,
-                    fontWeight: '400',
-                    color: Colors.black,
-                  }}>
-                  xxx people helped
+                <View style={styles.listenerStatusWrapper}>
+                  <Image
+                    source={require('../../assets/onlineIcon.png')}
+                    style={styles.listenerStatusIndicator}
+                  />
+                  <Text style={styles.listenerStatusText}>Listener status</Text>
+                </View>
+
+                <Text style={styles.callDurationText}>
+                  {!props.timerOn
+                    ? 'Connecting...'
+                    : new Date(props.timer * 1000)
+                        .toISOString()
+                        .substring(14, 19)}
                 </Text>
               </View>
-            </View>
-            <View
-              style={{
-                display: 'flex',
-                flexDirection: 'row',
-                justifyContent: 'center',
-                alignItems: 'center',
-                backgroundColor: '#DDF3F6',
-                padding: 4,
-                paddingLeft: 6,
-                paddingRight: 6,
-                borderRadius: 4,
-              }}>
-              <Text
-                style={{
-                  marginRight: 5,
-                  fontSize: 12,
-                  fontWeight: 600,
-                  color: Colors.primaryBlue950,
-                }}>
-                {props.listenerDetails.userRating}
-              </Text>
-              <Image
-                source={require('../../assets/starIcon.png')}
-                style={{ width: 12, height: 12 }}
-              />
+              <View style={styles.profileImageWrapper}>
+                <Image
+                  source={{
+                    uri: props.data.profilePhoto,
+                  }}
+                  style={styles.profileImage}
+                />
+
+                <View
+                  style={{
+                    backgroundColor: '#E9F8FC',
+                    borderRadius: 8,
+                    padding: 20,
+
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    marginTop: 40,
+                  }}>
+                  <View
+                    style={{
+                      width: '100%',
+                      flexDirection: 'row',
+                      justifyContent: 'space-between',
+                      alignItems: 'flex-start',
+                    }}>
+                    <View
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        justifyContent: 'flex-start',
+                        alignItems: 'flex-start',
+                      }}>
+                      <Text
+                        style={{
+                          fontSize: 16,
+                          fontWeight: '500',
+                          color: Colors.black,
+                        }}>
+                        {props.listenerDetails.fullName}
+                      </Text>
+                      <View
+                        style={{
+                          marginTop: 2,
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}>
+                        <Text
+                          style={{
+                            fontSize: 12,
+                            fontWeight: '400',
+                            color: Colors.black,
+                          }}>
+                          xxx, xx years
+                        </Text>
+                        <Image
+                          source={require('../../assets/dotIcon1.png')}
+                          style={{
+                            width: 4,
+                            height: 4,
+                            marginLeft: 4,
+                            marginRight: 4,
+                          }}
+                        />
+                        <Text
+                          style={{
+                            fontSize: 12,
+                            fontWeight: '400',
+                            color: Colors.black,
+                          }}>
+                          xxx people helped
+                        </Text>
+                      </View>
+                    </View>
+                    <View
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'row',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        backgroundColor: '#DDF3F6',
+                        padding: 4,
+                        paddingLeft: 6,
+                        paddingRight: 6,
+                        borderRadius: 4,
+                      }}>
+                      <Text
+                        style={{
+                          marginRight: 5,
+                          fontSize: 12,
+                          fontWeight: 600,
+                          color: Colors.primaryBlue950,
+                        }}>
+                        {props.listenerDetails.userRating}
+                      </Text>
+                      <Image
+                        source={require('../../assets/starIcon.png')}
+                        style={{ width: 12, height: 12 }}
+                      />
+                    </View>
+                  </View>
+                  <View
+                    style={{
+                      width: '100%',
+                      flexDirection: 'row',
+                      justifyContent: 'space-between',
+                      alignItems: 'flex-start',
+                      marginTop: 15,
+                    }}>
+                    <Text
+                      style={{
+                        color: Colors.black,
+                        fontWeight: '400',
+                        fontSize: 12,
+                        textAlign: 'start',
+                        width: '100%',
+                      }}>
+                      {props.listenerDetails.bio}
+                    </Text>
+                  </View>
+                </View>
+              </View>
+              <View style={styles.actionButtonWrapper}>
+                <TouchableOpacity
+                  onPress={() => toggleSpeaker()}
+                  style={[
+                    styles.loudSpeakerBtn,
+                    {
+                      backgroundColor: speakerOn
+                        ? Colors.primaryGreen400
+                        : '#EBEFED',
+                    },
+                  ]}>
+                  <Image
+                    source={
+                      speakerOn
+                        ? require('../../assets/speakerOn.png')
+                        : require('../../assets/speakerOff.png')
+                    }
+                    style={{ width: 18, height: 18 }}
+                  />
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => props.endCall()}
+                  style={styles.endCallBtn}>
+                  <Image
+                    source={require('../../assets/endCallIcon.png')}
+                    style={{ width: 24, height: 9 }}
+                  />
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => props.toggleMuteAudio()}
+                  style={[
+                    styles.microphoneBtn,
+                    {
+                      backgroundColor: props.muteAudio
+                        ? '#EBEFED'
+                        : Colors.primaryGreen400,
+                    },
+                  ]}>
+                  <Image
+                    source={
+                      props.muteAudio
+                        ? require('../../assets/muteIcon.png')
+                        : require('../../assets/unmuteIcon.png')
+                    }
+                    style={{ width: 24, height: 24 }}
+                  />
+                </TouchableOpacity>
+              </View>
             </View>
           </View>
-          <View
-            style={{
-              width: '100%',
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-              alignItems: 'flex-start',
-              marginTop: 15,
-            }}>
-            <Text
-              style={{
-                color: Colors.black,
-                fontWeight: '400',
-                fontSize: 12,
-                textAlign: 'start',
-                width: '100%',
-              }}>
-              {props.listenerDetails.bio}
-            </Text>
-          </View>
-        </View>
-      </View>
-      <View style={styles.actionButtonWrapper}>
-        <TouchableOpacity
-          onPress={() => toggleSpeaker()}
-          style={[
-            styles.loudSpeakerBtn,
-            {
-              backgroundColor: speakerOn ? Colors.primaryGreen400 : '#EBEFED',
-            },
-          ]}>
-          <Image
-            source={
-              speakerOn
-                ? require('../../assets/speakerOn.png')
-                : require('../../assets/speakerOff.png')
-            }
-            style={{ width: 18, height: 18 }}
-          />
-        </TouchableOpacity>
-        <TouchableOpacity
-          onPress={() => props.endCall()}
-          style={styles.endCallBtn}>
-          <Image
-            source={require('../../assets/endCallIcon.png')}
-            style={{ width: 24, height: 9 }}
-          />
-        </TouchableOpacity>
-        <TouchableOpacity
-          onPress={() => props.toggleMuteAudio()}
-          style={[
-            styles.microphoneBtn,
-            {
-              backgroundColor: props.muteAudio
-                ? '#EBEFED'
-                : Colors.primaryGreen400,
-            },
-          ]}>
-          <Image
-            source={
-              props.muteAudio
-                ? require('../../assets/muteIcon.png')
-                : require('../../assets/unmuteIcon.png')
-            }
-            style={{ width: 24, height: 24 }}
-          />
-        </TouchableOpacity>
-      </View>
-    </View>
+        </Modal>
+      )}
+
+      {!props.timerOn && <CallConnectionLoader data={props.listenerDetails} />}
+      {displayStatus == 'Banner' && (
+        <Banner
+          displayTime={
+            !props.timerOn
+              ? 'Connecting...'
+              : new Date(props.timer * 1000).toISOString().substring(14, 19)
+          }
+          listenerDetails={props.listenerDetails}
+          backToCall={() => setDisplayStatus('Window')}
+        />
+      )}
+    </>
   );
 };
 
 export default OnlineCallView;
 
 const styles = StyleSheet.create({
+  popupBackground: {
+    height: height,
+    backgroundColor: 'white',
+  },
+  centeredView: {
+    flex: 1,
+    justifyContent: 'flex-start',
+    alignItems: 'flex-start',
+  },
+  modalView: {
+    width: '100%',
+    backgroundColor: 'white',
+  },
   container: {
     position: 'absolute',
     width: width,

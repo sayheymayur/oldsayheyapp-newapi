@@ -209,48 +209,20 @@ const VoiceCall = props => {
     }
   }, [muteAudio]);
 
-  if (props.timerOn)
-    return (
-      <OnlineCallView
-        listenerDetails={props.listenerDetails}
-        data={{
-          listenerName: props.data.listenerName,
-          profilePhoto: props.data.profilePhoto,
-        }}
-        timer={props.timer}
-        timerOn={props.timerOn}
-        muteAudio={muteAudio}
-        toggleMuteAudio={() => toggleMuteAudio()}
-        endCall={() => leave()}
-      />
-    );
-  else return <CallConnectionLoader data={props.listenerDetails} />;
-  // Render user interface
-  // return (
-  //   <View
-  //     style={{
-  //       height: '100%',
-  //       display: 'flex',
-  //       flexDirection: 'column',
-  //       justifyContent: 'space-between',
-  //     }}>
-  //     <VoicCallView
-  //       data={{
-  //         listenerName: props.data.listenerName,
-  //         profilePhoto: props.data.profilePhoto,
-  //       }}
-  //       timer={props.timer}
-  //       timerOn={props.timerOn}
-  //     />
-  //     {props.timerOn && (
-  //       <VoiceCallControls
-  //         muteAudio={muteAudio}
-  //         toggleMuteAudio={() => toggleMuteAudio()}
-  //         endCall={() => leave()}
-  //       />
-  //     )}
-  //   </View>
-  // );
+  return (
+    <OnlineCallView
+      listenerDetails={props.listenerDetails}
+      data={{
+        listenerName: props.data.listenerName,
+        profilePhoto: props.data.profilePhoto,
+      }}
+      timer={props.timer}
+      timerOn={props.timerOn}
+      muteAudio={muteAudio}
+      toggleMuteAudio={() => toggleMuteAudio()}
+      endCall={() => leave()}
+    />
+  );
 };
 
 export default VoiceCall;
