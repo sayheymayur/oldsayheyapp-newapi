@@ -152,7 +152,12 @@ export default CallScreen = props => {
         />
       )}
       {_joinCall != 'online' && _listenerDetails && (
-        <CallConnectionLoader data={props?.listenerDetails} />
+        <CallConnectionLoader
+          cancelSessionRequest={reasonCode =>
+            props.cancelSessionRequest(reasonCode)
+          }
+          data={props?.listenerDetails}
+        />
       )}
 
       {/* {displayStatus == 'Banner' &&

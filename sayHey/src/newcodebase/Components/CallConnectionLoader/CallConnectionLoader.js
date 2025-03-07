@@ -198,6 +198,9 @@ export default CallConnectionLoader = props => {
         <Banner
           listenerDetails={props.data}
           backToCall={() => setDisplayStatus('Window')}
+          cancelSessionRequest={reasonCode =>
+            props.cancelSessionRequest(reasonCode)
+          }
         />
       )}
     </>

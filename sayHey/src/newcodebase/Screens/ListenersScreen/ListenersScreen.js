@@ -330,6 +330,9 @@ const ListenersScreen = () => {
         <CallScreen
           listenerDetails={pendingSessionListenerDetails}
           sessionId={sessionId}
+          cancelSessionRequest={reasonCode =>
+            OnClickCancelCallRequest(reasonCode)
+          }
         />
       )}
 

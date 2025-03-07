@@ -67,6 +67,11 @@ export default Banner = props => {
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
+                onPress={() =>
+                  props.displayTime
+                    ? props.endCall()
+                    : props.cancelSessionRequest(1)
+                }
                 style={{
                   flexDirection: 'row',
                   paddingVertical: 8,

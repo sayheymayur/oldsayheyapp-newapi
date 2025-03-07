@@ -284,6 +284,7 @@ const OnlineCallView = props => {
           }
           listenerDetails={props.listenerDetails}
           backToCall={() => setDisplayStatus('Window')}
+          endCall={() => props.endCall()}
         />
       )}
     </>
