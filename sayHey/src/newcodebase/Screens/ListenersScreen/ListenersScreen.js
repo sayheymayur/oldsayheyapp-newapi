@@ -228,9 +228,10 @@ const ListenersScreen = () => {
   const getListenerDetailsFromLocal = async () => {
     let sessionLocalData = await AsyncStorage.getItem(sessionId);
     let pendingSessionDetails = JSON.parse(sessionLocalData);
-
+    console.log('getListenerDetailsFromLocal', pendingSessionDetails);
     if (pendingSessionDetails && pendingSessionDetails.type == 'call')
       setPendingSessionListenerDetails(pendingSessionDetails);
+    setSelectedListenerDetails(null);
   };
 
   const getListeners = async () => {
@@ -313,6 +314,13 @@ const ListenersScreen = () => {
     getListeners();
     console.log('onrefresh called');
   };
+
+  const updateSessionData = data => {
+    console.log('newSessionDetails', data);
+    setSessionId(data.sessionId);
+    // setPendingSessionListenerDetails(data.listenerDetails);
+    // setSelectedListenerDetails(null);
+  };
   return (
     <ScrollView
       scrollEnabled={true}
@@ -338,6 +346,7 @@ const ListenersScreen = () => {
 
       {selectedListenerDetails && (
         <ListenerDetailsPopup
+          updateSessionData={data => updateSessionData(data)}
           OnRefresh={() => onRefresh()}
           listenerData={selectedListenerDetails}
           closePopup={() => setSelectedListenerDetails(null)}

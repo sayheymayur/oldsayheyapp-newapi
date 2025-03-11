@@ -199,14 +199,6 @@ export default LiveCall = props => {
       });
   };
 
-  const rtcCallbacks = {
-    EndCall: () => endCall(),
-    UserJoined: () => {
-      setListenerJoined('yes');
-      setTimerOn(true);
-    },
-  };
-
   useEffect(() => {
     if (userNetworkQualityGood && listenerNetworkQualityGood) {
       console.log('Sesstion Start Initiated');

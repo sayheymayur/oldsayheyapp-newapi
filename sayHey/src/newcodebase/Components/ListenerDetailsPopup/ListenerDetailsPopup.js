@@ -17,6 +17,7 @@ import Colors from '../../Styles/Colors';
 const windowHeight = Dimensions.get('window').height;
 
 export default ListenerDetailsPopup = ({
+  updateSessionData,
   listenerData,
   closePopup,
   OnRefresh,
@@ -34,6 +35,7 @@ export default ListenerDetailsPopup = ({
 
   return callBook ? (
     <ListenerCallWaitingTimerPopup
+      updateSessionData={data => updateSessionData(data)}
       OnRefresh={() => OnRefresh()}
       listenerData={listenerData}
       closePopup={() => closePopup()}

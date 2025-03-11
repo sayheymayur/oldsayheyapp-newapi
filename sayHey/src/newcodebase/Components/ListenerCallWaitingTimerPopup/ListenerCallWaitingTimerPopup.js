@@ -24,6 +24,7 @@ const windowHeight = Dimensions.get('window').height;
 const SECONDS_COUNT = 300;
 
 export default ListenerCallWaitingTimerPopup = ({
+  updateSessionData,
   listenerData,
   OnRefresh,
   closePopup,
@@ -131,11 +132,11 @@ export default ListenerCallWaitingTimerPopup = ({
       .then(async response => {
         if (response.data.success == true) {
           // alert('booking session id',response.data.data)
-          _setSessionId(response.data.data);
-          _setSeconds(SECONDS_COUNT);
-          _setIsRunning(true);
-          setLoading(false);
-          OnRefresh();
+          // _setSessionId(response.data.data);
+          // _setSeconds(SECONDS_COUNT);
+          // _setIsRunning(true);
+          // setLoading(false);
+          // OnRefresh();
 
           let data = {
             ...listenerData,
@@ -155,7 +156,10 @@ export default ListenerCallWaitingTimerPopup = ({
           //   listenerDetails: listenerData,
           //   sessionId: response.data.data,
           // });
-          closeCurrentPopup();
+          updateSessionData({
+            sessionId: response.data.data,
+            listenerDetails: listenerData,
+          });
         } else if (response.data.success == false) {
           alert(response.data.message);
           closeCurrentPopup();

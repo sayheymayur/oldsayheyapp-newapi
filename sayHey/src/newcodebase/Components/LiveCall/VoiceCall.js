@@ -24,7 +24,7 @@ const tokenUrl = 'https://agora-token-service-production-9363b.up.railway.app';
 const VoiceCall = props => {
   const agoraEngineRef = useRef(); // IRtcEngine instance
   const [isJoined, setIsJoined] = useState(false); // Whether the local user has joined the channel
-  const [isHost, setIsHost] = useState(true); // User role
+  const [isHost, setIsHost] = useState(false); // User role
   const [remoteUid, setRemoteUid] = useState(0); // Uid of the remote user
   const [message, setMessage] = useState(''); // User prompt message
   const eventHandler = useRef(); // Callback functions
@@ -163,7 +163,7 @@ const VoiceCall = props => {
             // Set user role to audience
             clientRoleType: ClientRoleType.ClientRoleAudience,
             // Do not publish audio collected by the microphone
-            publishMicrophoneTrack: false,
+            publishMicrophoneTrack: true,
             // Automatically subscribe to all audio streams
             autoSubscribeAudio: true,
           },

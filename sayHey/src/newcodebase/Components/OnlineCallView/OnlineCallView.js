@@ -59,7 +59,7 @@ const OnlineCallView = props => {
   return (
     <>
       {props.timerOn && displayStatus == 'Window' && (
-        <Modal animationType="slide" transparent={true} visible={true}>
+        <Modal animationType="none" transparent={true} visible={true}>
           <View style={styles.popupBackground}>
             <TouchableOpacity onPress={() => setDisplayStatus('Banner')}>
               <Image
