@@ -15,7 +15,7 @@ export default CompleteProfileBanner = () => {
     <View style={[styles.container, GlobalStyle.paddingHorizontal]}>
       <Image
         resizeMode="contain"
-        source={require('../../assets/profileIcon.png')}
+        source={require('../../assets/ProfileIcon.png')}
         style={styles.profileIcon}
       />
 
