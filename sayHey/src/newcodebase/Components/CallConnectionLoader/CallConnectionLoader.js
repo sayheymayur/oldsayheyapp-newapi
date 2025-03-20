@@ -16,13 +16,14 @@ const { width, height } = Dimensions.get('window');
 
 export default CallConnectionLoader = props => {
   const navigation = useNavigation();
-  const [displayStatus, setDisplayStatus] = useState('Window');
+  // const [displayStatus, setDisplayStatus] = useState('Window');
   return (
     <>
-      {displayStatus == 'Window' && (
+      {props.displayStatus == 'Window' && (
         <Modal animationType="none" transparent={true} visible={true}>
           <View style={styles.popupBackground}>
-            <TouchableOpacity onPress={() => setDisplayStatus('Banner')}>
+            <TouchableOpacity
+              onPress={() => props.updateDisplayStatus('Banner')}>
               <Image
                 source={require('../../assets/closeIcon1.png')}
                 style={{ width: 16, height: 12, margin: 10 }}
@@ -194,10 +195,11 @@ export default CallConnectionLoader = props => {
           </View>
         </Modal>
       )}
-      {displayStatus == 'Banner' && (
+      {props.displayStatus == 'Banner' && (
         <Banner
+          displayStatus={props.displayStatus}
           listenerDetails={props.data}
-          backToCall={() => setDisplayStatus('Window')}
+          backToCall={() => props.updateDisplayStatus('Window')}
           cancelSessionRequest={reasonCode =>
             props.cancelSessionRequest(reasonCode)
           }

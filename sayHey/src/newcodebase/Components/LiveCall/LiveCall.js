@@ -217,6 +217,8 @@ export default LiveCall = props => {
 
       {!callCancelledByNetworkIssue && !callEndedByListenerManually && (
         <VoiceCall
+          displayStatus={props.displayStatus}
+          updateDisplayStatus={status => props.updateDisplayStatus(status)}
           listenerDetails={props.listenerDetails}
           timerOn={timerOn}
           timer={timer}

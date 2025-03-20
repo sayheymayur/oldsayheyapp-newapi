@@ -58,10 +58,11 @@ const OnlineCallView = props => {
 
   return (
     <>
-      {props.timerOn && displayStatus == 'Window' && (
+      {props.timerOn && props.displayStatus == 'Window' && (
         <Modal animationType="none" transparent={true} visible={true}>
           <View style={styles.popupBackground}>
-            <TouchableOpacity onPress={() => setDisplayStatus('Banner')}>
+            <TouchableOpacity
+              onPress={() => props.updateDisplayStatus('Banner')}>
               <Image
                 source={require('../../assets/closeIcon1.png')}
                 style={{ width: 16, height: 12, margin: 10 }}
@@ -274,8 +275,14 @@ const OnlineCallView = props => {
         </Modal>
       )}
 
-      {!props.timerOn && <CallConnectionLoader data={props.listenerDetails} />}
-      {displayStatus == 'Banner' && (
+      {!props.timerOn && props.displayStatus == 'Window' && (
+        <CallConnectionLoader
+          displayStatus={props.displayStatus}
+          updateDisplayStatus={status => props.updateDisplayStatus(status)}
+          data={props.listenerDetails}
+        />
+      )}
+      {props.displayStatus == 'Banner' && (
         <Banner
           displayTime={
             !props.timerOn
@@ -283,7 +290,7 @@ const OnlineCallView = props => {
               : new Date(props.timer * 1000).toISOString().substring(14, 19)
           }
           listenerDetails={props.listenerDetails}
-          backToCall={() => setDisplayStatus('Window')}
+          backToCall={() => props.updateDisplayStatus('Window')}
           endCall={() => props.endCall()}
         />
       )}

@@ -139,8 +139,10 @@ export default CallScreen = props => {
 
   return (
     <>
-      {_joinCall == 'online' && _listenerDetails && (
+      {_joinCall == 'online' ? (
         <LiveCall
+          displayStatus={displayStatus}
+          updateDisplayStatus={status => setDisplayStatus(status)}
           listenerDetails={_listenerDetails}
           data={{
             profilePhoto: _listenerDetails?.profilePhoto,
@@ -150,9 +152,10 @@ export default CallScreen = props => {
           }}
           closeCall={() => _setJoinCall(false)}
         />
-      )}
-      {_joinCall != 'online' && _listenerDetails && (
+      ) : (
         <CallConnectionLoader
+          displayStatus={displayStatus}
+          updateDisplayStatus={status => setDisplayStatus(status)}
           cancelSessionRequest={reasonCode =>
             props.cancelSessionRequest(reasonCode)
           }

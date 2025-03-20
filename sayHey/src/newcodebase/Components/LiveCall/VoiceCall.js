@@ -211,6 +211,8 @@ const VoiceCall = props => {
 
   return (
     <OnlineCallView
+      displayStatus={props.displayStatus}
+      updateDisplayStatus={status => props.updateDisplayStatus(status)}
       listenerDetails={props.listenerDetails}
       data={{
         listenerName: props.data.listenerName,
