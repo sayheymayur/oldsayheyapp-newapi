@@ -18,7 +18,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { initAppsFlyer } from './src/services/AppsFlyerConfig';
 import InCallManager from 'react-native-incall-manager';
 import messaging from '@react-native-firebase/messaging';
-import { displayListenerCall } from './utils/call';
+import { displayListenerCall } from './src/newcodebase/Utils/Call';
 import AppNavigation from './src/newcodebase/Navigations/AppNavigation';
 
 messaging().setBackgroundMessageHandler(async remoteMessage => {

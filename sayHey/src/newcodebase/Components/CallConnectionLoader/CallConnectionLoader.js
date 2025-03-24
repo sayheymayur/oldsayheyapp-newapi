@@ -12,23 +12,40 @@ import Colors from '../../Styles/Colors';
 import { useNavigation } from '@react-navigation/native';
 import Banner from '../CallWindow/Banner';
 import { useState } from 'react';
+import GoBackPopup from './GoBackPopup';
 const { width, height } = Dimensions.get('window');
 
 export default CallConnectionLoader = props => {
   const navigation = useNavigation();
-  // const [displayStatus, setDisplayStatus] = useState('Window');
+  const [showGobackPopup, setShowGobackPopup] = useState(false);
+
+  const handleGoBackPress = () => {
+    setShowGobackPopup(false);
+    props.updateDisplayStatus('Banner');
+  };
   return (
     <>
       {props.displayStatus == 'Window' && (
-        <Modal animationType="none" transparent={true} visible={true}>
+        <Modal
+          onRequestClose={() => setShowGobackPopup(true)}
+          animationType="none"
+          transparent={true}
+          visible={true}>
           <View style={styles.popupBackground}>
-            <TouchableOpacity
+            {showGobackPopup && (
+              <GoBackPopup
+                listenerName={props.data.fullName}
+                goBackPress={() => handleGoBackPress()}
+                keepWaitingPress={() => setShowGobackPopup(false)}
+              />
+            )}
+            {/* <TouchableOpacity
               onPress={() => props.updateDisplayStatus('Banner')}>
               <Image
                 source={require('../../assets/closeIcon1.png')}
                 style={{ width: 16, height: 12, margin: 10 }}
               />
-            </TouchableOpacity>
+            </TouchableOpacity> */}
 
             <View style={styles.container}>
               <BackgroundBlue

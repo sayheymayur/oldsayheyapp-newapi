@@ -8,7 +8,8 @@ import { name as appName } from './app.json';
 import PushNotificationIOS from '@react-native-community/push-notification-ios';
 import PushNotification from 'react-native-push-notification';
 import { Settings } from 'react-native-fbsdk-next';
-import { setupCallNotification } from './utils/call';
+// import { setupCallNotification } from './utils/call';
+import { setupCallNotification } from './src/newcodebase/Utils/Call';
 
 setupCallNotification();
 Settings.initializeSDK();

@@ -17,12 +17,14 @@ import { useEffect, useState } from 'react';
 import InCallManager from 'react-native-incall-manager';
 import Toast from 'react-native-toast-message';
 import Banner from '../CallWindow/Banner';
+import EndCallPopup from './EndCallPopup';
 const { width, height } = Dimensions.get('window');
 
 InCallManager.start({ media: 'audio' });
 
 const OnlineCallView = props => {
   const navigation = useNavigation();
+  const [showGobackPopup, setShowGobackPopup] = useState(false);
   // const [showPaymentPopup, setShowPaymentPopup] = useState(true);
   const [displayStatus, setDisplayStatus] = useState('Window');
   const [speakerOn, setSpeakerOn] = useState(false);
@@ -56,18 +58,32 @@ const OnlineCallView = props => {
     }
   }, [speakerOn]);
 
+  const handleEndCallPress = () => {
+    props.endCall();
+  };
+
   return (
     <>
       {props.timerOn && props.displayStatus == 'Window' && (
-        <Modal animationType="none" transparent={true} visible={true}>
+        <Modal
+          onRequestClose={() => setShowGobackPopup(true)}
+          animationType="none"
+          transparent={true}
+          visible={true}>
           <View style={styles.popupBackground}>
-            <TouchableOpacity
+            {showGobackPopup && (
+              <EndCallPopup
+                endCallPress={() => handleEndCallPress()}
+                continueCallPress={() => setShowGobackPopup(false)}
+              />
+            )}
+            {/* <TouchableOpacity
               onPress={() => props.updateDisplayStatus('Banner')}>
               <Image
                 source={require('../../assets/closeIcon1.png')}
                 style={{ width: 16, height: 12, margin: 10 }}
               />
-            </TouchableOpacity>
+            </TouchableOpacity> */}
 
             <View style={styles.container}>
               <BackgroundBlue

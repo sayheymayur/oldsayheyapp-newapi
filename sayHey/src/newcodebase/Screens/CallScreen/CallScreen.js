@@ -43,7 +43,7 @@ export default CallScreen = props => {
       startForegroundService();
     }
 
-    updateSessionStatus(props?.sessionId);
+    // updateSessionStatus(props?.sessionId);
 
     return () => {
       backHandler.remove();
@@ -91,6 +91,7 @@ export default CallScreen = props => {
     updateDoc(doc(db, 'calls', _sessionId), {
       userJoinStatus: 'online',
     });
+    updateSessionStatus(props?.sessionId);
   };
   const updateListenerStatus = () => {
     updateDoc(doc(db, 'calls', _sessionId), {
