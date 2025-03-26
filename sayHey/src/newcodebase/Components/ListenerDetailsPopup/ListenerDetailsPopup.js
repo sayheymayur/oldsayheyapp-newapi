@@ -7,14 +7,19 @@ import {
   View,
   Dimensions,
   Image,
+  ScrollView,
 } from 'react-native';
+import Moment from 'moment';
 import { icons } from '../../../theme';
 import { appsFlyerLogEvent } from '../../../services/AppsFlyerConfig';
 import { AppEventsLogger } from 'react-native-fbsdk-next';
 import ListenerCallWaitingTimerPopup from '../ListenerCallWaitingTimerPopup/ListenerCallWaitingTimerPopup';
 import Colors from '../../Styles/Colors';
+import axios from 'axios';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { BaseUrl } from '../../Api/Url';
 
-const windowHeight = Dimensions.get('window').height;
+const { width, height } = Dimensions.get('window');
 
 export default ListenerDetailsPopup = ({
   updateSessionData,
@@ -24,6 +29,10 @@ export default ListenerDetailsPopup = ({
 }) => {
   console.log('listenerData', listenerData);
   const [callBook, setCallBook] = useState(listenerData.immediateRequest);
+  const [feedbackData, setFeedbackData] = useState(null);
+  useEffect(() => {
+    getListenerFeedback();
+  }, []);
 
   useEffect(() => {
     if (callBook) {
@@ -32,6 +41,35 @@ export default ListenerDetailsPopup = ({
       AppEventsLogger.logEvent('StartCallButtonClicked');
     }
   }, [callBook]);
+
+  const getListenerFeedback = async () => {
+    console.log('getlistenerfeedback1', listenerData.userId);
+    let userToken = await AsyncStorage.getItem('accessToken');
+    await axios
+      .get(BaseUrl + 'sayhey/GetListenerFeedbackList/' + listenerData.userId, {
+        headers: {
+          'content-type': 'application/json',
+          Authorization: `Bearer ${userToken}`,
+        },
+      })
+      .then(async response => {
+        if (response.data.success == true) {
+          console.log(
+            'GetListenerFeedbackList api response',
+            response.data.data,
+          );
+          setFeedbackData(response.data.data);
+        }
+      })
+      .catch(error => {
+        console.log('GetListenerFeedbackList api error', error);
+      });
+  };
+
+  convertDate = chatDateTime => {
+    var msDiff = Moment(chatDateTime).fromNow();
+    return msDiff;
+  };
 
   return callBook ? (
     <ListenerCallWaitingTimerPopup
@@ -108,7 +146,7 @@ export default ListenerDetailsPopup = ({
                     fontWeight: 400,
                     color: Colors.black,
                   }}>
-                  sdfsd sdfsdfds
+                  Overall rating after {listenerData.totalUserRated} ratings
                 </Text>
                 <View style={styles.ratingWrapper}>
                   <Text style={styles.ratingText}>
@@ -121,71 +159,105 @@ export default ListenerDetailsPopup = ({
                 </View>
               </View>
             </View>
-            <View
-              style={{
-                backgroundColor: '#F4FBFF',
-                height: 180,
-                width: '100%',
-                borderTopWidth: 1,
-                borderTopColor: Colors.primaryBlue400,
-
-                alignItems: 'center',
-              }}>
+            {feedbackData && feedbackData.length > 0 && (
               <View
                 style={{
-                  backgroundColor: 'white',
-                  height: 80,
-                  width: '80%',
-                  marginTop: 20,
-                  borderRadius: 8,
-                  borderWidth: 1,
-                  borderColor: '#F1F1F1',
-                  padding: 15,
+                  backgroundColor: '#F4FBFF',
+                  height: 200,
+                  width: '100%',
+                  borderTopWidth: 1,
+                  borderTopColor: Colors.primaryBlue400,
+
+                  alignItems: 'center',
+                  paddingBottom: 50,
                 }}>
-                <View
-                  style={{
-                    marginBottom: 10,
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                  }}>
-                  <Text
-                    style={{
-                      fontWeight: '400',
-                      fontSize: 14,
-                      color: Colors.black,
-                      marginRight: 10,
-                    }}>
-                    Feedback text...
-                  </Text>
-                  <Text
-                    style={{
-                      fontWeight: '500',
-                      fontSize: 12,
-                      color: '#8E8E8E',
-                    }}>
-                    Yesterday
-                  </Text>
-                </View>
-                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                  <Image
-                    source={require('../../assets/starIcon.png')}
-                    style={{ width: 12, height: 12 }}
-                  />
-                  <Image
-                    source={require('../../assets/starIcon.png')}
-                    style={{ width: 12, height: 12 }}
-                  />
-                  <Image
-                    source={require('../../assets/starIcon.png')}
-                    style={{ width: 12, height: 12 }}
-                  />
-                  <Image
-                    source={require('../../assets/starIcon.png')}
-                    style={{ width: 12, height: 12 }}
-                  />
-                </View>
+                <ScrollView
+                  showsVerticalScrollIndicator={false}
+                  contentContainerStyle={{ width: '100%' }}>
+                  {feedbackData.map((item, index) => {
+                    return (
+                      <View
+                        key={index}
+                        style={{
+                          backgroundColor: 'white',
+
+                          width: width - 50,
+                          marginTop: 20,
+                          borderRadius: 8,
+                          borderWidth: 1,
+                          borderColor: '#F1F1F1',
+                          padding: 15,
+                        }}>
+                        <View
+                          style={{
+                            marginBottom: 10,
+                            flexDirection: 'row',
+                            justifyContent: 'space-between',
+                            alignItems: 'flex-start',
+                          }}>
+                          {item.comment && (
+                            <Text
+                              style={{
+                                width: '70%',
+                                fontWeight: '400',
+                                fontSize: 14,
+                                color: Colors.black,
+                                marginRight: 10,
+                              }}>
+                              {item.comment}
+                            </Text>
+                          )}
+                          <Text
+                            style={{
+                              fontWeight: '500',
+                              fontSize: 12,
+                              color: '#8E8E8E',
+                            }}>
+                            {convertDate(item.createdDateTime)}
+                          </Text>
+                        </View>
+                        <View
+                          style={{
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                          }}>
+                          {item.rating >= 1 && (
+                            <Image
+                              source={require('../../assets/starIcon.png')}
+                              style={{ width: 12, height: 12 }}
+                            />
+                          )}
+                          {item.rating >= 2 && (
+                            <Image
+                              source={require('../../assets/starIcon.png')}
+                              style={{ width: 12, height: 12 }}
+                            />
+                          )}
+                          {item.rating >= 3 && (
+                            <Image
+                              source={require('../../assets/starIcon.png')}
+                              style={{ width: 12, height: 12 }}
+                            />
+                          )}
+                          {item.rating >= 4 && (
+                            <Image
+                              source={require('../../assets/starIcon.png')}
+                              style={{ width: 12, height: 12 }}
+                            />
+                          )}
+                          {item.rating == 5 && (
+                            <Image
+                              source={require('../../assets/starIcon.png')}
+                              style={{ width: 12, height: 12 }}
+                            />
+                          )}
+                        </View>
+                      </View>
+                    );
+                  })}
+                </ScrollView>
               </View>
-            </View>
+            )}
           </View>
         </View>
       </View>
@@ -195,7 +267,7 @@ export default ListenerDetailsPopup = ({
 
 const styles = StyleSheet.create({
   popupBackground: {
-    height: windowHeight,
+    height: height,
     backgroundColor: 'rgba(0,0,0,0.3)',
   },
   centeredView: {
@@ -279,7 +351,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
-    marginBottom: 20,
+    marginBottom: 5,
   },
   ratingWrapper: {
     display: 'flex',
