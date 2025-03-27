@@ -13,8 +13,12 @@ import {
 import Colors from '../../Styles/Colors';
 import { ScrollView } from 'react-native-gesture-handler';
 import GlobalStyle from '../../Styles/GlobalStyle';
-import SelectionPopup from '../SelectionPopup/SelectionPopup';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import axios from 'axios';
+import { BaseUrl } from '../../Api/Url';
+import GenderPopup from '../GenderPopup/GenderPopup';
+import LocationPopup from '../LocationPopup/LocationPopup';
 const windowHeight = Dimensions.get('window').height;
 const screenWidth = Dimensions.get('screen').width;
 
@@ -24,13 +28,49 @@ const genderData = {
 };
 
 export default EditProfilePopup = props => {
+  const [name, setName] = useState('');
+  const [age, setAge] = useState('');
+  const [email, setEmail] = useState('');
+  const [stateId, setStateId] = useState(null);
+  const [selectedGender, setSelectedGender] = useState('');
+  const [stateList, setStateList] = useState([]);
   const [showGenderSelectionPopup, setShowGenderSelectionPopup] =
     useState(false);
-  const [selectedGender, setSelectedGender] = useState('');
+  const [showAgePopup, setShowAgePopup] = useState(false);
+  const [showLocationPopup, setShowLocationPopup] = useState(false);
+
+  useEffect(() => {
+    getUserProfile();
+  }, []);
+
+  const getUserProfile = async () => {
+    let userToken = await AsyncStorage.getItem('accessToken');
+
+    await axios
+      .get(`${BaseUrl}sayhey/getUserProfile`, {
+        headers: {
+          'content-type': 'application/json',
+          Authorization: `Bearer ${userToken}`,
+        },
+      })
+      .then(res => {
+        console.log('getUserProfile response', res.data);
+        setName(res.data.data.userData.fullName);
+        setStateList(res.data.data.stateList);
+      })
+      .catch(err => {
+        console.log('getUserProfile error', err);
+      });
+  };
 
   const handleGenderChange = value => {
     setSelectedGender(value);
     setShowGenderSelectionPopup(false);
+  };
+
+  const handleLocationChange = value => {
+    setStateId(value);
+    setShowLocationPopup(false);
   };
 
   return (
@@ -39,10 +79,18 @@ export default EditProfilePopup = props => {
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.popupBackground}>
         {showGenderSelectionPopup && (
-          <SelectionPopup
+          <GenderPopup
             updateSelection={option => handleGenderChange(option)}
             selected={selectedGender}
             data={genderData}
+          />
+        )}
+
+        {showLocationPopup && (
+          <LocationPopup
+            updateSelection={option => handleLocationChange(option)}
+            selected={stateId}
+            data={stateList}
           />
         )}
         <View style={{ flex: 1 }}>
@@ -77,7 +125,6 @@ export default EditProfilePopup = props => {
                     placeholderTextColor="#8A8A8A"
                     onChangeText={text => console.log(text)}
                     style={styles.textInput}
-                    autoFocus={true}
                   />
                 </View>
                 <Text style={styles.instructionsText}>
@@ -94,7 +141,6 @@ export default EditProfilePopup = props => {
                     placeholderTextColor="#8A8A8A"
                     onChangeText={text => console.log(text)}
                     style={styles.textInput}
-                    autoFocus={true}
                   />
                 </View>
                 <Text style={styles.instructionsText}>
@@ -161,7 +207,6 @@ export default EditProfilePopup = props => {
                     placeholderTextColor="#8A8A8A"
                     onChangeText={text => console.log(text)}
                     style={styles.textInput}
-                    autoFocus={true}
                   />
                 </View>
                 <Text style={styles.instructionsText}>
@@ -170,20 +215,58 @@ export default EditProfilePopup = props => {
               </View>
 
               <View style={styles.textInputContainer}>
-                <View style={styles.textInputWrapper}>
-                  <TextInput
-                    placeholder="Location"
-                    keyboardType="default"
-                    placeholderTextColor="#8A8A8A"
-                    onChangeText={text => console.log(text)}
-                    style={styles.textInput}
-                    autoFocus={true}
+                <TouchableOpacity
+                  onPress={() => setShowLocationPopup(true)}
+                  style={{
+                    height: screenWidth / 8,
+                    width: '100%',
+                    flexDirection: 'row',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    alignContent: 'center',
+                    alignSelf: 'center',
+                    borderRadius: 12,
+                    borderWidth: 1,
+                    backgroundColor: Colors.inputBackground,
+                    borderColor: Colors.inputBackground,
+                    marginBottom: 5,
+                    paddingHorizontal: 15,
+                  }}>
+                  {stateId ? (
+                    <Text
+                      style={{
+                        fontSize: 16,
+                        color: Colors.primaryBlue950,
+                        fontWeight: '600',
+                      }}>
+                      {
+                        stateList.find(item => item.stateId == stateId)
+                          .stateName
+                      }
+                    </Text>
+                  ) : (
+                    <Text
+                      style={{
+                        fontSize: 16,
+                        fontWeight: '600',
+                        color: '#8A8A8A',
+                      }}>
+                      Location
+                    </Text>
+                  )}
+                  <Image
+                    source={require('../../assets/dropdownIcon.png')}
+                    style={{
+                      width: 12,
+                      height: 8,
+                    }}
                   />
-                </View>
+                </TouchableOpacity>
                 <Text style={styles.instructionsText}>
                   Optional, to help match you with listeners closer to you
                 </Text>
               </View>
+
               <View
                 style={{
                   width: '100%',

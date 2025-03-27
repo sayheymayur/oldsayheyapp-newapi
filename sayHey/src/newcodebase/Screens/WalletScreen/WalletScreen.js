@@ -13,14 +13,51 @@ import {
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import Colors from '../../Styles/Colors';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import GlobalStyle from '../../Styles/GlobalStyle';
 import TransactionList from '../../Components/TransactionList/TransactionList';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import axios from 'axios';
+import { BaseUrl } from '../../Api/Url';
+import WalletRechargePopup from '../../Components/WalletRechargePopup/WalletRechargePopup';
 const { width, height } = Dimensions.get('window');
 
 export default WalletScreen = () => {
   const navigation = useNavigation();
-  const [activeTab, setActiveTab] = useState('forYou');
+  const [balance, setBalance] = useState('');
+  const [selectedAmount, setSelectedAmount] = useState(null);
+  const [showPaymentPopup, setShowPaymentPopup] = useState(false);
+
+  useEffect(() => {
+    getUserWalletBalance();
+  }, []);
+
+  const getUserWalletBalance = async () => {
+    const userToken = await AsyncStorage.getItem('accessToken');
+    console.log('userToken', userToken);
+    await axios
+      .get(BaseUrl + 'sayhey/GetWalletBalance', {
+        headers: {
+          'content-type': 'application/json',
+          Authorization: `Bearer ${userToken}`,
+        },
+      })
+      .then(async response => {
+        if (response.data.success == true) {
+          console.log('Balance', response.data);
+          setBalance(response.data.data.amount);
+          // setLoading(false);
+        }
+      })
+      .catch(error => {
+        console.log('Error in getUserWalletBalance', error);
+      });
+  };
+
+  const handleAddMoney = amount => {
+    setSelectedAmount(amount);
+    setShowPaymentPopup(true);
+  };
 
   return (
     <SafeAreaView style={styles.container}>
@@ -42,11 +79,21 @@ export default WalletScreen = () => {
             </Text>
           </View>
 
+          {showPaymentPopup && (
+            <WalletRechargePopup
+              balance={balance}
+              selectedAmount={selectedAmount}
+              closePopup={() => setShowPaymentPopup(false)}
+            />
+          )}
+
           <View style={styles.balanceContainer}>
-            <Text
-              style={{ fontSize: 48, fontWeight: 400, color: Colors.black }}>
-              ₹200
-            </Text>
+            {balance && (
+              <Text
+                style={{ fontSize: 48, fontWeight: 400, color: Colors.black }}>
+                ₹{balance}
+              </Text>
+            )}
             <Text
               style={{
                 fontSize: 14,
@@ -59,6 +106,7 @@ export default WalletScreen = () => {
 
           <View style={styles.actionContainer}>
             <TouchableOpacity
+              onPress={() => handleAddMoney('200')}
               style={[
                 GlobalStyle.halfBtn,
                 { width: '30%', backgroundColor: Colors.primaryGreen400 },
@@ -70,6 +118,7 @@ export default WalletScreen = () => {
             </TouchableOpacity>
 
             <TouchableOpacity
+              onPress={() => handleAddMoney('500')}
               style={[
                 GlobalStyle.halfBtn,
                 { width: '30%', backgroundColor: Colors.primaryGreen400 },
@@ -81,6 +130,7 @@ export default WalletScreen = () => {
             </TouchableOpacity>
 
             <TouchableOpacity
+              onPress={() => handleAddMoney(null)}
               style={[
                 GlobalStyle.halfBtn,
                 { width: '30%', backgroundColor: Colors.primaryGreen400 },

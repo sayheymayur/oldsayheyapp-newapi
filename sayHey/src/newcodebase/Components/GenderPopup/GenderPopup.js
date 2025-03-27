@@ -9,7 +9,7 @@ import {
 import Colors from '../../Styles/Colors';
 const windowHeight = Dimensions.get('window').height;
 
-export default SelectionPopup = props => {
+export default GenderPopup = props => {
   return (
     <View style={styles.popupBackground}>
       <View style={styles.container}>
