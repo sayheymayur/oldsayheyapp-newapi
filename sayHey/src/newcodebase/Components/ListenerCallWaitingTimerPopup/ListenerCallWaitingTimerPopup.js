@@ -10,14 +10,11 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import BackgroundTimer from 'react-native-background-timer';
-import { ApiUrl, AsynstorageKey } from '../../../services';
 
 import axios from 'axios';
-import UserProfileView from '../../../component/common/UserProfileView';
-import GlobalStyle from '../../Styles/GlobalStyle';
 import PaymentPopup from '../PaymentPopup/PaymentPopup';
 import { useNavigation } from '@react-navigation/native';
+import { BaseUrl } from '../../Api/Url';
 
 const windowHeight = Dimensions.get('window').height;
 
@@ -86,7 +83,7 @@ export default ListenerCallWaitingTimerPopup = ({
     setUserToken(token);
 
     await axios
-      .get(ApiUrl.GetWalletBalance, {
+      .get(BaseUrl + 'sayhey/GetWalletBalance', {
         headers: {
           'content-type': 'application/json',
           Authorization: `Bearer ${token}`,
@@ -123,12 +120,16 @@ export default ListenerCallWaitingTimerPopup = ({
     const params = {};
     console.log('listenerBookApi', userId, token);
     await axios
-      .post(ApiUrl.BookListenerSession + userId, params, {
-        headers: {
-          'content-type': 'application/json',
-          Authorization: `Bearer ${token}`,
+      .post(
+        BaseUrl + 'sayhey/RequestListenerSession?listenerId=' + userId,
+        params,
+        {
+          headers: {
+            'content-type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
         },
-      })
+      )
       .then(async response => {
         if (response.data.success == true) {
           // alert('booking session id',response.data.data)
@@ -145,12 +146,9 @@ export default ListenerCallWaitingTimerPopup = ({
           };
           AsyncStorage.setItem(response.data.data, JSON.stringify(data));
 
-          AsyncStorage.setItem(AsynstorageKey.sessionId, response.data.data);
+          AsyncStorage.setItem('sessionId', response.data.data);
           // Save local listener details Object
-          AsyncStorage.setItem(
-            AsynstorageKey.listnerDetailsObject,
-            JSON.stringify(data),
-          );
+          AsyncStorage.setItem('listnerDetailsObject', JSON.stringify(data));
 
           // navigation.navigate('CallScreen', {
           //   listenerDetails: listenerData,
