@@ -19,6 +19,8 @@ import axios from 'axios';
 import { BaseUrl } from '../../Api/Url';
 import GenderPopup from '../GenderPopup/GenderPopup';
 import LocationPopup from '../LocationPopup/LocationPopup';
+import DateTimePicker from '@react-native-community/datetimepicker';
+import DateSelectionPopup from '../DateSelectionPopup/DateSelectionPopup';
 const windowHeight = Dimensions.get('window').height;
 const screenWidth = Dimensions.get('screen').width;
 
@@ -29,6 +31,7 @@ const genderData = {
 
 export default EditProfilePopup = props => {
   const [name, setName] = useState('');
+  const [dob, setDob] = useState('');
   const [age, setAge] = useState('');
   const [email, setEmail] = useState('');
   const [stateId, setStateId] = useState(null);
@@ -38,6 +41,7 @@ export default EditProfilePopup = props => {
     useState(false);
   const [showAgePopup, setShowAgePopup] = useState(false);
   const [showLocationPopup, setShowLocationPopup] = useState(false);
+  const [showDateSelectionPopup, setShowDateSelectionPopup] = useState(false);
 
   useEffect(() => {
     getUserProfile();
@@ -73,6 +77,17 @@ export default EditProfilePopup = props => {
     setShowLocationPopup(false);
   };
 
+  const handleDobChange = value => {
+    console.log('dob', new Date(value));
+    // let dates = value;
+    // let ageDate = Moment(dates, 'DD-MM-YYYY').format('YYYY-MM-DD');
+    // var today = new Date();
+    // var birthDate = new Date(ageDate);
+    // var age_now = today.getFullYear() - birthDate.getFullYear();
+
+    // console.log('age_now', age_now);
+  };
+
   return (
     <Modal animationType="slide" transparent={true} visible={true}>
       <KeyboardAvoidingView
@@ -91,6 +106,13 @@ export default EditProfilePopup = props => {
             updateSelection={option => handleLocationChange(option)}
             selected={stateId}
             data={stateList}
+          />
+        )}
+
+        {showDateSelectionPopup && (
+          <DateTimePicker
+            onChange={(event, value) => handleDobChange(value)}
+            value={dob ? dob : new Date()}
           />
         )}
         <View style={{ flex: 1 }}>
@@ -133,7 +155,7 @@ export default EditProfilePopup = props => {
                 </Text>
               </View>
 
-              <View style={styles.textInputContainer}>
+              {/* <View style={styles.textInputContainer}>
                 <View style={styles.textInputWrapper}>
                   <TextInput
                     placeholder="Age"
@@ -143,6 +165,51 @@ export default EditProfilePopup = props => {
                     style={styles.textInput}
                   />
                 </View>
+                <Text style={styles.instructionsText}>
+                  Optional, to help match you with listeners closer to your age
+                </Text>
+              </View> */}
+
+              <View style={styles.textInputContainer}>
+                <TouchableOpacity
+                  onPress={() => setShowDateSelectionPopup(true)}
+                  style={{
+                    height: screenWidth / 8,
+                    width: '100%',
+                    flexDirection: 'row',
+                    justifyContent: 'flex-start',
+                    alignItems: 'center',
+                    alignContent: 'center',
+                    alignSelf: 'center',
+                    borderRadius: 12,
+                    borderWidth: 1,
+                    backgroundColor: Colors.inputBackground,
+                    borderColor: Colors.inputBackground,
+                    marginBottom: 5,
+                    paddingHorizontal: 15,
+                  }}>
+                  {age?.length > 0 ? (
+                    <Text
+                      style={{
+                        width: '100%',
+                        fontSize: 16,
+                        color: Colors.primaryBlue950,
+                        fontWeight: '600',
+                      }}>
+                      {age}
+                    </Text>
+                  ) : (
+                    <Text
+                      style={{
+                        width: '100%',
+                        fontSize: 16,
+                        fontWeight: '600',
+                        color: '#8A8A8A',
+                      }}>
+                      Age
+                    </Text>
+                  )}
+                </TouchableOpacity>
                 <Text style={styles.instructionsText}>
                   Optional, to help match you with listeners closer to your age
                 </Text>
