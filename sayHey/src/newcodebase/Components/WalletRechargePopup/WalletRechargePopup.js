@@ -13,6 +13,9 @@ import {
 import Colors from '../../Styles/Colors';
 import { useNavigation } from '@react-navigation/native';
 import LocationPopup from '../LocationPopup/LocationPopup';
+import axios from 'axios';
+import { BaseUrl } from '../../Api/Url';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const windowHeight = Dimensions.get('window').height;
 const screenWidth = Dimensions.get('screen').width;
@@ -32,6 +35,7 @@ export default WalletRechargePopup = props => {
   }, []);
 
   const getUserProfile = async () => {
+    console.log('getUserProfile called');
     let userToken = await AsyncStorage.getItem('accessToken');
 
     await axios
@@ -43,7 +47,7 @@ export default WalletRechargePopup = props => {
       })
       .then(res => {
         console.log('getUserProfile response', res.data);
-        setName(res.data.data.userData.fullName);
+
         setStateList(res.data.data.stateList);
       })
       .catch(err => {
@@ -68,6 +72,13 @@ export default WalletRechargePopup = props => {
       visible={true}
       onRequestClose={() => props.closePopup()}>
       <View style={styles.popupBackground}>
+        {showLocationPopup && (
+          <LocationPopup
+            updateSelection={option => handleLocationChange(option)}
+            selected={stateId}
+            data={stateList}
+          />
+        )}
         <TouchableOpacity
           onPress={() => props.closePopup()}
           style={{ flex: 1 }}>
@@ -76,13 +87,6 @@ export default WalletRechargePopup = props => {
         <View style={styles.centeredView}>
           <View style={styles.modalView}>
             <View style={styles.modelContent}>
-              {showLocationPopup && (
-                <LocationPopup
-                  updateSelection={option => handleLocationChange(option)}
-                  selected={stateId}
-                  data={stateList}
-                />
-              )}
               <Text style={styles.heading}>Recharge your wallet</Text>
               <Text style={styles.infoText1}>
                 Your current wallet balance is ₹{props.balance}
