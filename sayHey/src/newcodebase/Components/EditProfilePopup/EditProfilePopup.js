@@ -21,6 +21,7 @@ import GenderPopup from '../GenderPopup/GenderPopup';
 import LocationPopup from '../LocationPopup/LocationPopup';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import DateSelectionPopup from '../DateSelectionPopup/DateSelectionPopup';
+import moment from 'moment';
 const windowHeight = Dimensions.get('window').height;
 const screenWidth = Dimensions.get('screen').width;
 
@@ -30,11 +31,14 @@ const genderData = {
 };
 
 export default EditProfilePopup = props => {
+  const [userData, setUserData] = useState(null);
   const [name, setName] = useState('');
   const [dob, setDob] = useState('');
-  const [age, setAge] = useState('');
+  const [age, setAge] = useState(null);
+  const [ageError, setAgeError] = useState(false);
   const [email, setEmail] = useState('');
-  const [stateId, setStateId] = useState(null);
+  const [emailError, setEmailError] = useState(false);
+  const [stateId, setStateId] = useState('');
   const [selectedGender, setSelectedGender] = useState('');
   const [stateList, setStateList] = useState([]);
   const [showGenderSelectionPopup, setShowGenderSelectionPopup] =
@@ -58,13 +62,18 @@ export default EditProfilePopup = props => {
         },
       })
       .then(res => {
-        console.log('getUserProfile response', res.data);
+        console.log('getUserProfile response', res.data.data);
+        setUserData(res.data.data.userData);
         setName(res.data.data.userData.fullName);
         setStateList(res.data.data.stateList);
       })
       .catch(err => {
         console.log('getUserProfile error', err);
       });
+  };
+
+  const handleNameChange = value => {
+    setName(value);
   };
 
   const handleGenderChange = value => {
@@ -78,14 +87,82 @@ export default EditProfilePopup = props => {
   };
 
   const handleDobChange = value => {
-    console.log('dob', new Date(value));
-    // let dates = value;
-    // let ageDate = Moment(dates, 'DD-MM-YYYY').format('YYYY-MM-DD');
-    // var today = new Date();
-    // var birthDate = new Date(ageDate);
-    // var age_now = today.getFullYear() - birthDate.getFullYear();
+    setShowDateSelectionPopup(false);
+    let ageDate = new Date(value);
+    setDob(ageDate); // Save the formatted date
+    console.log('dob', ageDate);
 
-    // console.log('age_now', age_now);
+    if (ageDate) {
+      const formattedDate = moment(ageDate).format('DD-MM-YYYY'); // Format as DD-MM-YYYY
+
+      console.log('Formatted DOB:', formattedDate);
+
+      // Calculate age
+      const today = new Date();
+      const birthDate = new Date(ageDate);
+      let age_now = today.getFullYear() - birthDate.getFullYear();
+      const monthDiff = today.getMonth() - birthDate.getMonth();
+
+      // Adjust age if the current month/day is before the birth month/day
+      if (
+        monthDiff < 0 ||
+        (monthDiff === 0 && today.getDate() < birthDate.getDate())
+      ) {
+        age_now--;
+      }
+
+      console.log('Calculated Age:', age_now);
+
+      if (age_now >= 12) setAge(age_now); // Save the calculated age
+      else {
+        setAgeError(true);
+        setAge(null);
+      }
+    }
+  };
+
+  const handleEmailChange = value => {
+    // Regular expression for validating email format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]*$/;
+
+    if (!emailRegex.test(value)) {
+      setEmailError(true); // Update state only if the input matches the email format or is empty
+    } else {
+      setEmailError(false);
+      setEmail(value);
+    }
+  };
+
+  const updateProfile = () => {
+    console.log('UserData', userData);
+    let updateRequired = false;
+    let data = {};
+    if (name != userData.fullName) {
+      data.fullName = name;
+      updateRequired = true;
+    }
+
+    if (dob != userData.dob) {
+      data.dob = dob;
+      updateRequired = true;
+    }
+
+    if (selectedGender != userData.gender) {
+      data.gender = selectedGender;
+      updateRequired = true;
+    }
+
+    if (email != userData.email) {
+      data.email = email;
+      updateRequired = true;
+    }
+
+    if (stateId != userData.stateId) {
+      data.stateId = stateId;
+      updateRequired = true;
+    }
+
+    console.log('Data to be submitted', data);
   };
 
   return (
@@ -145,7 +222,7 @@ export default EditProfilePopup = props => {
                     placeholder="Name"
                     keyboardType="default"
                     placeholderTextColor="#8A8A8A"
-                    onChangeText={text => console.log(text)}
+                    onChangeText={text => handleNameChange(text)}
                     style={styles.textInput}
                   />
                 </View>
@@ -188,7 +265,7 @@ export default EditProfilePopup = props => {
                     marginBottom: 5,
                     paddingHorizontal: 15,
                   }}>
-                  {age?.length > 0 ? (
+                  {age ? (
                     <Text
                       style={{
                         width: '100%',
@@ -210,9 +287,16 @@ export default EditProfilePopup = props => {
                     </Text>
                   )}
                 </TouchableOpacity>
-                <Text style={styles.instructionsText}>
-                  Optional, to help match you with listeners closer to your age
-                </Text>
+                {ageError ? (
+                  <Text style={GlobalStyle.ErrorText}>
+                    Age must be above 12
+                  </Text>
+                ) : (
+                  <Text style={styles.instructionsText}>
+                    Optional, to help match you with listeners closer to your
+                    age
+                  </Text>
+                )}
               </View>
 
               <View style={styles.textInputContainer}>
@@ -272,13 +356,19 @@ export default EditProfilePopup = props => {
                     placeholder="Email"
                     keyboardType="default"
                     placeholderTextColor="#8A8A8A"
-                    onChangeText={text => console.log(text)}
+                    onChangeText={text => handleEmailChange(text)}
                     style={styles.textInput}
                   />
                 </View>
-                <Text style={styles.instructionsText}>
-                  Optional, for further communication
-                </Text>
+                {emailError ? (
+                  <Text style={GlobalStyle.ErrorText}>
+                    Invalid Email Address
+                  </Text>
+                ) : (
+                  <Text style={styles.instructionsText}>
+                    Optional, for further communication
+                  </Text>
+                )}
               </View>
 
               <View style={styles.textInputContainer}>
@@ -354,7 +444,7 @@ export default EditProfilePopup = props => {
                     },
                   ]}
                   onPress={() => {
-                    console.log('save button pressed');
+                    updateProfile();
                   }}>
                   <Text style={GlobalStyle.fullBtnText}>Save</Text>
                 </TouchableOpacity>
