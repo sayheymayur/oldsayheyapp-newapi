@@ -15,6 +15,7 @@ import AppSplashScreen from '../Screens/AppSplashScreen/AppSplashScreen';
 import ViewPostScreen from '../Screens/ViewPostScreen/ViewPostScreen';
 import CreatePostScreen from '../Screens/CreatePostScreen/CreatePostScreen';
 import WalletScreen from '../Screens/WalletScreen/WalletScreen';
+import ProfileScreen from '../Screens/ProfileScreen/ProfileScreen';
 
 const Stack = createStackNavigator();
 
@@ -107,6 +108,11 @@ const MainNavigator = () => {
       <Stack.Screen
         name={'WalletScreen'}
         component={WalletScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={'ProfileScreen'}
+        component={ProfileScreen}
         options={{ headerShown: false }}
       />
     </Stack.Navigator>

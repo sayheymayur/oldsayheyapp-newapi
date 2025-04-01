@@ -8,11 +8,16 @@ import {
 } from 'react-native';
 import Colors from '../../Styles/Colors';
 import GlobalStyle from '../../Styles/GlobalStyle';
+import { useNavigation } from '@react-navigation/native';
 const { width, height } = Dimensions.get('window');
 
 export default CompleteProfileBanner = () => {
+  const navigation = useNavigation();
+
   return (
-    <View style={[styles.container, GlobalStyle.paddingHorizontal]}>
+    <TouchableOpacity
+      onPress={() => navigation.navigate('ProfileScreen')}
+      style={[styles.container, GlobalStyle.paddingHorizontal]}>
       <Image
         resizeMode="contain"
         source={require('../../assets/ProfileIcon.png')}
@@ -23,7 +28,7 @@ export default CompleteProfileBanner = () => {
         Complete your profile to get more relevant listener matches. Tap here to
         add your age!
       </Text>
-    </View>
+    </TouchableOpacity>
   );
 };
 

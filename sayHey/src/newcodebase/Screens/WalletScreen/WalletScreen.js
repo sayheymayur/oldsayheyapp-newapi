@@ -59,6 +59,11 @@ export default WalletScreen = () => {
     setShowPaymentPopup(true);
   };
 
+  const handleClosePopup = () => {
+    setShowPaymentPopup(false);
+    getUserWalletBalance();
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       {/* Scrollable Content */}
@@ -83,7 +88,7 @@ export default WalletScreen = () => {
             <WalletRechargePopup
               balance={balance}
               selectedAmount={selectedAmount}
-              closePopup={() => setShowPaymentPopup(false)}
+              closePopup={() => handleClosePopup()}
             />
           )}
 

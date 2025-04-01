@@ -13,15 +13,22 @@ import {
 import Colors from '../../Styles/Colors';
 import { useNavigation } from '@react-navigation/native';
 import LocationPopup from '../LocationPopup/LocationPopup';
+import RazorpayCheckout from 'react-native-razorpay';
 import axios from 'axios';
 import { BaseUrl } from '../../Api/Url';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { appsFlyerLogEvent } from '../../../services/AppsFlyerConfig';
+import { AppEventsLogger } from 'react-native-fbsdk-next';
 
 const windowHeight = Dimensions.get('window').height;
 const screenWidth = Dimensions.get('screen').width;
 
+const gstRate = 18;
+
 export default WalletRechargePopup = props => {
   const navigation = useNavigation();
+  const [userToken, setUserToken] = useState(null);
+  const [mobileNumber, setMobileNumber] = useState(null);
   const [recommended, setRecommended] = useState(200);
   const [selectedAmount, setSelectedAmount] = useState(
     props.selectedAmount ? props.selectedAmount : '',
@@ -29,6 +36,8 @@ export default WalletRechargePopup = props => {
   const [stateId, setStateId] = useState(null);
   const [showLocationPopup, setShowLocationPopup] = useState(false);
   const [stateList, setStateList] = useState([]);
+  const [_orderId, _setOrderId] = useState('');
+  const [_razorPayKey, _setRazorPayKey] = useState('');
 
   useEffect(() => {
     getUserProfile();
@@ -36,18 +45,22 @@ export default WalletRechargePopup = props => {
 
   const getUserProfile = async () => {
     console.log('getUserProfile called');
-    let userToken = await AsyncStorage.getItem('accessToken');
-
+    let accessToken = await AsyncStorage.getItem('accessToken');
+    setUserToken(accessToken);
     await axios
       .get(`${BaseUrl}sayhey/getUserProfile`, {
         headers: {
           'content-type': 'application/json',
-          Authorization: `Bearer ${userToken}`,
+          Authorization: `Bearer ${accessToken}`,
         },
       })
       .then(res => {
-        console.log('getUserProfile response', res.data);
-
+        console.log(
+          'getUserProfile response',
+          res.data.data.stateList,
+          res.data.data.userData.mobileNo,
+        );
+        setMobileNumber(res.data.data.userData.mobileNo);
         setStateList(res.data.data.stateList);
       })
       .catch(err => {
@@ -56,14 +69,170 @@ export default WalletRechargePopup = props => {
   };
 
   const handleLocationChange = value => {
+    console.log('handleLocationChange', value);
     setStateId(value);
     setShowLocationPopup(false);
   };
 
+  const calculateGST = baseAmount => {
+    if (isNaN(baseAmount) || isNaN(gstRate)) {
+      console.log('invalid amount at calculateGST');
+      return;
+    }
+
+    // Calculate GST amount
+    const gstAmount = (baseAmount * gstRate) / 100;
+
+    let payableAmount00 = parseInt(baseAmount, 10) + parseInt(gstAmount, 10);
+
+    payableAmount00 = payableAmount00 * 100;
+
+    console.log(
+      'payableAmount00,baseAmount,gstAmount',
+      payableAmount00,
+      baseAmount,
+      gstAmount,
+    );
+
+    GetGenerateRazorPayOrderApiCall(payableAmount00, baseAmount, gstAmount);
+
+    // return gstAmount;
+  };
+
+  const GetGenerateRazorPayOrderApiCall = async (
+    payableAmount00,
+    baseAmount,
+    gstAmount,
+  ) => {
+    console.log('USERTOKEN', userToken);
+    await axios
+      .get(
+        BaseUrl +
+          'sayhey/GenerateRazorPayOrder?' +
+          'payableAmount=' +
+          payableAmount00 +
+          '&amount=' +
+          baseAmount +
+          '&gstAmount=' +
+          gstAmount,
+        {
+          headers: {
+            'content-type': 'application/json',
+            Authorization: `Bearer ${userToken}`,
+          },
+        },
+      )
+      .then(async response => {
+        if (response.data.success == true) {
+          _setOrderId(response.data.data.orderId);
+          _setRazorPayKey(response.data.data.razorPay_Key);
+          makePayment(
+            response.data.data.orderId,
+            response.data.data.razorPay_Key,
+            payableAmount00,
+          );
+        }
+      })
+      .catch(error => {
+        console.log('GetGenerateRazorPayOrderApiCall error', error);
+      });
+  };
+
+  const makePayment = (orderId, razorPayKey, finalAmount) => {
+    // AppsFlyerTracking
+    appsFlyerLogEvent({ eventName: 'PaymentInitiated' });
+    AppEventsLogger.logEvent('PaymentInitiated');
+
+    // let finalAmount = _payableAmount * 100;
+
+    var options = {
+      order_id: orderId,
+      description: 'Sayhey',
+      image: 'https://sayhey.co.in/img/audio-call-icon.png',
+      currency: 'INR',
+      key: razorPayKey, // live rozorpay api key
+      // key: 'rzp_test_NdkFXWGM3UeE43', // test rozorpay api key
+      amount: finalAmount,
+      name: 'Sayhey',
+      prefill: {
+        email: '',
+        contact: mobileNumber,
+        name: '',
+      },
+      notes: {
+        stateId: stateId,
+      },
+      theme: { color: '#2E1730' },
+    };
+
+    console.log('order details', options);
+    RazorpayCheckout.open(options)
+      .then(data => {
+        // handle success
+        // alert(`Success: ${data.razorpay_payment_id}`);
+
+        // AppsFlyerTracking
+        appsFlyerLogEvent({ eventName: 'PaymentCompleted' });
+        AppEventsLogger.logEvent('PaymentCompleted');
+
+        UpdateRazorPayOrderPaymentApiCall(
+          data.razorpay_payment_id,
+          1,
+          'success',
+        );
+      })
+      .catch(error => {
+        console.log('RazorPay error', error);
+
+        setTimeout(() => {
+          UpdateRazorPayOrderPaymentApiCall(
+            '',
+            2,
+            'Payment processing cancelled by user',
+          );
+        }, 100);
+      });
+  };
+
+  const UpdateRazorPayOrderPaymentApiCall = async (
+    _paymentId,
+    _paymentStatus,
+    _paymentMessage,
+  ) => {
+    const dataBody = {
+      OrderId: _orderId,
+      PaymentId: _paymentId,
+      PaymentStatus: _paymentStatus,
+      PaymentMessage: _paymentMessage,
+    };
+
+    await axios
+      .post(BaseUrl + 'sayhey/UpdateRazorPayOrderPayment', dataBody, {
+        headers: {
+          'content-type': 'application/json',
+          Authorization: `Bearer ${userToken}`,
+        },
+      })
+      .then(async response => {
+        if (response.data.success == true) {
+          console.log('UpdateRazorPayOrderPaymentApiCall response', response);
+        }
+      })
+      .catch(error => {
+        console.log('UpdateRazorPayOrderPaymentApiCall error', error);
+      });
+    props.closePopup();
+  };
+
   const onPressMakePayment = () => {
-    navigation.navigate('PaymentScreen', {
-      _rechargeAmount: selectedAmount,
-    });
+    if (!stateId) {
+      alert('Please select your state');
+      return;
+    }
+    // navigation.navigate('PaymentScreen', {
+    //   _rechargeAmount: selectedAmount,
+    // });
+    calculateGST(selectedAmount);
   };
   return (
     <Modal
@@ -324,7 +493,9 @@ export default WalletRechargePopup = props => {
                     {
                       width: 180,
                       borderWidth: 0,
-                      backgroundColor: Colors.primaryGreen400,
+                      backgroundColor: stateId
+                        ? Colors.primaryGreen400
+                        : '#EDEDED',
                     },
                   ]}>
                   <Text style={styles.btnText}>Make Payment</Text>
