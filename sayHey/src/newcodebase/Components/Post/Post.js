@@ -11,18 +11,57 @@ import Colors from '../../Styles/Colors';
 import { useNavigation } from '@react-navigation/native';
 import PostMenuPopup from '../PostMenuPopup/PostMenuPopup';
 import { useState } from 'react';
+import moment from 'moment';
+import { BaseUrl } from '../../../services/ApiUrl';
+import axios from 'axios';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 const { width, height } = Dimensions.get('window');
 
 export default Post = props => {
+  // console.log('post data', props.data);
+
   const navigation = useNavigation();
   const [showMenu, setShowMenu] = useState(false);
+  const [postLike, setPostLike] = useState(props.data.postLike);
+  const [postLikeCount, setPostLikeCount] = useState(props.data.postLikeCount);
+
+  const likeUnLikePost = async () => {
+    let userToken = await AsyncStorage.getItem('accessToken');
+    const params = {
+      postId: props.data.postId,
+      like: postLike === true ? false : true,
+    };
+    console.log('likeUnLikePost params ', params);
+    await axios
+      .post(`${BaseUrl}sayhey/likeUnLikePost`, params, {
+        headers: {
+          'content-type': 'application/json',
+          Authorization: `Bearer ${userToken}`,
+        },
+      })
+      .then(res => {
+        if (res.data.success === true) {
+          console.log('likeUnLikePost api response ', res.data);
+          setPostLikeCount(postLike ? postLikeCount - 1 : postLikeCount + 1);
+          setPostLike(!postLike);
+        }
+      })
+      .catch(err => {
+        console.log('likeUnLikePost api error ', err);
+      });
+  };
+
+  const convertDate = chatDateTime => {
+    var msDiff = moment(chatDateTime).fromNow();
+    return msDiff;
+  };
   return (
     <View style={styles.container}>
       {showMenu && <PostMenuPopup closePopup={() => setShowMenu(false)} />}
       <View style={styles.headerWrapper}>
         <Image
           source={{
-            uri: 'https://placehold.co/100x100/lightblue/lightblue.jpg',
+            uri: props.data.profilePhoto,
           }}
           style={styles.avatar}
         />
@@ -41,7 +80,7 @@ export default Post = props => {
                 alignItems: 'center',
                 marginBottom: 5,
               }}>
-              <Text style={styles.listenerName}>Arun Muttha</Text>
+              <Text style={styles.listenerName}>{props.data.fullname}</Text>
               <Image
                 source={require('../../assets/verifiedIcon.png')}
                 style={{ width: 12, height: 12 }}
@@ -54,7 +93,9 @@ export default Post = props => {
                 justifyContent: 'center',
                 alignItems: 'center',
               }}>
-              <Text style={styles.dateText}>now</Text>
+              <Text style={styles.dateText}>
+                {convertDate(props.data.createdDateTime)}
+              </Text>
               <Image
                 source={require('../../assets/menuDotsIcon.png')}
                 style={{ width: 3, height: 12 }}
@@ -64,27 +105,35 @@ export default Post = props => {
           <TouchableOpacity
             onPress={() => navigation.navigate('ViewPostScreen')}
             style={{ marginBottom: 20 }}>
-            <Text style={styles.commentText}>
-              sdfsdfsdf sdfsdfsdf sdfsdfsdf sdfsdfsdfsdfsd fsdfsdfs
-              dfsdfsdfsdfsdf sdfsdfsdf sfasdfas sdfsf sfadsf asdfsdfsa dsa
-              sfadssdaf sdfdsfsdfasd sdfdsf asdfsdf asdfsdf fdfsdf asdfsdsd
-              fsadfasdf
-            </Text>
+            <Text style={styles.commentText}>{props.data.description}</Text>
           </TouchableOpacity>
           <View style={{ flexDirection: 'row' }}>
-            <View
+            <TouchableOpacity
+              onPress={() => likeUnLikePost()}
               style={[styles.actionWrapper, { backgroundColor: '#FFEEEE' }]}>
-              <Text style={styles.actionText}>40</Text>
+              <Text style={styles.actionText}>{postLikeCount}</Text>
               <Image
-                source={require('../../assets/likeOutlineIcon.png')}
-                style={{ width: 12, height: 12 }}
+                source={
+                  postLike
+                    ? require('../../assets/likeFilledIcon.png')
+                    : require('../../assets/likeOutlineIcon.png')
+                }
+                style={
+                  postLike
+                    ? { width: 16, height: 16 }
+                    : { width: 12, height: 12 }
+                }
               />
-            </View>
+            </TouchableOpacity>
 
             <TouchableOpacity
-              onPress={() => navigation.navigate('ViewPostScreen')}
+              onPress={() =>
+                navigation.navigate('ViewPostScreen', { postData: props.data })
+              }
               style={[styles.actionWrapper, { backgroundColor: '#E1F3FD' }]}>
-              <Text style={styles.actionText}>40</Text>
+              <Text style={styles.actionText}>
+                {props.data.postCommentCount}
+              </Text>
               <Image
                 source={require('../../assets/commentOutlineIcon.png')}
                 style={{ width: 12, height: 12 }}

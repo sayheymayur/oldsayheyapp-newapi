@@ -7,12 +7,44 @@ import {
 } from 'react-native';
 import Colors from '../../Styles/Colors';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Post from '../Post/Post';
 import Comment from '../Comment/Comment';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import axios from 'axios';
+import { BaseUrl } from '../../../services/ApiUrl';
+import { useImmer } from 'use-immer';
 const { width, height } = Dimensions.get('window');
 
 export default CommentsList = props => {
+  console.log('CommentsList postId', props.postId);
+  const [commentListData, setCommentListData] = useImmer([]);
+
+  useEffect(() => {
+    getCommentList();
+  }, []);
+
+  const getCommentList = async () => {
+    let userToken = await AsyncStorage.getItem('accessToken');
+
+    await axios
+      .get(`${BaseUrl}sayhey/getPostCommentList/${props.postId}`, {
+        headers: {
+          'content-type': 'application/json',
+          Authorization: `Bearer ${userToken}`,
+        },
+      })
+      .then(res => {
+        if (res.data.success === true) {
+          console.log('comment list data', res.data);
+          setCommentListData(res.data.data);
+        }
+      })
+      .catch(err => {
+        console.log('comment list api error', err);
+      });
+  };
+
   return (
     <View style={styles.container}>
       <View style={{ width: '100%' }}>
@@ -20,11 +52,10 @@ export default CommentsList = props => {
           Top Comments
         </Text>
       </View>
-      <Comment />
-      <Comment />
-      <Comment />
-      <Comment />
-      <Comment />
+      {commentListData.length > 0 &&
+        commentListData.map((item, index) => {
+          return <Comment data={item} />;
+        })}
     </View>
   );
 };

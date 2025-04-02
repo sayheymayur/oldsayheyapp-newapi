@@ -19,7 +19,8 @@ import Post from '../../Components/Post/Post';
 import CommentsList from '../../Components/CommentList/CommentsList';
 const { width, height } = Dimensions.get('window');
 
-export default ViewPostScreen = () => {
+export default ViewPostScreen = ({ route }) => {
+  const { postData } = route.params;
   const navigation = useNavigation();
   const [activeTab, setActiveTab] = useState('forYou');
 
@@ -49,9 +50,9 @@ export default ViewPostScreen = () => {
               Post
             </Text>
           </View>
-          <Post />
+          <Post data={postData} />
 
-          <CommentsList />
+          <CommentsList postId={postData.postId} />
         </ScrollView>
       </View>
 

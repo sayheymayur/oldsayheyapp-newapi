@@ -72,17 +72,13 @@ export default CommunityScreen = () => {
 
       {/* Scrollable Content */}
       <View style={styles.contentWrapper}>
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.scrollContent}>
-          {activeTab == 'forYou' ? (
-            <PostsList />
-          ) : activeTab == 'trending' ? (
-            <Text>Trending section</Text>
-          ) : activeTab == 'notifications' ? (
-            <NotificationsList />
-          ) : null}
-        </ScrollView>
+        {activeTab == 'forYou' ? (
+          <PostsList />
+        ) : activeTab == 'trending' ? (
+          <Text>Trending section</Text>
+        ) : activeTab == 'notifications' ? (
+          <NotificationsList />
+        ) : null}
       </View>
       <TouchableOpacity
         onPress={() => navigation.navigate('CreatePostScreen')}

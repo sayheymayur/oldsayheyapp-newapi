@@ -9,16 +9,63 @@ import {
 } from 'react-native';
 import Colors from '../../Styles/Colors';
 import { useNavigation } from '@react-navigation/native';
+import moment from 'moment';
+import { useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import axios from 'axios';
+import { BaseUrl } from '../../../services/ApiUrl';
 const { width, height } = Dimensions.get('window');
 
 export default Comment = props => {
+  console.log(
+    'comment data',
+    props.data,
+    props.data.postCommentListRepliedList,
+  );
   const navigation = useNavigation();
+  const [commentLike, setCommentLike] = useState(props.data.isUserLike);
+  const [commentLikeCount, setCommentLikeCount] = useState(
+    props.data.likeCount,
+  );
+
+  const likeUnLikeComment = async () => {
+    let userToken = await AsyncStorage.getItem('accessToken');
+    const params = {
+      postCommentId: props.data.postCommentId,
+      like: commentLike ? false : true,
+    };
+    console.log('likeUnLikePost params ', params);
+    await axios
+      .post(`${BaseUrl}sayhey/likeUnLikePostComment`, params, {
+        headers: {
+          'content-type': 'application/json',
+          Authorization: `Bearer ${userToken}`,
+        },
+      })
+      .then(res => {
+        if (res.data.success === true) {
+          console.log('likeUnLikeComment api response ', res.data);
+          setCommentLikeCount(
+            commentLike ? commentLikeCount - 1 : commentLikeCount + 1,
+          );
+          setCommentLike(!commentLike);
+        }
+      })
+      .catch(err => {
+        console.log('likeUnLikeComment api error ', err);
+      });
+  };
+
+  const convertDate = chatDateTime => {
+    var msDiff = moment(chatDateTime).fromNow();
+    return msDiff;
+  };
   return (
     <View style={styles.container}>
       <View style={styles.headerWrapper}>
         <Image
           source={{
-            uri: 'https://placehold.co/100x100/lightblue/lightblue.jpg',
+            uri: props.data.profilePhoto,
           }}
           style={styles.avatar}
         />
@@ -37,11 +84,21 @@ export default Comment = props => {
                 alignItems: 'center',
                 marginBottom: 5,
               }}>
-              <Text style={styles.listenerName}>Arun Muttha</Text>
+              <Text style={styles.listenerName}>{props.data.userName}</Text>
               <Image
                 source={require('../../assets/verifiedIcon.png')}
                 style={{ width: 12, height: 12 }}
               />
+              {/* {props.data.isAIBot ? (
+                <Text style={{ marginLeft: 5, color: 'grey', fontSize: 12 }}>
+                  Bot
+                </Text>
+              ) : (
+                <Image
+                  source={require('../../assets/verifiedIcon.png')}
+                  style={{ width: 12, height: 12 }}
+                />
+              )} */}
             </View>
             <View
               style={{
@@ -49,7 +106,9 @@ export default Comment = props => {
                 justifyContent: 'center',
                 alignItems: 'center',
               }}>
-              <Text style={styles.dateText}>now</Text>
+              <Text style={styles.dateText}>
+                {convertDate(props.data.createdDateTime)}
+              </Text>
               <Image
                 source={require('../../assets/menuDotsIcon.png')}
                 style={{ width: 3, height: 12 }}
@@ -57,19 +116,34 @@ export default Comment = props => {
             </View>
           </View>
           <View style={{ marginBottom: 20 }}>
-            <Text style={styles.commentText}>
-              sdfsdfsdf sdfsdfsdf sdfsdfsdf sdfsdfsdfsdfsd fsdfsdfs
-            </Text>
+            <Text style={styles.commentText}>{props.data.comments}</Text>
           </View>
           <View style={{ flexDirection: 'row' }}>
-            <View
+            <TouchableOpacity
+              onPress={() => likeUnLikeComment()}
               style={[styles.actionWrapper, { backgroundColor: '#FFEEEE' }]}>
-              <Text style={styles.actionText}>40</Text>
+              <Text style={styles.actionText}>{props.data.likeCount}</Text>
               <Image
-                source={require('../../assets/likeOutlineIcon.png')}
+                source={
+                  commentLike
+                    ? require('../../assets/likeFilledIcon.png')
+                    : require('../../assets/likeOutlineIcon.png')
+                }
+                style={
+                  commentLike
+                    ? { width: 16, height: 16 }
+                    : { width: 12, height: 12 }
+                }
+              />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.actionWrapper, { backgroundColor: '#E1F3FD' }]}>
+              <Text style={styles.actionText}>-</Text>
+              <Image
+                source={require('../../assets/commentOutlineIcon.png')}
                 style={{ width: 12, height: 12 }}
               />
-            </View>
+            </TouchableOpacity>
           </View>
         </View>
       </View>
