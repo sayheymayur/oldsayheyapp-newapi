@@ -17,12 +17,45 @@ import { useState } from 'react';
 import PostsList from '../../Components/PostsList/PostsList';
 import Post from '../../Components/Post/Post';
 import CommentsList from '../../Components/CommentList/CommentsList';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { BaseUrl } from '../../../services/ApiUrl';
+import axios from 'axios';
 const { width, height } = Dimensions.get('window');
 
 export default ViewPostScreen = ({ route }) => {
   const { postData } = route.params;
   const navigation = useNavigation();
-  const [activeTab, setActiveTab] = useState('forYou');
+  const [comment, setComment] = useState('');
+
+  const postComment = async () => {
+    if (comment.length < 1) {
+      alert('Enter a valid comment');
+      return;
+    }
+    let userToken = await AsyncStorage.getItem('accessToken');
+    const params = {
+      postId: postData.postId,
+      parentPostCommentId: 0,
+      comments: comment,
+      isReply: false,
+    };
+    await axios
+      .post(`${BaseUrl}sayhey/savePostComment`, params, {
+        headers: {
+          'content-type': 'application/json',
+          Authorization: `Bearer ${userToken}`,
+        },
+      })
+      .then(res => {
+        if (res.data.success === true) {
+          console.log('postComment api response', res.data);
+          setComment('');
+        }
+      })
+      .catch(error => {
+        console.log('postComment api error', error);
+      });
+  };
 
   return (
     <SafeAreaView style={styles.container}>
@@ -60,17 +93,18 @@ export default ViewPostScreen = ({ route }) => {
         <View style={styles.textInputContainer}>
           <View style={styles.textInputWrapper}>
             <TextInput
-              placeholder="Post a reply"
+              value={comment}
+              placeholder="Post a comment"
               keyboardType="default"
               placeholderTextColor="#8A8A8A"
-              onChangeText={text => console.log(text)}
+              onChangeText={text => setComment(text)}
               style={styles.textInput}
             />
           </View>
         </View>
         <TouchableOpacity
           style={styles.sendButtonWrapper}
-          onPress={() => navigation.goBack()}>
+          onPress={() => postComment()}>
           <Image
             source={require('../../assets/sendIcon.png')}
             style={{ width: 18, height: 18 }}

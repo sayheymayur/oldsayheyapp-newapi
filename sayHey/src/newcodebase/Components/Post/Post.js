@@ -103,7 +103,9 @@ export default Post = props => {
             </TouchableOpacity>
           </View>
           <TouchableOpacity
-            onPress={() => navigation.navigate('ViewPostScreen')}
+            onPress={() =>
+              navigation.navigate('ViewPostScreen', { postData: props.data })
+            }
             style={{ marginBottom: 20 }}>
             <Text style={styles.commentText}>{props.data.description}</Text>
           </TouchableOpacity>
