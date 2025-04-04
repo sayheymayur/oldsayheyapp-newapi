@@ -2,18 +2,32 @@ import { Dimensions, Image, StyleSheet, Text, View } from 'react-native';
 import Colors from '../../Styles/Colors';
 import { useNavigation } from '@react-navigation/native';
 import { useState } from 'react';
+import moment from 'moment';
 const { width, height } = Dimensions.get('window');
 
 export default Transaction = props => {
   const navigation = useNavigation();
+
+  convertDate = chatDateTime => {
+    var msDiff = moment(chatDateTime).fromNow();
+    return msDiff;
+  };
+
+  const convertTimeDiff = timeDiff => {
+    const [hours, minutes, seconds] = timeDiff.split(':').map(Number); // Split and convert to numbers
+    const totalMinutes = hours * 60 + minutes; // Convert hours to minutes and add to minutes
+    return `${totalMinutes}m ${seconds}s`; // Format as "Xm Ys"
+  };
 
   return (
     <View style={styles.container}>
       <View style={styles.headerWrapper}>
         <Image
           source={
-            props.type == 'credit'
+            props.data.isCredit
               ? require('../../assets/creditIcon.png')
+              : props.data.isDebit
+              ? require('../../assets/debitIcon.png')
               : require('../../assets/debitIcon.png')
           }
           style={styles.typeIcon}
@@ -21,15 +35,21 @@ export default Transaction = props => {
 
         <View style={styles.dataWrapper}>
           <View style={styles.sessionDataWrapper}>
-            <Text style={styles.nameText}>₹200</Text>
-            <Text style={styles.dateTimeText}>12:30 PM</Text>
+            <Text style={styles.nameText}>₹{props.data.amount}</Text>
+            <Text style={styles.dateTimeText}>
+              {convertDate(props.data.createdDateTime)}
+            </Text>
           </View>
           <View style={styles.durationWrapper}>
-            <Text style={styles.durationText}>
-              {props.type == 'credit'
-                ? 'Wallet recharge'
-                : '-- minute call with ----'}
-            </Text>
+            {props.data.isCredit && (
+              <Text style={styles.durationText}>'Wallet recharge'</Text>
+            )}
+            {props.data.description == 'User listener Audio Call' && (
+              <Text style={styles.durationText}>
+                {convertTimeDiff(props.data.timeDiff)}&nbsp;call with&nbsp;
+                {props.data.fullName}
+              </Text>
+            )}
           </View>
         </View>
       </View>

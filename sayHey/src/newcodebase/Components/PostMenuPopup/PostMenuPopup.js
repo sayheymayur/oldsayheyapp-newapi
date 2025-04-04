@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Dimensions,
   Image,
@@ -9,10 +9,112 @@ import {
   View,
 } from 'react-native';
 import Colors from '../../Styles/Colors';
+import { BaseUrl } from '../../../services/ApiUrl';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import axios from 'axios';
+import moment from 'moment';
 const windowHeight = Dimensions.get('window').height;
 
 export default PostMenuPopup = props => {
+  const [userId, setUserId] = useState(null);
   const [active, setActive] = useState('postDetails');
+  const [postReportMasterList, setPostReportMasterList] = useState([]);
+  const [selectedReportOption, setSelectedReportOption] = useState(null);
+  useEffect(() => {
+    getPostReportMaster();
+  }, []);
+
+  const getPostReportMaster = async () => {
+    let userId = await AsyncStorage.getItem('userId');
+
+    console.log('user id', props.data, userId);
+    setUserId(userId);
+    let userToken = await AsyncStorage.getItem('accessToken');
+
+    await axios
+      .get(BaseUrl + 'sayhey/getPostReportMaster', {
+        headers: {
+          'content-type': 'application/json',
+          Authorization: `Bearer ${userToken}`,
+        },
+      })
+      .then(res => {
+        if (res.data.success === true) {
+          console.log('getPostReportMaster api response ', res.data);
+          setPostReportMasterList(res.data.data);
+        }
+      })
+      .catch(err => {
+        console.log('getPostReportMaster api error ', err);
+      });
+  };
+
+  const submitReport = async (id, description) => {
+    setSelectedReportOption(id);
+    let userToken = await AsyncStorage.getItem('accessToken');
+    const params = {
+      postId: props.data.postId,
+      reportMasterId: id,
+      remark: description,
+      // postCommentId: this.state.selectedPostCommentId,
+      // "remark": this.state.selectUserTypeReport + " " + this.state.reportRemark
+    };
+    await axios
+      .post(`${BaseUrl}sayhey/reportPost`, params, {
+        headers: {
+          'content-type': 'application/json',
+          Authorization: `Bearer ${userToken}`,
+        },
+      })
+      .then(res => {
+        if (res.data.success === true) {
+          // this.notifyMessage(res.data.message);
+          // this.setState({
+          //   isErrorReportRemark: false,
+          //   isRepostDialog: false,
+          //   showAlert: false,
+          // });
+          // setTimeout(() => { this.hideAlert(); }, 1000);
+          console.log('reportPost api response ', res.data);
+          setActive('reportPostSuccess');
+        }
+      })
+      .catch(err => {
+        console.log('reportPost api error ', err);
+        // setTimeout(() => { this.hideAlert(); }, 1000);
+        // Alert.alert(
+        //   'Error',
+        //   err.response.data.message,
+        //   [{ text: 'OK', onPress: () => null }],
+        //   { cancelable: false },
+        // );
+      });
+    // }
+  };
+
+  const deletePostByPostId = async () => {
+    let userToken = await AsyncStorage.getItem('accessToken');
+    const params = {};
+    await axios
+      .post(`${BaseUrl}sayhey/deletePost/${props.data.postId}`, params, {
+        headers: {
+          'content-type': 'application/json',
+          Authorization: `Bearer ${userToken}`,
+        },
+      })
+      .then(res => {
+        if (res.data.success === true) {
+          setActive('deletePostSuccess');
+        }
+      })
+      .catch(err => {
+        console.log('deletePostByPostId api error ', err);
+      });
+  };
+  const convertDate = chatDateTime => {
+    var msDiff = moment(chatDateTime).fromNow();
+    return msDiff;
+  };
   return (
     <Modal animationType="slide" transparent={true} visible={true}>
       <View style={styles.popupBackground}>
@@ -46,7 +148,7 @@ export default PostMenuPopup = props => {
                 <View style={styles.headerWrapper}>
                   <Image
                     source={{
-                      uri: 'https://placehold.co/100x100/lightblue/lightblue.jpg',
+                      uri: props.data.profilePhoto,
                     }}
                     style={styles.avatar}
                   />
@@ -65,7 +167,9 @@ export default PostMenuPopup = props => {
                           alignItems: 'center',
                           marginBottom: 5,
                         }}>
-                        <Text style={styles.listenerName}>Arun Muttha</Text>
+                        <Text style={styles.listenerName}>
+                          {props.data.fullname}
+                        </Text>
                         <Image
                           source={require('../../assets/verifiedIcon.png')}
                           style={{ width: 12, height: 12 }}
@@ -77,39 +181,40 @@ export default PostMenuPopup = props => {
                           justifyContent: 'center',
                           alignItems: 'center',
                         }}>
-                        <Text style={styles.dateText}>now</Text>
+                        <Text style={styles.dateText}>
+                          {convertDate(props.data.createdDateTime)}
+                        </Text>
                       </View>
                     </View>
                     <View>
                       <Text style={styles.commentText}>
-                        sdfsdfsdf sdfsdfsdf sdfsdfsdf sdfsdfsdfsdfsd fsdfsdfs
-                        dfsdfsdfsdfsdf sdfsdfsdf sfasdfas sdfsf sfadsf asdfsdfsa
-                        dsa sfadssdaf sdfdsfsdfasd sdfdsf asdfsdf asdfsdf fdfsdf
-                        asdfsdsd fsadfasdf
+                        {props.data.description}
                       </Text>
                     </View>
                   </View>
                 </View>
 
+                {props.data.userId == userId && (
+                  <TouchableOpacity
+                    onPress={() => deletePostByPostId()}
+                    style={{
+                      width: '100%',
+                      flexDirection: 'row',
+                      justifyContent: 'flex-start',
+                      alignItems: 'center',
+                      marginBottom: 20,
+                    }}>
+                    <Image
+                      source={require('../../assets/deleteIcon.png')}
+                      style={{ width: 16, height: 16, marginRight: 5 }}
+                    />
+                    <Text style={{ color: '#B3261E' }}>
+                      Delete post (cannot be undone)
+                    </Text>
+                  </TouchableOpacity>
+                )}
                 <TouchableOpacity
-                  onPress={() => setActive('deletePostSuccess')}
-                  style={{
-                    width: '100%',
-                    flexDirection: 'row',
-                    justifyContent: 'flex-start',
-                    alignItems: 'center',
-                    marginBottom: 20,
-                  }}>
-                  <Image
-                    source={require('../../assets/deleteIcon.png')}
-                    style={{ width: 16, height: 16, marginRight: 5 }}
-                  />
-                  <Text style={{ color: '#B3261E' }}>
-                    Delete post (cannot be undone)
-                  </Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={() => setActive('reportPostSuccess')}
+                  onPress={() => setActive('reportPostSelection')}
                   style={{
                     width: '100%',
                     flexDirection: 'row',
@@ -157,6 +262,110 @@ export default PostMenuPopup = props => {
               </View>
             )}
 
+            {active == 'reportPostSelection' && (
+              <View style={styles.modelContent}>
+                {/* <TouchableOpacity
+                  onPress={() => props.closePopup()}
+                  style={{
+                    width: '100%',
+                    flexDirection: 'row',
+                    alignItems: 'flex-start',
+                    justifyContent: 'flex-start',
+
+                    marginBottom: 20,
+                  }}>
+                  <Image
+                    source={require('../../assets/closeIcon1.png')}
+                    style={{
+                      width: 15,
+                      height: 15,
+                    }}
+                  />
+                </TouchableOpacity> */}
+                <Text
+                  style={{
+                    width: '100%',
+                    color: '#B3261E',
+                    textAlign: 'left',
+                    fontWeight: '500',
+                    fontSize: 16,
+                    marginBottom: 20,
+                  }}>
+                  Report Post
+                </Text>
+                <View style={styles.headerWrapper}>
+                  <Image
+                    source={{
+                      uri: props.data.profilePhoto,
+                    }}
+                    style={styles.avatar}
+                  />
+                  <View style={styles.listenerDataWrapper}>
+                    <View
+                      style={{
+                        width: '100%',
+                        flexDirection: 'row',
+                        justifyContent: 'space-between',
+                        alignItems: 'flex-start',
+                      }}>
+                      <View
+                        style={{
+                          flexDirection: 'row',
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                          marginBottom: 5,
+                        }}>
+                        <Text style={styles.listenerName}>
+                          {props.data.fullname}
+                        </Text>
+                        <Image
+                          source={require('../../assets/verifiedIcon.png')}
+                          style={{ width: 12, height: 12 }}
+                        />
+                      </View>
+                      <View
+                        style={{
+                          flexDirection: 'row',
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                        }}>
+                        <Text style={styles.dateText}>
+                          {' '}
+                          {convertDate(props.data.createdDateTime)}
+                        </Text>
+                      </View>
+                    </View>
+                    <View>
+                      <Text style={styles.commentText}>
+                        {props.data.description}
+                      </Text>
+                    </View>
+                  </View>
+                </View>
+
+                {postReportMasterList.length > 0 &&
+                  postReportMasterList.map((item, index) => {
+                    return (
+                      <View key={index} style={styles.optionWrapper}>
+                        <TouchableOpacity
+                          onPress={() =>
+                            submitReport(item.reportMasterId, item.reportDesc)
+                          }>
+                          <Image
+                            source={
+                              selectedReportOption == item.reportMasterId
+                                ? require('../../assets/radioSelectedIcon.png')
+                                : require('../../assets/radioUnselectedIcon.png')
+                            }
+                            style={styles.optionIcon}
+                          />
+                        </TouchableOpacity>
+                        <Text style={styles.text}>{item.reportDesc}</Text>
+                      </View>
+                    );
+                  })}
+              </View>
+            )}
             {active == 'reportPostSuccess' && (
               <View style={styles.modelContent}>
                 <TouchableOpacity
@@ -304,5 +513,22 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: Colors.black,
     fontWeight: '400',
+  },
+
+  optionWrapper: {
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 20,
+  },
+  optionIcon: {
+    width: 16,
+    height: 16,
+    marginRight: 10,
+  },
+  text: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: Colors.black,
   },
 });

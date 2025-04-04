@@ -57,7 +57,12 @@ export default Post = props => {
   };
   return (
     <View style={styles.container}>
-      {showMenu && <PostMenuPopup closePopup={() => setShowMenu(false)} />}
+      {showMenu && (
+        <PostMenuPopup
+          data={props.data}
+          closePopup={() => setShowMenu(false)}
+        />
+      )}
       <View style={styles.headerWrapper}>
         <Image
           source={{

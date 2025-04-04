@@ -2,17 +2,29 @@ import { Dimensions, Image, StyleSheet, Text, View } from 'react-native';
 import Colors from '../../Styles/Colors';
 import { useNavigation } from '@react-navigation/native';
 import { useState } from 'react';
+import moment from 'moment';
 const { width, height } = Dimensions.get('window');
 
 export default SessionDetails = props => {
   const navigation = useNavigation();
+
+  convertDate = chatDateTime => {
+    var msDiff = moment(chatDateTime).fromNow();
+    return msDiff;
+  };
+
+  const convertTimeDiff = timeDiff => {
+    const [hours, minutes, seconds] = timeDiff.split(':').map(Number); // Split and convert to numbers
+    const totalMinutes = hours * 60 + minutes; // Convert hours to minutes and add to minutes
+    return `${totalMinutes}m ${seconds}s`; // Format as "Xm Ys"
+  };
 
   return (
     <View style={styles.container}>
       <View style={styles.headerWrapper}>
         <Image
           source={
-            props.type == 'call'
+            props.data.description == 'User listener Audio Call'
               ? require('../../assets/callIcon1.png')
               : require('../../assets/chatIcon1.png')
           }
@@ -21,11 +33,15 @@ export default SessionDetails = props => {
 
         <View style={styles.dataWrapper}>
           <View style={styles.sessionDataWrapper}>
-            <Text style={styles.nameText}>Arun Muttha</Text>
-            <Text style={styles.dateTimeText}>12:30 PM</Text>
+            <Text style={styles.nameText}>{props.data.fullName}</Text>
+            <Text style={styles.dateTimeText}>
+              {convertDate(props.data.createdDateTime)}
+            </Text>
           </View>
           <View style={styles.durationWrapper}>
-            <Text style={styles.durationText}>1m 45s</Text>
+            <Text style={styles.durationText}>
+              {convertTimeDiff(props.data.timeDiff)}
+            </Text>
           </View>
         </View>
       </View>
