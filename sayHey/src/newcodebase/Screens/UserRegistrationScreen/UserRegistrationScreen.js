@@ -102,36 +102,8 @@ const UserRegistrationScreen = props => {
         <View style={styles.section1}>
           <View style={styles.banner}></View>
         </View>
-        <View style={styles.section2}>
-          <View>
-            <Text style={styles.heading1}>Welcome</Text>
-            <Text style={styles.subHeading}>Here’s what we’re all about</Text>
-          </View>
-        </View>
 
-        <View style={styles.section3}>
-          <View style={styles.smalIconContainer}></View>
-          <View style={styles.infoWrapper}>
-            <Text style={styles.infoHeading}>Listeners who get it</Text>
-            <Text style={styles.infoText}>
-              Our expertly trained listeners are here to help. Start a chat or a
-              call at any time of the day, and make yourself heard.
-            </Text>
-          </View>
-        </View>
-        <View style={styles.section3}>
-          <View style={styles.smalIconContainer}></View>
-          <View style={styles.infoWrapper}>
-            <Text style={styles.infoHeading}>
-              A community of people like you
-            </Text>
-            <Text style={styles.infoText}>
-              A space to share your experiences, offer support, and know you're
-              not alone on your mental health journey.
-            </Text>
-          </View>
-        </View>
-        <View style={styles.section4}>
+        {/* <View style={styles.section4}>
           <View style={[styles.section4Container]}>
             <View style={styles.largeIconContainer}></View>
             <View style={[styles.infoWrapper, { width: '60%' }]}>
@@ -145,10 +117,49 @@ const UserRegistrationScreen = props => {
               </Text>
             </View>
           </View>
-        </View>
-        <View style={styles.section5}>
+        </View> */}
+        <View style={styles.bottomSection}>
+          <View>
+            <View>
+              <Text style={styles.heading1}>Welcome</Text>
+              <Text style={styles.subHeading}>Here’s what we’re all about</Text>
+            </View>
+            <View
+              style={{
+                marginTop: 50,
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+              }}>
+              <View style={styles.smalIconContainer}></View>
+              <View style={styles.infoWrapper}>
+                <Text style={styles.infoHeading}>Listeners who get it</Text>
+                <Text style={styles.infoText}>
+                  Our expertly trained listeners are here to help. Start a chat
+                  or a call at any time of the day, and make yourself heard.
+                </Text>
+              </View>
+            </View>
+            <View
+              style={{
+                marginTop: 20,
+
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+              }}>
+              <View style={styles.smalIconContainer}></View>
+              <View style={styles.infoWrapper}>
+                <Text style={styles.infoHeading}>
+                  A community of people like you
+                </Text>
+                <Text style={styles.infoText}>
+                  A space to share your experiences, offer support, and know
+                  you're not alone on your mental health journey.
+                </Text>
+              </View>
+            </View>
+          </View>
           <TouchableOpacity
-            style={GlobalStyle.fullBtn}
+            style={[GlobalStyle.fullBtn, { marginTop: 70 }]}
             onPress={() => {
               registerUser();
             }}>
@@ -211,7 +222,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
     borderRadius: 12,
   },
-  section5: {
+  bottomSection: {
     height: '10%',
     justifyContent: 'flex-end',
   },

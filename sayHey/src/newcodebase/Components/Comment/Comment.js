@@ -35,36 +35,36 @@ export default Comment = props => {
   const [showReplyCommentInput, setShowReplyCommentInput] = useState(false);
   const [reply, setReply] = useState('');
 
-  const postReply = async () => {
-    if (reply.length < 1) {
-      alert('Enter a valid reply');
-      return;
-    }
-    let userToken = await AsyncStorage.getItem('accessToken');
-    const params = {
-      postId: props.data.postId,
-      parentPostCommentId: props.data.postCommentId,
-      comments: reply,
-      isReply: true,
-    };
-    await axios
-      .post(`${BaseUrl}sayhey/savePostComment`, params, {
-        headers: {
-          'content-type': 'application/json',
-          Authorization: `Bearer ${userToken}`,
-        },
-      })
-      .then(res => {
-        if (res.data.success === true) {
-          console.log('postReply api response', res.data);
-          setReply('');
-          setShowReplyCommentInput(false);
-        }
-      })
-      .catch(error => {
-        console.log('postReply api error', error);
-      });
-  };
+  // const postReply = async () => {
+  //   if (reply.length < 1) {
+  //     alert('Enter a valid reply');
+  //     return;
+  //   }
+  //   let userToken = await AsyncStorage.getItem('accessToken');
+  //   const params = {
+  //     postId: props.data.postId,
+  //     parentPostCommentId: props.data.postCommentId,
+  //     comments: reply,
+  //     isReply: true,
+  //   };
+  //   await axios
+  //     .post(`${BaseUrl}sayhey/savePostComment`, params, {
+  //       headers: {
+  //         'content-type': 'application/json',
+  //         Authorization: `Bearer ${userToken}`,
+  //       },
+  //     })
+  //     .then(res => {
+  //       if (res.data.success === true) {
+  //         console.log('postReply api response', res.data);
+  //         setReply('');
+  //         setShowReplyCommentInput(false);
+  //       }
+  //     })
+  //     .catch(error => {
+  //       console.log('postReply api error', error);
+  //     });
+  // };
 
   const likeUnLikeComment = async id => {
     let userToken = await AsyncStorage.getItem('accessToken');
@@ -175,7 +175,7 @@ export default Comment = props => {
               />
             </TouchableOpacity>
             <TouchableOpacity
-              onPress={() => setShowReplyCommentInput(!showReplyCommentInput)}
+              onPress={() => props.replyComment(props.data)}
               style={[styles.actionWrapper, { backgroundColor: '#E1F3FD' }]}>
               <Text style={styles.actionText}>{commentRepliedList.length}</Text>
               <Image
@@ -187,7 +187,7 @@ export default Comment = props => {
         </View>
       </View>
 
-      {showReplyCommentInput && (
+      {/* {showReplyCommentInput && (
         <View style={styles.sendCommentWrapper}>
           <View style={styles.textInputContainer}>
             <View style={styles.textInputWrapper}>
@@ -210,7 +210,7 @@ export default Comment = props => {
             />
           </TouchableOpacity>
         </View>
-      )}
+      )} */}
 
       {/* Reply to comment */}
       {commentRepliedList.length > 0 &&
@@ -287,17 +287,20 @@ export default Comment = props => {
                       }
                     />
                   </TouchableOpacity>
-                  {/* <TouchableOpacity
+                  <TouchableOpacity
+                    onPress={() => props.replyComment(item)}
                     style={[
                       styles.actionWrapper,
                       { backgroundColor: '#E1F3FD' },
                     ]}>
-                    <Text style={styles.actionText}>-</Text>
+                    <Text style={styles.actionText}>
+                      {item.postCommentListRepliedList.length}
+                    </Text>
                     <Image
-                      source={require('../../assets/commentOutlineIcon.png')}
-                      style={{ width: 12, height: 12 }}
+                      source={require('../../assets/replyIcon.png')}
+                      style={{ width: 14, height: 12 }}
                     />
-                  </TouchableOpacity> */}
+                  </TouchableOpacity>
                 </View>
               </View>
             </View>

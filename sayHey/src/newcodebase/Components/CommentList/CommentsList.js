@@ -54,7 +54,12 @@ export default CommentsList = props => {
       </View>
       {commentListData.length > 0 &&
         commentListData.map((item, index) => {
-          return <Comment data={item} />;
+          return (
+            <Comment
+              replyComment={data => props.replyComment(data)}
+              data={item}
+            />
+          );
         })}
     </View>
   );

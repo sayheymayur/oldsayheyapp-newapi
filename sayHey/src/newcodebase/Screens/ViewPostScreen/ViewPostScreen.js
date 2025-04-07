@@ -13,7 +13,7 @@ import {
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import Colors from '../../Styles/Colors';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import PostsList from '../../Components/PostsList/PostsList';
 import Post from '../../Components/Post/Post';
 import CommentsList from '../../Components/CommentList/CommentsList';
@@ -26,6 +26,11 @@ export default ViewPostScreen = ({ route }) => {
   const { postData } = route.params;
   const navigation = useNavigation();
   const [comment, setComment] = useState('');
+  const [replyComment, setReplyComment] = useState(null);
+
+  useEffect(() => {
+    console.log('replyComment', replyComment);
+  }, [replyComment]);
 
   const postComment = async () => {
     if (comment.length < 1) {
@@ -35,9 +40,9 @@ export default ViewPostScreen = ({ route }) => {
     let userToken = await AsyncStorage.getItem('accessToken');
     const params = {
       postId: postData.postId,
-      parentPostCommentId: 0,
+      parentPostCommentId: replyComment ? replyComment.postCommentId : 0,
       comments: comment,
-      isReply: false,
+      isReply: replyComment ? true : false,
     };
     await axios
       .post(`${BaseUrl}sayhey/savePostComment`, params, {
@@ -50,6 +55,7 @@ export default ViewPostScreen = ({ route }) => {
         if (res.data.success === true) {
           console.log('postComment api response', res.data);
           setComment('');
+          setReplyComment(null);
         }
       })
       .catch(error => {
@@ -85,16 +91,43 @@ export default ViewPostScreen = ({ route }) => {
           </View>
           <Post data={postData} />
 
-          <CommentsList postId={postData.postId} />
+          <CommentsList
+            postId={postData.postId}
+            replyComment={data => setReplyComment(data)}
+          />
         </ScrollView>
       </View>
 
+      {replyComment != null && (
+        <View style={styles.replyWrapper}>
+          <Image
+            source={require('../../assets/replyIcon.png')}
+            style={{ width: 20, height: 17 }}
+          />
+          <View style={{ flex: 1, flexDirection: 'column', marginLeft: 10 }}>
+            <Text
+              style={{ fontSize: 14, fontWeight: '500', color: Colors.black }}>
+              Replying To {replyComment.userName}
+            </Text>
+            <Text style={{ marginTop: 5 }}>{replyComment.comments}</Text>
+          </View>
+          <TouchableOpacity
+            onPress={() => {
+              setReplyComment(null);
+            }}>
+            <Image
+              source={require('../../assets/closeIcon1.png')}
+              style={{ width: 12, height: 12 }}
+            />
+          </TouchableOpacity>
+        </View>
+      )}
       <View style={styles.sendCommentWrapper}>
         <View style={styles.textInputContainer}>
           <View style={styles.textInputWrapper}>
             <TextInput
               value={comment}
-              placeholder="Post a comment"
+              placeholder="Post a reply"
               keyboardType="default"
               placeholderTextColor="#8A8A8A"
               onChangeText={text => setComment(text)}
@@ -144,6 +177,15 @@ const styles = StyleSheet.create({
     paddingRight: 16,
     borderRadius: 8,
     marginRight: 20,
+  },
+  replyWrapper: {
+    flexDirection: 'row',
+    backgroundColor: Colors.primaryBlue200,
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    borderTopWidth: 1,
+    borderTopColor: '#ADADAD59',
+    padding: width * 0.08,
   },
   sendCommentWrapper: {
     height: 80,
