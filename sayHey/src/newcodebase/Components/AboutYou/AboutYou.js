@@ -2,13 +2,29 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Colors from '../../Styles/Colors';
 import EditProfilePopup from '../EditProfilePopup/EditProfilePopup';
 import { useState } from 'react';
+import WebviewPopup from '../WebviewPopup/WebviewPopup';
 
 export default AboutYou = props => {
   const [showEditProfilePopup, setShowEditProfilePopup] = useState(false);
+  const [showPrivacy, setShowPrivacy] = useState(false);
+  const [showHelp, setShowHelp] = useState(false);
   return (
     <View style={styles.container}>
       {showEditProfilePopup && (
         <EditProfilePopup closePopup={() => setShowEditProfilePopup(false)} />
+      )}
+      {showPrivacy && (
+        <WebviewPopup
+          closePopup={() => setShowPrivacy(false)}
+          url={'https://sayhey.co.in/privacy/'}
+        />
+      )}
+
+      {showHelp && (
+        <WebviewPopup
+          closePopup={() => setShowHelp(false)}
+          url={'https://sayhey.co.in/contact-us/'}
+        />
       )}
       <TouchableOpacity style={styles.profileImageWrapper}>
         <View style={styles.profileImagePlaceholder}></View>
@@ -41,13 +57,17 @@ export default AboutYou = props => {
         </Text>
       </TouchableOpacity>
 
-      <TouchableOpacity style={styles.menuItemWrapper}>
+      <TouchableOpacity
+        onPress={() => setShowHelp(true)}
+        style={styles.menuItemWrapper}>
         <Text style={styles.menuItemTitleText}>Help Center</Text>
         <Text style={styles.menuItemDescriptionText}>
           FAQs and answers to all your queries
         </Text>
       </TouchableOpacity>
-      <TouchableOpacity style={styles.menuItemWrapper}>
+      <TouchableOpacity
+        onPress={() => setShowPrivacy(true)}
+        style={styles.menuItemWrapper}>
         <Text style={styles.menuItemTitleText}>Privacy Policy</Text>
         <Text style={styles.menuItemDescriptionText}>
           Learn how SayHey uses your data

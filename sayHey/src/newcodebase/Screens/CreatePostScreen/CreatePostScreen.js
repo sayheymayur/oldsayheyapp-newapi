@@ -13,17 +13,47 @@ import {
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import Colors from '../../Styles/Colors';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Toggle from 'react-native-toggle-element';
 import PostsList from '../../Components/PostsList/PostsList';
 import Post from '../../Components/Post/Post';
 import CommentsList from '../../Components/CommentList/CommentsList';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import axios from 'axios';
+import { BaseUrl } from '../../Api/Url';
 const { width, height } = Dimensions.get('window');
 
 export default CreatePostScreen = () => {
   const navigation = useNavigation();
-  const [activeTab, setActiveTab] = useState('forYou');
-  const [toggleValue, setToggleValue] = useState(true);
+  const [userData, setUserData] = useState(null);
+  const [allowComments, setAllowComments] = useState(true);
+  const [postAnonymously, setPostAnonymously] = useState(false);
+
+  useEffect(() => {
+    getUserProfile();
+  }, []);
+
+  const getUserProfile = async () => {
+    let userToken = await AsyncStorage.getItem('accessToken');
+
+    await axios
+      .get(`${BaseUrl}sayhey/getUserProfile`, {
+        headers: {
+          'content-type': 'application/json',
+          Authorization: `Bearer ${userToken}`,
+        },
+      })
+      .then(res => {
+        console.log('getUserProfile response', res.data.data);
+        setUserData(res.data.data.userData);
+        if (res.data.data.userData.username == 'Anonymous') {
+          setPostAnonymously(true);
+        }
+      })
+      .catch(err => {
+        console.log('getUserProfile error', err);
+      });
+  };
 
   return (
     <SafeAreaView style={styles.container}>
@@ -55,11 +85,11 @@ export default CreatePostScreen = () => {
         }}>
         <Image
           source={{
-            uri: 'https://placehold.co/100x100/lightblue/lightblue.jpg',
+            uri: userData?.profilePhoto,
           }}
           style={styles.avatar}
         />
-        <Text style={styles.listenerName}>Arun Mutha</Text>
+        <Text style={styles.listenerName}>{userData?.username}</Text>
         <Image
           source={require('../../assets/verifiedIcon.png')}
           style={{ width: 12, height: 12 }}
@@ -91,6 +121,7 @@ export default CreatePostScreen = () => {
             justifyContent: 'space-between',
             padding: width * 0.08,
             paddingTop: width * 0.04,
+            paddingBottom: 10,
           }}>
           <Text
             style={{ fontWeight: '500', fontSize: 14, color: Colors.black }}>
@@ -111,14 +142,48 @@ export default CreatePostScreen = () => {
               height: 20,
               radius: 10,
             }}
-            value={toggleValue}
-            onPress={val => setToggleValue(val)}
+            value={allowComments}
+            onPress={() => setAllowComments(!allowComments)}
+          />
+        </View>
+
+        <View
+          pointerEvents={userData?.username == 'Anonymous' ? 'none' : 'auto'}
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            padding: width * 0.08,
+            paddingTop: 10,
+          }}>
+          <Text
+            style={{ fontWeight: '500', fontSize: 14, color: Colors.black }}>
+            Post anonymously
+          </Text>
+          <Toggle
+            thumbButton={{
+              activeBackgroundColor: '#46ACD7',
+              inActiveBackgroundColor: 'grey',
+              width: 20,
+              height: 20,
+              radius: 20,
+            }}
+            trackBar={{
+              activeBackgroundColor: Colors.primaryBlue400,
+              inActiveBackgroundColor: 'lightgrey',
+              width: 40,
+              height: 20,
+              radius: 10,
+            }}
+            value={postAnonymously}
+            onPress={() => setPostAnonymously(!postAnonymously)}
           />
         </View>
         <TouchableOpacity
           onPress={() => alert('test')}
           style={styles.createPostButton}>
-          <Text style={styles.createPostText}>Submit</Text>
+          <Text style={styles.createPostText}>
+            {postAnonymously ? 'Submit anonymously' : 'Submit'}
+          </Text>
         </TouchableOpacity>
       </View>
     </SafeAreaView>
