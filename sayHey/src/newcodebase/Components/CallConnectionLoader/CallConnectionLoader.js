@@ -6,40 +6,144 @@ import {
   TouchableOpacity,
   Image,
   Modal,
+  AppState,
 } from 'react-native';
 import BackgroundBlue from '../Background/BackgroundBlue';
 import Colors from '../../Styles/Colors';
 import { useNavigation } from '@react-navigation/native';
 import Banner from '../CallWindow/Banner';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import GoBackPopup from './GoBackPopup';
+import PipHandler, { usePipModeListener } from 'react-native-pip-android';
 const { width, height } = Dimensions.get('window');
 
 export default CallConnectionLoader = props => {
+  const inPipMode = usePipModeListener();
   const navigation = useNavigation();
   const [showGobackPopup, setShowGobackPopup] = useState(false);
+  const [backgroundMode, setBackgroundMode] = useState(false);
+
+  // const pipWidth = Math.round(width * 0.4); // 40% of the screen width
+  // const pipHeight = Math.round((pipWidth * 9) / 16); // Maintain a 16:9 aspect ratio
+
+  const pipWidth = 180;
+  const pipHeight = 320;
+
+  useEffect(() => {
+    AppState.addEventListener('change', _handleAppStateChange);
+  }, []);
+
+  const _handleAppStateChange = nextAppState => {
+    console.log('App state at connection loader:', nextAppState);
+    if (nextAppState === 'background') {
+      setBackgroundMode(true);
+      PipHandler.enterPipMode(pipWidth, pipHeight); // Enter PiP mode with calculated dimensions
+    } else setBackgroundMode(false);
+  };
 
   const handleGoBackPress = () => {
     setShowGobackPopup(false);
     props.updateDisplayStatus('Banner');
   };
-  return (
-    <>
-      {props.displayStatus == 'Window' && (
-        <Modal
-          onRequestClose={() => setShowGobackPopup(true)}
-          animationType="none"
-          transparent={true}
-          visible={true}>
-          <View style={styles.popupBackground}>
-            {showGobackPopup && (
-              <GoBackPopup
-                listenerName={props.data.fullName}
-                goBackPress={() => handleGoBackPress()}
-                keepWaitingPress={() => setShowGobackPopup(false)}
+
+  // if (inPipMode) {
+  //   return (
+  //     <Modal>
+  //       <View
+  //         style={{
+  //           flex: 1,
+  //           width: '100%',
+  //           backgroundColor: 'grey',
+  //           justifyContent: 'center',
+  //           alignItems: 'center',
+  //         }}>
+  //         <Text style={{ textAlign: 'center' }}>Waiting...</Text>
+  //       </View>
+  //     </Modal>
+  //   );
+  // } else
+
+  if (inPipMode) {
+    return (
+      <Modal>
+        <View
+          style={{
+            flex: 1,
+            width: '100%',
+            backgroundColor: 'white',
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}>
+          <View
+            style={{
+              position: 'absolute',
+              width: '100%',
+              flex: 1,
+              flexDirection: 'column',
+              justifyContent: 'center',
+              alignItems: 'center',
+              padding: 5,
+            }}>
+            <View
+              style={{
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}>
+              <Text
+                style={{
+                  fontWeight: '500',
+                  color: Colors.black,
+                  fontSize: 10,
+                }}>
+                {props.data.fullName}
+              </Text>
+              <Image
+                source={{
+                  uri: props.data.profilePhoto,
+                }}
+                style={{
+                  width: 60,
+                  height: 60,
+                  borderRadius: 60,
+                  borderColor: 'white',
+                  borderWidth: 1,
+                  resizeMode: 'contain',
+                  marginTop: 20,
+                  marginBottom: 20,
+                }}
               />
-            )}
-            {/* <TouchableOpacity
+              <Text
+                style={{
+                  fontWeight: '500',
+                  color: Colors.black,
+                  fontSize: 10,
+                  textAlign: 'center',
+                }}>
+                Please Wait
+              </Text>
+            </View>
+          </View>
+        </View>
+      </Modal>
+    );
+  } else
+    return (
+      <>
+        {props.displayStatus == 'Window' && (
+          <Modal
+            onRequestClose={() => setShowGobackPopup(true)}
+            animationType="none"
+            transparent={true}
+            visible={true}>
+            <View style={styles.popupBackground}>
+              {showGobackPopup && (
+                <GoBackPopup
+                  listenerName={props.data.fullName}
+                  goBackPress={() => handleGoBackPress()}
+                  keepWaitingPress={() => setShowGobackPopup(false)}
+                />
+              )}
+              {/* <TouchableOpacity
               onPress={() => props.updateDisplayStatus('Banner')}>
               <Image
                 source={require('../../assets/closeIcon1.png')}
@@ -47,183 +151,185 @@ export default CallConnectionLoader = props => {
               />
             </TouchableOpacity> */}
 
-            <View style={styles.container}>
-              <BackgroundBlue
-                width={width}
-                height={height}
-                style={{ zIndex: -1, elevation: -1, position: 'absolute' }}
-              />
-
-              <View style={styles.listenerNameWrapper}>
-                <Text style={styles.listenerName}>{props.data.fullName}</Text>
-                <View style={styles.listenerStatusWrapper}>
-                  <Image
-                    source={require('../../assets/onlineIcon.png')}
-                    style={styles.listenerStatusIndicator}
-                  />
-                  <Text style={styles.listenerStatusText}>Listener status</Text>
-                </View>
-
-                <Text style={styles.callDurationText}>
-                  Waiting for {props.data.fullName} to join
-                </Text>
-              </View>
-              <View style={styles.profileImageWrapper}>
-                <Image
-                  source={{
-                    uri: props.data.profilePhoto,
-                  }}
-                  style={styles.profileImage}
+              <View style={styles.container}>
+                <BackgroundBlue
+                  width={width}
+                  height={height}
+                  style={{ zIndex: -1, elevation: -1, position: 'absolute' }}
                 />
 
-                <View
-                  style={{
-                    backgroundColor: '#E9F8FC',
-                    borderRadius: 8,
-                    padding: 20,
+                <View style={styles.listenerNameWrapper}>
+                  <Text style={styles.listenerName}>{props.data.fullName}</Text>
+                  <View style={styles.listenerStatusWrapper}>
+                    <Image
+                      source={require('../../assets/onlineIcon.png')}
+                      style={styles.listenerStatusIndicator}
+                    />
+                    <Text style={styles.listenerStatusText}>
+                      Listener status
+                    </Text>
+                  </View>
 
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    marginTop: 40,
-                  }}>
+                  <Text style={styles.callDurationText}>
+                    Waiting for {props.data.fullName} to join
+                  </Text>
+                </View>
+                <View style={styles.profileImageWrapper}>
+                  <Image
+                    source={{
+                      uri: props.data.profilePhoto,
+                    }}
+                    style={styles.profileImage}
+                  />
+
                   <View
                     style={{
-                      width: '100%',
-                      flexDirection: 'row',
+                      backgroundColor: '#E9F8FC',
+                      borderRadius: 8,
+                      padding: 20,
+
+                      display: 'flex',
+                      flexDirection: 'column',
                       justifyContent: 'space-between',
-                      alignItems: 'flex-start',
+                      alignItems: 'center',
+                      marginTop: 40,
                     }}>
                     <View
                       style={{
-                        display: 'flex',
-                        flexDirection: 'column',
-                        justifyContent: 'flex-start',
+                        width: '100%',
+                        flexDirection: 'row',
+                        justifyContent: 'space-between',
                         alignItems: 'flex-start',
                       }}>
-                      <Text
-                        style={{
-                          fontSize: 16,
-                          fontWeight: '500',
-                          color: Colors.black,
-                        }}>
-                        {props.data.fullName}
-                      </Text>
                       <View
                         style={{
-                          marginTop: 2,
-                          flexDirection: 'row',
-                          alignItems: 'center',
-                          justifyContent: 'center',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          justifyContent: 'flex-start',
+                          alignItems: 'flex-start',
                         }}>
                         <Text
                           style={{
-                            fontSize: 12,
-                            fontWeight: '400',
+                            fontSize: 16,
+                            fontWeight: '500',
                             color: Colors.black,
                           }}>
-                          xxxx, xx years
+                          {props.data.fullName}
                         </Text>
-                        <Image
-                          source={require('../../assets/dotIcon1.png')}
+                        <View
                           style={{
-                            width: 4,
-                            height: 4,
-                            marginLeft: 4,
-                            marginRight: 4,
-                          }}
-                        />
+                            marginTop: 2,
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                          }}>
+                          <Text
+                            style={{
+                              fontSize: 12,
+                              fontWeight: '400',
+                              color: Colors.black,
+                            }}>
+                            xxxx, xx years
+                          </Text>
+                          <Image
+                            source={require('../../assets/dotIcon1.png')}
+                            style={{
+                              width: 4,
+                              height: 4,
+                              marginLeft: 4,
+                              marginRight: 4,
+                            }}
+                          />
+                          <Text
+                            style={{
+                              fontSize: 12,
+                              fontWeight: '400',
+                              color: Colors.black,
+                            }}>
+                            xxx people helped
+                          </Text>
+                        </View>
+                      </View>
+                      <View
+                        style={{
+                          display: 'flex',
+                          flexDirection: 'row',
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                          backgroundColor: '#DDF3F6',
+                          padding: 4,
+                          paddingLeft: 6,
+                          paddingRight: 6,
+                          borderRadius: 4,
+                        }}>
                         <Text
                           style={{
+                            marginRight: 5,
                             fontSize: 12,
-                            fontWeight: '400',
-                            color: Colors.black,
+                            fontWeight: 600,
+                            color: Colors.primaryBlue950,
                           }}>
-                          xxx people helped
+                          {props.data.userRating}
                         </Text>
+                        <Image
+                          source={require('../../assets/starIcon.png')}
+                          style={{ width: 12, height: 12 }}
+                        />
                       </View>
                     </View>
                     <View
                       style={{
-                        display: 'flex',
+                        width: '100%',
                         flexDirection: 'row',
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                        backgroundColor: '#DDF3F6',
-                        padding: 4,
-                        paddingLeft: 6,
-                        paddingRight: 6,
-                        borderRadius: 4,
+                        justifyContent: 'space-between',
+                        alignItems: 'flex-start',
+                        marginTop: 15,
                       }}>
                       <Text
                         style={{
-                          marginRight: 5,
+                          color: Colors.black,
+                          fontWeight: '400',
                           fontSize: 12,
-                          fontWeight: 600,
-                          color: Colors.primaryBlue950,
+                          textAlign: 'start',
+                          width: '100%',
                         }}>
-                        {props.data.userRating}
+                        {props.data.bio}
                       </Text>
-                      <Image
-                        source={require('../../assets/starIcon.png')}
-                        style={{ width: 12, height: 12 }}
-                      />
                     </View>
                   </View>
-                  <View
-                    style={{
-                      width: '100%',
-                      flexDirection: 'row',
-                      justifyContent: 'space-between',
-                      alignItems: 'flex-start',
-                      marginTop: 15,
-                    }}>
-                    <Text
-                      style={{
-                        color: Colors.black,
-                        fontWeight: '400',
-                        fontSize: 12,
-                        textAlign: 'start',
-                        width: '100%',
-                      }}>
-                      {props.data.bio}
-                    </Text>
-                  </View>
+                </View>
+                <View style={styles.actionButtonWrapper}>
+                  <Image
+                    source={require('../../assets/smallshader.png')}
+                    style={{ width: 60, height: 60 }}
+                  />
+
+                  <Image
+                    source={require('../../assets/smallshader.png')}
+                    style={{ width: 60, height: 60 }}
+                  />
+
+                  <Image
+                    source={require('../../assets/smallshader.png')}
+                    style={{ width: 60, height: 60 }}
+                  />
                 </View>
               </View>
-              <View style={styles.actionButtonWrapper}>
-                <Image
-                  source={require('../../assets/smallshader.png')}
-                  style={{ width: 60, height: 60 }}
-                />
-
-                <Image
-                  source={require('../../assets/smallshader.png')}
-                  style={{ width: 60, height: 60 }}
-                />
-
-                <Image
-                  source={require('../../assets/smallshader.png')}
-                  style={{ width: 60, height: 60 }}
-                />
-              </View>
             </View>
-          </View>
-        </Modal>
-      )}
-      {props.displayStatus == 'Banner' && (
-        <Banner
-          displayStatus={props.displayStatus}
-          listenerDetails={props.data}
-          backToCall={() => props.updateDisplayStatus('Window')}
-          cancelSessionRequest={reasonCode =>
-            props.cancelSessionRequest(reasonCode)
-          }
-        />
-      )}
-    </>
-  );
+          </Modal>
+        )}
+        {props.displayStatus == 'Banner' && (
+          <Banner
+            displayStatus={props.displayStatus}
+            listenerDetails={props.data}
+            backToCall={() => props.updateDisplayStatus('Window')}
+            cancelSessionRequest={reasonCode =>
+              props.cancelSessionRequest(reasonCode)
+            }
+          />
+        )}
+      </>
+    );
 };
 
 const styles = StyleSheet.create({

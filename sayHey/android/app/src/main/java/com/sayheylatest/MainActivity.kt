@@ -1,10 +1,12 @@
 package com.sayhey
-
+import android.content.res.Configuration
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
 import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnabled
 import com.facebook.react.defaults.DefaultReactActivityDelegate
 import android.os.Bundle;
+import com.reactnativepipandroid.PipAndroidModule;
+
 
 class MainActivity : ReactActivity() {
 
@@ -26,4 +28,13 @@ class MainActivity : ReactActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
       super.onCreate(null);
     }
+
+  // Handle Picture-in-Picture (PiP) mode changes
+  override fun onPictureInPictureModeChanged(
+      isInPictureInPictureMode: Boolean,
+      newConfig: Configuration
+  ) {
+      super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
+      PipAndroidModule.pipModeChanged(isInPictureInPictureMode)
+  }
 }
