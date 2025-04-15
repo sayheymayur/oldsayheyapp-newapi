@@ -211,6 +211,7 @@ const VoiceCall = props => {
 
   return (
     <OnlineCallView
+      backgroundMode={props.backgroundMode}
       displayStatus={props.displayStatus}
       updateDisplayStatus={status => props.updateDisplayStatus(status)}
       listenerDetails={props.listenerDetails}

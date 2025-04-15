@@ -19,32 +19,17 @@ import InCallManager from 'react-native-incall-manager';
 import Toast from 'react-native-toast-message';
 import Banner from '../CallWindow/Banner';
 import EndCallPopup from './EndCallPopup';
-import PipHandler, { usePipModeListener } from 'react-native-pip-android';
+
 const { width, height } = Dimensions.get('window');
 
 InCallManager.start({ media: 'audio' });
 
 const OnlineCallView = props => {
-  const inPipMode = usePipModeListener();
   const navigation = useNavigation();
   const [showGobackPopup, setShowGobackPopup] = useState(false);
   // const [showPaymentPopup, setShowPaymentPopup] = useState(true);
   const [displayStatus, setDisplayStatus] = useState('Window');
   const [speakerOn, setSpeakerOn] = useState(false);
-
-  const pipWidth = 180;
-  const pipHeight = 320;
-
-  useEffect(() => {
-    AppState.addEventListener('change', _handleAppStateChange);
-  }, []);
-
-  const _handleAppStateChange = nextAppState => {
-    console.log('App state at connection loader:', nextAppState);
-    if (nextAppState === 'background') {
-      PipHandler.enterPipMode(pipWidth, pipHeight); // Enter PiP mode with calculated dimensions
-    }
-  };
 
   const toggleSpeaker = () => {
     InCallManager.setSpeakerphoneOn(!speakerOn);
@@ -79,7 +64,7 @@ const OnlineCallView = props => {
     props.endCall();
   };
 
-  if (inPipMode) {
+  if (props.backgroundMode) {
     return (
       <Modal>
         <View

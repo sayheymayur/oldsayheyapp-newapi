@@ -11,6 +11,7 @@ import {
   ActivityIndicator,
   StyleSheet,
   Modal,
+  AppState,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import VIForegroundService from '@voximplant/react-native-foreground-service';
@@ -21,6 +22,7 @@ import CallConnectionLoader from '../../Components/CallConnectionLoader/CallConn
 import { useNavigation } from '@react-navigation/native';
 import Banner from '../../Components/CallWindow/Banner';
 const windowHeight = Dimensions.get('window').height;
+import PipHandler, { usePipModeListener } from 'react-native-pip-android';
 
 export default CallScreen = props => {
   const navigation = useNavigation();
@@ -29,6 +31,7 @@ export default CallScreen = props => {
   const [_sessionId, _setSessionId] = useState('');
   const [_joinCall, _setJoinCall] = useState(false);
   const [displayStatus, setDisplayStatus] = useState('Window');
+  const [backgroundMode, setBackgroundMode] = useState(false);
 
   useEffect(() => {
     console.log('listenerDetails', props);
@@ -52,6 +55,17 @@ export default CallScreen = props => {
       }
     };
   }, []);
+
+  useEffect(() => {
+    AppState.addEventListener('change', _handleAppStateChange);
+  }, []);
+
+  const _handleAppStateChange = nextAppState => {
+    console.log('App state at connection loader:', nextAppState);
+    if (nextAppState === 'background') {
+      setBackgroundMode(true);
+    } else setBackgroundMode(false);
+  };
 
   useEffect(() => {
     if (_sessionId?.length > 0) {
@@ -142,6 +156,7 @@ export default CallScreen = props => {
     <>
       {_joinCall == 'online' ? (
         <LiveCall
+          backgroundMode={backgroundMode}
           displayStatus={displayStatus}
           updateDisplayStatus={status => setDisplayStatus(status)}
           listenerDetails={_listenerDetails}

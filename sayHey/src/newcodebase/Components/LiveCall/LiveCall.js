@@ -141,7 +141,9 @@ export default LiveCall = props => {
 
       props.closeCall();
       setTimerOn(false);
-      navigation.navigate('CallFeedbackScreen');
+      navigation.navigate('CallFeedbackScreen', {
+        backgroundMode: props.backgroundMode,
+      });
     }
   };
 
@@ -154,7 +156,9 @@ export default LiveCall = props => {
     alert('The Listener has ended the call. Thank You for sharing with us.');
     setTimerOn(false);
     console.log('redirect due to listener ends call');
-    navigation.navigate('CallFeedbackScreen');
+    navigation.navigate('CallFeedbackScreen', {
+      backgroundMode: props.backgroundMode,
+    });
   };
 
   const endCallByNetworkIssue = async () => {
@@ -164,7 +168,9 @@ export default LiveCall = props => {
     await BackgroundTimer.stopBackgroundTimer();
 
     alert('Unable to start the call due to network issues');
-    navigation.navigate('CallFeedbackScreen');
+    navigation.navigate('CallFeedbackScreen', {
+      backgroundMode: props.backgroundMode,
+    });
   };
 
   const OnClickCancelSessionRequestApiCall = async cancellationType => {
@@ -217,6 +223,7 @@ export default LiveCall = props => {
 
       {!callCancelledByNetworkIssue && !callEndedByListenerManually && (
         <VoiceCall
+          backgroundMode={props.backgroundMode}
           displayStatus={props.displayStatus}
           updateDisplayStatus={status => props.updateDisplayStatus(status)}
           listenerDetails={props.listenerDetails}

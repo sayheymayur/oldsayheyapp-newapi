@@ -12,6 +12,8 @@ import {
   TextInput,
   BackHandler,
   ActivityIndicator,
+  Modal,
+  AppState,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import Colors from '../../Styles/Colors';
@@ -22,7 +24,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 const { width, height } = Dimensions.get('window');
 
-export default CallFeedbackScreen = () => {
+export default CallFeedbackScreen = ({ route }) => {
+  const [backgroundMode, setBackgroundMode] = useState(
+    route.params.backgroundMode,
+  );
   const navigation = useNavigation();
   const [userToken, setUserToken] = useState();
 
@@ -33,10 +38,18 @@ export default CallFeedbackScreen = () => {
 
   useEffect(() => {
     BackHandler.addEventListener('hardwareBackPress', OnClickBack);
+    AppState.addEventListener('change', _handleAppStateChange);
 
     GetLocalData();
     () => BackHandler.removeEventListener('hardwareBackPress');
   }, []);
+
+  const _handleAppStateChange = nextAppState => {
+    console.log('App state at callFeedbackScreen:', nextAppState);
+    if (nextAppState === 'background') {
+      setBackgroundMode(true);
+    } else setBackgroundMode(false);
+  };
 
   const OnClickBack = async () => {
     await AsyncStorage.removeItem('sessionId');
@@ -116,109 +129,155 @@ export default CallFeedbackScreen = () => {
     return _isEmptyRating;
   };
 
-  return (
-    <SafeAreaView style={styles.container}>
-      {/* Scrollable Content */}
-      <View style={styles.contentWrapper}>
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.scrollContent}>
-          <View
-            style={{
-              marginTop: 20,
-              flexDirection: 'row',
-              alignItems: 'center',
-
-              paddingLeft: width * 0.08,
-            }}>
-            <TouchableOpacity onPress={() => OnClickBack()}>
-              <Image
-                source={require('../../assets/closeIcon1.png')}
-                style={{ width: 16, height: 12, marginRight: 10 }}
-              />
-            </TouchableOpacity>
-          </View>
-
-          <View style={styles.dataContainer}>
-            <Image
-              source={{ uri: _userRatingDetails?.profilePhoto }}
-              style={styles.avatar}
-            />
-
-            <Text style={styles.listenerName}>
-              {_userRatingDetails?.fullName}
-            </Text>
-            <View style={styles.listenerDetails}>
-              <Text style={styles.listenerDetailsText}>xxxx, xx years</Text>
-              <Image
-                source={require('../../assets/dotIcon1.png')}
-                style={{ width: 4, height: 4, marginLeft: 4, marginRight: 4 }}
-              />
-              <Text style={styles.listenerDetailsText}>xxx people helped</Text>
-            </View>
-          </View>
-          <View
-            style={{
-              borderTopWidth: 8,
-              borderTopColor: '#EEEEEE',
-              padding: width * 0.08,
-            }}>
-            <Text
-              style={{ fontSize: 16, fontWeight: '500', color: Colors.black }}>
-              Rate your experience
-            </Text>
-          </View>
-
-          <View style={styles.starViewStyle}>{AddUserRating()}</View>
-
-          <View style={styles.textInputContainer}>
-            <View style={styles.textInputWrapper}>
-              <TextInput
-                multiline={true}
-                numberOfLines={5}
-                placeholder="What was your favorite part about the session?"
-                keyboardType="default"
-                placeholderTextColor="#8A8A8A"
-                onChangeText={text => _setInputReview(text)}
-                style={styles.textInput}
-              />
-            </View>
-          </View>
-        </ScrollView>
-      </View>
-
-      {_rating > 0 && (
+  if (backgroundMode) {
+    return (
+      <Modal>
         <View
           style={{
+            flex: 1,
             width: '100%',
-            height: Platform.OS == 'ios' ? 120 : 80,
+            backgroundColor: 'white',
             justifyContent: 'center',
             alignItems: 'center',
-            borderTopWidth: 1,
-            borderColor: '#DDDDDD',
-            paddingLeft: 25,
-            paddingRight: 25,
           }}>
-          {_loadingVisible == true && (
-            <ActivityIndicator size="large" color={Colors.black} />
-          )}
-          {_loadingVisible == false && (
-            <TouchableOpacity
-              style={[
-                GlobalStyle.fullBtn,
-                {
-                  backgroundColor: Colors.primaryBlue400,
-                  borderWidth: 0,
-                },
-              ]}
-              onPress={() => OnClickAddRatingReview()}>
-              <Text style={GlobalStyle.fullBtnText}>Save</Text>
-            </TouchableOpacity>
-          )}
+          <View
+            style={{
+              position: 'absolute',
+              width: '100%',
+              flex: 1,
+              flexDirection: 'column',
+              justifyContent: 'center',
+              alignItems: 'center',
+              padding: 5,
+            }}>
+            <View
+              style={{
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}>
+              <Text
+                style={{
+                  fontWeight: '500',
+                  color: Colors.black,
+                  fontSize: 10,
+                }}>
+                Call Ended
+              </Text>
+            </View>
+          </View>
         </View>
-      )}
-    </SafeAreaView>
-  );
+      </Modal>
+    );
+  } else
+    return (
+      <SafeAreaView style={styles.container}>
+        {/* Scrollable Content */}
+        <View style={styles.contentWrapper}>
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={styles.scrollContent}>
+            <View
+              style={{
+                marginTop: 20,
+                flexDirection: 'row',
+                alignItems: 'center',
+
+                paddingLeft: width * 0.08,
+              }}>
+              <TouchableOpacity onPress={() => OnClickBack()}>
+                <Image
+                  source={require('../../assets/closeIcon1.png')}
+                  style={{ width: 16, height: 12, marginRight: 10 }}
+                />
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.dataContainer}>
+              <Image
+                source={{ uri: _userRatingDetails?.profilePhoto }}
+                style={styles.avatar}
+              />
+
+              <Text style={styles.listenerName}>
+                {_userRatingDetails?.fullName}
+              </Text>
+              <View style={styles.listenerDetails}>
+                <Text style={styles.listenerDetailsText}>xxxx, xx years</Text>
+                <Image
+                  source={require('../../assets/dotIcon1.png')}
+                  style={{ width: 4, height: 4, marginLeft: 4, marginRight: 4 }}
+                />
+                <Text style={styles.listenerDetailsText}>
+                  xxx people helped
+                </Text>
+              </View>
+            </View>
+            <View
+              style={{
+                borderTopWidth: 8,
+                borderTopColor: '#EEEEEE',
+                padding: width * 0.08,
+              }}>
+              <Text
+                style={{
+                  fontSize: 16,
+                  fontWeight: '500',
+                  color: Colors.black,
+                }}>
+                Rate your experience
+              </Text>
+            </View>
+
+            <View style={styles.starViewStyle}>{AddUserRating()}</View>
+
+            <View style={styles.textInputContainer}>
+              <View style={styles.textInputWrapper}>
+                <TextInput
+                  multiline={true}
+                  numberOfLines={5}
+                  placeholder="What was your favorite part about the session?"
+                  keyboardType="default"
+                  placeholderTextColor="#8A8A8A"
+                  onChangeText={text => _setInputReview(text)}
+                  style={styles.textInput}
+                />
+              </View>
+            </View>
+          </ScrollView>
+        </View>
+
+        {_rating > 0 && (
+          <View
+            style={{
+              width: '100%',
+              height: Platform.OS == 'ios' ? 120 : 80,
+              justifyContent: 'center',
+              alignItems: 'center',
+              borderTopWidth: 1,
+              borderColor: '#DDDDDD',
+              paddingLeft: 25,
+              paddingRight: 25,
+            }}>
+            {_loadingVisible == true && (
+              <ActivityIndicator size="large" color={Colors.black} />
+            )}
+            {_loadingVisible == false && (
+              <TouchableOpacity
+                style={[
+                  GlobalStyle.fullBtn,
+                  {
+                    backgroundColor: Colors.primaryBlue400,
+                    borderWidth: 0,
+                  },
+                ]}
+                onPress={() => OnClickAddRatingReview()}>
+                <Text style={GlobalStyle.fullBtnText}>Save</Text>
+              </TouchableOpacity>
+            )}
+          </View>
+        )}
+      </SafeAreaView>
+    );
 };
 
 const styles = StyleSheet.create({
