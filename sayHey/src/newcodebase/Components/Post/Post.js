@@ -85,7 +85,7 @@ export default Post = props => {
                 alignItems: 'center',
                 marginBottom: 5,
               }}>
-              <Text style={styles.listenerName}>{props.data.fullname}</Text>
+              <Text style={styles.listenerName}>{props.data.username}</Text>
               <Image
                 source={require('../../assets/verifiedIcon.png')}
                 style={{ width: 12, height: 12 }}

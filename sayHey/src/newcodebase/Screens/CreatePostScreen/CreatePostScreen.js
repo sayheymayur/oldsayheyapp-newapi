@@ -26,6 +26,7 @@ const { width, height } = Dimensions.get('window');
 export default CreatePostScreen = () => {
   const navigation = useNavigation();
   const [userData, setUserData] = useState(null);
+  const [postText, setPostText] = useState('');
   const [allowComments, setAllowComments] = useState(true);
   const [postAnonymously, setPostAnonymously] = useState(false);
 
@@ -46,12 +47,49 @@ export default CreatePostScreen = () => {
       .then(res => {
         console.log('getUserProfile response', res.data.data);
         setUserData(res.data.data.userData);
-        if (res.data.data.userData.username == 'Anonymous') {
+        if (
+          res.data.data.userData.username == 'Anonymous' ||
+          res.data.data.userData.username == null
+        ) {
           setPostAnonymously(true);
         }
       })
       .catch(err => {
         console.log('getUserProfile error', err);
+      });
+  };
+
+  const handleSubmitPost = async () => {
+    if (postText.length == 0) {
+      alert('Please enter a post');
+      return;
+    }
+    let userToken = await AsyncStorage.getItem('accessToken');
+    const postData = {
+      description: postText,
+      allowComments: allowComments,
+      postAnonymously: postAnonymously,
+    };
+
+    console.log('postData', postData);
+
+    await axios
+      .post(`${BaseUrl}sayhey/v2/createPost`, postData, {
+        headers: {
+          'content-type': 'application/json',
+          Authorization: `Bearer ${userToken}`,
+        },
+      })
+      .then(res => {
+        console.log('createPost response', res.data);
+        if (res.status == 200) {
+          alert('Post created successfully');
+        }
+        navigation.goBack();
+      })
+      .catch(err => {
+        alert('Error creating post. Please try again later.');
+        console.log('createPost error', err);
       });
   };
 
@@ -98,12 +136,13 @@ export default CreatePostScreen = () => {
 
       <View style={styles.textInputWrapper}>
         <TextInput
+          value={postText}
           multiline={true}
           numberOfLines={20}
           placeholder="What’s on your mind?"
           keyboardType="default"
           placeholderTextColor="#B4B4B4"
-          onChangeText={text => console.log(text)}
+          onChangeText={text => setPostText(text)}
           style={styles.textInput}
         />
       </View>
@@ -179,7 +218,7 @@ export default CreatePostScreen = () => {
           />
         </View>
         <TouchableOpacity
-          onPress={() => alert('test')}
+          onPress={() => handleSubmitPost()}
           style={styles.createPostButton}>
           <Text style={styles.createPostText}>
             {postAnonymously ? 'Submit anonymously' : 'Submit'}

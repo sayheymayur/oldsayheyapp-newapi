@@ -51,7 +51,7 @@ export default PostsList = props => {
       .then(res => {
         if (res.data.success === true) {
           const newData = res.data.data;
-          console.log('getPosts api response ', pageIndex);
+          console.log('getPosts api response ', res.data, pageIndex);
           setPostListData(draft => {
             draft.push(...newData);
           });

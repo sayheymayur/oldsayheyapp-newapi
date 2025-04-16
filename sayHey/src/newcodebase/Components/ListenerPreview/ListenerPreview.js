@@ -32,9 +32,18 @@ const ListenerPreview = props => {
           />
         )}
         <View style={styles.listenerDataWrapper}>
-          <Text style={styles.listenerName}>
-            {props.listenerDetails.fullName}
-          </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <Text style={styles.listenerName}>
+              {props.listenerDetails.fullName}
+            </Text>
+            {props.listenerDetails.availStatus == 1 ||
+            props.listenerDetails.availStatus == 3 ? (
+              <Image
+                source={require('../../assets/onlineIcon.png')}
+                style={{ marginLeft: 5, width: 12, height: 11 }}
+              />
+            ) : null}
+          </View>
           <View style={styles.listenerDetails}>
             <Text style={styles.listenerDetailsText}>xxxx, xx years</Text>
             <Image

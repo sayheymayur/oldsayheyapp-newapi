@@ -38,7 +38,7 @@ export default EditProfilePopup = props => {
   const [ageError, setAgeError] = useState(false);
   const [email, setEmail] = useState('');
   const [emailError, setEmailError] = useState(false);
-  const [stateId, setStateId] = useState('');
+  const [stateId, setStateId] = useState(0);
   const [selectedGender, setSelectedGender] = useState('');
   const [stateList, setStateList] = useState([]);
   const [showGenderSelectionPopup, setShowGenderSelectionPopup] =
@@ -64,8 +64,13 @@ export default EditProfilePopup = props => {
       .then(res => {
         console.log('getUserProfile response', res.data.data);
         setUserData(res.data.data.userData);
-        setName(res.data.data.userData.fullName);
+        setName(res.data.data.userData.username);
+        setEmail(res.data.data.userData.emailId);
+        setStateId(res.data.data.userData.stateId);
+        setDob(res.data.data.userData.dob);
+        setSelectedGender(res.data.data.userData.gender);
         setStateList(res.data.data.stateList);
+        handleDobChange(res.data.data.userData.dob);
       })
       .catch(err => {
         console.log('getUserProfile error', err);
@@ -88,6 +93,10 @@ export default EditProfilePopup = props => {
 
   const handleDobChange = value => {
     setShowDateSelectionPopup(false);
+    if (value.length == 0) {
+      console.log('Invalid date');
+      return;
+    }
     let ageDate = new Date(value);
     setDob(ageDate); // Save the formatted date
     console.log('dob', ageDate);
@@ -113,8 +122,10 @@ export default EditProfilePopup = props => {
 
       console.log('Calculated Age:', age_now);
 
-      if (age_now >= 12) setAge(age_now); // Save the calculated age
-      else {
+      if (age_now >= 12) {
+        setAge(age_now); // Save the calculated age
+        setDob(formattedDate);
+      } else {
         setAgeError(true);
         setAge(null);
       }
@@ -133,12 +144,12 @@ export default EditProfilePopup = props => {
     }
   };
 
-  const updateProfile = () => {
+  const updateProfile = async () => {
     console.log('UserData', userData);
     let updateRequired = false;
     let data = {};
-    if (name != userData.fullName) {
-      data.fullName = name;
+    if (name != userData.username) {
+      data.username = name;
       updateRequired = true;
     }
 
@@ -152,8 +163,8 @@ export default EditProfilePopup = props => {
       updateRequired = true;
     }
 
-    if (email != userData.email) {
-      data.email = email;
+    if (email != userData.emailId) {
+      data.emailId = email;
       updateRequired = true;
     }
 
@@ -163,6 +174,29 @@ export default EditProfilePopup = props => {
     }
 
     console.log('Data to be submitted', data);
+
+    let userToken = await AsyncStorage.getItem('accessToken');
+
+    if (updateRequired) {
+      await axios
+        .put(`${BaseUrl}sayhey/updateProfile`, data, {
+          headers: {
+            'content-type': 'application/json',
+            Authorization: `Bearer ${userToken}`,
+          },
+        })
+        .then(res => {
+          console.log('createPost response', res.data);
+          if (res.status == 200) {
+            alert('Profile updated successfully');
+          }
+          // navigation.goBack();
+        })
+        .catch(err => {
+          alert('Error updating profile. Please try again later.');
+          console.log('updateProfile error', err);
+        });
+    }
   };
 
   return (
@@ -219,6 +253,7 @@ export default EditProfilePopup = props => {
               <View style={styles.textInputContainer}>
                 <View style={styles.textInputWrapper}>
                   <TextInput
+                    value={name}
                     placeholder="Name"
                     keyboardType="default"
                     placeholderTextColor="#8A8A8A"
@@ -389,7 +424,7 @@ export default EditProfilePopup = props => {
                     marginBottom: 5,
                     paddingHorizontal: 15,
                   }}>
-                  {stateId ? (
+                  {stateId && stateId > 0 ? (
                     <Text
                       style={{
                         fontSize: 16,
@@ -398,7 +433,7 @@ export default EditProfilePopup = props => {
                       }}>
                       {
                         stateList.find(item => item.stateId == stateId)
-                          .stateName
+                          ?.stateName
                       }
                     </Text>
                   ) : (
