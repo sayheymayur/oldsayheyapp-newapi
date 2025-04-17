@@ -33,7 +33,7 @@ const genderData = {
 export default EditProfilePopup = props => {
   const [userData, setUserData] = useState(null);
   const [name, setName] = useState('');
-  const [dob, setDob] = useState('');
+  const [dob, setDob] = useState(null);
   const [age, setAge] = useState(null);
   const [ageError, setAgeError] = useState(false);
   const [email, setEmail] = useState('');
@@ -67,14 +67,22 @@ export default EditProfilePopup = props => {
         setName(res.data.data.userData.username);
         setEmail(res.data.data.userData.emailId);
         setStateId(res.data.data.userData.stateId);
-        setDob(res.data.data.userData.dob);
+        isValidDDMMYYYY(res.data.data.userData.dob);
         setSelectedGender(res.data.data.userData.gender);
         setStateList(res.data.data.stateList);
-        handleDobChange(res.data.data.userData.dob);
+        console.log('dob from database', res.data.data.userData.dob);
+        // handleDobChange(res.data.data.userData.dob);
       })
       .catch(err => {
         console.log('getUserProfile error', err);
       });
+  };
+
+  const isValidDDMMYYYY = dateString => {
+    let formatValid = moment(dateString, 'DD-MM-YYYY', true).isValid();
+    if (formatValid) {
+      formateDate(moment.utc(dateString, 'DD-MM-YYYY').toDate());
+    }
   };
 
   const handleNameChange = value => {
@@ -148,6 +156,10 @@ export default EditProfilePopup = props => {
     console.log('UserData', userData);
     let updateRequired = false;
     let data = {};
+    if (ageError || emailError) {
+      alert('Please correct the errors before saving.');
+      return;
+    }
     if (name != userData.username) {
       data.username = name;
       updateRequired = true;
@@ -189,6 +201,7 @@ export default EditProfilePopup = props => {
           console.log('createPost response', res.data);
           if (res.status == 200) {
             alert('Profile updated successfully');
+            props.closePopup();
           }
           // navigation.goBack();
         })
@@ -196,6 +209,35 @@ export default EditProfilePopup = props => {
           alert('Error updating profile. Please try again later.');
           console.log('updateProfile error', err);
         });
+    }
+  };
+
+  const formateDate = datestring => {
+    console.log('datestring', typeof datestring);
+    setShowDateSelectionPopup(false);
+    let dateObject = datestring;
+    const today = new Date();
+    const birthDate = dateObject;
+    let age_now = today.getFullYear() - birthDate.getFullYear();
+    const monthDiff = today.getMonth() - birthDate.getMonth();
+
+    // Adjust age if the current month/day is before the birth month/day
+    if (
+      monthDiff < 0 ||
+      (monthDiff === 0 && today.getDate() < birthDate.getDate())
+    ) {
+      age_now--;
+    }
+
+    console.log('Calculated Age:', age_now);
+
+    if (age_now >= 12) {
+      setAge(age_now); // Save the calculated age
+      console.log('before setDob', moment(dateObject).format('DD-MM-YYYY'));
+      setDob(moment(dateObject).format('DD-MM-YYYY'));
+    } else {
+      setAgeError(true);
+      setAge(null);
     }
   };
 
@@ -222,8 +264,8 @@ export default EditProfilePopup = props => {
 
         {showDateSelectionPopup && (
           <DateTimePicker
-            onChange={(event, value) => handleDobChange(value)}
-            value={dob ? dob : new Date()}
+            onChange={(event, value) => formateDate(value)}
+            value={new Date()}
           />
         )}
         <View style={{ flex: 1 }}>
@@ -388,6 +430,7 @@ export default EditProfilePopup = props => {
               <View style={styles.textInputContainer}>
                 <View style={styles.textInputWrapper}>
                   <TextInput
+                    value={email}
                     placeholder="Email"
                     keyboardType="default"
                     placeholderTextColor="#8A8A8A"

@@ -40,7 +40,8 @@ export default PostsList = props => {
 
     await axios
       .get(
-        `${BaseUrl}sayhey/getPostForDashboard?pageIndex=${index}&pageSize=${50}`,
+        `${BaseUrl}sayhey/getAllPostList?pageIndex=${index}&pageSize=${50}`,
+        // `${BaseUrl}sayhey/getPostForDashboard?pageIndex=${index}&pageSize=${50}`,
         {
           headers: {
             'content-type': 'application/json',
@@ -51,7 +52,7 @@ export default PostsList = props => {
       .then(res => {
         if (res.data.success === true) {
           const newData = res.data.data;
-          console.log('getPosts api response ', res.data, pageIndex);
+          console.log('getPosts api response1 ', res.data, pageIndex);
           setPostListData(draft => {
             draft.push(...newData);
           });
