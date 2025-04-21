@@ -18,11 +18,11 @@ import { TextInput } from 'react-native-gesture-handler';
 const { width, height } = Dimensions.get('window');
 
 export default Comment = props => {
-  console.log(
-    'comment data',
-    props.data,
-    props.data.postCommentListRepliedList,
-  );
+  // console.log(
+  //   'comment data',
+  //   props.data,
+  //   props.data.postCommentListRepliedList,
+  // );
   const navigation = useNavigation();
   const [commentData, setCommentData] = useState(props.data);
   const [commentRepliedList, setCommentRepliedList] = useState(

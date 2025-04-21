@@ -386,10 +386,10 @@ const ListenersScreen = () => {
           GlobalStyle.paddingHorizontal,
         ]}
         pointerEvents={sessionId ? 'none' : 'auto'}>
-        <Text style={styles.headingWrapper}>
+        <View style={styles.headingWrapper}>
           <Text style={styles.headingText}>Talk to a real person</Text>
-          {listenerData?.length > 0 && <AvatarGroup data={listenerData} />}
-        </Text>
+          <AvatarGroup data={listenerData} />
+        </View>
         <Text style={styles.paragraphText}>
           Let us match you with someone who cares
         </Text>
@@ -482,15 +482,14 @@ const styles = StyleSheet.create({
     paddingTop: Platform.OS == 'ios' ? width * 0.08 * 2 : 0,
   },
   headingWrapper: {
-    flex: 1,
-    flexDirection: 'row',
+    flexDirection: 'column',
+    justifyContent: 'flex-start',
   },
   headingText: {
     fontFamily: 'Nunito-Bold',
-
     lineHeight: 36,
     color: Colors.black,
-    fontSize: 32,
+    fontSize: 28,
   },
   paragraphText: {
     fontWeight: '400',

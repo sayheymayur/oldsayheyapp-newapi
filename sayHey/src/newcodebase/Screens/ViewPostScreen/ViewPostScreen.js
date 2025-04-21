@@ -20,6 +20,7 @@ import CommentsList from '../../Components/CommentList/CommentsList';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { BaseUrl } from '../../../services/ApiUrl';
 import axios from 'axios';
+import { useImmer } from 'use-immer';
 const { width, height } = Dimensions.get('window');
 
 export default ViewPostScreen = ({ route }) => {
@@ -28,6 +29,34 @@ export default ViewPostScreen = ({ route }) => {
   const navigation = useNavigation();
   const [comment, setComment] = useState('');
   const [replyComment, setReplyComment] = useState(null);
+
+  const [commentListData, setCommentListData] = useImmer([]);
+
+  useEffect(() => {
+    getCommentList();
+  }, []);
+
+  const getCommentList = async () => {
+    setCommentListData([]);
+    let userToken = await AsyncStorage.getItem('accessToken');
+
+    await axios
+      .get(`${BaseUrl}sayhey/getPostCommentList/${postData.postId}`, {
+        headers: {
+          'content-type': 'application/json',
+          Authorization: `Bearer ${userToken}`,
+        },
+      })
+      .then(res => {
+        if (res.data.success === true) {
+          console.log('comment list data', res.data);
+          setCommentListData(res.data.data);
+        }
+      })
+      .catch(err => {
+        console.log('comment list api error', err);
+      });
+  };
 
   useEffect(() => {
     console.log('replyComment', replyComment);
@@ -46,6 +75,7 @@ export default ViewPostScreen = ({ route }) => {
       comments: comment,
       isReply: replyComment ? true : false,
     };
+    // console.log('postComment params', params);
     await axios
       .post(`${BaseUrl}sayhey/savePostComment`, params, {
         headers: {
@@ -55,7 +85,18 @@ export default ViewPostScreen = ({ route }) => {
       })
       .then(res => {
         if (res.data.success === true) {
-          console.log('postComment api response', res.data);
+          console.log(
+            'postCommentNew api response',
+            commentListData,
+            params,
+            res.data.data,
+          );
+          if (replyComment) {
+            getCommentList();
+          } else
+            setCommentListData(draft => {
+              draft.push(res.data.data);
+            });
           setComment('');
           setReplyComment(null);
         }
@@ -114,10 +155,13 @@ export default ViewPostScreen = ({ route }) => {
           </View>
           <Post data={postData} />
 
-          <CommentsList
-            postId={postData.postId}
-            replyComment={data => setReplyComment(data)}
-          />
+          {commentListData?.length > 0 && (
+            <CommentsList
+              commentListData={commentListData}
+              postId={postData.postId}
+              replyComment={data => setReplyComment(data)}
+            />
+          )}
         </ScrollView>
       </View>
 

@@ -146,12 +146,22 @@ export default PostMenuPopup = props => {
                   />
                 </TouchableOpacity>
                 <View style={styles.headerWrapper}>
-                  <Image
+                  {props.data.postAnonymously ? (
+                    <View style={styles.avatar}></View>
+                  ) : (
+                    <Image
+                      source={{
+                        uri: props.data.profilePhoto,
+                      }}
+                      style={styles.avatar}
+                    />
+                  )}
+                  {/* <Image
                     source={{
                       uri: props.data.profilePhoto,
                     }}
                     style={styles.avatar}
-                  />
+                  /> */}
                   <View style={styles.listenerDataWrapper}>
                     <View
                       style={{
@@ -168,12 +178,17 @@ export default PostMenuPopup = props => {
                           marginBottom: 5,
                         }}>
                         <Text style={styles.listenerName}>
-                          {props.data.fullname}
+                          {props.data.postAnonymously
+                            ? 'Anonymous'
+                            : props.data.username}
                         </Text>
-                        <Image
-                          source={require('../../assets/verifiedIcon.png')}
-                          style={{ width: 12, height: 12 }}
-                        />
+                        {props.data.isListener &&
+                          props.data.postAnonymously == false && (
+                            <Image
+                              source={require('../../assets/verifiedIcon.png')}
+                              style={{ width: 12, height: 12 }}
+                            />
+                          )}
                       </View>
                       <View
                         style={{
@@ -484,7 +499,7 @@ const styles = StyleSheet.create({
   avatar: {
     width: 40,
     height: 40,
-    backgroundColor: 'black',
+    backgroundColor: '#DEF3F7',
     borderRadius: 20,
     marginRight: 10,
   },

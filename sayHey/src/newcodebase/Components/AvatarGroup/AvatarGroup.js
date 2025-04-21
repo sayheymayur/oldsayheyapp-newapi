@@ -21,7 +21,7 @@ export default AvatarGroup;
 const styles = StyleSheet.create({
   avatarWrapper: {
     flexDirection: 'row',
-    justifyContent: 'center',
+    justifyContent: 'flex-start',
     alignItems: 'center',
   },
   avatar: {

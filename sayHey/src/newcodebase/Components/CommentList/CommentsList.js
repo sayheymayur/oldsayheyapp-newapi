@@ -18,32 +18,6 @@ const { width, height } = Dimensions.get('window');
 
 export default CommentsList = props => {
   console.log('CommentsList postId', props.postId);
-  const [commentListData, setCommentListData] = useImmer([]);
-
-  useEffect(() => {
-    getCommentList();
-  }, []);
-
-  const getCommentList = async () => {
-    let userToken = await AsyncStorage.getItem('accessToken');
-
-    await axios
-      .get(`${BaseUrl}sayhey/getPostCommentList/${props.postId}`, {
-        headers: {
-          'content-type': 'application/json',
-          Authorization: `Bearer ${userToken}`,
-        },
-      })
-      .then(res => {
-        if (res.data.success === true) {
-          console.log('comment list data', res.data);
-          setCommentListData(res.data.data);
-        }
-      })
-      .catch(err => {
-        console.log('comment list api error', err);
-      });
-  };
 
   return (
     <View style={styles.container}>
@@ -52,8 +26,8 @@ export default CommentsList = props => {
           Top Comments
         </Text>
       </View>
-      {commentListData.length > 0 &&
-        commentListData.map((item, index) => {
+      {props.commentListData?.length > 0 &&
+        props.commentListData.map((item, index) => {
           return (
             <Comment
               replyComment={data => props.replyComment(data)}
