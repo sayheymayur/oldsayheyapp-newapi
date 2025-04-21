@@ -121,17 +121,21 @@ export default CreatePostScreen = () => {
           padding: width * 0.08,
           paddingBottom: 20,
         }}>
-        <Image
-          source={{
-            uri: userData?.profilePhoto,
-          }}
-          style={styles.avatar}
-        />
-        <Text style={styles.listenerName}>{userData?.username}</Text>
-        <Image
-          source={require('../../assets/verifiedIcon.png')}
-          style={{ width: 12, height: 12 }}
-        />
+        {postAnonymously ? (
+          <View style={styles.avatar}></View>
+        ) : (
+          <Image
+            source={{
+              uri: userData?.profilePhoto,
+            }}
+            style={styles.avatar}
+          />
+        )}
+        {postAnonymously ? (
+          <Text style={styles.listenerName}>Anonymous</Text>
+        ) : (
+          <Text style={styles.listenerName}>{userData?.username}</Text>
+        )}
       </View>
 
       <View style={styles.textInputWrapper}>
@@ -244,7 +248,7 @@ const styles = StyleSheet.create({
   avatar: {
     width: 40,
     height: 40,
-    backgroundColor: 'black',
+    backgroundColor: '#DEF3F7',
     borderRadius: 20,
     marginRight: 10,
   },

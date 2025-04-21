@@ -24,12 +24,14 @@ const { width, height } = Dimensions.get('window');
 
 export default ViewPostScreen = ({ route }) => {
   const { postData } = route.params;
+  const [postDetails, setPostDetails] = useState(null);
   const navigation = useNavigation();
   const [comment, setComment] = useState('');
   const [replyComment, setReplyComment] = useState(null);
 
   useEffect(() => {
     console.log('replyComment', replyComment);
+    getPostById();
   }, [replyComment]);
 
   const postComment = async () => {
@@ -60,6 +62,27 @@ export default ViewPostScreen = ({ route }) => {
       })
       .catch(error => {
         console.log('postComment api error', error);
+      });
+  };
+
+  const getPostById = async () => {
+    let userToken = await AsyncStorage.getItem('accessToken');
+
+    await axios
+      .get(`${BaseUrl}sayhey/getPostDetail/${postData.postId}`, {
+        headers: {
+          'content-type': 'application/json',
+          Authorization: `Bearer ${userToken}`,
+        },
+      })
+      .then(res => {
+        if (res.data.success === true) {
+          console.log('getPostById api response', res.data);
+          setPostDetails(res.data.data);
+        }
+      })
+      .catch(error => {
+        console.log('getPostById api error ', error);
       });
   };
 
