@@ -64,12 +64,16 @@ export default Post = props => {
         />
       )}
       <View style={styles.headerWrapper}>
-        <Image
-          source={{
-            uri: props.data.profilePhoto,
-          }}
-          style={styles.avatar}
-        />
+        {props.data.postAnonymously ? (
+          <View style={styles.avatar}></View>
+        ) : (
+          <Image
+            source={{
+              uri: props.data.profilePhoto,
+            }}
+            style={styles.avatar}
+          />
+        )}
         <View style={styles.listenerDataWrapper}>
           <View
             style={{
@@ -85,11 +89,15 @@ export default Post = props => {
                 alignItems: 'center',
                 marginBottom: 5,
               }}>
-              <Text style={styles.listenerName}>{props.data.username}</Text>
-              <Image
-                source={require('../../assets/verifiedIcon.png')}
-                style={{ width: 12, height: 12 }}
-              />
+              <Text style={styles.listenerName}>
+                {props.data.postAnonymously ? 'Anonymous' : props.data.username}
+              </Text>
+              {props.data.isListener && props.data.postAnonymously == false && (
+                <Image
+                  source={require('../../assets/verifiedIcon.png')}
+                  style={{ width: 12, height: 12 }}
+                />
+              )}
             </View>
             <TouchableOpacity
               onPress={() => setShowMenu(true)}
@@ -137,12 +145,25 @@ export default Post = props => {
               onPress={() =>
                 navigation.navigate('ViewPostScreen', { postData: props.data })
               }
-              style={[styles.actionWrapper, { backgroundColor: '#E1F3FD' }]}>
-              <Text style={styles.actionText}>
-                {props.data.postCommentCount}
-              </Text>
+              style={[
+                styles.actionWrapper,
+                {
+                  backgroundColor: props.data.allowComments
+                    ? '#E1F3FD'
+                    : '#EDEDED',
+                },
+              ]}>
+              {props.data.allowComments && (
+                <Text style={styles.actionText}>
+                  {props.data.postCommentCount}
+                </Text>
+              )}
               <Image
-                source={require('../../assets/commentOutlineIcon.png')}
+                source={
+                  props.data.allowComments
+                    ? require('../../assets/commentOutlineIcon.png')
+                    : require('../../assets/disableCommentsIcon.png')
+                }
                 style={{ width: 12, height: 12 }}
               />
             </TouchableOpacity>
@@ -173,7 +194,7 @@ const styles = StyleSheet.create({
   avatar: {
     width: 40,
     height: 40,
-    backgroundColor: 'black',
+    backgroundColor: '#DEF3F7',
     borderRadius: 20,
     marginRight: 10,
   },
