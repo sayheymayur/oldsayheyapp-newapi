@@ -15,6 +15,7 @@ import {
   ScrollView,
   KeyboardAvoidingView,
   StatusBar,
+  Image,
 } from 'react-native';
 import axios from 'axios';
 import { DotIndicator } from 'react-native-indicators';
@@ -53,11 +54,34 @@ const VerifyUserScreen = props => {
   const [isOtpError, setIsOtpError] = useState(false);
   const [showLoader, setShowLoader] = useState(false);
   const [_otpCode, _setOtpCode] = useState('');
+  const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
   const ref = useBlurOnFulfill({ _otpCode, cellCount: CELL_COUNT });
   const [getCellOnLayoutHandler] = useClearByFocusCell({
     _otpCode,
     _setOtpCode,
   });
+
+  useEffect(() => {
+    // Add keyboard event listeners
+    const keyboardDidShowListener = Keyboard.addListener(
+      'keyboardDidShow',
+      () => {
+        setIsKeyboardVisible(true); // Set keyboard visible
+      },
+    );
+    const keyboardDidHideListener = Keyboard.addListener(
+      'keyboardDidHide',
+      () => {
+        setIsKeyboardVisible(false); // Set keyboard hidden
+      },
+    );
+
+    // Cleanup listeners on unmount
+    return () => {
+      keyboardDidShowListener.remove();
+      keyboardDidHideListener.remove();
+    };
+  }, []);
 
   useEffect(() => {
     console.log('verify user props', props);
@@ -234,11 +258,57 @@ const VerifyUserScreen = props => {
             },
           ]}>
           <View style={styles.section1}>
-            <View
-              style={{
-                backgroundColor: '#8DBBCE1A',
-                height: 200,
-              }}></View>
+            {!isKeyboardVisible && (
+              <View
+                style={{
+                  height: 280,
+                  flexDirection: 'column',
+                  marginTop: 40,
+                }}>
+                <View style={{ flexDirection: 'row' }}>
+                  <Image
+                    style={{
+                      width: 49,
+                      height: 49,
+                      margin: 30,
+                    }}
+                    source={require('../../assets/eclipseArt1.png')}
+                  />
+                  <Image
+                    style={{
+                      width: 80,
+                      height: 80,
+                      marginTop: 50,
+                      marginLeft: 30,
+                    }}
+                    source={require('../../assets/eclipseArt2.png')}
+                  />
+                </View>
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    justifyContent: 'space-around',
+                    alignItems: 'center',
+                  }}>
+                  <Image
+                    style={{
+                      width: 73,
+                      height: 73,
+                      marginLeft: 30,
+                    }}
+                    source={require('../../assets/eclipseArt3.png')}
+                  />
+                  <Image
+                    style={{
+                      width: 55,
+                      height: 72,
+                      marginLeft: 80,
+                    }}
+                    source={require('../../assets/eclipseArt4.png')}
+                  />
+                </View>
+              </View>
+            )}
           </View>
           <View style={styles.section2}>
             <View>
@@ -257,7 +327,12 @@ const VerifyUserScreen = props => {
                 <CodeField
                   ref={ref}
                   value={_otpCode}
-                  onChangeText={_setOtpCode}
+                  onChangeText={value => {
+                    _setOtpCode(value);
+                    if (value.length === CELL_COUNT) {
+                      handleSubmitOtp();
+                    }
+                  }}
                   cellCount={CELL_COUNT}
                   rootStyle={styles.otpFieldViewStyle}
                   keyboardType="number-pad"

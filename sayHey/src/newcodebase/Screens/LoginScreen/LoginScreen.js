@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Dimensions,
   Keyboard,
@@ -34,6 +34,30 @@ const LoginScreen = () => {
   const [isMobileNumberError, setIsMobileNumberError] = useState(false);
   const [showLoader, setShowLoader] = useState(false);
   const [textInputFocus, setTextInputFocus] = useState(false);
+  const [isKeyboardVisible, setIsKeyboardVisible] = useState(false); // State to track keyboard visibility
+
+  useEffect(() => {
+    // Add keyboard event listeners
+    const keyboardDidShowListener = Keyboard.addListener(
+      'keyboardDidShow',
+      () => {
+        setIsKeyboardVisible(true); // Set keyboard visible
+      },
+    );
+    const keyboardDidHideListener = Keyboard.addListener(
+      'keyboardDidHide',
+      () => {
+        setIsKeyboardVisible(false); // Set keyboard hidden
+      },
+    );
+
+    // Cleanup listeners on unmount
+    return () => {
+      keyboardDidShowListener.remove();
+      keyboardDidHideListener.remove();
+    };
+  }, []);
+
   // ===============  Only Number Input ===============
   const handleNumericInput = text => {
     // Use a regular expression to allow only numeric input
@@ -109,7 +133,10 @@ const LoginScreen = () => {
     <ScrollView
       scrollEnabled={false}
       onPress={Keyboard.dismiss}
-      keyboardShouldPersistTaps="handled">
+      keyboardShouldPersistTaps="handled"
+      contentContainerStyle={{
+        backgroundColor: 'white',
+      }}>
       <BackgroundBlue
         width={width}
         height={height}
@@ -126,58 +153,61 @@ const LoginScreen = () => {
                   : Platform.OS == 'ios'
                   ? width * 0.08 * 2
                   : width * 0.08,
-              paddingBottom: width * 0.08,
+              paddingBottom: textInputFocus ? 0 : width * 0.08 * 2,
             },
           ]}>
           <View style={styles.section1}>
-            <View
-              style={{
-                height: 280,
-                flexDirection: 'column',
-              }}>
-              <View style={{ flexDirection: 'row' }}>
-                <Image
-                  style={{
-                    width: 49,
-                    height: 49,
-                    margin: 30,
-                  }}
-                  source={require('../../assets/eclipseArt1.png')}
-                />
-                <Image
-                  style={{
-                    width: 80,
-                    height: 80,
-                    marginTop: 50,
-                    marginLeft: 30,
-                  }}
-                  source={require('../../assets/eclipseArt2.png')}
-                />
-              </View>
+            {!isKeyboardVisible && (
               <View
                 style={{
-                  flexDirection: 'row',
-                  justifyContent: 'space-around',
-                  alignItems: 'center',
+                  height: 280,
+                  flexDirection: 'column',
+                  marginTop: 40,
                 }}>
-                <Image
+                <View style={{ flexDirection: 'row' }}>
+                  <Image
+                    style={{
+                      width: 49,
+                      height: 49,
+                      margin: 30,
+                    }}
+                    source={require('../../assets/eclipseArt1.png')}
+                  />
+                  <Image
+                    style={{
+                      width: 80,
+                      height: 80,
+                      marginTop: 50,
+                      marginLeft: 30,
+                    }}
+                    source={require('../../assets/eclipseArt2.png')}
+                  />
+                </View>
+                <View
                   style={{
-                    width: 73,
-                    height: 73,
-                    marginLeft: 30,
-                  }}
-                  source={require('../../assets/eclipseArt3.png')}
-                />
-                <Image
-                  style={{
-                    width: 55,
-                    height: 72,
-                    marginLeft: 80,
-                  }}
-                  source={require('../../assets/eclipseArt4.png')}
-                />
+                    flexDirection: 'row',
+                    justifyContent: 'space-around',
+                    alignItems: 'center',
+                  }}>
+                  <Image
+                    style={{
+                      width: 73,
+                      height: 73,
+                      marginLeft: 30,
+                    }}
+                    source={require('../../assets/eclipseArt3.png')}
+                  />
+                  <Image
+                    style={{
+                      width: 55,
+                      height: 72,
+                      marginLeft: 80,
+                    }}
+                    source={require('../../assets/eclipseArt4.png')}
+                  />
+                </View>
               </View>
-            </View>
+            )}
           </View>
           <View style={styles.section2}>
             <View>
@@ -209,6 +239,9 @@ const LoginScreen = () => {
                   onChangeText={text => handleNumericInput(text)}
                   style={styles.mobileInput}
                   allowFontScaling={false}
+                  onSubmitEditing={() => {
+                    validUserLogin();
+                  }}
                 />
               </View>
               {isMobileNumberError === true && (
