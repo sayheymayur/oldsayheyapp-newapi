@@ -37,7 +37,7 @@ export default CommunityScreen = () => {
             For You
           </Text>
         </TouchableOpacity>
-        <TouchableOpacity
+        {/* <TouchableOpacity
           onPress={() => setActiveTab('trending')}
           style={
             activeTab == 'trending' ? styles.activeTab : styles.inActiveTab
@@ -50,7 +50,7 @@ export default CommunityScreen = () => {
             }}>
             Trending
           </Text>
-        </TouchableOpacity>
+        </TouchableOpacity> */}
 
         <TouchableOpacity
           onPress={() => setActiveTab('notifications')}

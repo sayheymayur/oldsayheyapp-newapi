@@ -10,6 +10,7 @@ import {
   SafeAreaView,
   Image,
   TextInput,
+  ActivityIndicator,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import Colors from '../../Styles/Colors';
@@ -25,6 +26,7 @@ const { width, height } = Dimensions.get('window');
 
 export default ViewPostScreen = ({ route }) => {
   const { postData } = route.params;
+  const [loading, setLoading] = useState(true);
   const [postDetails, setPostDetails] = useState(null);
   const navigation = useNavigation();
   const [comment, setComment] = useState('');
@@ -33,7 +35,7 @@ export default ViewPostScreen = ({ route }) => {
   const [commentListData, setCommentListData] = useImmer([]);
 
   useEffect(() => {
-    getCommentList();
+    getPostById();
   }, []);
 
   const getCommentList = async () => {
@@ -70,7 +72,7 @@ export default ViewPostScreen = ({ route }) => {
     }
     let userToken = await AsyncStorage.getItem('accessToken');
     const params = {
-      postId: postData.postId,
+      postId: postDetails.postId,
       parentPostCommentId: replyComment ? replyComment.postCommentId : 0,
       comments: comment,
       isReply: replyComment ? true : false,
@@ -120,6 +122,8 @@ export default ViewPostScreen = ({ route }) => {
         if (res.data.success === true) {
           console.log('getPostById api response', res.data);
           setPostDetails(res.data.data);
+          getCommentList();
+          setLoading(false);
         }
       })
       .catch(error => {
@@ -127,92 +131,111 @@ export default ViewPostScreen = ({ route }) => {
       });
   };
 
-  return (
-    <SafeAreaView style={styles.container}>
-      {/* Scrollable Content */}
-      <View style={styles.contentWrapper}>
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.scrollContent}>
-          <View
-            style={{
-              marginTop: 20,
-              flexDirection: 'row',
-              alignItems: 'center',
+  if (loading || postDetails == null)
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+        <ActivityIndicator
+          size="large"
+          color={Colors.primaryBlue950}
+          style={{ margin: 30 }}
+        />
+      </View>
+    );
+  else
+    return (
+      <SafeAreaView style={styles.container}>
+        {/* Scrollable Content */}
+        <View style={styles.contentWrapper}>
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={styles.scrollContent}>
+            <View
+              style={{
+                marginTop: 20,
+                flexDirection: 'row',
+                alignItems: 'center',
 
-              paddingLeft: width * 0.08,
-            }}>
-            <TouchableOpacity onPress={() => navigation.goBack()}>
+                paddingLeft: width * 0.08,
+              }}>
+              <TouchableOpacity onPress={() => navigation.goBack()}>
+                <Image
+                  source={require('../../assets/goBackIcon.png')}
+                  style={{ width: 16, height: 12, marginRight: 10 }}
+                />
+              </TouchableOpacity>
+              <Text
+                style={{
+                  fontSize: 16,
+                  fontWeight: '500',
+                  color: Colors.black,
+                }}>
+                Post
+              </Text>
+            </View>
+            <Post data={postDetails} />
+
+            {commentListData?.length > 0 && (
+              <CommentsList
+                commentListData={commentListData}
+                postId={postDetails.postId}
+                replyComment={data => setReplyComment(data)}
+              />
+            )}
+          </ScrollView>
+        </View>
+
+        {replyComment != null && (
+          <View style={styles.replyWrapper}>
+            <Image
+              source={require('../../assets/replyIcon.png')}
+              style={{ width: 20, height: 17 }}
+            />
+            <View style={{ flex: 1, flexDirection: 'column', marginLeft: 10 }}>
+              <Text
+                style={{
+                  fontSize: 14,
+                  fontWeight: '500',
+                  color: Colors.black,
+                }}>
+                Replying To {replyComment.userName}
+              </Text>
+              <Text style={{ marginTop: 5 }}>{replyComment.comments}</Text>
+            </View>
+            <TouchableOpacity
+              onPress={() => {
+                setReplyComment(null);
+              }}>
               <Image
-                source={require('../../assets/goBackIcon.png')}
-                style={{ width: 16, height: 12, marginRight: 10 }}
+                source={require('../../assets/closeIcon1.png')}
+                style={{ width: 12, height: 12 }}
               />
             </TouchableOpacity>
-            <Text
-              style={{ fontSize: 16, fontWeight: '500', color: Colors.black }}>
-              Post
-            </Text>
           </View>
-          <Post data={postData} />
-
-          {commentListData?.length > 0 && (
-            <CommentsList
-              commentListData={commentListData}
-              postId={postData.postId}
-              replyComment={data => setReplyComment(data)}
-            />
-          )}
-        </ScrollView>
-      </View>
-
-      {replyComment != null && (
-        <View style={styles.replyWrapper}>
-          <Image
-            source={require('../../assets/replyIcon.png')}
-            style={{ width: 20, height: 17 }}
-          />
-          <View style={{ flex: 1, flexDirection: 'column', marginLeft: 10 }}>
-            <Text
-              style={{ fontSize: 14, fontWeight: '500', color: Colors.black }}>
-              Replying To {replyComment.userName}
-            </Text>
-            <Text style={{ marginTop: 5 }}>{replyComment.comments}</Text>
+        )}
+        <View style={styles.sendCommentWrapper}>
+          <View style={styles.textInputContainer}>
+            <View style={styles.textInputWrapper}>
+              <TextInput
+                value={comment}
+                placeholder="Post a reply"
+                keyboardType="default"
+                placeholderTextColor="#8A8A8A"
+                onChangeText={text => setComment(text)}
+                style={styles.textInput}
+              />
+            </View>
           </View>
           <TouchableOpacity
-            onPress={() => {
-              setReplyComment(null);
-            }}>
+            style={styles.sendButtonWrapper}
+            onPress={() => postComment()}>
             <Image
-              source={require('../../assets/closeIcon1.png')}
-              style={{ width: 12, height: 12 }}
+              source={require('../../assets/sendIcon.png')}
+              style={{ width: 18, height: 18 }}
             />
           </TouchableOpacity>
         </View>
-      )}
-      <View style={styles.sendCommentWrapper}>
-        <View style={styles.textInputContainer}>
-          <View style={styles.textInputWrapper}>
-            <TextInput
-              value={comment}
-              placeholder="Post a reply"
-              keyboardType="default"
-              placeholderTextColor="#8A8A8A"
-              onChangeText={text => setComment(text)}
-              style={styles.textInput}
-            />
-          </View>
-        </View>
-        <TouchableOpacity
-          style={styles.sendButtonWrapper}
-          onPress={() => postComment()}>
-          <Image
-            source={require('../../assets/sendIcon.png')}
-            style={{ width: 18, height: 18 }}
-          />
-        </TouchableOpacity>
-      </View>
-    </SafeAreaView>
-  );
+      </SafeAreaView>
+    );
 };
 
 const styles = StyleSheet.create({

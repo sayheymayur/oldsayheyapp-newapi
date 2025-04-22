@@ -18,11 +18,11 @@ import { TextInput } from 'react-native-gesture-handler';
 const { width, height } = Dimensions.get('window');
 
 export default Comment = props => {
-  // console.log(
-  //   'comment data',
-  //   props.data,
-  //   props.data.postCommentListRepliedList,
-  // );
+  console.log(
+    'comment data',
+    props.data,
+    props.data.postCommentListRepliedList,
+  );
   const navigation = useNavigation();
   const [commentData, setCommentData] = useState(props.data);
   const [commentRepliedList, setCommentRepliedList] = useState(
@@ -90,6 +90,7 @@ export default Comment = props => {
         }
       })
       .catch(err => {
+        alert('comment like unlike error', err);
         console.log('likeUnLikeComment api error ', err);
       });
   };
@@ -123,19 +124,16 @@ export default Comment = props => {
                 marginBottom: 5,
               }}>
               <Text style={styles.listenerName}>{props.data.userName}</Text>
-              <Image
-                source={require('../../assets/verifiedIcon.png')}
-                style={{ width: 12, height: 12 }}
-              />
-              {/* {props.data.isAIBot ? (
-                <Text style={{ marginLeft: 5, color: 'grey', fontSize: 12 }}>
-                  Bot
-                </Text>
-              ) : (
+              {props.data.isListener && (
                 <Image
                   source={require('../../assets/verifiedIcon.png')}
                   style={{ width: 12, height: 12 }}
                 />
+              )}
+              {/* {props.data?.isAIBot == 1 && (
+                <Text style={{ marginLeft: 5, color: 'grey', fontSize: 12 }}>
+                  AiBot
+                </Text>
               )} */}
             </View>
             <View
@@ -242,10 +240,15 @@ export default Comment = props => {
                       marginBottom: 5,
                     }}>
                     <Text style={styles.listenerName}>{item.userName}</Text>
-                    <Image
-                      source={require('../../assets/verifiedIcon.png')}
-                      style={{ width: 12, height: 12 }}
-                    />
+                    {item.isListener && (
+                      <Image
+                        source={require('../../assets/verifiedIcon.png')}
+                        style={{ width: 12, height: 12 }}
+                      />
+                    )}
+                    {/* {item.isAIBot == 1 && (
+                      <Text style={{ color: 'grey', fontSize: 12 }}>AiBot</Text>
+                    )} */}
                   </View>
                   <View
                     style={{
@@ -267,6 +270,7 @@ export default Comment = props => {
                 </View>
                 <View style={{ flexDirection: 'row' }}>
                   <TouchableOpacity
+                    onPress={() => likeUnLikeComment(item.postCommentId)}
                     style={[
                       styles.actionWrapper,
                       { backgroundColor: '#FFEEEE' },
@@ -331,7 +335,7 @@ const styles = StyleSheet.create({
   avatar: {
     width: 40,
     height: 40,
-    backgroundColor: 'black',
+    backgroundColor: '#DEF3F7',
     borderRadius: 20,
     marginRight: 10,
   },
