@@ -13,6 +13,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   StatusBar,
+  Image,
 } from 'react-native';
 import axios from 'axios';
 import { DotIndicator } from 'react-native-indicators';
@@ -131,9 +132,52 @@ const LoginScreen = () => {
           <View style={styles.section1}>
             <View
               style={{
-                backgroundColor: '#8DBBCE1A',
-                height: 200,
-              }}></View>
+                height: 280,
+                flexDirection: 'column',
+              }}>
+              <View style={{ flexDirection: 'row' }}>
+                <Image
+                  style={{
+                    width: 49,
+                    height: 49,
+                    margin: 30,
+                  }}
+                  source={require('../../assets/eclipseArt1.png')}
+                />
+                <Image
+                  style={{
+                    width: 80,
+                    height: 80,
+                    marginTop: 50,
+                    marginLeft: 30,
+                  }}
+                  source={require('../../assets/eclipseArt2.png')}
+                />
+              </View>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  justifyContent: 'space-around',
+                  alignItems: 'center',
+                }}>
+                <Image
+                  style={{
+                    width: 73,
+                    height: 73,
+                    marginLeft: 30,
+                  }}
+                  source={require('../../assets/eclipseArt3.png')}
+                />
+                <Image
+                  style={{
+                    width: 55,
+                    height: 72,
+                    marginLeft: 80,
+                  }}
+                  source={require('../../assets/eclipseArt4.png')}
+                />
+              </View>
+            </View>
           </View>
           <View style={styles.section2}>
             <View>
@@ -189,7 +233,7 @@ const LoginScreen = () => {
             <AgreementInfo />
           </View>
         </View>
-        {showLoader && (
+        {/* {showLoader && (
           <Provider>
             <Portal>
               <Modal
@@ -201,7 +245,7 @@ const LoginScreen = () => {
               </Modal>
             </Portal>
           </Provider>
-        )}
+        )} */}
       </KeyboardAvoidingView>
     </ScrollView>
   );

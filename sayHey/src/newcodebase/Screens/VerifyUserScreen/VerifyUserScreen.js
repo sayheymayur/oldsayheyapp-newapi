@@ -310,7 +310,7 @@ const VerifyUserScreen = props => {
             <AgreementInfo />
           </View>
         </View>
-        {showLoader && (
+        {/* {showLoader && (
           <Provider>
             <Portal>
               <Modal
@@ -323,7 +323,7 @@ const VerifyUserScreen = props => {
               </Modal>
             </Portal>
           </Provider>
-        )}
+        )} */}
       </KeyboardAvoidingView>
     </ScrollView>
   );
