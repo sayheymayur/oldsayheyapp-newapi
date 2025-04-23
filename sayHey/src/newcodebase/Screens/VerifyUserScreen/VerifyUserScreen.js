@@ -115,27 +115,18 @@ const VerifyUserScreen = props => {
     setFcmToken(token);
   };
 
-  const handleSubmitOtp = () => {
-    console.log(
-      'otpEntered',
-      _otpCode,
-      mobileNumber,
-      moduleType,
-      data,
-      fcmToken,
-    );
-    if (_otpCode.length == 4) {
+  const handleSubmitOtp = otp => {
+    console.log('otpEntered', otp, mobileNumber, moduleType, data, fcmToken);
+    if (otp.length == 4) {
       console.log('checking module');
-      moduleType === 'login'
-        ? loginOTPVerify(_otpCode)
-        : newUserOtpVerify(_otpCode);
+      moduleType === 'login' ? loginOTPVerify(otp) : newUserOtpVerify(otp);
     } else {
       setIsOtpError(true);
     }
   };
 
   const loginOTPVerify = async otp => {
-    console.log('fcmToken----', fcmToken);
+    console.log('fcmToken----', fcmToken, otp);
 
     setShowLoader(true);
     const params = JSON.stringify({});
@@ -328,9 +319,10 @@ const VerifyUserScreen = props => {
                   ref={ref}
                   value={_otpCode}
                   onChangeText={value => {
+                    console.log(value.length);
                     _setOtpCode(value);
                     if (value.length === CELL_COUNT) {
-                      handleSubmitOtp();
+                      handleSubmitOtp(value);
                     }
                   }}
                   cellCount={CELL_COUNT}
@@ -378,7 +370,7 @@ const VerifyUserScreen = props => {
             <TouchableOpacity
               style={GlobalStyle.fullBtn}
               onPress={() => {
-                handleSubmitOtp();
+                handleSubmitOtp(_otpCode);
               }}>
               <Text style={GlobalStyle.fullBtnText}>Submit OTP</Text>
             </TouchableOpacity>

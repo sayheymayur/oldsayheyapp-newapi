@@ -143,13 +143,12 @@ export default CallConnectionLoader = props => {
                   keepWaitingPress={() => setShowGobackPopup(false)}
                 />
               )}
-              {/* <TouchableOpacity
-              onPress={() => props.updateDisplayStatus('Banner')}>
-              <Image
-                source={require('../../assets/closeIcon1.png')}
-                style={{ width: 16, height: 12, margin: 10 }}
-              />
-            </TouchableOpacity> */}
+              <TouchableOpacity onPress={() => setShowGobackPopup(true)}>
+                <Image
+                  source={require('../../assets/closeIcon1.png')}
+                  style={{ width: 16, height: 12, margin: 20 }}
+                />
+              </TouchableOpacity>
 
               <View style={styles.container}>
                 <BackgroundBlue

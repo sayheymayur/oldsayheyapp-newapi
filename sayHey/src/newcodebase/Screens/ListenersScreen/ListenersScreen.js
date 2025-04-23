@@ -30,7 +30,7 @@ import ListenerCallback from '../../Components/ListenerCallback/ListenerCallback
 import { request, requestNotifications } from 'react-native-permissions';
 import PushNotificationIOS from '@react-native-community/push-notification-ios';
 import RNCallKeep from 'react-native-callkeep';
-import { cancelCallNotification } from '../../../../utils/call';
+// import { cancelCallNotification } from '../../../../utils/call';
 import Header from '../../Components/Header/Header';
 import CompleteProfileBanner from '../../Components/CompleteProfileBanner/CompleteProfileBanner';
 import CallWindow from '../../Components/CallWindow/CallWindow';
@@ -214,7 +214,7 @@ const ListenersScreen = () => {
 
   const goToActiveCallScreen = async () => {
     let listenerData = await AsyncStorage.getItem(sessionId);
-    cancelCallNotification(sessionId);
+    // cancelCallNotification(sessionId);
     updateDoc(doc(db, 'calls', sessionId), {
       callStatus: 'started',
     });
@@ -266,7 +266,7 @@ const ListenersScreen = () => {
   };
 
   const OnClickCancelCallRequest = async cancellationType => {
-    cancelCallNotification(sessionId);
+    // cancelCallNotification(sessionId);
     // _setLoadingVisible(true);
     let userToken = await AsyncStorage.getItem('accessToken');
     const params = {};
@@ -295,7 +295,14 @@ const ListenersScreen = () => {
         }
       })
       .catch(error => {
-        console.log('cancel call session error', error);
+        console.log(
+          'cancel call session error',
+          error,
+          sessionId,
+          cancellationType,
+          userToken,
+        );
+        alert('Error in cancelling session. Please try again later.' + error);
       });
   };
 
@@ -303,7 +310,7 @@ const ListenersScreen = () => {
     updateDoc(doc(db, 'calls', sessionId), {
       userJoinStatus: 'online',
     });
-    cancelCallNotification(sessionId);
+    // cancelCallNotification(sessionId);
   };
 
   const onClickCallBtn = async (item, immediateRequest) => {

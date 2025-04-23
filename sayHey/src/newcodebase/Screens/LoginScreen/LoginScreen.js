@@ -251,7 +251,9 @@ const LoginScreen = () => {
               )}
             </View>
           </View>
-          <View style={styles.section4}>
+          <View
+            pointerEvents={showLoader ? 'none' : 'auto'}
+            style={styles.section4}>
             <TouchableOpacity
               style={GlobalStyle.fullBtn}
               onPress={() => {

@@ -93,7 +93,7 @@ export default WalletScreen = () => {
           )}
 
           <View style={styles.balanceContainer}>
-            {balance && (
+            {balance != null && (
               <Text
                 style={{ fontSize: 48, fontWeight: 400, color: Colors.black }}>
                 ₹{balance}
