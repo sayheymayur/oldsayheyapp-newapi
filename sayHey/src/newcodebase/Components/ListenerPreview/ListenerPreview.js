@@ -11,15 +11,15 @@ import GlobalStyle from '../../Styles/GlobalStyle';
 
 const ListenerPreview = props => {
   return (
-    <View style={styles.container}>
-      <Pressable
-        onPress={() =>
-          props.listenerDetails.availStatus == 1 ||
-          props.listenerDetails.availStatus == 3
-            ? props.onClickCallBtn(props.listenerDetails, false)
-            : null
-        }
-        style={styles.headerWrapper}>
+    <Pressable
+      onPress={() =>
+        props.listenerDetails.availStatus == 1 ||
+        props.listenerDetails.availStatus == 3
+          ? props.onClickCallBtn(props.listenerDetails, false)
+          : null
+      }
+      style={styles.container}>
+      <View style={styles.headerWrapper}>
         {props.listenerDetails.profilePhoto && (
           <Image
             source={{ uri: props.listenerDetails.profilePhoto }}
@@ -62,7 +62,7 @@ const ListenerPreview = props => {
             style={{ width: 12, height: 12 }}
           />
         </View>
-      </Pressable>
+      </View>
       <View
         style={{
           width: '100%',
@@ -98,7 +98,7 @@ const ListenerPreview = props => {
           <Text style={styles.btnText}>Chat</Text>
         </TouchableOpacity>
       </View>
-    </View>
+    </Pressable>
   );
 };
 

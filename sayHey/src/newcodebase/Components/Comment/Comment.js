@@ -291,7 +291,7 @@ export default Comment = props => {
                       }
                     />
                   </TouchableOpacity>
-                  <TouchableOpacity
+                  {/* <TouchableOpacity
                     onPress={() => props.replyComment(item)}
                     style={[
                       styles.actionWrapper,
@@ -304,7 +304,7 @@ export default Comment = props => {
                       source={require('../../assets/replyIcon.png')}
                       style={{ width: 14, height: 12 }}
                     />
-                  </TouchableOpacity>
+                  </TouchableOpacity> */}
                 </View>
               </View>
             </View>
