@@ -153,6 +153,7 @@ export default EditProfilePopup = props => {
   };
 
   const updateProfile = async () => {
+    console.log('dob and existingDob', dob, userData.dob);
     console.log('UserData', userData);
     let updateRequired = false;
     let data = {};
@@ -213,6 +214,7 @@ export default EditProfilePopup = props => {
   };
 
   const formateDate = datestring => {
+    setAgeError(false);
     console.log('datestring', typeof datestring);
     setShowDateSelectionPopup(false);
     let dateObject = datestring;

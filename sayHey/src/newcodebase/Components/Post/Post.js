@@ -1,6 +1,7 @@
 import {
   Dimensions,
   Image,
+  Pressable,
   StyleSheet,
   Text,
   Touchable,
@@ -18,7 +19,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 const { width, height } = Dimensions.get('window');
 
 export default Post = props => {
-  // console.log('post data', props.data);
+  console.log('post data', props.data);
 
   const navigation = useNavigation();
   const [showMenu, setShowMenu] = useState(false);
@@ -55,13 +56,20 @@ export default Post = props => {
     var msDiff = moment(chatDateTime).fromNow();
     return msDiff;
   };
+
+  const closeMenuPopup = () => {
+    setShowMenu(false);
+    if (props.refresh) props.refresh();
+    else navigation.goBack();
+  };
   return (
-    <View style={styles.container}>
+    <Pressable
+      onPress={() =>
+        navigation.navigate('ViewPostScreen', { postData: props.data })
+      }
+      style={styles.container}>
       {showMenu && (
-        <PostMenuPopup
-          data={props.data}
-          closePopup={() => setShowMenu(false)}
-        />
+        <PostMenuPopup data={props.data} closePopup={() => closeMenuPopup()} />
       )}
       <View style={styles.headerWrapper}>
         {props.data.postAnonymously ? (
@@ -99,7 +107,7 @@ export default Post = props => {
                 />
               )}
             </View>
-            <TouchableOpacity
+            <Pressable
               onPress={() => setShowMenu(true)}
               style={{
                 flexDirection: 'row',
@@ -113,15 +121,11 @@ export default Post = props => {
                 source={require('../../assets/menuDotsIcon.png')}
                 style={{ width: 3, height: 12 }}
               />
-            </TouchableOpacity>
+            </Pressable>
           </View>
-          <TouchableOpacity
-            onPress={() =>
-              navigation.navigate('ViewPostScreen', { postData: props.data })
-            }
-            style={{ marginBottom: 20 }}>
+          <View style={{ marginBottom: 20 }}>
             <Text style={styles.commentText}>{props.data.description}</Text>
-          </TouchableOpacity>
+          </View>
           <View style={{ flexDirection: 'row' }}>
             <TouchableOpacity
               onPress={() => likeUnLikePost()}
@@ -141,10 +145,7 @@ export default Post = props => {
               />
             </TouchableOpacity>
 
-            <TouchableOpacity
-              onPress={() =>
-                navigation.navigate('ViewPostScreen', { postData: props.data })
-              }
+            <View
               style={[
                 styles.actionWrapper,
                 {
@@ -166,11 +167,11 @@ export default Post = props => {
                 }
                 style={{ width: 12, height: 12 }}
               />
-            </TouchableOpacity>
+            </View>
           </View>
         </View>
       </View>
-    </View>
+    </Pressable>
   );
 };
 

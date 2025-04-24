@@ -179,6 +179,7 @@ export default ViewPostScreen = ({ route }) => {
                 commentListData={commentListData}
                 postId={postDetails.postId}
                 replyComment={data => setReplyComment(data)}
+                getCommentList={() => getCommentList()}
               />
             )}
           </ScrollView>

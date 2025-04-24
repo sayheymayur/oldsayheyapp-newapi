@@ -13,16 +13,12 @@ import moment from 'moment';
 import { useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { BaseUrl } from '../../../services/ApiUrl';
-import { TextInput } from 'react-native-gesture-handler';
+import { BaseUrl } from '../../Api/Url';
+import { Pressable, TextInput } from 'react-native-gesture-handler';
 const { width, height } = Dimensions.get('window');
 
 export default Comment = props => {
-  console.log(
-    'comment data',
-    props.data,
-    props.data.postCommentListRepliedList,
-  );
+  const [reportCommentId, setReportCommentId] = useState(null);
   const navigation = useNavigation();
   const [commentData, setCommentData] = useState(props.data);
   const [commentRepliedList, setCommentRepliedList] = useState(
@@ -34,37 +30,7 @@ export default Comment = props => {
   );
   const [showReplyCommentInput, setShowReplyCommentInput] = useState(false);
   const [reply, setReply] = useState('');
-
-  // const postReply = async () => {
-  //   if (reply.length < 1) {
-  //     alert('Enter a valid reply');
-  //     return;
-  //   }
-  //   let userToken = await AsyncStorage.getItem('accessToken');
-  //   const params = {
-  //     postId: props.data.postId,
-  //     parentPostCommentId: props.data.postCommentId,
-  //     comments: reply,
-  //     isReply: true,
-  //   };
-  //   await axios
-  //     .post(`${BaseUrl}sayhey/savePostComment`, params, {
-  //       headers: {
-  //         'content-type': 'application/json',
-  //         Authorization: `Bearer ${userToken}`,
-  //       },
-  //     })
-  //     .then(res => {
-  //       if (res.data.success === true) {
-  //         console.log('postReply api response', res.data);
-  //         setReply('');
-  //         setShowReplyCommentInput(false);
-  //       }
-  //     })
-  //     .catch(error => {
-  //       console.log('postReply api error', error);
-  //     });
-  // };
+  const [showMenu, setShowMenu] = useState(false);
 
   const likeUnLikeComment = async id => {
     let userToken = await AsyncStorage.getItem('accessToken');
@@ -95,97 +61,164 @@ export default Comment = props => {
       });
   };
 
+  const deleteCommentById = async id => {
+    console.log('deleteCommentById id', id);
+    let userToken = await AsyncStorage.getItem('accessToken');
+    const params = {};
+    await axios
+      .post(`${BaseUrl}sayhey/deletePostComment/${id}`, params, {
+        headers: {
+          'content-type': 'application/json',
+          Authorization: `Bearer ${userToken}`,
+        },
+      })
+      .then(res => {
+        if (res.data.success === true) {
+          alert('Comment Deleted');
+          props.getCommentList();
+        }
+      })
+      .catch(err => {
+        console.log('deleteCommentById api error ', err);
+      });
+  };
+
   const convertDate = chatDateTime => {
     var msDiff = moment(chatDateTime).fromNow();
     return msDiff;
   };
+
   return (
-    <View style={styles.container}>
-      <View style={styles.headerWrapper}>
-        <Image
-          source={{
-            uri: props.data.profilePhoto,
-          }}
-          style={styles.avatar}
+    <Pressable onPress={() => props.updateActiveCommentId(null)}>
+      {reportCommentId != null && (
+        <CommentReportReasonsPopup
+          closePopup={() => setReportCommentId(null)}
+          reportCommentId={reportCommentId}
         />
-        <View style={styles.listenerDataWrapper}>
-          <View
-            style={{
-              width: '100%',
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-              alignItems: 'flex-start',
-            }}>
+      )}
+      <View style={styles.container}>
+        <View style={styles.headerWrapper}>
+          <Image
+            source={{
+              uri: props.data.profilePhoto,
+            }}
+            style={styles.avatar}
+          />
+          <View style={styles.listenerDataWrapper}>
             <View
               style={{
+                width: '100%',
                 flexDirection: 'row',
-                justifyContent: 'center',
-                alignItems: 'center',
-                marginBottom: 5,
+                justifyContent: 'space-between',
+                alignItems: 'flex-start',
               }}>
-              <Text style={styles.listenerName}>{props.data.userName}</Text>
-              {props.data.isListener && (
-                <Image
-                  source={require('../../assets/verifiedIcon.png')}
-                  style={{ width: 12, height: 12 }}
-                />
-              )}
-              {/* {props.data?.isAIBot == 1 && (
+              <View
+                style={{
+                  flexDirection: 'row',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  marginBottom: 5,
+                }}>
+                <Text style={styles.listenerName}>{props.data.userName}</Text>
+                {props.data.isListener && (
+                  <Image
+                    source={require('../../assets/verifiedIcon.png')}
+                    style={{ width: 12, height: 12 }}
+                  />
+                )}
+                {/* {props.data?.isAIBot == 1 && (
                 <Text style={{ marginLeft: 5, color: 'grey', fontSize: 12 }}>
                   AiBot
                 </Text>
               )} */}
+              </View>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }}>
+                <Text style={styles.dateText}>
+                  {convertDate(props.data.createdDateTime)}
+                </Text>
+                <TouchableOpacity
+                  onPress={() =>
+                    props.updateActiveCommentId(props.data.postCommentId)
+                  }>
+                  <Image
+                    source={require('../../assets/menuDotsIcon.png')}
+                    style={{ width: 3, height: 12 }}
+                  />
+                </TouchableOpacity>
+                {props.activeCommentId == props.data.postCommentId && (
+                  <View
+                    style={{
+                      position: 'absolute',
+                      top: 0,
+                      right: 0,
+                      backgroundColor: 'white',
+                      padding: 10,
+                      borderRadius: 5,
+                      elevation: 5,
+                      zIndex: 1,
+                    }}>
+                    {props.currentUserId == props.data.userId && (
+                      <Pressable
+                        style={{ padding: 10 }}
+                        onPress={() =>
+                          deleteCommentById(props.data.postCommentId)
+                        }>
+                        <Text style={{ color: 'red' }}>Delete</Text>
+                      </Pressable>
+                    )}
+                    <Pressable
+                      style={{ padding: 10 }}
+                      onPress={() =>
+                        setReportCommentId(props.data.postCommentId)
+                      }>
+                      <Text style={{ color: 'black' }}>Report Comment</Text>
+                    </Pressable>
+                  </View>
+                )}
+              </View>
             </View>
-            <View
-              style={{
-                flexDirection: 'row',
-                justifyContent: 'center',
-                alignItems: 'center',
-              }}>
-              <Text style={styles.dateText}>
-                {convertDate(props.data.createdDateTime)}
-              </Text>
-              <Image
-                source={require('../../assets/menuDotsIcon.png')}
-                style={{ width: 3, height: 12 }}
-              />
+            <View style={{ marginBottom: 20 }}>
+              <Text style={styles.commentText}>{props.data.comments}</Text>
             </View>
-          </View>
-          <View style={{ marginBottom: 20 }}>
-            <Text style={styles.commentText}>{props.data.comments}</Text>
-          </View>
-          <View style={{ flexDirection: 'row' }}>
-            <TouchableOpacity
-              onPress={() => likeUnLikeComment(props.data.postCommentId)}
-              style={[styles.actionWrapper, { backgroundColor: '#FFEEEE' }]}>
-              <Text style={styles.actionText}>{props.data.likeCount}</Text>
-              <Image
-                source={
-                  commentLike
-                    ? require('../../assets/likeFilledIcon.png')
-                    : require('../../assets/likeOutlineIcon.png')
-                }
-                style={
-                  commentLike
-                    ? { width: 16, height: 16 }
-                    : { width: 12, height: 12 }
-                }
-              />
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => props.replyComment(props.data)}
-              style={[styles.actionWrapper, { backgroundColor: '#E1F3FD' }]}>
-              <Text style={styles.actionText}>{commentRepliedList.length}</Text>
-              <Image
-                source={require('../../assets/replyIcon.png')}
-                style={{ width: 14, height: 12 }}
-              />
-            </TouchableOpacity>
+            <View style={{ flexDirection: 'row' }}>
+              <TouchableOpacity
+                onPress={() => likeUnLikeComment(props.data.postCommentId)}
+                style={[styles.actionWrapper, { backgroundColor: '#FFEEEE' }]}>
+                <Text style={styles.actionText}>{props.data.likeCount}</Text>
+                <Image
+                  source={
+                    commentLike
+                      ? require('../../assets/likeFilledIcon.png')
+                      : require('../../assets/likeOutlineIcon.png')
+                  }
+                  style={
+                    commentLike
+                      ? { width: 16, height: 16 }
+                      : { width: 12, height: 12 }
+                  }
+                />
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => props.replyComment(props.data)}
+                style={[styles.actionWrapper, { backgroundColor: '#E1F3FD' }]}>
+                <Text style={styles.actionText}>
+                  {commentRepliedList.length}
+                </Text>
+                <Image
+                  source={require('../../assets/replyIcon.png')}
+                  style={{ width: 14, height: 12 }}
+                />
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
-      </View>
 
-      {/* {showReplyCommentInput && (
+        {/* {showReplyCommentInput && (
         <View style={styles.sendCommentWrapper}>
           <View style={styles.textInputContainer}>
             <View style={styles.textInputWrapper}>
@@ -210,88 +243,127 @@ export default Comment = props => {
         </View>
       )} */}
 
-      {/* Reply to comment */}
-      {commentRepliedList.length > 0 &&
-        commentRepliedList.map((item, index) => {
-          return (
-            <View key={index} style={[styles.headerWrapper, { marginTop: 20 }]}>
-              <View style={{ width: 50 }}>
-                {/* Placeholder for reply tab space */}
-              </View>
-              <Image
-                source={{
-                  uri: item.profilePhoto,
-                }}
-                style={styles.avatar}
-              />
-              <View style={styles.listenerDataWrapper}>
-                <View
-                  style={{
-                    width: '100%',
-                    flexDirection: 'row',
-                    justifyContent: 'space-between',
-                    alignItems: 'flex-start',
-                  }}>
+        {/* Reply to comment */}
+        {commentRepliedList.length > 0 &&
+          commentRepliedList.map((item, index) => {
+            return (
+              <View
+                key={index}
+                style={[styles.headerWrapper, { marginTop: 20 }]}>
+                <View style={{ width: 50 }}>
+                  {/* Placeholder for reply tab space */}
+                </View>
+                <Image
+                  source={{
+                    uri: item.profilePhoto,
+                  }}
+                  style={styles.avatar}
+                />
+                <View style={styles.listenerDataWrapper}>
                   <View
                     style={{
+                      width: '100%',
                       flexDirection: 'row',
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                      marginBottom: 5,
+                      justifyContent: 'space-between',
+                      alignItems: 'flex-start',
                     }}>
-                    <Text style={styles.listenerName}>{item.userName}</Text>
-                    {item.isListener && (
-                      <Image
-                        source={require('../../assets/verifiedIcon.png')}
-                        style={{ width: 12, height: 12 }}
-                      />
-                    )}
-                    {/* {item.isAIBot == 1 && (
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        marginBottom: 5,
+                      }}>
+                      <Text style={styles.listenerName}>{item.userName}</Text>
+                      {item.isListener && (
+                        <Image
+                          source={require('../../assets/verifiedIcon.png')}
+                          style={{ width: 12, height: 12 }}
+                        />
+                      )}
+                      {/* {item.isAIBot == 1 && (
                       <Text style={{ color: 'grey', fontSize: 12 }}>AiBot</Text>
                     )} */}
+                    </View>
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                      }}>
+                      <Text style={styles.dateText}>
+                        {convertDate(item.createdDateTime)}
+                      </Text>
+                      <TouchableOpacity
+                        onPress={() =>
+                          props.updateActiveCommentId(item.postCommentId)
+                        }>
+                        <Image
+                          source={require('../../assets/menuDotsIcon.png')}
+                          style={{ width: 3, height: 12 }}
+                        />
+                      </TouchableOpacity>
+                      {props.activeCommentId == item.postCommentId && (
+                        <View
+                          style={{
+                            position: 'absolute',
+                            top: 0,
+                            right: 0,
+                            backgroundColor: 'white',
+                            padding: 10,
+                            borderRadius: 5,
+                            elevation: 5,
+                            zIndex: 1,
+                          }}>
+                          {props.currentUserId == item.userId && (
+                            <Pressable
+                              style={{ padding: 10 }}
+                              onPress={() =>
+                                deleteCommentById(item.postCommentId)
+                              }>
+                              <Text style={{ color: 'red' }}>Delete</Text>
+                            </Pressable>
+                          )}
+                          <Pressable
+                            style={{ padding: 10 }}
+                            onPress={() =>
+                              setReportCommentId(item.postCommentId)
+                            }>
+                            <Text style={{ color: 'black' }}>
+                              Report Comment
+                            </Text>
+                          </Pressable>
+                        </View>
+                      )}
+                    </View>
                   </View>
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                    }}>
-                    <Text style={styles.dateText}>
-                      {convertDate(item.createdDateTime)}
-                    </Text>
-                    <Image
-                      source={require('../../assets/menuDotsIcon.png')}
-                      style={{ width: 3, height: 12 }}
-                    />
+                  <View style={{ marginBottom: 20 }}>
+                    <Text style={styles.commentText}>{item.comments}</Text>
                   </View>
-                </View>
-                <View style={{ marginBottom: 20 }}>
-                  <Text style={styles.commentText}>{item.comments}</Text>
-                </View>
-                <View style={{ flexDirection: 'row' }}>
-                  <TouchableOpacity
-                    onPress={() => likeUnLikeComment(item.postCommentId)}
-                    style={[
-                      styles.actionWrapper,
-                      { backgroundColor: '#FFEEEE' },
-                    ]}>
-                    <Text style={styles.actionText}>
-                      {props.data.likeCount}
-                    </Text>
-                    <Image
-                      source={
-                        commentLike
-                          ? require('../../assets/likeFilledIcon.png')
-                          : require('../../assets/likeOutlineIcon.png')
-                      }
-                      style={
-                        commentLike
-                          ? { width: 16, height: 16 }
-                          : { width: 12, height: 12 }
-                      }
-                    />
-                  </TouchableOpacity>
-                  {/* <TouchableOpacity
+                  <View style={{ flexDirection: 'row' }}>
+                    <TouchableOpacity
+                      onPress={() => likeUnLikeComment(item.postCommentId)}
+                      style={[
+                        styles.actionWrapper,
+                        { backgroundColor: '#FFEEEE' },
+                      ]}>
+                      <Text style={styles.actionText}>
+                        {props.data.likeCount}
+                      </Text>
+                      <Image
+                        source={
+                          commentLike
+                            ? require('../../assets/likeFilledIcon.png')
+                            : require('../../assets/likeOutlineIcon.png')
+                        }
+                        style={
+                          commentLike
+                            ? { width: 16, height: 16 }
+                            : { width: 12, height: 12 }
+                        }
+                      />
+                    </TouchableOpacity>
+                    {/* <TouchableOpacity
                     onPress={() => props.replyComment(item)}
                     style={[
                       styles.actionWrapper,
@@ -305,12 +377,13 @@ export default Comment = props => {
                       style={{ width: 14, height: 12 }}
                     />
                   </TouchableOpacity> */}
+                  </View>
                 </View>
               </View>
-            </View>
-          );
-        })}
-    </View>
+            );
+          })}
+      </View>
+    </Pressable>
   );
 };
 

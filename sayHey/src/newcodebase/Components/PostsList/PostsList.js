@@ -80,7 +80,7 @@ export default PostsList = props => {
 
   const renderPost = ({ item }) => {
     // console.log('renderPost item ', item);
-    return <Post update data={item} />;
+    return <Post refresh={() => onRefresh()} data={item} />;
   };
 
   return (
