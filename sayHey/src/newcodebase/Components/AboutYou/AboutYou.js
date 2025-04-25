@@ -3,11 +3,13 @@ import Colors from '../../Styles/Colors';
 import EditProfilePopup from '../EditProfilePopup/EditProfilePopup';
 import { useState } from 'react';
 import WebviewPopup from '../WebviewPopup/WebviewPopup';
+import ProfileImageSelectionPopup from '../ProfileImageSelectionPopup/ProfileImageSelectionPopup';
 
 export default AboutYou = props => {
   const [showEditProfilePopup, setShowEditProfilePopup] = useState(false);
   const [showPrivacy, setShowPrivacy] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
+  const [showProfileImagePopup, setShowProfileImagePopup] = useState(false);
   return (
     <View style={styles.container}>
       {showEditProfilePopup && (
@@ -26,7 +28,16 @@ export default AboutYou = props => {
           url={'https://sayhey.co.in/contact-us/'}
         />
       )}
-      <TouchableOpacity style={styles.profileImageWrapper}>
+
+      {showProfileImagePopup && (
+        <ProfileImageSelectionPopup
+          closePopup={() => setShowProfileImagePopup(false)}
+        />
+      )}
+
+      <TouchableOpacity
+        onPress={() => setShowProfileImagePopup(true)}
+        style={styles.profileImageWrapper}>
         <View style={styles.profileImagePlaceholder}></View>
       </TouchableOpacity>
       <Text
