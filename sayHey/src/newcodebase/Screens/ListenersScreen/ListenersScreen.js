@@ -2,9 +2,11 @@ import {
   ActivityIndicator,
   AppState,
   Dimensions,
+  FlatList,
   Image,
   PermissionsAndroid,
   Platform,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
@@ -34,15 +36,22 @@ import RNCallKeep from 'react-native-callkeep';
 import Header from '../../Components/Header/Header';
 import CompleteProfileBanner from '../../Components/CompleteProfileBanner/CompleteProfileBanner';
 import CallWindow from '../../Components/CallWindow/CallWindow';
+import { useImmer } from 'use-immer';
 const { width, height } = Dimensions.get('window');
 
 const ListenersScreen = () => {
   const navigation = useNavigation();
   const isFocused = useIsFocused();
+  const [pageIndex, setPageIndex] = useImmer(1);
+  const [refreshing, setRefreshing] = useImmer(false);
+  const [
+    onEndReachedCalledDuringMomentum,
+    setOnEndReachedCalledDuringMomentum,
+  ] = useImmer(false);
   const [refreshRenderCounter, setRefreshRenderCounter] = useState(0);
   const [appStatus, setAppStatus] = useState(AppState.currentState);
   const [sessionId, setSessionId] = useState(null);
-  const [listenerData, setListenerData] = useState([]);
+  const [listenerData, setListenerData] = useImmer([]);
   const [pendingSessionListenerDetails, setPendingSessionListenerDetails] =
     useState(null);
   const [listenerCallbackVisible, setListenerCallbackVisible] = useState(false);
@@ -57,6 +66,12 @@ const ListenersScreen = () => {
     if (Platform.OS == 'android') getPermissions();
     if (Platform.OS == 'ios') getPermissionsIos();
   }, []);
+
+  useEffect(() => {
+    if (pageIndex > 1) {
+      getListeners(pageIndex);
+    }
+  }, [pageIndex]);
 
   const getPermissions = async () => {
     let message = '';
@@ -93,7 +108,6 @@ const ListenersScreen = () => {
           if (enabled) setPhoneAccountsEnabled(true);
           else {
             setPhoneAccountsEnabled(false);
-            setupCallNotification();
           }
         });
       console.log('permissionMessage', message);
@@ -141,12 +155,12 @@ const ListenersScreen = () => {
   }, [appStatus]);
 
   useEffect(() => {
-    getListeners();
+    getListeners(1);
   }, [refreshRenderCounter]);
 
   useEffect(() => {
     if (isFocused) {
-      getListeners();
+      getListeners(1);
     }
   }, [isFocused]);
 
@@ -155,61 +169,6 @@ const ListenersScreen = () => {
     if (sessionId?.length > 0) {
       getListenerDetailsFromLocal();
     }
-    // if (sessionId?.length > 0) {
-    //   const unsub = onSnapshot(doc(db, 'calls', sessionId), doc => {
-    //     // console.log('Current data: ', doc.data());
-
-    //     if (doc.data()?.callCancelledBySystem == true) {
-    //       cancelCallNotification(sessionId);
-    //       setListenerCallbackVisible(false);
-    //       alert(`Call request cancelled by system due to inactivity!`);
-    //       setSelectedListenerDetails(null);
-    //       setSessionId(null);
-    //     }
-
-    //     if (doc.data()?.userJoinStatus == 'NoResponseFromUser') {
-    //       cancelCallNotification(sessionId);
-    //       setListenerCallbackVisible(false);
-    //       alert(`You have missed a session. Tap to book again!`);
-    //       setSelectedListenerDetails(null);
-    //       setSessionId(null);
-    //       onRefresh();
-    //     }
-
-    //     if (
-    //       doc.data()?.listenerJoinStatus == 'waiting' &&
-    //       doc.data()?.userJoinStatus != 'declined' &&
-    //       doc.data()?.userJoinStatus != 'NoResponseFromUser' &&
-    //       doc.data()?.callCancelledBySystem != true
-    //     ) {
-    //       setListenerCallbackVisible(true);
-    //       setSelectedListenerDetails(null);
-    //     } else setListenerCallbackVisible(false);
-
-    //     if (doc.data()?.userJoinStatus == 'declined') {
-    //       setListenerCallbackVisible(false);
-    //       setSelectedListenerDetails(null);
-    //       setSessionId(null);
-    //       onRefresh();
-    //     }
-
-    //     if (
-    //       doc.data()?.listenerJoinStatus == 'online' &&
-    //       doc.data()?.callStatus != 'started' &&
-    //       doc.data()?.callEndedByListener != true &&
-    //       doc.data()?.callEndedByUser != true
-    //     )
-    //       goToActiveCallScreen();
-
-    //     if (doc.data()?.listenerJoinStatus == 'declined') {
-    //       alert(
-    //         `${selectedListenerDetails.fullName} is busy with another user. Try booking a session with other listeners`,
-    //       );
-    //       setSelectedListenerDetails(null);
-    //       setSessionId(null);
-    //     }
-    //   });
-    // }
   }, [sessionId]);
 
   const goToActiveCallScreen = async () => {
@@ -234,23 +193,30 @@ const ListenersScreen = () => {
     setSelectedListenerDetails(null);
   };
 
-  const getListeners = async () => {
+  const getListeners = async index => {
     if (sessionId == null) {
       let userToken = await AsyncStorage.getItem('accessToken');
       axios
-        .get(BaseUrl + 'sayhey/GetActiveListenerList', {
-          headers: {
-            'content-type': 'application/json',
-            Authorization: `Bearer ${userToken}`,
+        .get(
+          BaseUrl +
+            `sayhey/GetActiveListenerList?pageIndex=${index}&pageSize=${20}`,
+          {
+            headers: {
+              'content-type': 'application/json',
+              Authorization: `Bearer ${userToken}`,
+            },
           },
-        })
+        )
         .then(async response => {
           if (response.data.success == true) {
-            // console.log('listenersData', response.data.data);
-            let availableListeners = response.data.data.filter(
-              i => i.availStatus == 3 || i.availStatus == 1,
-            );
-            setListenerData(response.data.data);
+            console.log('listenersData', response.data.data.length, pageIndex);
+            // let availableListeners = response.data.data.filter(
+            //   i => i.availStatus == 3 || i.availStatus == 1,
+            // );
+            const newData = response.data.data;
+            setListenerData(draft => {
+              draft.push(...newData);
+            });
 
             if (response.data.message != 'success') {
               setSessionId(response.data.message);
@@ -291,7 +257,7 @@ const ListenersScreen = () => {
           updateDoc(doc(db, 'calls', sessionId), {
             userJoinStatus: 'declined',
           });
-          getListeners();
+          getListeners(1);
         }
       })
       .catch(error => {
@@ -317,9 +283,18 @@ const ListenersScreen = () => {
     console.log('selected listener', item);
     setSelectedListenerDetails({ ...item, immediateRequest });
   };
+  // const onRefresh = async () => {
+  //   getListeners(1);
+  //   console.log('onrefresh called');
+  // };
+
   const onRefresh = async () => {
-    getListeners();
-    console.log('onrefresh called');
+    console.log('onRefresh called');
+    setRefreshing(true);
+    setListenerData([]); // Clear the current list
+    setPageIndex(1); // Reset to the first page
+    getListeners(1);
+    setRefreshing(false);
   };
 
   const updateSessionData = data => {
@@ -328,8 +303,16 @@ const ListenersScreen = () => {
     // setPendingSessionListenerDetails(data.listenerDetails);
     // setSelectedListenerDetails(null);
   };
+
+  const handleMore = async () => {
+    console.log('handleMore called');
+    if (!onEndReachedCalledDuringMomentum) {
+      setOnEndReachedCalledDuringMomentum(true); // Set the flag to true
+      setPageIndex(draft => draft + 1);
+    }
+  };
   return (
-    <ScrollView
+    <View
       scrollEnabled={true}
       showsVerticalScrollIndicator={false}
       contentContainerStyle={styles.container}>
@@ -387,84 +370,14 @@ const ListenersScreen = () => {
           </View>
         )} */}
 
-      <View
-        style={[
-          { marginTop: 20, marginBottom: 30 },
-          GlobalStyle.paddingHorizontal,
-        ]}
-        pointerEvents={sessionId ? 'none' : 'auto'}>
-        <View style={styles.headingWrapper}>
-          <Text style={styles.headingText}>Talk to a real person</Text>
-          <AvatarGroup data={listenerData} />
-        </View>
-        <Text style={styles.paragraphText}>
-          Let us match you with someone who cares
-        </Text>
-        <View style={styles.btnContainer}>
-          <TouchableOpacity
-            onPress={() => navigation.navigate('MatchListenerScreen')}
-            style={[
-              GlobalStyle.halfBtn,
-              {
-                width: 140,
-                borderWidth: 0,
-                backgroundColor: Colors.primaryGreen400,
-                marginRight: 10,
-              },
-            ]}>
-            <Image
-              source={require('../../assets/callIcon1.png')}
-              style={{ width: 16, height: 16 }}
-            />
-            <Text style={styles.btnText}>Start a call</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[
-              GlobalStyle.halfBtn,
-              {
-                width: 140,
-                borderWidth: 0,
-                backgroundColor: Colors.primaryBlue300,
-              },
-            ]}>
-            <Image
-              source={require('../../assets/chatIcon1.png')}
-              style={{ width: 16, height: 16 }}
-            />
-            <Text style={styles.btnText}>Start a chat</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-
-      <View
-        style={[
-          { borderTopWidth: 4, borderColor: '#EEEEEE' },
-          GlobalStyle.paddingHorizontal,
-        ]}>
-        <Text
-          style={{
-            marginTop: 30,
-            fontFamily: 'Nunito-Bold',
-            fontSize: 18,
-            color: Colors.black,
-          }}>
-          Or, choose a listener at just{' '}
-          <Text style={{ color: '#25A4DA' }}>₹1 / min</Text> for calls and{' '}
-          <Text style={{ color: '#25A4DA' }}>₹0.5 / min</Text> for chats
-        </Text>
-      </View>
-      <View
-        style={GlobalStyle.paddingHorizontal}
-        pointerEvents={sessionId ? 'none' : 'auto'}>
-        {listenerData?.length == 0 && (
-          <ActivityIndicator
-            size="large"
-            color={Colors.primaryBlue950}
-            style={{ margin: 30 }}
-          />
-        )}
-        {listenerData.map((item, index) => {
+      {listenerData?.length == 0 && (
+        <ActivityIndicator
+          size="large"
+          color={Colors.primaryBlue950}
+          style={{ margin: 30 }}
+        />
+      )}
+      {/* {listenerData.map((item, index) => {
           return (
             <ListenerPreview
               key={index}
@@ -474,9 +387,105 @@ const ListenersScreen = () => {
               }
             />
           );
-        })}
-      </View>
-    </ScrollView>
+        })} */}
+
+      {listenerData && (
+        <FlatList
+          data={listenerData}
+          renderItem={({ item, index }) => (
+            // console.log('item', item);
+            // console.log('index', index);
+
+            <View
+              style={GlobalStyle.paddingHorizontal}
+              pointerEvents={sessionId ? 'none' : 'auto'}>
+              {index == 0 && (
+                <View
+                  style={[{ marginTop: 20, marginBottom: 30 }]}
+                  pointerEvents={sessionId ? 'none' : 'auto'}>
+                  <View style={styles.headingWrapper}>
+                    <Text style={styles.headingText}>
+                      Talk to a real person
+                    </Text>
+                    <AvatarGroup data={listenerData} />
+                  </View>
+                  <Text style={styles.paragraphText}>
+                    Let us match you with someone who cares
+                  </Text>
+                  <View style={styles.btnContainer}>
+                    <TouchableOpacity
+                      onPress={() => navigation.navigate('MatchListenerScreen')}
+                      style={[
+                        GlobalStyle.halfBtn,
+                        {
+                          width: 140,
+                          borderWidth: 0,
+                          backgroundColor: Colors.primaryGreen400,
+                          marginRight: 10,
+                        },
+                      ]}>
+                      <Image
+                        source={require('../../assets/callIcon1.png')}
+                        style={{ width: 16, height: 16 }}
+                      />
+                      <Text style={styles.btnText}>Start a call</Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      style={[
+                        GlobalStyle.halfBtn,
+                        {
+                          width: 140,
+                          borderWidth: 0,
+                          backgroundColor: Colors.primaryBlue300,
+                        },
+                      ]}>
+                      <Image
+                        source={require('../../assets/chatIcon1.png')}
+                        style={{ width: 16, height: 16 }}
+                      />
+                      <Text style={styles.btnText}>Start a chat</Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              )}
+              {index == 0 && (
+                <View style={[{ borderTopWidth: 4, borderColor: '#EEEEEE' }]}>
+                  <Text
+                    style={{
+                      marginTop: 30,
+                      fontFamily: 'Nunito-Bold',
+                      fontSize: 18,
+                      color: Colors.black,
+                    }}>
+                    Or, choose a listener at just{' '}
+                    <Text style={{ color: '#25A4DA' }}>₹1 / min</Text> for calls
+                    and <Text style={{ color: '#25A4DA' }}>₹0.5 / min</Text> for
+                    chats
+                  </Text>
+                </View>
+              )}
+              <ListenerPreview
+                key={index}
+                listenerDetails={item}
+                onClickCallBtn={(listenerDetails, immediateRequest) =>
+                  onClickCallBtn(listenerDetails, immediateRequest)
+                }
+              />
+            </View>
+          )}
+          keyExtractor={(item, index) => index.toString()} // Use a unique key for each item
+          onEndReached={handleMore} // Load more data when the end is reached
+          onEndReachedThreshold={0.8} // Trigger `handleMore` when 50% of the list is scrolled
+          onMomentumScrollBegin={() =>
+            setOnEndReachedCalledDuringMomentum(false)
+          } // Reset the flag
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+          }
+        />
+      )}
+    </View>
   );
 };
 
@@ -484,7 +493,7 @@ export default ListenersScreen;
 
 const styles = StyleSheet.create({
   container: {
-    minHeight: 1200,
+    flex: 1,
     backgroundColor: 'white',
     paddingTop: Platform.OS == 'ios' ? width * 0.08 * 2 : 0,
   },
