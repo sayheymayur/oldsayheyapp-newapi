@@ -68,108 +68,101 @@ export default WalletScreen = () => {
     <SafeAreaView style={styles.container}>
       {/* Scrollable Content */}
       <View style={styles.contentWrapper}>
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.scrollContent}>
-          <View style={styles.headerContainer}>
-            <TouchableOpacity onPress={() => navigation.goBack()}>
-              <Image
-                source={require('../../assets/goBackIcon.png')}
-                style={{ width: 16, height: 12, marginRight: 10 }}
-              />
-            </TouchableOpacity>
-            <Text
-              style={{ fontSize: 16, fontWeight: '500', color: Colors.black }}>
-              Wallet
-            </Text>
-          </View>
-
-          {showPaymentPopup && (
-            <WalletRechargePopup
-              balance={balance}
-              selectedAmount={selectedAmount}
-              closePopup={() => handleClosePopup()}
+        <View style={styles.headerContainer}>
+          <TouchableOpacity onPress={() => navigation.goBack()}>
+            <Image
+              source={require('../../assets/goBackIcon.png')}
+              style={{ width: 16, height: 12, marginRight: 10 }}
             />
+          </TouchableOpacity>
+          <Text
+            style={{ fontSize: 16, fontWeight: '500', color: Colors.black }}>
+            Wallet
+          </Text>
+        </View>
+
+        {showPaymentPopup && (
+          <WalletRechargePopup
+            balance={balance}
+            selectedAmount={selectedAmount}
+            closePopup={() => handleClosePopup()}
+          />
+        )}
+
+        <View style={styles.balanceContainer}>
+          {balance != null && (
+            <Text
+              style={{ fontSize: 48, fontWeight: 400, color: Colors.black }}>
+              ₹{balance}
+            </Text>
           )}
+          <Text
+            style={{
+              fontSize: 14,
+              fontWeight: 500,
+              color: Colors.primaryBlue950,
+            }}>
+            Available balance. Last recharged ---- ago.
+          </Text>
+        </View>
 
-          <View style={styles.balanceContainer}>
-            {balance != null && (
-              <Text
-                style={{ fontSize: 48, fontWeight: 400, color: Colors.black }}>
-                ₹{balance}
-              </Text>
-            )}
-            <Text
-              style={{
-                fontSize: 14,
-                fontWeight: 500,
-                color: Colors.primaryBlue950,
-              }}>
-              Available balance. Last recharged ---- ago.
+        <View style={styles.actionContainer}>
+          <TouchableOpacity
+            onPress={() => handleAddMoney('200')}
+            style={[
+              GlobalStyle.halfBtn,
+              { width: '30%', backgroundColor: Colors.primaryGreen400 },
+            ]}>
+            <Text style={{ fontWeight: '700', fontSize: 16, color: '#1A4733' }}>
+              Add ₹200
             </Text>
-          </View>
+          </TouchableOpacity>
 
-          <View style={styles.actionContainer}>
-            <TouchableOpacity
-              onPress={() => handleAddMoney('200')}
-              style={[
-                GlobalStyle.halfBtn,
-                { width: '30%', backgroundColor: Colors.primaryGreen400 },
-              ]}>
-              <Text
-                style={{ fontWeight: '700', fontSize: 16, color: '#1A4733' }}>
-                Add ₹200
-              </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              onPress={() => handleAddMoney('500')}
-              style={[
-                GlobalStyle.halfBtn,
-                { width: '30%', backgroundColor: Colors.primaryGreen400 },
-              ]}>
-              <Text
-                style={{ fontWeight: '700', fontSize: 16, color: '#1A4733' }}>
-                Add ₹500
-              </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              onPress={() => handleAddMoney(null)}
-              style={[
-                GlobalStyle.halfBtn,
-                { width: '30%', backgroundColor: Colors.primaryGreen400 },
-              ]}>
-              <Text
-                style={{ fontWeight: '700', fontSize: 16, color: '#1A4733' }}>
-                Add Money
-              </Text>
-            </TouchableOpacity>
-          </View>
-
-          <View style={styles.bannerContainer}>
-            <View
-              style={{
-                height: 50,
-                width: 50,
-                backgroundColor: Colors.primaryBlue300,
-                borderRadius: 8,
-                marginRight: 15,
-              }}></View>
-            <Text
-              style={{
-                flex: 1,
-                fonsize: 14,
-                fontWeight: 500,
-                color: Colors.primaryBlue950,
-              }}>
-              Get an additional 20% bonus on every recharge of ₹100 and above.
-              Offer ends soon!
+          <TouchableOpacity
+            onPress={() => handleAddMoney('500')}
+            style={[
+              GlobalStyle.halfBtn,
+              { width: '30%', backgroundColor: Colors.primaryGreen400 },
+            ]}>
+            <Text style={{ fontWeight: '700', fontSize: 16, color: '#1A4733' }}>
+              Add ₹500
             </Text>
-          </View>
+          </TouchableOpacity>
 
-          <TransactionList />
-        </ScrollView>
+          <TouchableOpacity
+            onPress={() => handleAddMoney(null)}
+            style={[
+              GlobalStyle.halfBtn,
+              { width: '30%', backgroundColor: Colors.primaryGreen400 },
+            ]}>
+            <Text style={{ fontWeight: '700', fontSize: 16, color: '#1A4733' }}>
+              Add Money
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.bannerContainer}>
+          <View
+            style={{
+              height: 50,
+              width: 50,
+              backgroundColor: Colors.primaryBlue300,
+              borderRadius: 8,
+              marginRight: 15,
+            }}></View>
+          <Text
+            style={{
+              flex: 1,
+              fonsize: 14,
+              fontWeight: 500,
+              color: Colors.primaryBlue950,
+            }}>
+            Get an additional 20% bonus on every recharge of ₹100 and above.
+            Offer ends soon!
+          </Text>
+        </View>
+
+        <TransactionList />
       </View>
     </SafeAreaView>
   );
