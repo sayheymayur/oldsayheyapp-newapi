@@ -209,7 +209,7 @@ const ListenersScreen = () => {
         )
         .then(async response => {
           if (response.data.success == true) {
-            console.log('listenersData', response.data.data.length, pageIndex);
+            // console.log('listenersData', response.data.data.length, pageIndex);
             // let availableListeners = response.data.data.filter(
             //   i => i.availStatus == 3 || i.availStatus == 1,
             // );
