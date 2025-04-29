@@ -1,36 +1,81 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import SessionDetails from '../SessionDetails/SessionDetails';
 import Colors from '../../Styles/Colors';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import { useEffect, useState } from 'react';
 import { BaseUrl } from '../../Api/Url';
+import { useImmer } from 'use-immer';
 
 export default SessionHistoryList = props => {
-  const [sessionList, setSessionList] = useState([]);
+  const [sessionsList, setSessionsList] = useImmer([]);
+  const [pageIndex, setPageIndex] = useImmer(1);
+  const [refreshing, setRefreshing] = useImmer(false);
+  const [
+    onEndReachedCalledDuringMomentum,
+    setOnEndReachedCalledDuringMomentum,
+  ] = useImmer(false);
 
   useEffect(() => {
-    getTransactions();
+    getSessions(1);
   }, []);
 
-  const getTransactions = async () => {
+  useEffect(() => {
+    if (pageIndex > 1) {
+      getSessions(pageIndex);
+    }
+  }, [pageIndex]);
+
+  const getSessions = async index => {
     const userToken = await AsyncStorage.getItem('accessToken');
     await axios
-      .get(BaseUrl + 'sayhey/GetUserLedger', {
-        headers: {
-          'content-type': 'application/json',
-          Authorization: `Bearer ${userToken}`,
+      .get(
+        // BaseUrl + 'sayhey/GetUserLedger',
+        `${BaseUrl}sayhey/GetUserLedger?pageIndex=${index}&pageSize=${20}`,
+        {
+          headers: {
+            'content-type': 'application/json',
+            Authorization: `Bearer ${userToken}`,
+          },
         },
-      })
+      )
       .then(async response => {
         if (response.data.success == true) {
-          console.log('getTransactions api res', response.data.data);
-          setSessionList(response.data.data);
+          console.log('getSessions api res', index, response.data.data.length);
+          const newData = response.data.data;
+          setSessionsList(draft => {
+            draft.push(...newData);
+          });
         }
       })
       .catch(error => {
-        console.log('getTransactions api error', error);
+        console.log('getSessions api error', error);
       });
+  };
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    setSessionsList([]); // Clear the current list
+    setPageIndex(1); // Reset to the first page
+    getSessions(1);
+    setRefreshing(false);
+  };
+
+  const handleMore = async () => {
+    if (!onEndReachedCalledDuringMomentum) {
+      setOnEndReachedCalledDuringMomentum(true); // Set the flag to true
+      setPageIndex(draft => draft + 1);
+    }
+  };
+
+  const renderTransactionView = ({ item, index }) => {
+    // console.log('renderPost item ', item);
+    // return <Post refresh={() => onRefresh()} data={item} />;
+    return (
+      <View key={index}>
+        <SessionDetails data={item} />
+      </View>
+    );
   };
 
   return (
@@ -46,14 +91,30 @@ export default SessionHistoryList = props => {
       <SessionDetails type="chat" />
       <SessionDetails type="call" /> */}
 
-      {sessionList.map((item, index) => {
+      {/* {sessionList.map((item, index) => {
         if (item.isDebit)
           return (
             <View key={index}>
               <SessionDetails data={item} />
             </View>
           );
-      })}
+      })} */}
+
+      <FlatList
+        showsVerticalScrollIndicator={false}
+        data={sessionsList}
+        renderItem={({ item, index }) => renderTransactionView({ item, index })}
+        keyExtractor={(item, index) => index.toString()} // Use a unique key for each item
+        onEndReached={handleMore} // Load more data when the end is reached
+        onEndReachedThreshold={0.8} // Trigger `handleMore` when 50% of the list is scrolled
+        onMomentumScrollBegin={() => setOnEndReachedCalledDuringMomentum(false)} // Reset the flag
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
+        // ListFooterComponent={
+        //   refreshing ? <ActivityIndicator size="small" color="#0000ff" /> : null
+        // }
+      />
     </View>
   );
 };
