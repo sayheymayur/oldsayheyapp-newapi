@@ -1,6 +1,7 @@
 import {
   Dimensions,
   Image,
+  Modal,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -13,17 +14,19 @@ const windowHeight = Dimensions.get('window').height;
 export default LocationPopup = props => {
   console.log('StateList', props.data);
   return (
-    <View style={styles.popupBackground}>
-      <View style={styles.container}>
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.scrollViewContent}>
-          <Text style={styles.text}>Select your state</Text>
-          {props.data.map((item, index) => {
-            return (
-              <View key={index} style={styles.optionWrapper}>
+    <Modal>
+      <View style={styles.popupBackground}>
+        <View style={styles.container}>
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={styles.scrollViewContent}>
+            <Text style={styles.text}>Select your state</Text>
+            {props.data.map((item, index) => {
+              return (
                 <TouchableOpacity
-                  onPress={() => props.updateSelection(item.stateId)}>
+                  onPress={() => props.updateSelection(item.stateId)}
+                  key={index}
+                  style={styles.optionWrapper}>
                   <Image
                     source={
                       props.selected == item.stateId
@@ -32,14 +35,15 @@ export default LocationPopup = props => {
                     }
                     style={styles.optionIcon}
                   />
+
+                  <Text style={styles.text}>{item.stateName}</Text>
                 </TouchableOpacity>
-                <Text style={styles.text}>{item.stateName}</Text>
-              </View>
-            );
-          })}
-        </ScrollView>
+              );
+            })}
+          </ScrollView>
+        </View>
       </View>
-    </View>
+    </Modal>
   );
 };
 

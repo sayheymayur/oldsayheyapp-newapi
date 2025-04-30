@@ -365,7 +365,8 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     padding: 30,
     alignItems: 'center',
-    height: windowHeight * 0.6,
+    height: 'auto',
+    minHeight: windowHeight * 0.6,
   },
   headingText: {
     fontSize: 18,

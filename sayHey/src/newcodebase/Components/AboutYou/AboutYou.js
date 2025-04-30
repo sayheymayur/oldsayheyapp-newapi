@@ -1,15 +1,73 @@
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Colors from '../../Styles/Colors';
 import EditProfilePopup from '../EditProfilePopup/EditProfilePopup';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import WebviewPopup from '../WebviewPopup/WebviewPopup';
 import ProfileImageSelectionPopup from '../ProfileImageSelectionPopup/ProfileImageSelectionPopup';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import axios from 'axios';
+import { BaseUrl } from '../../Api/Url';
+import moment from 'moment';
 
 export default AboutYou = props => {
   const [showEditProfilePopup, setShowEditProfilePopup] = useState(false);
   const [showPrivacy, setShowPrivacy] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
   const [showProfileImagePopup, setShowProfileImagePopup] = useState(false);
+
+  const [age, setAge] = useState(null);
+  const [userData, setUserData] = useState(null);
+
+  useEffect(() => {
+    getUserProfile();
+  }, []);
+
+  const getUserProfile = async () => {
+    let userToken = await AsyncStorage.getItem('accessToken');
+
+    await axios
+      .get(`${BaseUrl}sayhey/getUserProfile`, {
+        headers: {
+          'content-type': 'application/json',
+          Authorization: `Bearer ${userToken}`,
+        },
+      })
+      .then(res => {
+        console.log('response at AboutYou', res.data.data.userData);
+        setUserData(res.data.data.userData);
+        isValidDDMMYYYY(res.data.data.userData.dob);
+      })
+      .catch(err => {
+        console.log('getUserProfile error at AboutYou', err);
+      });
+  };
+
+  const isValidDDMMYYYY = dateString => {
+    let formatValid = moment(dateString, 'DD-MM-YYYY', true).isValid();
+    if (formatValid) {
+      formateDate(moment.utc(dateString, 'DD-MM-YYYY').toDate());
+    }
+  };
+
+  const formateDate = datestring => {
+    let dateObject = datestring;
+    const today = new Date();
+    const birthDate = dateObject;
+    let age_now = today.getFullYear() - birthDate.getFullYear();
+    const monthDiff = today.getMonth() - birthDate.getMonth();
+
+    // Adjust age if the current month/day is before the birth month/day
+    if (
+      monthDiff < 0 ||
+      (monthDiff === 0 && today.getDate() < birthDate.getDate())
+    ) {
+      age_now--;
+    }
+
+    console.log('Calculated Age:', age_now);
+
+    setAge(age_now);
+  };
   return (
     <View style={styles.container}>
       {showEditProfilePopup && (
@@ -39,6 +97,25 @@ export default AboutYou = props => {
         onPress={() => setShowProfileImagePopup(true)}
         style={styles.profileImageWrapper}>
         <View style={styles.profileImagePlaceholder}></View>
+        <View
+          style={{
+            position: 'absolute',
+            bottom: 10,
+            right: 10,
+            padding: 5,
+            borderRadius: 15,
+            backgroundColor: 'white',
+            elevation: 1,
+          }}>
+          <Image
+            style={{
+              width: 15,
+              height: 15,
+            }}
+            resizeMode={'contain'}
+            source={require('../../assets/editIcon.png')}
+          />
+        </View>
       </TouchableOpacity>
       <Text
         style={{
@@ -47,7 +124,7 @@ export default AboutYou = props => {
           color: '#303030',
           marginBottom: 10,
         }}>
-        Anonymous
+        {userData?.username}
       </Text>
       <Text
         style={{
@@ -56,7 +133,8 @@ export default AboutYou = props => {
           color: '#686868',
           marginBottom: 50,
         }}>
-        25 years old, Mumbai
+        {`${age ? age + ' years old, ' : ''}`}
+        {`${userData.stateName ? userData.stateName : ''}`}
       </Text>
 
       <TouchableOpacity
