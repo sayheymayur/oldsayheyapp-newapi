@@ -108,7 +108,14 @@ export default ListenerDetailsPopup = ({
               <Text style={styles.listenerBioText}>
                 {listenerData.bio?.slice(0, 250)}
               </Text>
-              <View style={styles.buttonsWrapper}>
+
+              <View
+                pointerEvents={
+                  listenerData.availStatus == 1 || listenerData.availStatus == 3
+                    ? 'auto'
+                    : 'none'
+                }
+                style={styles.buttonsWrapper}>
                 <TouchableOpacity
                   onPress={() =>
                     listenerData.availStatus == 1 ||
@@ -118,7 +125,14 @@ export default ListenerDetailsPopup = ({
                   }
                   style={[
                     GlobalStyle.smallBtn,
-                    { backgroundColor: '#DDF3F6', width: '48%' },
+                    {
+                      backgroundColor:
+                        listenerData.availStatus == 1 ||
+                        listenerData.availStatus == 3
+                          ? '#DDF3F6'
+                          : '#e6e6e6',
+                      width: '48%',
+                    },
                   ]}>
                   <Image
                     source={require('../../assets/callIcon2.png')}
@@ -129,7 +143,14 @@ export default ListenerDetailsPopup = ({
                 <TouchableOpacity
                   style={[
                     GlobalStyle.smallBtn,
-                    { backgroundColor: '#DDF3F6', width: '48%' },
+                    {
+                      backgroundColor:
+                        listenerData.availStatus == 1 ||
+                        listenerData.availStatus == 3
+                          ? '#DDF3F6'
+                          : '#e6e6e6',
+                      width: '48%',
+                    },
                   ]}>
                   <Image
                     source={require('../../assets/chatIcon1.png')}

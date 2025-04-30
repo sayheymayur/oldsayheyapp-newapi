@@ -12,12 +12,7 @@ import GlobalStyle from '../../Styles/GlobalStyle';
 const ListenerPreview = props => {
   return (
     <Pressable
-      onPress={() =>
-        props.listenerDetails.availStatus == 1 ||
-        props.listenerDetails.availStatus == 3
-          ? props.onClickCallBtn(props.listenerDetails, false)
-          : null
-      }
+      onPress={() => props.onClickCallBtn(props.listenerDetails, false)}
       style={styles.container}>
       <View style={styles.headerWrapper}>
         {props.listenerDetails.profilePhoto && (
@@ -73,12 +68,27 @@ const ListenerPreview = props => {
           {props.listenerDetails.bio?.slice(0, 150)}
         </Text>
       </View>
-      <View style={styles.buttonsWrapper}>
+
+      <View
+        pointerEvents={
+          props.listenerDetails.availStatus == 1 ||
+          props.listenerDetails.availStatus == 3
+            ? 'auto'
+            : 'none'
+        }
+        style={styles.buttonsWrapper}>
         <TouchableOpacity
           onPress={() => props.onClickCallBtn(props.listenerDetails, true)}
           style={[
             GlobalStyle.smallBtn,
-            { backgroundColor: '#DDF3F6', width: '48%' },
+            {
+              backgroundColor:
+                props.listenerDetails.availStatus == 1 ||
+                props.listenerDetails.availStatus == 3
+                  ? '#DDF3F6'
+                  : '#e6e6e6',
+              width: '48%',
+            },
           ]}>
           <Image
             source={require('../../assets/callIcon2.png')}
@@ -89,7 +99,14 @@ const ListenerPreview = props => {
         <TouchableOpacity
           style={[
             GlobalStyle.smallBtn,
-            { backgroundColor: '#DDF3F6', width: '48%' },
+            {
+              backgroundColor:
+                props.listenerDetails.availStatus == 1 ||
+                props.listenerDetails.availStatus == 3
+                  ? '#DDF3F6'
+                  : '#e6e6e6',
+              width: '48%',
+            },
           ]}>
           <Image
             source={require('../../assets/chatIcon1.png')}
