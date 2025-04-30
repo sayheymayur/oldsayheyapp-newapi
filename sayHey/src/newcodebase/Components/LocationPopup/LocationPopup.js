@@ -14,7 +14,10 @@ const windowHeight = Dimensions.get('window').height;
 export default LocationPopup = props => {
   console.log('StateList', props.data);
   return (
-    <Modal>
+    <Modal
+      onRequestClose={() => props.closePopup()}
+      transparent={true}
+      visible={props.visible}>
       <View style={styles.popupBackground}>
         <View style={styles.container}>
           <ScrollView
@@ -63,6 +66,7 @@ const styles = StyleSheet.create({
     maxHeight: '60%', // Added to limit the height of the popup
     borderRadius: 20,
     padding: 30,
+    zIndex: 3,
   },
   scrollViewContent: {
     flexGrow: 1, // Ensures the ScrollView content can scroll properly

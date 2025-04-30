@@ -79,7 +79,11 @@ export default ListenerDetailsPopup = ({
       closePopup={() => closePopup()}
     />
   ) : (
-    <Modal animationType="slide" transparent={true} visible={true}>
+    <Modal
+      onRequestClose={() => closePopup()}
+      animationType="slide"
+      transparent={true}
+      visible={true}>
       <View style={styles.popupBackground}>
         <TouchableOpacity onPress={() => closePopup()} style={{ flex: 1 }}>
           {/* A pressable area to close the popup */}

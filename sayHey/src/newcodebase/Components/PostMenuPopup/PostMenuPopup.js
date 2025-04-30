@@ -116,7 +116,11 @@ export default PostMenuPopup = props => {
     return msDiff;
   };
   return (
-    <Modal animationType="slide" transparent={true} visible={true}>
+    <Modal
+      onRequestClose={() => props.closePopup()}
+      animationType="slide"
+      transparent={true}
+      visible={true}>
       <View style={styles.popupBackground}>
         <TouchableOpacity
           onPress={() => props.closePopup()}

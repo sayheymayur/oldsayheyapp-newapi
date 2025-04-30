@@ -244,12 +244,17 @@ export default EditProfilePopup = props => {
   };
 
   return (
-    <Modal animationType="slide" transparent={true} visible={true}>
+    <Modal
+      onRequestClose={() => props.closePopup()}
+      animationType="slide"
+      transparent={true}
+      visible={true}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.popupBackground}>
         {showGenderSelectionPopup && (
           <GenderPopup
+            closePopup={() => setShowGenderSelectionPopup(false)}
             updateSelection={option => handleGenderChange(option)}
             selected={selectedGender}
             data={genderData}
@@ -258,6 +263,7 @@ export default EditProfilePopup = props => {
 
         {showLocationPopup && (
           <LocationPopup
+            closePopup={() => setShowLocationPopup(false)}
             updateSelection={option => handleLocationChange(option)}
             selected={stateId}
             data={stateList}
@@ -270,9 +276,11 @@ export default EditProfilePopup = props => {
             value={new Date()}
           />
         )}
-        <View style={{ flex: 1 }}>
+        <TouchableOpacity
+          onPress={() => props.closePopup()}
+          style={{ flex: 1 }}>
           {/* A pressable area to close the popup */}
-        </View>
+        </TouchableOpacity>
         <View style={styles.centeredView}>
           <View style={styles.modalView}>
             <View style={styles.modelContent}>

@@ -238,6 +238,7 @@ export default PaymentPopup = props => {
       <View style={styles.popupBackground}>
         {showLocationPopup && (
           <LocationPopup
+            closePopup={() => setShowLocationPopup(false)}
             updateSelection={option => handleLocationChange(option)}
             selected={stateId}
             data={stateList}

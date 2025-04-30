@@ -1,6 +1,7 @@
 import {
   Dimensions,
   Image,
+  Modal,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -11,28 +12,33 @@ const windowHeight = Dimensions.get('window').height;
 
 export default GenderPopup = props => {
   return (
-    <View style={styles.popupBackground}>
-      <View style={styles.container}>
-        <Text style={styles.text}>{props.data.title}</Text>
-        {props.data.options.map(item => {
-          return (
-            <TouchableOpacity
-              onPress={() => props.updateSelection(item)}
-              style={styles.optionWrapper}>
-              <Image
-                source={
-                  props.selected == item
-                    ? require('../../assets/radioSelectedIcon.png')
-                    : require('../../assets/radioUnselectedIcon.png')
-                }
-                style={styles.optionIcon}
-              />
-              <Text style={styles.text}>{item}</Text>
-            </TouchableOpacity>
-          );
-        })}
+    <Modal
+      onRequestClose={() => props.closePopup()}
+      transparent={true}
+      visible={props.visible}>
+      <View style={styles.popupBackground}>
+        <View style={styles.container}>
+          <Text style={styles.text}>{props.data.title}</Text>
+          {props.data.options.map(item => {
+            return (
+              <TouchableOpacity
+                onPress={() => props.updateSelection(item)}
+                style={styles.optionWrapper}>
+                <Image
+                  source={
+                    props.selected == item
+                      ? require('../../assets/radioSelectedIcon.png')
+                      : require('../../assets/radioUnselectedIcon.png')
+                  }
+                  style={styles.optionIcon}
+                />
+                <Text style={styles.text}>{item}</Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
       </View>
-    </View>
+    </Modal>
   );
 };
 
