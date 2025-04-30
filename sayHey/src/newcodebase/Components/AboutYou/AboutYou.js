@@ -134,7 +134,7 @@ export default AboutYou = props => {
           marginBottom: 50,
         }}>
         {`${age ? age + ' years old, ' : ''}`}
-        {`${userData.stateName ? userData.stateName : ''}`}
+        {`${userData?.stateName ? userData.stateName : ''}`}
       </Text>
 
       <TouchableOpacity
