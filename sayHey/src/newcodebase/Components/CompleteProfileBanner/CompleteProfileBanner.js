@@ -14,6 +14,7 @@ import axios from 'axios';
 import { BaseUrl } from '../../Api/Url';
 import { useEffect, useState } from 'react';
 import moment from 'moment';
+import InfoBanner from '../InfoBanner/InfoBanner';
 const { width, height } = Dimensions.get('window');
 
 export default CompleteProfileBanner = () => {
@@ -82,10 +83,8 @@ export default CompleteProfileBanner = () => {
       setLoading(false);
     }
   };
-
-  return (
-    !loading &&
-    !validAge && (
+  if (!loading && !validAge)
+    return (
       <TouchableOpacity
         onPress={() => navigation.navigate('ProfileScreen')}
         style={[styles.container, GlobalStyle.paddingHorizontal]}>
@@ -100,8 +99,8 @@ export default CompleteProfileBanner = () => {
           to add your age!
         </Text>
       </TouchableOpacity>
-    )
-  );
+    );
+  else return <InfoBanner />;
 };
 
 const styles = StyleSheet.create({
