@@ -22,6 +22,7 @@ export default Post = props => {
   // console.log('post data', props.data);
 
   const navigation = useNavigation();
+  const [showFullPost, setShowFullPost] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
   const [postLike, setPostLike] = useState(props.data.postLike);
   const [postLikeCount, setPostLikeCount] = useState(props.data.postLikeCount);
@@ -124,7 +125,25 @@ export default Post = props => {
             </Pressable>
           </View>
           <View style={{ marginBottom: 20 }}>
-            <Text style={styles.commentText}>{props.data.description}</Text>
+            {props.data?.description?.length > 200 && !showFullPost ? (
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+                <Text style={styles.commentText}>
+                  {props.data.description.slice(0, 200)}
+                </Text>
+                <TouchableOpacity onPress={() => setShowFullPost(true)}>
+                  <Text
+                    style={{
+                      fontSize: 14,
+                      fontWeight: '600',
+                      color: '#54A4C7',
+                    }}>
+                    ...keep reading
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            ) : (
+              <Text style={styles.commentText}>{props.data.description}</Text>
+            )}
           </View>
           <View style={{ flexDirection: 'row' }}>
             <TouchableOpacity
