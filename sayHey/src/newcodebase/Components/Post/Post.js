@@ -19,7 +19,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 const { width, height } = Dimensions.get('window');
 
 export default Post = props => {
-  console.log('post data', props.data);
+  // console.log('post data', props.data);
 
   const navigation = useNavigation();
   const [showMenu, setShowMenu] = useState(false);
