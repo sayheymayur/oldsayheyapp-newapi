@@ -11,6 +11,8 @@ import {
   Image,
   TextInput,
   ActivityIndicator,
+  FlatList,
+  RefreshControl,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import Colors from '../../Styles/Colors';
@@ -22,6 +24,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { BaseUrl } from '../../../services/ApiUrl';
 import axios from 'axios';
 import { useImmer } from 'use-immer';
+import Comment from '../../Components/Comment/Comment';
 const { width, height } = Dimensions.get('window');
 
 export default ViewPostScreen = ({ route }) => {
@@ -31,28 +34,48 @@ export default ViewPostScreen = ({ route }) => {
   const navigation = useNavigation();
   const [comment, setComment] = useState('');
   const [replyComment, setReplyComment] = useState(null);
-
+  const [currentUserId, setCurrentUserId] = useState(null);
   const [commentListData, setCommentListData] = useImmer([]);
+  const [activeCommentId, setActiveCommentId] = useState(null);
+  const [pageIndex, setPageIndex] = useImmer(1);
+  const [refreshing, setRefreshing] = useImmer(false);
+  const [
+    onEndReachedCalledDuringMomentum,
+    setOnEndReachedCalledDuringMomentum,
+  ] = useImmer(false);
 
   useEffect(() => {
     getPostById();
   }, []);
 
-  const getCommentList = async () => {
-    setCommentListData([]);
+  useEffect(() => {
+    if (pageIndex > 1) {
+      getCommentList(pageIndex);
+    }
+  }, [pageIndex]);
+
+  const getCommentList = async index => {
     let userToken = await AsyncStorage.getItem('accessToken');
 
     await axios
-      .get(`${BaseUrl}sayhey/getPostCommentList/${postData.postId}`, {
-        headers: {
-          'content-type': 'application/json',
-          Authorization: `Bearer ${userToken}`,
+      .get(
+        `${BaseUrl}sayhey/getPostCommentList/${
+          postData.postId
+        }?pageIndex=${index}&pageSize=${20}`,
+        {
+          headers: {
+            'content-type': 'application/json',
+            Authorization: `Bearer ${userToken}`,
+          },
         },
-      })
+      )
       .then(res => {
         if (res.data.success === true) {
-          console.log('comment list data', res.data);
-          setCommentListData(res.data.data);
+          console.log('comment list data', res.data.data.length);
+          const newData = res.data.data;
+          setCommentListData(draft => {
+            draft.push(...newData);
+          });
         }
       })
       .catch(err => {
@@ -94,7 +117,7 @@ export default ViewPostScreen = ({ route }) => {
             res.data.data,
           );
           if (replyComment) {
-            getCommentList();
+            onRefresh();
           } else
             setCommentListData(draft => {
               draft.push(res.data.data);
@@ -110,6 +133,10 @@ export default ViewPostScreen = ({ route }) => {
 
   const getPostById = async () => {
     let userToken = await AsyncStorage.getItem('accessToken');
+    let userId = await AsyncStorage.getItem('userId');
+    if (userId != null) {
+      setCurrentUserId(userId);
+    }
 
     await axios
       .get(`${BaseUrl}sayhey/getPostDetail/${postData.postId}`, {
@@ -122,13 +149,43 @@ export default ViewPostScreen = ({ route }) => {
         if (res.data.success === true) {
           console.log('getPostById api response', res.data);
           setPostDetails(res.data.data);
-          getCommentList();
+          getCommentList(1);
           setLoading(false);
         }
       })
       .catch(error => {
         console.log('getPostById api error ', error);
       });
+  };
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    setCommentListData([]); // Clear the current list
+    setPageIndex(1); // Reset to the first page
+    getCommentList(1);
+    setRefreshing(false);
+  };
+
+  const handleMore = async () => {
+    if (!onEndReachedCalledDuringMomentum) {
+      setOnEndReachedCalledDuringMomentum(true); // Set the flag to true
+      setPageIndex(draft => draft + 1);
+    }
+  };
+
+  const renderCommentView = ({ item, index }) => {
+    // console.log('renderCommentView', item);
+    return (
+      <Comment
+        currentUserId={currentUserId}
+        activeCommentId={activeCommentId}
+        updateActiveCommentId={id => setActiveCommentId(id)}
+        replyComment={data => setReplyComment(data)}
+        data={item}
+        getCommentList={() => getCommentList(pageIndex)}
+        onRefresh={() => onRefresh()}
+      />
+    );
   };
 
   if (loading || postDetails == null)
@@ -145,46 +202,95 @@ export default ViewPostScreen = ({ route }) => {
     return (
       <SafeAreaView style={styles.container}>
         {/* Scrollable Content */}
-        <View style={styles.contentWrapper}>
-          <ScrollView
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={styles.scrollContent}>
-            <View
-              style={{
-                marginTop: 20,
-                flexDirection: 'row',
-                alignItems: 'center',
 
-                paddingLeft: width * 0.08,
-              }}>
-              <TouchableOpacity onPress={() => navigation.goBack()}>
-                <Image
-                  source={require('../../assets/goBackIcon.png')}
-                  style={{ width: 16, height: 12, marginRight: 10 }}
-                />
-              </TouchableOpacity>
+        <View
+          style={{
+            marginTop: 20,
+            flexDirection: 'row',
+            alignItems: 'center',
+
+            paddingLeft: width * 0.08,
+          }}>
+          <TouchableOpacity onPress={() => navigation.goBack()}>
+            <Image
+              source={require('../../assets/goBackIcon.png')}
+              style={{ width: 16, height: 12, marginRight: 10 }}
+            />
+          </TouchableOpacity>
+          <Text
+            style={{
+              fontSize: 16,
+              fontWeight: '500',
+              color: Colors.black,
+            }}>
+            Post
+          </Text>
+        </View>
+        <Post data={postDetails} />
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.scrollContent}>
+          <View style={styles.commentContainer}>
+            <View style={{ width: '100%' }}>
               <Text
                 style={{
                   fontSize: 16,
                   fontWeight: '500',
                   color: Colors.black,
                 }}>
-                Post
+                Top Comments
               </Text>
             </View>
-            <Post data={postDetails} />
+
+            {/* {commentListData?.length > 0 &&
+              commentListData.map((item, index) => {
+                return (
+                  <Comment
+                    currentUserId={currentUserId}
+                    activeCommentId={activeCommentId}
+                    updateActiveCommentId={id => setActiveCommentId(id)}
+                    replyComment={data => setReplyComment(data)}
+                    data={item}
+                    getCommentList={() => getCommentList()}
+                  />
+                );
+              })} */}
 
             {commentListData?.length > 0 && (
+              <FlatList
+                showsVerticalScrollIndicator={false}
+                data={commentListData}
+                renderItem={({ item, index }) =>
+                  renderCommentView({ item, index })
+                }
+                keyExtractor={(item, index) => index.toString()} // Use a unique key for each item
+                onEndReached={handleMore} // Load more data when the end is reached
+                onEndReachedThreshold={0.8} // Trigger `handleMore` when 50% of the list is scrolled
+                onMomentumScrollBegin={() =>
+                  setOnEndReachedCalledDuringMomentum(false)
+                } // Reset the flag
+                refreshControl={
+                  <RefreshControl
+                    refreshing={refreshing}
+                    onRefresh={onRefresh}
+                  />
+                }
+                // ListFooterComponent={
+                //   refreshing ? <ActivityIndicator size="small" color="#0000ff" /> : null
+                // }
+              />
+            )}
+          </View>
+
+          {/* {commentListData?.length > 0 && (
               <CommentsList
                 commentListData={commentListData}
                 postId={postDetails.postId}
                 replyComment={data => setReplyComment(data)}
                 getCommentList={() => getCommentList()}
               />
-            )}
-          </ScrollView>
-        </View>
-
+            )} */}
+        </ScrollView>
         {replyComment != null && (
           <View style={styles.replyWrapper}>
             <Image
@@ -250,24 +356,16 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingVertical: 0,
+    flex: 1,
   },
 
-  activeTab: {
-    backgroundColor: Colors.primaryBlue400,
-    paddingTop: 8,
-    paddingBottom: 8,
-    paddingLeft: 16,
-    paddingRight: 16,
-    borderRadius: 8,
-    marginRight: 20,
-  },
-  inActiveTab: {
-    paddingTop: 8,
-    paddingBottom: 8,
-    paddingLeft: 16,
-    paddingRight: 16,
-    borderRadius: 8,
-    marginRight: 20,
+  commentContainer: {
+    width: '100%',
+    flexDirection: 'column',
+    alignItems: 'center',
+    borderTopWidth: 5,
+    borderTopColor: '#ADADAD59',
+    padding: width * 0.08,
   },
   replyWrapper: {
     flexDirection: 'row',

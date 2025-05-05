@@ -75,7 +75,8 @@ export default Comment = props => {
       .then(res => {
         if (res.data.success === true) {
           alert('Comment Deleted');
-          props.getCommentList();
+          // props.getCommentList(1);
+          props.onRefresh();
         }
       })
       .catch(err => {
