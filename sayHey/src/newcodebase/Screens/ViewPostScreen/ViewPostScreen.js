@@ -227,22 +227,23 @@ export default ViewPostScreen = ({ route }) => {
           </Text>
         </View>
         <Post data={postDetails} />
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.scrollContent}>
-          <View style={styles.commentContainer}>
-            <View style={{ width: '100%' }}>
-              <Text
-                style={{
-                  fontSize: 16,
-                  fontWeight: '500',
-                  color: Colors.black,
-                }}>
-                Top Comments
-              </Text>
-            </View>
+        {postDetails.allowComments && (
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={styles.scrollContent}>
+            <View style={styles.commentContainer}>
+              <View style={{ width: '100%' }}>
+                <Text
+                  style={{
+                    fontSize: 16,
+                    fontWeight: '500',
+                    color: Colors.black,
+                  }}>
+                  Top Comments
+                </Text>
+              </View>
 
-            {/* {commentListData?.length > 0 &&
+              {/* {commentListData?.length > 0 &&
               commentListData.map((item, index) => {
                 return (
                   <Comment
@@ -256,33 +257,33 @@ export default ViewPostScreen = ({ route }) => {
                 );
               })} */}
 
-            {commentListData?.length > 0 && (
-              <FlatList
-                showsVerticalScrollIndicator={false}
-                data={commentListData}
-                renderItem={({ item, index }) =>
-                  renderCommentView({ item, index })
-                }
-                keyExtractor={(item, index) => index.toString()} // Use a unique key for each item
-                onEndReached={handleMore} // Load more data when the end is reached
-                onEndReachedThreshold={0.8} // Trigger `handleMore` when 50% of the list is scrolled
-                onMomentumScrollBegin={() =>
-                  setOnEndReachedCalledDuringMomentum(false)
-                } // Reset the flag
-                refreshControl={
-                  <RefreshControl
-                    refreshing={refreshing}
-                    onRefresh={onRefresh}
-                  />
-                }
-                // ListFooterComponent={
-                //   refreshing ? <ActivityIndicator size="small" color="#0000ff" /> : null
-                // }
-              />
-            )}
-          </View>
+              {commentListData?.length > 0 && (
+                <FlatList
+                  showsVerticalScrollIndicator={false}
+                  data={commentListData}
+                  renderItem={({ item, index }) =>
+                    renderCommentView({ item, index })
+                  }
+                  keyExtractor={(item, index) => index.toString()} // Use a unique key for each item
+                  onEndReached={handleMore} // Load more data when the end is reached
+                  onEndReachedThreshold={0.8} // Trigger `handleMore` when 50% of the list is scrolled
+                  onMomentumScrollBegin={() =>
+                    setOnEndReachedCalledDuringMomentum(false)
+                  } // Reset the flag
+                  refreshControl={
+                    <RefreshControl
+                      refreshing={refreshing}
+                      onRefresh={onRefresh}
+                    />
+                  }
+                  // ListFooterComponent={
+                  //   refreshing ? <ActivityIndicator size="small" color="#0000ff" /> : null
+                  // }
+                />
+              )}
+            </View>
 
-          {/* {commentListData?.length > 0 && (
+            {/* {commentListData?.length > 0 && (
               <CommentsList
                 commentListData={commentListData}
                 postId={postDetails.postId}
@@ -290,8 +291,9 @@ export default ViewPostScreen = ({ route }) => {
                 getCommentList={() => getCommentList()}
               />
             )} */}
-        </ScrollView>
-        {replyComment != null && (
+          </ScrollView>
+        )}
+        {replyComment != null && postDetails.allowComments && (
           <View style={styles.replyWrapper}>
             <Image
               source={require('../../assets/replyIcon.png')}
@@ -319,28 +321,30 @@ export default ViewPostScreen = ({ route }) => {
             </TouchableOpacity>
           </View>
         )}
-        <View style={styles.sendCommentWrapper}>
-          <View style={styles.textInputContainer}>
-            <View style={styles.textInputWrapper}>
-              <TextInput
-                value={comment}
-                placeholder="Post a reply"
-                keyboardType="default"
-                placeholderTextColor="#8A8A8A"
-                onChangeText={text => setComment(text)}
-                style={styles.textInput}
-              />
+        {postDetails.allowComments && (
+          <View style={styles.sendCommentWrapper}>
+            <View style={styles.textInputContainer}>
+              <View style={styles.textInputWrapper}>
+                <TextInput
+                  value={comment}
+                  placeholder="Post a reply"
+                  keyboardType="default"
+                  placeholderTextColor="#8A8A8A"
+                  onChangeText={text => setComment(text)}
+                  style={styles.textInput}
+                />
+              </View>
             </View>
+            <TouchableOpacity
+              style={styles.sendButtonWrapper}
+              onPress={() => postComment()}>
+              <Image
+                source={require('../../assets/sendIcon.png')}
+                style={{ width: 18, height: 18 }}
+              />
+            </TouchableOpacity>
           </View>
-          <TouchableOpacity
-            style={styles.sendButtonWrapper}
-            onPress={() => postComment()}>
-            <Image
-              source={require('../../assets/sendIcon.png')}
-              style={{ width: 18, height: 18 }}
-            />
-          </TouchableOpacity>
-        </View>
+        )}
       </SafeAreaView>
     );
 };
