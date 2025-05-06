@@ -284,7 +284,7 @@ export default Comment = props => {
                   source={{
                     uri: item.profilePhoto,
                   }}
-                  style={styles.avatar}
+                  style={styles.replyAvatar}
                 />
                 <View style={styles.listenerDataWrapper}>
                   <View
@@ -440,6 +440,13 @@ const styles = StyleSheet.create({
     height: 40,
     backgroundColor: '#DEF3F7',
     borderRadius: 20,
+    marginRight: 10,
+  },
+  replyAvatar: {
+    width: 30,
+    height: 30,
+    backgroundColor: '#DEF3F7',
+    borderRadius: 15,
     marginRight: 10,
   },
   listenerDataWrapper: {

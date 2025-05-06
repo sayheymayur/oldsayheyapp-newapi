@@ -61,6 +61,32 @@ export default Comment = props => {
       });
   };
 
+  const replyLikeUnLikeComment = async (id, currentLikeStatus) => {
+    let userToken = await AsyncStorage.getItem('accessToken');
+    const params = {
+      postCommentId: id,
+      like: !currentLikeStatus,
+    };
+    console.log('replyLikeUnLikePost params ', params);
+    await axios
+      .post(`${BaseUrl}sayhey/likeUnLikePostComment`, params, {
+        headers: {
+          'content-type': 'application/json',
+          Authorization: `Bearer ${userToken}`,
+        },
+      })
+      .then(res => {
+        if (res.data.success === true) {
+          console.log('likeUnLikeComment api response ', res.data);
+          props.onRefresh();
+        }
+      })
+      .catch(err => {
+        alert('comment like unlike error', err);
+        console.log('likeUnLikeComment api error ', err);
+      });
+  };
+
   const deleteCommentById = async id => {
     console.log('deleteCommentById id', id);
     let userToken = await AsyncStorage.getItem('accessToken');
@@ -118,6 +144,7 @@ export default Comment = props => {
 
                   borderLeftColor: 'black',
                   borderLeftWidth: 1,
+                  marginRight: 10,
                 }}></View>
             )}
           </View>
@@ -266,7 +293,22 @@ export default Comment = props => {
             return (
               <View
                 key={index}
-                style={[styles.headerWrapper, { marginTop: 20 }]}>
+                style={[
+                  styles.headerWrapper,
+                  index != commentRepliedList.length - 1
+                    ? {
+                        borderLeftWidth: 1,
+                        borderLeftColor: 'black',
+                        marginLeft: 40,
+
+                        padding: 20,
+                        paddingLeft: 0,
+                      }
+                    : {
+                        marginLeft: 40,
+                        marginTop: 20,
+                      },
+                ]}>
                 <View
                   style={{
                     flexDirection: 'row',
@@ -275,14 +317,13 @@ export default Comment = props => {
                   }}>
                   <View
                     style={{
-                      marginLeft: 20,
                       height: 20,
                       width: 20,
 
-                      borderLeftWidth: 1,
                       borderBottomWidth: 1,
                       borderBottomColor: 'black',
                       borderLeftColor: 'black',
+                      borderLeftWidth: 1,
                       borderBottomLeftRadius: 10,
                     }}></View>
                   <Image
@@ -292,7 +333,6 @@ export default Comment = props => {
                     style={styles.avatar}
                   />
                 </View>
-
                 <View style={styles.listenerDataWrapper}>
                   <View
                     style={{
@@ -376,22 +416,25 @@ export default Comment = props => {
                   </View>
                   <View style={{ flexDirection: 'row' }}>
                     <TouchableOpacity
-                      onPress={() => likeUnLikeComment(item.postCommentId)}
+                      onPress={() =>
+                        replyLikeUnLikeComment(
+                          item.postCommentId,
+                          item.isUserLike,
+                        )
+                      }
                       style={[
                         styles.actionWrapper,
                         { backgroundColor: '#FFEEEE' },
                       ]}>
-                      <Text style={styles.actionText}>
-                        {props.data.likeCount}
-                      </Text>
+                      <Text style={styles.actionText}>{item.likeCount}</Text>
                       <Image
                         source={
-                          commentLike
+                          item.isUserLike
                             ? require('../../assets/likeFilledIcon.png')
                             : require('../../assets/likeOutlineIcon.png')
                         }
                         style={
-                          commentLike
+                          item.isUserLike
                             ? { width: 16, height: 16 }
                             : { width: 12, height: 12 }
                         }
