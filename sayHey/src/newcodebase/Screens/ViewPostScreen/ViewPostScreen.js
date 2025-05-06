@@ -83,10 +83,10 @@ export default ViewPostScreen = ({ route }) => {
       });
   };
 
-  useEffect(() => {
-    console.log('replyComment', replyComment);
-    getPostById();
-  }, [replyComment]);
+  // useEffect(() => {
+  //   console.log('replyComment', replyComment);
+  //   getPostById();
+  // }, [replyComment]);
 
   const postComment = async () => {
     if (comment.length < 1) {
