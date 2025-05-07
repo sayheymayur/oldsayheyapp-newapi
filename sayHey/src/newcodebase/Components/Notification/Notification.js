@@ -12,7 +12,7 @@ export default Notification = props => {
       <View style={styles.headerWrapper}>
         <Image
           source={
-            props.type == 'like'
+            props.data.type == 'like'
               ? require('../../assets/likeFilledIcon.png')
               : require('../../assets/commentFilledIcon.png')
           }
