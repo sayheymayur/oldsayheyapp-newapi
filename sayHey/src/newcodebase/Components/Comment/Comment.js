@@ -216,7 +216,7 @@ export default Comment = props => {
               <TouchableOpacity
                 onPress={() => likeUnLikeComment(props.data.postCommentId)}
                 style={[styles.actionWrapper, { backgroundColor: '#FFEEEE' }]}>
-                <Text style={styles.actionText}>{props.data.likeCount}</Text>
+                <Text style={styles.actionText}>{commentLikeCount}</Text>
                 <Image
                   source={
                     commentLike
