@@ -169,22 +169,22 @@ export default PaymentPopup = props => {
         appsFlyerLogEvent({ eventName: 'PaymentCompleted' });
         AppEventsLogger.logEvent('PaymentCompleted');
 
-        UpdateRazorPayOrderPaymentApiCall(
-          data.razorpay_payment_id,
-          1,
-          'success',
-        );
+        // UpdateRazorPayOrderPaymentApiCall(
+        //   data.razorpay_payment_id,
+        //   1,
+        //   'success',
+        // );
       })
       .catch(error => {
         console.log('RazorPay error', error);
 
-        setTimeout(() => {
-          UpdateRazorPayOrderPaymentApiCall(
-            '',
-            2,
-            'Payment processing cancelled by user',
-          );
-        }, 100);
+        // setTimeout(() => {
+        //   UpdateRazorPayOrderPaymentApiCall(
+        //     '',
+        //     2,
+        //     'Payment processing cancelled by user',
+        //   );
+        // }, 100);
       });
   };
 
