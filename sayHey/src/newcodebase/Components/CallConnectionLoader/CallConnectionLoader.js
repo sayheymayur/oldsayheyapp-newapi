@@ -7,6 +7,7 @@ import {
   Image,
   Modal,
   AppState,
+  Platform,
 } from 'react-native';
 import BackgroundBlue from '../Background/BackgroundBlue';
 import Colors from '../../Styles/Colors';
@@ -143,14 +144,34 @@ export default CallConnectionLoader = props => {
                   keepWaitingPress={() => setShowGobackPopup(false)}
                 />
               )}
-              <TouchableOpacity onPress={() => setShowGobackPopup(true)}>
-                <Image
-                  source={require('../../assets/closeIcon1.png')}
-                  style={{ width: 16, height: 12, margin: 20 }}
-                />
-              </TouchableOpacity>
+              {Platform.OS == 'android' && (
+                <TouchableOpacity onPress={() => setShowGobackPopup(true)}>
+                  <Image
+                    source={require('../../assets/closeIcon1.png')}
+                    style={{ width: 16, height: 12, margin: 20 }}
+                  />
+                </TouchableOpacity>
+              )}
 
               <View style={styles.container}>
+                {Platform.OS == 'ios' && (
+                  <View
+                    style={{
+                      width: width,
+                      position: 'absolute',
+                      backgroundColor: 'white',
+                      height: 100,
+                      justifyContent: 'flex-end',
+                    }}>
+                    <TouchableOpacity onPress={() => setShowGobackPopup(true)}>
+                      <Image
+                        resizeMethod="auto"
+                        source={require('../../assets/backIcon.png')}
+                        style={{ width: 12, height: 17, margin: 20 }}
+                      />
+                    </TouchableOpacity>
+                  </View>
+                )}
                 <BackgroundBlue
                   width={width}
                   height={height}
@@ -356,7 +377,7 @@ const styles = StyleSheet.create({
     paddingTop: Platform.OS == 'ios' ? width * 0.08 * 2 : width * 0.08,
   },
   listenerNameWrapper: {
-    marginTop: 30,
+    marginTop: Platform.OS == 'ios' ? 120 : 30,
     justifyContent: 'flex-end',
     alignItems: 'center',
   },

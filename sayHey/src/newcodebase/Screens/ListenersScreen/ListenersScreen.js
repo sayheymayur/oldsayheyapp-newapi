@@ -450,7 +450,18 @@ const ListenersScreen = () => {
                 </View>
               )}
               {index == 0 && (
-                <View style={[{ borderTopWidth: 4, borderColor: '#EEEEEE' }]}>
+                <View
+                  style={[
+                    {
+                      width: width,
+                      marginLeft: -width * 0.08,
+                      borderTopWidth: Platform.OS == 'android' ? 8 : 1,
+                      borderColor: '#EEEEEE',
+                    },
+                  ]}></View>
+              )}
+              {index == 0 && (
+                <View>
                   <Text
                     style={{
                       marginTop: 30,

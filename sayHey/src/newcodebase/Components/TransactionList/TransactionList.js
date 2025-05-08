@@ -1,6 +1,7 @@
 import {
   Dimensions,
   FlatList,
+  Platform,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -136,8 +137,8 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     alignItems: 'center',
     paddingHorizontal: width * 0.08,
-    borderTopColor: '#EEEEEE',
-    borderTopWidth: 8,
+    borderTopColor: '#ADADAD59',
+    borderTopWidth: Platform.OS == 'ios' ? 1 : 8,
   },
   dateText: {
     fontSize: 14,

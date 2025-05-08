@@ -44,21 +44,53 @@ export default Header = () => {
         console.log('Error in getUserWalletBalance', error);
       });
   };
-  return (
-    <View style={[styles.container, GlobalStyle.paddingHorizontal]}>
-      <Image
-        source={require('../../assets/sayheyLogo2.png')}
-        style={{ width: 98, height: 25 }}
-      />
-      {!loading && (
-        <TouchableOpacity
-          onPress={() => navigation.navigate('WalletScreen')}
-          style={styles.balanceContainer}>
-          <Text style={styles.balanceText}>₹{balance}</Text>
-        </TouchableOpacity>
-      )}
-    </View>
-  );
+  if (Platform.OS == 'ios')
+    return (
+      <View
+        style={[
+          {
+            height: 120,
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+          },
+          GlobalStyle.paddingHorizontal,
+          { backgroundColor: 'white', paddingTop: 60 },
+        ]}>
+        <View style={{ width: 80 }}>
+          {/* placeholder for header alignment */}
+        </View>
+        <View style={{ flex: 1, alignItems: 'center' }}>
+          <Image
+            source={require('../../assets/sayheyLogo2.png')}
+            style={{ width: 88, height: 22 }}
+          />
+        </View>
+        {!loading && (
+          <TouchableOpacity
+            onPress={() => navigation.navigate('WalletScreen')}
+            style={{ width: 80, alignItems: 'flex-end' }}>
+            <Text style={styles.balanceText}>₹{balance}</Text>
+          </TouchableOpacity>
+        )}
+      </View>
+    );
+  else
+    return (
+      <View style={[styles.container, GlobalStyle.paddingHorizontal]}>
+        <Image
+          source={require('../../assets/sayheyLogo2.png')}
+          style={{ width: 98, height: 25 }}
+        />
+        {!loading && (
+          <TouchableOpacity
+            onPress={() => navigation.navigate('WalletScreen')}
+            style={styles.balanceContainer}>
+            <Text style={styles.balanceText}>₹{balance}</Text>
+          </TouchableOpacity>
+        )}
+      </View>
+    );
 };
 
 const styles = StyleSheet.create({

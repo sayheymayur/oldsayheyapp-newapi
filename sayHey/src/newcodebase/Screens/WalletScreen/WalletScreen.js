@@ -76,18 +76,45 @@ export default WalletScreen = () => {
     <SafeAreaView style={styles.container}>
       {/* Scrollable Content */}
       <View style={styles.contentWrapper}>
-        <View style={styles.headerContainer}>
-          <TouchableOpacity onPress={() => navigation.goBack()}>
-            <Image
-              source={require('../../assets/goBackIcon.png')}
-              style={{ width: 16, height: 12, marginRight: 10 }}
-            />
-          </TouchableOpacity>
-          <Text
-            style={{ fontSize: 16, fontWeight: '500', color: Colors.black }}>
-            Wallet
-          </Text>
-        </View>
+        {Platform.OS == 'android' && (
+          <View style={styles.headerContainer}>
+            <TouchableOpacity onPress={() => navigation.goBack()}>
+              <Image
+                source={require('../../assets/goBackIcon.png')}
+                style={{ width: 16, height: 12, marginRight: 10 }}
+              />
+            </TouchableOpacity>
+            <Text
+              style={{ fontSize: 16, fontWeight: '500', color: Colors.black }}>
+              Wallet
+            </Text>
+          </View>
+        )}
+        {Platform.OS == 'ios' && (
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              borderBottomColor: '#ADADAD59',
+              borderBottomWidth: 1,
+              padding: 20,
+            }}>
+            <TouchableOpacity
+              style={{ width: 50 }}
+              onPress={() => navigation.goBack()}>
+              <Image
+                source={require('../../assets/backIcon.png')}
+                style={{ width: 12, height: 17 }}
+              />
+            </TouchableOpacity>
+            <Text
+              style={{ fontSize: 16, fontWeight: '500', color: Colors.black }}>
+              Wallet
+            </Text>
+            <View style={{ width: 50 }}></View>
+          </View>
+        )}
 
         {showPaymentPopup && (
           <WalletRechargePopup
