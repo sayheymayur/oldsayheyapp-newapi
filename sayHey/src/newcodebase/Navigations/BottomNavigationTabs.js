@@ -10,14 +10,7 @@ import {
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import {
-  icons,
-  fontName,
-  fontSize,
-  colorName,
-  commonText,
-  screenName,
-} from '../../theme';
+
 import { AsynstorageKey } from '../../services';
 
 const Tab = createBottomTabNavigator();
@@ -27,6 +20,9 @@ import LoginScreen from '../Screens/LoginScreen/LoginScreen';
 import database from '@react-native-firebase/database';
 import Colors from '../Styles/Colors';
 import listenersIcon from '../assets/ListenersIcon.png';
+import listenerTabIconIos from '../assets/listenerTabIconIos.png';
+import communityTabIconIos from '../assets/communityTabIconIos.png';
+import profileTabIconIos from '../assets/profileTabIconIos.png';
 import communityIcon from '../assets/CommunityIcon.png';
 import profileIcon from '../assets/ProfileIcon.png';
 import ListenersScreen from '../Screens/ListenersScreen/ListenersScreen';
@@ -72,14 +68,14 @@ const BottomNavigationTabs = props => {
           },
         }}>
         <Tab.Screen
-          name={screenName.ListenerScreen}
+          name={'ListenerScreen'}
           options={{
             headerShown: false,
             tabBarLabel: 'Listeners',
             tabBarIcon: ({ color, size, focused }) => (
               <CustomIcon
                 color={color}
-                icon={listenersIcon}
+                icon={Platform.OS == 'ios' ? listenerTabIconIos : listenersIcon}
                 title={'Listeners'}
                 focused={focused}
               />
@@ -96,7 +92,9 @@ const BottomNavigationTabs = props => {
             tabBarIcon: ({ color, size, focused }) => (
               <CustomIcon
                 color={color}
-                icon={communityIcon}
+                icon={
+                  Platform.OS == 'ios' ? communityTabIconIos : communityIcon
+                }
                 title={'Community'}
                 focused={focused}
               />
@@ -113,7 +111,7 @@ const BottomNavigationTabs = props => {
             tabBarIcon: ({ color, size, focused }) => (
               <CustomIcon
                 color={color}
-                icon={profileIcon}
+                icon={Platform.OS == 'ios' ? profileTabIconIos : profileIcon}
                 title={'Profile'}
                 focused={focused}
               />
@@ -131,44 +129,84 @@ export default BottomNavigationTabs;
 const CustomIcon = props => {
   const { color, icon, title, focused } = props;
 
-  return (
-    <View>
-      <View
-        style={{
-          padding: 8,
-          paddingLeft: 20,
-          paddingRight: 20,
-          backgroundColor: focused ? Colors.primaryBlue400 : 'white',
-          borderTopRightRadius: 20,
-          borderTopLeftRadius: 20,
-          borderBottomRightRadius: 20,
-          borderBottomLeftRadius: 20,
-        }}>
-        <Image
-          source={icon}
-          resizeMode="contain"
+  if (Platform.OS == 'ios')
+    return (
+      <View>
+        <View
           style={{
-            width: BottomBar_Icon_height_width,
-            height: BottomBar_Icon_height_width,
-            alignSelf: 'center',
-            tintColor: color,
-            marginTop: 0,
-          }}
-        />
-      </View>
+            padding: 8,
+            paddingLeft: 20,
+            paddingRight: 20,
 
-      <Text style={[styles.lableTextStyle, { color: color }]}>{title}</Text>
-    </View>
-  );
+            borderTopRightRadius: 20,
+            borderTopLeftRadius: 20,
+            borderBottomRightRadius: 20,
+            borderBottomLeftRadius: 20,
+          }}>
+          <Image
+            source={icon}
+            resizeMode="contain"
+            style={{
+              width: 80,
+              height: 20,
+              alignSelf: 'center',
+              tintColor: focused ? Colors.primaryBlue950 : '#999999',
+              marginTop: 0,
+            }}
+          />
+        </View>
+
+        <Text
+          style={{
+            textAlign: 'center',
+            fontWeight: '500',
+            fontSize: 12,
+            color: focused ? Colors.primaryBlue950 : '#999999',
+
+            paddingTop: '3%',
+          }}>
+          {title}
+        </Text>
+      </View>
+    );
+  else
+    return (
+      <View>
+        <View
+          style={{
+            padding: 8,
+            paddingLeft: 20,
+            paddingRight: 20,
+            backgroundColor: focused ? Colors.primaryBlue400 : 'white',
+            borderTopRightRadius: 20,
+            borderTopLeftRadius: 20,
+            borderBottomRightRadius: 20,
+            borderBottomLeftRadius: 20,
+          }}>
+          <Image
+            source={icon}
+            resizeMode="contain"
+            style={{
+              width: BottomBar_Icon_height_width,
+              height: BottomBar_Icon_height_width,
+              alignSelf: 'center',
+              tintColor: color,
+              marginTop: 0,
+            }}
+          />
+        </View>
+
+        <Text style={[styles.lableTextStyle, { color: color }]}>{title}</Text>
+      </View>
+    );
 };
 
 const styles = StyleSheet.create({
   // Bottom Label text Style
   lableTextStyle: {
     textAlign: 'center',
-    fontFamily: fontName.Nunito_Bold,
-    color: colorName.whiteColor,
-    fontSize: fontSize.font_1_4,
+    color: 'white',
+    fontSize: 12,
     paddingTop: '3%',
   },
 });
