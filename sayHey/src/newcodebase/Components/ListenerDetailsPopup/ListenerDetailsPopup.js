@@ -8,6 +8,7 @@ import {
   Dimensions,
   Image,
   ScrollView,
+  Platform,
 } from 'react-native';
 import Moment from 'moment';
 import { icons } from '../../../theme';
@@ -136,6 +137,7 @@ export default ListenerDetailsPopup = ({
                           ? '#DDF3F6'
                           : '#e6e6e6',
                       width: '48%',
+                      borderRadius: Platform.OS == 'ios' ? 70 : 12,
                     },
                   ]}>
                   <Image
@@ -154,6 +156,7 @@ export default ListenerDetailsPopup = ({
                           ? '#DDF3F6'
                           : '#e6e6e6',
                       width: '48%',
+                      borderRadius: Platform.OS == 'ios' ? 70 : 12,
                     },
                   ]}>
                   <Image
