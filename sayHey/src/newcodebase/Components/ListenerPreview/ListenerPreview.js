@@ -88,6 +88,7 @@ const ListenerPreview = props => {
                   ? '#DDF3F6'
                   : '#e6e6e6',
               width: '48%',
+              borderRadius: Platform.OS == 'ios' ? 70 : 12,
             },
           ]}>
           <Image
@@ -106,6 +107,7 @@ const ListenerPreview = props => {
                   ? '#DDF3F6'
                   : '#e6e6e6',
               width: '48%',
+              borderRadius: Platform.OS == 'ios' ? 70 : 12,
             },
           ]}>
           <Image

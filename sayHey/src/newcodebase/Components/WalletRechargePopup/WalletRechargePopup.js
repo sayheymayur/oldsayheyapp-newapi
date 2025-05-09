@@ -9,6 +9,7 @@ import {
   Image,
   ScrollView,
   TextInput,
+  Platform,
 } from 'react-native';
 import Colors from '../../Styles/Colors';
 import { useNavigation } from '@react-navigation/native';
@@ -497,6 +498,7 @@ export default WalletRechargePopup = props => {
                       backgroundColor: stateId
                         ? Colors.primaryGreen400
                         : '#EDEDED',
+                      borderRadius: Platform.OS == 'ios' ? 70 : 12,
                     },
                   ]}>
                   <Text style={styles.btnText}>Make Payment</Text>

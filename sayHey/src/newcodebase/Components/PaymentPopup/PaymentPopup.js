@@ -9,6 +9,7 @@ import {
   Image,
   ScrollView,
   TextInput,
+  Platform,
 } from 'react-native';
 import Colors from '../../Styles/Colors';
 import { useNavigation } from '@react-navigation/native';
@@ -490,6 +491,7 @@ export default PaymentPopup = props => {
                       width: 180,
                       borderWidth: 0,
                       backgroundColor: Colors.primaryGreen400,
+                      borderRadius: Platform.OS == 'ios' ? 70 : 12,
                     },
                   ]}>
                   <Text style={styles.btnText}>Make Payment</Text>

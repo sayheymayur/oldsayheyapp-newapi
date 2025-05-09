@@ -418,10 +418,11 @@ const ListenersScreen = () => {
                       style={[
                         GlobalStyle.halfBtn,
                         {
-                          width: 140,
+                          width: 150,
                           borderWidth: 0,
                           backgroundColor: Colors.primaryGreen400,
                           marginRight: 10,
+                          borderRadius: Platform.OS == 'ios' ? 70 : 12,
                         },
                       ]}>
                       <Image
@@ -435,9 +436,10 @@ const ListenersScreen = () => {
                       style={[
                         GlobalStyle.halfBtn,
                         {
-                          width: 140,
+                          width: 150,
                           borderWidth: 0,
                           backgroundColor: Colors.primaryBlue300,
+                          borderRadius: Platform.OS == 'ios' ? 70 : 12,
                         },
                       ]}>
                       <Image
