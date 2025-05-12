@@ -9,7 +9,7 @@ import {
   View,
 } from 'react-native';
 import Colors from '../../Styles/Colors';
-import { BaseUrl } from '../../../services/ApiUrl';
+import { BaseUrl } from '../../Api/Url';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import moment from 'moment';

@@ -115,12 +115,17 @@ export default Comment = props => {
     return msDiff;
   };
 
+  const commentReport = async () => {
+    setReportCommentId(null);
+    props.onRefresh();
+  };
   return (
     <Pressable onPress={() => props.updateActiveCommentId(null)}>
       {reportCommentId != null && (
         <CommentReportReasonsPopup
+          onReportSuccess={() => commentReport()}
           closePopup={() => setReportCommentId(null)}
-          reportCommentId={reportCommentId}
+          data={props.data}
         />
       )}
       <View style={styles.container}>
