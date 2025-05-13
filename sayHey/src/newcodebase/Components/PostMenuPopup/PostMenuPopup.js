@@ -523,7 +523,7 @@ const styles = StyleSheet.create({
   },
   dateText: {
     marginRight: 10,
-    fontSize: 14,
+    fontSize: 12,
     fontWeight: '500',
     color: '#999999',
   },

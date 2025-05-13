@@ -238,6 +238,8 @@ export default ViewPostScreen = ({ route }) => {
                     fontSize: 16,
                     fontWeight: '500',
                     color: Colors.black,
+                    textAlign: 'center',
+                    padding: 15,
                   }}>
                   Top Comments
                 </Text>
@@ -370,6 +372,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 5,
     borderTopColor: '#ADADAD59',
     padding: width * 0.08,
+    paddingTop: 0,
   },
   replyWrapper: {
     flexDirection: 'row',

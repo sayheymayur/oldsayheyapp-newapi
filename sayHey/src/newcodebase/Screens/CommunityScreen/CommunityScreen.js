@@ -132,8 +132,8 @@ const styles = StyleSheet.create({
   },
   createPostButton: {
     position: 'absolute',
-    bottom: Platform.OS == 'ios' ? width * 0.16 : width * 0.08,
-    right: width * 0.08,
+    bottom: width * 0.04,
+    right: width * 0.04,
     backgroundColor: Colors.primaryBlue400,
     flexDirection: 'row',
     alignItems: 'center',

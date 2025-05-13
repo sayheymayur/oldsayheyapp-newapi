@@ -246,7 +246,7 @@ const LoginScreen = () => {
               </View>
               {isMobileNumberError === true && (
                 <Text style={GlobalStyle.ErrorText}>
-                  That phone number looks invalid
+                  Phone number looks invalid
                 </Text>
               )}
             </View>

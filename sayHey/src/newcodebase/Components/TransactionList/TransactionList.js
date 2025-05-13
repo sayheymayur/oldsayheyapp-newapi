@@ -141,7 +141,7 @@ const styles = StyleSheet.create({
     borderTopWidth: Platform.OS == 'ios' ? 1 : 8,
   },
   dateText: {
-    fontSize: 14,
+    fontSize: 12,
     fontWeight: '500',
     color: Colors.gray800,
   },

@@ -164,7 +164,10 @@ export default Comment = props => {
                 </Text>
               )} */}
               </View>
-              <View
+              <TouchableOpacity
+                onPress={() =>
+                  props.updateActiveCommentId(props.data.postCommentId)
+                }
                 style={{
                   flexDirection: 'row',
                   justifyContent: 'center',
@@ -173,15 +176,15 @@ export default Comment = props => {
                 <Text style={styles.dateText}>
                   {convertDate(props.data.createdDateTime)}
                 </Text>
-                <TouchableOpacity
-                  onPress={() =>
-                    props.updateActiveCommentId(props.data.postCommentId)
-                  }>
-                  <Image
-                    source={require('../../assets/menuDotsIcon.png')}
-                    style={{ width: 3, height: 12 }}
-                  />
-                </TouchableOpacity>
+
+                <Image
+                  source={require('../../assets/menuDotsIcon.png')}
+                  style={{
+                    width: 3,
+                    height: 16,
+                  }}
+                />
+
                 {props.activeCommentId == props.data.postCommentId && (
                   <View
                     style={{
@@ -212,7 +215,7 @@ export default Comment = props => {
                     </Pressable>
                   </View>
                 )}
-              </View>
+              </TouchableOpacity>
             </View>
             <View style={{ marginBottom: 20 }}>
               <Text style={styles.commentText}>{props.data.comments}</Text>
@@ -317,7 +320,10 @@ export default Comment = props => {
                       <Text style={{ color: 'grey', fontSize: 12 }}>AiBot</Text>
                     )} */}
                     </View>
-                    <View
+                    <TouchableOpacity
+                      onPress={() =>
+                        props.updateActiveCommentId(item.postCommentId)
+                      }
                       style={{
                         flexDirection: 'row',
                         justifyContent: 'center',
@@ -326,15 +332,12 @@ export default Comment = props => {
                       <Text style={styles.dateText}>
                         {convertDate(item.createdDateTime)}
                       </Text>
-                      <TouchableOpacity
-                        onPress={() =>
-                          props.updateActiveCommentId(item.postCommentId)
-                        }>
-                        <Image
-                          source={require('../../assets/menuDotsIcon.png')}
-                          style={{ width: 3, height: 12 }}
-                        />
-                      </TouchableOpacity>
+
+                      <Image
+                        source={require('../../assets/menuDotsIcon.png')}
+                        style={{ width: 3, height: 16 }}
+                      />
+
                       {props.activeCommentId == item.postCommentId && (
                         <View
                           style={{
@@ -367,7 +370,7 @@ export default Comment = props => {
                           </Pressable>
                         </View>
                       )}
-                    </View>
+                    </TouchableOpacity>
                   </View>
                   <View style={{ marginBottom: 20 }}>
                     <Text style={styles.commentText}>{item.comments}</Text>
@@ -469,8 +472,8 @@ const styles = StyleSheet.create({
     color: Colors.black,
   },
   dateText: {
-    marginRight: 10,
-    fontSize: 14,
+    marginRight: 5,
+    fontSize: 12,
     fontWeight: '500',
     color: '#999999',
   },

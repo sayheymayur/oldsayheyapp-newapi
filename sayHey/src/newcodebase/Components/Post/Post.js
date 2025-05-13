@@ -120,11 +120,11 @@ export default Post = props => {
               </Text>
               <Image
                 source={require('../../assets/menuDotsIcon.png')}
-                style={{ width: 3, height: 12 }}
+                style={{ width: 3, height: 16 }}
               />
             </Pressable>
           </View>
-          <View style={{ marginBottom: 20 }}>
+          <View style={{ marginBottom: 15 }}>
             {props.data?.description?.length > 200 && !showFullPost ? (
               <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
                 <Text style={styles.commentText}>
@@ -201,7 +201,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     padding: width * 0.08,
-
+    paddingBottom: 15,
+    paddingTop: 15,
     borderBottomWidth: 1,
     borderBottomColor: '#ADADAD59',
   },
@@ -234,7 +235,7 @@ const styles = StyleSheet.create({
   },
   dateText: {
     marginRight: 10,
-    fontSize: 14,
+    fontSize: 12,
     fontWeight: '500',
     color: '#999999',
   },
