@@ -164,7 +164,7 @@ export default Comment = props => {
                 </Text>
               )} */}
               </View>
-              <TouchableOpacity
+              <Pressable
                 onPress={() =>
                   props.updateActiveCommentId(props.data.postCommentId)
                 }
@@ -196,6 +196,10 @@ export default Comment = props => {
                       borderRadius: 5,
                       elevation: 5,
                       zIndex: 1,
+                      shadowColor: '#000',
+                      shadowOffset: { width: 0, height: 0 },
+                      shadowOpacity: 0.1,
+                      shadowRadius: 5,
                     }}>
                     {props.currentUserId == props.data.userId && (
                       <Pressable
@@ -215,13 +219,13 @@ export default Comment = props => {
                     </Pressable>
                   </View>
                 )}
-              </TouchableOpacity>
+              </Pressable>
             </View>
             <View style={{ marginBottom: 20 }}>
               <Text style={styles.commentText}>{props.data.comments}</Text>
             </View>
             <View style={{ flexDirection: 'row' }}>
-              <TouchableOpacity
+              <Pressable
                 onPress={() => likeUnLikeComment(props.data.postCommentId)}
                 style={[styles.actionWrapper, { backgroundColor: '#FFEEEE' }]}>
                 <Text style={styles.actionText}>{commentLikeCount}</Text>
@@ -237,8 +241,8 @@ export default Comment = props => {
                       : { width: 12, height: 12 }
                   }
                 />
-              </TouchableOpacity>
-              <TouchableOpacity
+              </Pressable>
+              <Pressable
                 onPress={() => props.replyComment(props.data)}
                 style={[styles.actionWrapper, { backgroundColor: '#E1F3FD' }]}>
                 <Text style={styles.actionText}>
@@ -248,7 +252,7 @@ export default Comment = props => {
                   source={require('../../assets/replyIcon.png')}
                   style={{ width: 14, height: 12 }}
                 />
-              </TouchableOpacity>
+              </Pressable>
             </View>
           </View>
         </View>
@@ -320,7 +324,7 @@ export default Comment = props => {
                       <Text style={{ color: 'grey', fontSize: 12 }}>AiBot</Text>
                     )} */}
                     </View>
-                    <TouchableOpacity
+                    <Pressable
                       onPress={() =>
                         props.updateActiveCommentId(item.postCommentId)
                       }
@@ -349,6 +353,10 @@ export default Comment = props => {
                             borderRadius: 5,
                             elevation: 5,
                             zIndex: 1,
+                            shadowColor: '#000',
+                            shadowOffset: { width: 0, height: 0 },
+                            shadowOpacity: 0.1,
+                            shadowRadius: 5,
                           }}>
                           {props.currentUserId == item.userId && (
                             <Pressable
@@ -370,13 +378,13 @@ export default Comment = props => {
                           </Pressable>
                         </View>
                       )}
-                    </TouchableOpacity>
+                    </Pressable>
                   </View>
                   <View style={{ marginBottom: 20 }}>
                     <Text style={styles.commentText}>{item.comments}</Text>
                   </View>
                   <View style={{ flexDirection: 'row' }}>
-                    <TouchableOpacity
+                    <Pressable
                       onPress={() =>
                         replyLikeUnLikeComment(
                           item.postCommentId,
@@ -400,7 +408,7 @@ export default Comment = props => {
                             : { width: 12, height: 12 }
                         }
                       />
-                    </TouchableOpacity>
+                    </Pressable>
                     {/* <TouchableOpacity
                     onPress={() => props.replyComment(item)}
                     style={[
