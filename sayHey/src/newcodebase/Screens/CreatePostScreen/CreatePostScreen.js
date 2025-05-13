@@ -10,14 +10,13 @@ import {
   SafeAreaView,
   Image,
   TextInput,
+  Keyboard,
+  TouchableWithoutFeedback,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import Colors from '../../Styles/Colors';
 import { useEffect, useState } from 'react';
 import Toggle from 'react-native-toggle-element';
-import PostsList from '../../Components/PostsList/PostsList';
-import Post from '../../Components/Post/Post';
-import CommentsList from '../../Components/CommentList/CommentsList';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import { BaseUrl } from '../../Api/Url';
@@ -94,142 +93,155 @@ export default CreatePostScreen = () => {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View
-        style={{
-          marginTop: 20,
-          flexDirection: 'row',
-          alignItems: 'center',
+    <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+      <SafeAreaView style={styles.container}>
+        <View
+          style={{
+            marginTop: 20,
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            paddingLeft: width * 0.08,
+            paddingRight: width * 0.08,
+          }}>
+          <TouchableOpacity onPress={() => navigation.goBack()}>
+            <Image
+              source={require('../../assets/closeIcon1.png')}
+              style={{ width: 16, height: 12, marginRight: 10 }}
+            />
+          </TouchableOpacity>
+          {/* <Text
+            style={{ fontSize: 16, fontWeight: '500', color: Colors.black }}>
+            Submit a post
+          </Text> */}
 
-          paddingLeft: width * 0.08,
-        }}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Image
-            source={require('../../assets/closeIcon1.png')}
-            style={{ width: 16, height: 12, marginRight: 10 }}
-          />
-        </TouchableOpacity>
-        <Text style={{ fontSize: 16, fontWeight: '500', color: Colors.black }}>
-          Submit a post
-        </Text>
-      </View>
+          <TouchableOpacity
+            onPress={() => handleSubmitPost()}
+            style={{
+              backgroundColor: Colors.primaryBlue400,
+              flexDirection: 'row',
+              alignItems: 'center',
+              paddingVertical: 12,
+              paddingHorizontal: 16,
+              borderRadius: 12,
+            }}>
+            <Text style={styles.createPostText}>
+              {postAnonymously ? 'Submit anonymously' : 'Submit'}
+            </Text>
+          </TouchableOpacity>
+        </View>
 
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          padding: width * 0.08,
-          paddingBottom: 20,
-        }}>
-        {postAnonymously ? (
-          <View style={styles.avatar}></View>
-        ) : (
-          <Image
-            source={{
-              uri: userData?.profilePhoto,
-            }}
-            style={styles.avatar}
-          />
-        )}
-        {postAnonymously ? (
-          <Text style={styles.listenerName}>Anonymous</Text>
-        ) : (
-          <Text style={styles.listenerName}>{userData?.username}</Text>
-        )}
-      </View>
-
-      <View style={styles.textInputWrapper}>
-        <TextInput
-          value={postText}
-          multiline={true}
-          numberOfLines={20}
-          placeholder="What’s on your mind?"
-          keyboardType="default"
-          placeholderTextColor="#B4B4B4"
-          onChangeText={text => setPostText(text)}
-          style={styles.textInput}
-        />
-      </View>
-
-      <View
-        style={{
-          borderTopColor: Colors.primaryBlue400,
-          borderTopWidth: 1,
-          backgroundColor: '#F4FBFF',
-          flex: 1,
-        }}>
         <View
           style={{
             flexDirection: 'row',
-            justifyContent: 'space-between',
+            alignItems: 'center',
             padding: width * 0.08,
-            paddingTop: width * 0.04,
-            paddingBottom: 10,
+            paddingBottom: 20,
           }}>
-          <Text
-            style={{ fontWeight: '500', fontSize: 14, color: Colors.black }}>
-            Allow Comments
-          </Text>
-          <Toggle
-            thumbButton={{
-              activeBackgroundColor: '#46ACD7',
-              inActiveBackgroundColor: 'grey',
-              width: 20,
-              height: 20,
-              radius: 20,
-            }}
-            trackBar={{
-              activeBackgroundColor: Colors.primaryBlue400,
-              inActiveBackgroundColor: 'lightgrey',
-              width: 40,
-              height: 20,
-              radius: 10,
-            }}
-            value={allowComments}
-            onPress={() => setAllowComments(!allowComments)}
+          {postAnonymously ? (
+            <View style={styles.avatar}></View>
+          ) : (
+            <Image
+              source={{
+                uri: userData?.profilePhoto,
+              }}
+              style={styles.avatar}
+            />
+          )}
+          {postAnonymously ? (
+            <Text style={styles.listenerName}>Anonymous</Text>
+          ) : (
+            <Text style={styles.listenerName}>{userData?.username}</Text>
+          )}
+        </View>
+
+        <View style={styles.textInputWrapper}>
+          <TextInput
+            value={postText}
+            multiline={true}
+            numberOfLines={20}
+            placeholder="What’s on your mind?"
+            keyboardType="default"
+            placeholderTextColor="#B4B4B4"
+            onChangeText={text => setPostText(text)}
+            style={styles.textInput}
+            showsVerticalScrollIndicator={true} // Enable vertical scroll indicator
           />
         </View>
 
         <View
-          pointerEvents={userData?.username == 'Anonymous' ? 'none' : 'auto'}
           style={{
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            padding: width * 0.08,
-            paddingTop: 10,
+            borderTopColor: Colors.primaryBlue400,
+            borderTopWidth: 1,
+            backgroundColor: '#F4FBFF',
+            flex: 1,
           }}>
-          <Text
-            style={{ fontWeight: '500', fontSize: 14, color: Colors.black }}>
-            Post anonymously
-          </Text>
-          <Toggle
-            thumbButton={{
-              activeBackgroundColor: '#46ACD7',
-              inActiveBackgroundColor: 'grey',
-              width: 20,
-              height: 20,
-              radius: 20,
-            }}
-            trackBar={{
-              activeBackgroundColor: Colors.primaryBlue400,
-              inActiveBackgroundColor: 'lightgrey',
-              width: 40,
-              height: 20,
-              radius: 10,
-            }}
-            value={postAnonymously}
-            onPress={() => setPostAnonymously(!postAnonymously)}
-          />
+          <View
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              padding: width * 0.08,
+              paddingTop: width * 0.04,
+              paddingBottom: 10,
+            }}>
+            <Text
+              style={{ fontWeight: '500', fontSize: 14, color: Colors.black }}>
+              Allow Comments
+            </Text>
+            <Toggle
+              thumbButton={{
+                activeBackgroundColor: '#46ACD7',
+                inActiveBackgroundColor: 'grey',
+                width: 20,
+                height: 20,
+                radius: 20,
+              }}
+              trackBar={{
+                activeBackgroundColor: Colors.primaryBlue400,
+                inActiveBackgroundColor: 'lightgrey',
+                width: 40,
+                height: 20,
+                radius: 10,
+              }}
+              value={allowComments}
+              onPress={() => setAllowComments(!allowComments)}
+            />
+          </View>
+
+          <View
+            pointerEvents={userData?.username == 'Anonymous' ? 'none' : 'auto'}
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              padding: width * 0.08,
+              paddingTop: 10,
+            }}>
+            <Text
+              style={{ fontWeight: '500', fontSize: 14, color: Colors.black }}>
+              Post anonymously
+            </Text>
+            <Toggle
+              thumbButton={{
+                activeBackgroundColor: '#46ACD7',
+                inActiveBackgroundColor: 'grey',
+                width: 20,
+                height: 20,
+                radius: 20,
+              }}
+              trackBar={{
+                activeBackgroundColor: Colors.primaryBlue400,
+                inActiveBackgroundColor: 'lightgrey',
+                width: 40,
+                height: 20,
+                radius: 10,
+              }}
+              value={postAnonymously}
+              onPress={() => setPostAnonymously(!postAnonymously)}
+            />
+          </View>
         </View>
-        <TouchableOpacity
-          onPress={() => handleSubmitPost()}
-          style={styles.createPostButton}>
-          <Text style={styles.createPostText}>
-            {postAnonymously ? 'Submit anonymously' : 'Submit'}
-          </Text>
-        </TouchableOpacity>
-      </View>
-    </SafeAreaView>
+      </SafeAreaView>
+    </TouchableWithoutFeedback>
   );
 };
 
@@ -237,13 +249,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: 'white',
-  },
-
-  contentWrapper: {
-    flex: 1,
-  },
-  scrollContent: {
-    paddingVertical: 0,
   },
   avatar: {
     width: 40,
@@ -259,16 +264,21 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: Colors.black,
   },
-  textInputWrapper: { height: 400 },
-
+  textInputWrapper: {
+    margin: width * 0.08,
+    marginTop: 0,
+    height: 200,
+    borderWidth: 1,
+    borderColor: Colors.primaryBlue400,
+    borderRadius: 4,
+  },
   textInput: {
     width: '100%',
+    height: '100%',
     color: Colors.primaryBlue950,
     fontWeight: '600',
-
     textAlign: 'left',
-    padding: width * 0.08,
-    paddingTop: 0,
+    padding: width * 0.04,
     fontSize: 16,
     textAlignVertical: 'top',
   },
