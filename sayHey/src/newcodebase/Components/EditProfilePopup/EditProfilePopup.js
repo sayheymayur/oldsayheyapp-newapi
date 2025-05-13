@@ -141,10 +141,16 @@ export default EditProfilePopup = props => {
   };
 
   const handleEmailChange = value => {
+    if (value.length == 0) {
+      setEmail(value);
+      setEmailError(false);
+      return;
+    }
     // Regular expression for validating email format
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]*$/;
 
     if (!emailRegex.test(value)) {
+      setEmail(value);
       setEmailError(true); // Update state only if the input matches the email format or is empty
     } else {
       setEmailError(false);
@@ -177,7 +183,7 @@ export default EditProfilePopup = props => {
     }
 
     if (email != userData.emailId) {
-      data.emailId = email;
+      data.emailId = email == '' ? null : email;
       updateRequired = true;
     }
 
@@ -442,7 +448,7 @@ export default EditProfilePopup = props => {
                   <TextInput
                     value={email}
                     placeholder="Email"
-                    keyboardType="default"
+                    keyboardType="email-address"
                     placeholderTextColor="#8A8A8A"
                     onChangeText={text => handleEmailChange(text)}
                     style={styles.textInput}
