@@ -13,6 +13,7 @@ import {
   ActivityIndicator,
   FlatList,
   RefreshControl,
+  KeyboardAvoidingView,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import Colors from '../../Styles/Colors';
@@ -295,58 +296,63 @@ export default ViewPostScreen = ({ route }) => {
             )} */}
           </ScrollView>
         )}
-        {replyComment != null && postDetails.allowComments && (
-          <View style={styles.replyWrapper}>
-            <Image
-              source={require('../../assets/replyIcon.png')}
-              style={{ width: 20, height: 17 }}
-            />
-            <View style={{ flex: 1, flexDirection: 'column', marginLeft: 10 }}>
-              <Text
-                style={{
-                  fontSize: 14,
-                  fontWeight: '500',
-                  color: Colors.black,
-                }}>
-                Replying To {replyComment.userName}
-              </Text>
-              <Text style={{ marginTop: 5 }}>{replyComment.comments}</Text>
-            </View>
-            <TouchableOpacity
-              onPress={() => {
-                setReplyComment(null);
-              }}>
+        <KeyboardAvoidingView
+          keyboardVerticalOffset={0}
+          behavior={Platform.OS == 'ios' ? 'position' : 'height'}>
+          {replyComment != null && postDetails.allowComments && (
+            <View style={styles.replyWrapper}>
               <Image
-                source={require('../../assets/closeIcon1.png')}
-                style={{ width: 12, height: 12 }}
+                source={require('../../assets/replyIcon.png')}
+                style={{ width: 20, height: 17 }}
               />
-            </TouchableOpacity>
-          </View>
-        )}
-        {postDetails.allowComments && (
-          <View style={styles.sendCommentWrapper}>
-            <View style={styles.textInputContainer}>
-              <View style={styles.textInputWrapper}>
-                <TextInput
-                  value={comment}
-                  placeholder="Post a reply"
-                  keyboardType="default"
-                  placeholderTextColor="#8A8A8A"
-                  onChangeText={text => setComment(text)}
-                  style={styles.textInput}
-                />
+              <View
+                style={{ flex: 1, flexDirection: 'column', marginLeft: 10 }}>
+                <Text
+                  style={{
+                    fontSize: 14,
+                    fontWeight: '500',
+                    color: Colors.black,
+                  }}>
+                  Replying To {replyComment.userName}
+                </Text>
+                <Text style={{ marginTop: 5 }}>{replyComment.comments}</Text>
               </View>
+              <TouchableOpacity
+                onPress={() => {
+                  setReplyComment(null);
+                }}>
+                <Image
+                  source={require('../../assets/closeIcon1.png')}
+                  style={{ width: 12, height: 12 }}
+                />
+              </TouchableOpacity>
             </View>
-            <TouchableOpacity
-              style={styles.sendButtonWrapper}
-              onPress={() => postComment()}>
-              <Image
-                source={require('../../assets/sendIcon.png')}
-                style={{ width: 18, height: 18 }}
-              />
-            </TouchableOpacity>
-          </View>
-        )}
+          )}
+          {postDetails.allowComments && (
+            <View style={styles.sendCommentWrapper}>
+              <View style={styles.textInputContainer}>
+                <View style={styles.textInputWrapper}>
+                  <TextInput
+                    value={comment}
+                    placeholder="Post a reply"
+                    keyboardType="default"
+                    placeholderTextColor="#8A8A8A"
+                    onChangeText={text => setComment(text)}
+                    style={styles.textInput}
+                  />
+                </View>
+              </View>
+              <TouchableOpacity
+                style={styles.sendButtonWrapper}
+                onPress={() => postComment()}>
+                <Image
+                  source={require('../../assets/sendIcon.png')}
+                  style={{ width: 18, height: 18 }}
+                />
+              </TouchableOpacity>
+            </View>
+          )}
+        </KeyboardAvoidingView>
       </SafeAreaView>
     );
 };
@@ -386,7 +392,7 @@ const styles = StyleSheet.create({
   sendCommentWrapper: {
     height: 80,
     flexDirection: 'row',
-
+    backgroundColor: 'white',
     justifyContent: 'center',
     alignItems: 'center',
     borderTopWidth: 1,

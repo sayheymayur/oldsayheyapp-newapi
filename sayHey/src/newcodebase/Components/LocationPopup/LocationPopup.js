@@ -6,9 +6,10 @@ import {
   Text,
   TouchableOpacity,
   View,
+  Pressable,
 } from 'react-native';
 import Colors from '../../Styles/Colors';
-import { Pressable, ScrollView } from 'react-native-gesture-handler';
+import { ScrollView } from 'react-native-gesture-handler';
 const windowHeight = Dimensions.get('window').height;
 
 export default LocationPopup = props => {
@@ -18,7 +19,9 @@ export default LocationPopup = props => {
       onRequestClose={() => props.closePopup()}
       transparent={true}
       visible={props.visible}>
-      <View style={styles.popupBackground}>
+      <Pressable
+        onPress={() => props.closePopup()}
+        style={styles.popupBackground}>
         <View style={styles.container}>
           <ScrollView
             showsVerticalScrollIndicator={false}
@@ -26,7 +29,7 @@ export default LocationPopup = props => {
             <Text style={styles.text}>Select your state</Text>
             {props.data.map((item, index) => {
               return (
-                <TouchableOpacity
+                <Pressable
                   onPress={() => props.updateSelection(item.stateId)}
                   key={index}
                   style={styles.optionWrapper}>
@@ -40,12 +43,12 @@ export default LocationPopup = props => {
                   />
 
                   <Text style={styles.text}>{item.stateName}</Text>
-                </TouchableOpacity>
+                </Pressable>
               );
             })}
           </ScrollView>
         </View>
-      </View>
+      </Pressable>
     </Modal>
   );
 };

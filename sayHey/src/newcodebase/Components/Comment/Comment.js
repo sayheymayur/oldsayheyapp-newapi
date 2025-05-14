@@ -107,6 +107,7 @@ export default Comment = props => {
       })
       .catch(err => {
         console.log('deleteCommentById api error ', err);
+        alert('Server Error. Please try again later. ', err);
       });
   };
 
@@ -120,7 +121,7 @@ export default Comment = props => {
     props.onRefresh();
   };
   return (
-    <Pressable onPress={() => props.updateActiveCommentId(null)}>
+    <View>
       {reportCommentId != null && (
         <CommentReportReasonsPopup
           onReportSuccess={() => commentReport()}
@@ -184,42 +185,57 @@ export default Comment = props => {
                     height: 16,
                   }}
                 />
-
-                {props.activeCommentId == props.data.postCommentId && (
-                  <View
-                    style={{
-                      position: 'absolute',
-                      top: 0,
-                      right: 0,
-                      backgroundColor: 'white',
-                      padding: 10,
-                      borderRadius: 5,
-                      elevation: 5,
-                      zIndex: 1,
-                      shadowColor: '#000',
-                      shadowOffset: { width: 0, height: 0 },
-                      shadowOpacity: 0.1,
-                      shadowRadius: 5,
-                    }}>
-                    {props.currentUserId == props.data.userId && (
-                      <Pressable
-                        style={{ padding: 10 }}
-                        onPress={() =>
-                          deleteCommentById(props.data.postCommentId)
-                        }>
-                        <Text style={{ color: 'red' }}>Delete</Text>
-                      </Pressable>
-                    )}
-                    <Pressable
-                      style={{ padding: 10 }}
-                      onPress={() =>
-                        setReportCommentId(props.data.postCommentId)
-                      }>
-                      <Text style={{ color: 'black' }}>Report Comment</Text>
-                    </Pressable>
-                  </View>
-                )}
               </Pressable>
+              {props.activeCommentId == props.data.postCommentId && (
+                <View
+                  style={{
+                    position: 'absolute',
+                    top: 0,
+                    right: 0,
+                    backgroundColor: 'white',
+                    padding: 10,
+                    borderRadius: 5,
+                    elevation: 5,
+                    zIndex: 1,
+                    shadowColor: '#000',
+                    shadowOffset: { width: 0, height: 0 },
+                    shadowOpacity: 0.1,
+                    shadowRadius: 5,
+                  }}>
+                  <Pressable
+                    style={{
+                      padding: 5,
+                      paddingTop: 0,
+                      width: '100%',
+                      alignItems: 'flex-end',
+                    }}
+                    onPress={() => props.updateActiveCommentId(null)}>
+                    <Image
+                      source={require('../../assets/closeIcon1.png')}
+                      style={{
+                        width: 10,
+                        height: 10,
+                      }}
+                    />
+                  </Pressable>
+                  {props.currentUserId == props.data.userId && (
+                    <Pressable
+                      style={{ padding: 10, paddingTop: 0 }}
+                      onPress={() =>
+                        deleteCommentById(props.data.postCommentId)
+                      }>
+                      <Text style={{ color: 'red' }}>Delete</Text>
+                    </Pressable>
+                  )}
+                  <Pressable
+                    style={{ padding: 10 }}
+                    onPress={() =>
+                      setReportCommentId(props.data.postCommentId)
+                    }>
+                    <Text style={{ color: 'black' }}>Report Comment</Text>
+                  </Pressable>
+                </View>
+              )}
             </View>
             <View style={{ marginBottom: 20 }}>
               <Text style={styles.commentText}>{props.data.comments}</Text>
@@ -341,44 +357,56 @@ export default Comment = props => {
                         source={require('../../assets/menuDotsIcon.png')}
                         style={{ width: 3, height: 16 }}
                       />
-
-                      {props.activeCommentId == item.postCommentId && (
-                        <View
-                          style={{
-                            position: 'absolute',
-                            top: 0,
-                            right: 0,
-                            backgroundColor: 'white',
-                            padding: 10,
-                            borderRadius: 5,
-                            elevation: 5,
-                            zIndex: 1,
-                            shadowColor: '#000',
-                            shadowOffset: { width: 0, height: 0 },
-                            shadowOpacity: 0.1,
-                            shadowRadius: 5,
-                          }}>
-                          {props.currentUserId == item.userId && (
-                            <Pressable
-                              style={{ padding: 10 }}
-                              onPress={() =>
-                                deleteCommentById(item.postCommentId)
-                              }>
-                              <Text style={{ color: 'red' }}>Delete</Text>
-                            </Pressable>
-                          )}
-                          <Pressable
-                            style={{ padding: 10 }}
-                            onPress={() =>
-                              setReportCommentId(item.postCommentId)
-                            }>
-                            <Text style={{ color: 'black' }}>
-                              Report Comment
-                            </Text>
-                          </Pressable>
-                        </View>
-                      )}
                     </Pressable>
+                    {props.activeCommentId == item.postCommentId && (
+                      <View
+                        style={{
+                          position: 'absolute',
+                          right: 0,
+                          backgroundColor: 'white',
+                          padding: 10,
+                          borderRadius: 5,
+                          elevation: 5,
+                          zIndex: 1,
+                          shadowColor: '#000',
+                          shadowOffset: { width: 0, height: 0 },
+                          shadowOpacity: 0.1,
+                          shadowRadius: 5,
+                        }}>
+                        <Pressable
+                          style={{
+                            padding: 5,
+                            paddingTop: 0,
+                            width: '100%',
+                            alignItems: 'flex-end',
+                          }}
+                          onPress={() => props.updateActiveCommentId(null)}>
+                          <Image
+                            source={require('../../assets/closeIcon1.png')}
+                            style={{
+                              width: 10,
+                              height: 10,
+                            }}
+                          />
+                        </Pressable>
+                        {props.currentUserId == item.userId && (
+                          <Pressable
+                            style={{ padding: 10, paddingTop: 0 }}
+                            onPress={() =>
+                              deleteCommentById(item.postCommentId)
+                            }>
+                            <Text style={{ color: 'red' }}>Delete</Text>
+                          </Pressable>
+                        )}
+                        <Pressable
+                          style={{ padding: 10 }}
+                          onPress={() =>
+                            setReportCommentId(item.postCommentId)
+                          }>
+                          <Text style={{ color: 'black' }}>Report Comment</Text>
+                        </Pressable>
+                      </View>
+                    )}
                   </View>
                   <View style={{ marginBottom: 20 }}>
                     <Text style={styles.commentText}>{item.comments}</Text>
@@ -429,7 +457,7 @@ export default Comment = props => {
             );
           })}
       </View>
-    </Pressable>
+    </View>
   );
 };
 
