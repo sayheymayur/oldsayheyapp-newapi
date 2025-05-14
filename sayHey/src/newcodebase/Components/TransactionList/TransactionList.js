@@ -108,9 +108,7 @@ export default TransactionList = props => {
     //     );
     //   })}
     // </View>
-    <ScrollView
-      showsVerticalScrollIndicator={false}
-      contentContainerStyle={styles.container}>
+    <View style={styles.container}>
       <FlatList
         showsVerticalScrollIndicator={false}
         data={transactionsList}
@@ -126,7 +124,7 @@ export default TransactionList = props => {
         //   refreshing ? <ActivityIndicator size="small" color="#0000ff" /> : null
         // }
       />
-    </ScrollView>
+    </View>
   );
 };
 

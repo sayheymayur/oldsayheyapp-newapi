@@ -240,9 +240,7 @@ export default ViewPostScreen = ({ route }) => {
         </View>
         <Post data={postDetails} />
         {postDetails.allowComments && (
-          <ScrollView
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={styles.scrollContent}>
+          <View style={styles.scrollContent}>
             <View style={styles.commentContainer}>
               <View style={{ width: '100%' }}>
                 <Text
@@ -305,7 +303,7 @@ export default ViewPostScreen = ({ route }) => {
                 getCommentList={() => getCommentList()}
               />
             )} */}
-          </ScrollView>
+          </View>
         )}
         <KeyboardAvoidingView
           keyboardVerticalOffset={0}

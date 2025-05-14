@@ -77,9 +77,7 @@ export default NotificationsList = props => {
   };
 
   return (
-    <ScrollView
-      showsVerticalScrollIndicator={false}
-      contentContainerStyle={styles.container}>
+    <View style={styles.container}>
       <FlatList
         showsVerticalScrollIndicator={false}
         data={notificationsList}
@@ -94,7 +92,7 @@ export default NotificationsList = props => {
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
       />
-    </ScrollView>
+    </View>
   );
 };
 

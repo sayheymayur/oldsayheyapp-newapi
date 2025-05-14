@@ -88,9 +88,7 @@ export default PostsList = props => {
   };
 
   return (
-    <ScrollView
-      showsVerticalScrollIndicator={false}
-      contentContainerStyle={styles.container}>
+    <View style={styles.container}>
       <FlatList
         data={postListData}
         renderItem={renderPost}
@@ -105,7 +103,7 @@ export default PostsList = props => {
         //   refreshing ? <ActivityIndicator size="small" color="#0000ff" /> : null
         // }
       />
-    </ScrollView>
+    </View>
   );
 };
 
