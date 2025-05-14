@@ -14,6 +14,7 @@ import {
   FlatList,
   RefreshControl,
   KeyboardAvoidingView,
+  Keyboard,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import Colors from '../../Styles/Colors';
@@ -33,13 +34,14 @@ export default ViewPostScreen = ({ route }) => {
   const [loading, setLoading] = useState(true);
   const [postDetails, setPostDetails] = useState(null);
   const navigation = useNavigation();
-  const [comment, setComment] = useState('');
+  const [comment, setComment] = useImmer('');
   const [replyComment, setReplyComment] = useState(null);
   const [currentUserId, setCurrentUserId] = useState(null);
   const [commentListData, setCommentListData] = useImmer([]);
   const [activeCommentId, setActiveCommentId] = useState(null);
   const [pageIndex, setPageIndex] = useImmer(1);
   const [refreshing, setRefreshing] = useImmer(false);
+  const [sendCommentLoading, setSendCommentLoading] = useState(false);
   const [
     onEndReachedCalledDuringMomentum,
     setOnEndReachedCalledDuringMomentum,
@@ -90,15 +92,23 @@ export default ViewPostScreen = ({ route }) => {
   // }, [replyComment]);
 
   const postComment = async () => {
+    setSendCommentLoading(true);
     if (comment.length < 1) {
       alert('Enter a valid comment');
       return;
     }
+
+    let commentToPost = comment;
+    setComment(draft => {
+      draft = '';
+      return draft;
+    });
+    Keyboard.dismiss();
     let userToken = await AsyncStorage.getItem('accessToken');
     const params = {
       postId: postDetails.postId,
       parentPostCommentId: replyComment ? replyComment.postCommentId : 0,
-      comments: comment,
+      comments: commentToPost,
       isReply: replyComment ? true : false,
     };
     // console.log('postComment params', params);
@@ -123,13 +133,14 @@ export default ViewPostScreen = ({ route }) => {
             setCommentListData(draft => {
               draft.push(res.data.data);
             });
-          setComment('');
           setReplyComment(null);
         }
       })
       .catch(error => {
         console.log('postComment api error', error);
+        alert('Server error in posting comment. Please try again later.');
       });
+    setSendCommentLoading(false);
   };
 
   const getPostById = async () => {
@@ -298,7 +309,7 @@ export default ViewPostScreen = ({ route }) => {
         )}
         <KeyboardAvoidingView
           keyboardVerticalOffset={0}
-          behavior={Platform.OS == 'ios' ? 'position' : 'height'}>
+          behavior={Platform.OS == 'ios' ? 'position' : 'none'}>
           {replyComment != null && postDetails.allowComments && (
             <View style={styles.replyWrapper}>
               <Image
@@ -342,14 +353,23 @@ export default ViewPostScreen = ({ route }) => {
                   />
                 </View>
               </View>
-              <TouchableOpacity
-                style={styles.sendButtonWrapper}
-                onPress={() => postComment()}>
-                <Image
-                  source={require('../../assets/sendIcon.png')}
-                  style={{ width: 18, height: 18 }}
-                />
-              </TouchableOpacity>
+              {sendCommentLoading ? (
+                <View style={styles.sendButtonWrapper}>
+                  <ActivityIndicator
+                    color={Colors.primaryBlue950}
+                    size="small"
+                  />
+                </View>
+              ) : (
+                <TouchableOpacity
+                  style={styles.sendButtonWrapper}
+                  onPress={() => postComment()}>
+                  <Image
+                    source={require('../../assets/sendIcon.png')}
+                    style={{ width: 18, height: 18 }}
+                  />
+                </TouchableOpacity>
+              )}
             </View>
           )}
         </KeyboardAvoidingView>
