@@ -10,6 +10,9 @@ import {
   ScrollView,
   TextInput,
   Platform,
+  KeyboardAvoidingView,
+  Pressable,
+  Keyboard,
 } from 'react-native';
 import Colors from '../../Styles/Colors';
 import { useNavigation } from '@react-navigation/native';
@@ -61,6 +64,7 @@ export default WalletRechargePopup = props => {
           res.data.data.stateList,
           res.data.data.userData.mobileNo,
         );
+        setStateId(res.data.data.userData.stateId);
         setMobileNumber(res.data.data.userData.mobileNo);
         setStateList(res.data.data.stateList);
       })
@@ -241,7 +245,9 @@ export default WalletRechargePopup = props => {
       transparent={true}
       visible={true}
       onRequestClose={() => props.closePopup()}>
-      <View style={styles.popupBackground}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        style={styles.popupBackground}>
         {showLocationPopup && (
           <LocationPopup
             closePopup={() => setShowLocationPopup(false)}
@@ -255,7 +261,9 @@ export default WalletRechargePopup = props => {
           style={{ flex: 1 }}>
           {/* A pressable area to close the popup */}
         </TouchableOpacity>
-        <View style={styles.centeredView}>
+        <Pressable
+          onPress={() => Keyboard.dismiss()}
+          style={styles.centeredView}>
           <View style={styles.modalView}>
             <View style={styles.modelContent}>
               <Text style={styles.heading}>Recharge your wallet</Text>
@@ -455,7 +463,7 @@ export default WalletRechargePopup = props => {
                     marginBottom: 5,
                     paddingHorizontal: 15,
                   }}>
-                  {stateId ? (
+                  {stateId && stateList.length > 0 ? (
                     <Text
                       style={{
                         fontSize: 16,
@@ -515,8 +523,8 @@ export default WalletRechargePopup = props => {
               </View>
             </View>
           </View>
-        </View>
-      </View>
+        </Pressable>
+      </KeyboardAvoidingView>
     </Modal>
   );
 };

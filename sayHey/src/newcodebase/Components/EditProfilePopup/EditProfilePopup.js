@@ -1,6 +1,7 @@
 import {
   Dimensions,
   Image,
+  Keyboard,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -32,6 +33,7 @@ const genderData = {
 };
 
 export default EditProfilePopup = props => {
+  const [focusedInput, setFocusedInput] = useState(null);
   const [userData, setUserData] = useState(null);
   const [name, setName] = useState('');
   const [dob, setDob] = useState(null);
@@ -52,6 +54,17 @@ export default EditProfilePopup = props => {
   useEffect(() => {
     getUserProfile();
   }, []);
+
+  useEffect(() => {
+    if (
+      showDateSelectionPopup ||
+      showLocationPopup ||
+      showGenderSelectionPopup
+    ) {
+      setFocusedInput(null);
+      Keyboard.dismiss();
+    }
+  }, [showDateSelectionPopup, showLocationPopup, showGenderSelectionPopup]);
 
   const getUserProfile = async () => {
     let userToken = await AsyncStorage.getItem('accessToken');
@@ -335,7 +348,9 @@ export default EditProfilePopup = props => {
           <View style={styles.modalView}>
             <View style={styles.modelContent}>
               <TouchableOpacity
-                onPress={() => props.closePopup()}
+                onPress={() =>
+                  focusedInput == null ? props.closePopup() : Keyboard.dismiss()
+                }
                 style={{
                   width: '100%',
                   flexDirection: 'row',
@@ -352,22 +367,31 @@ export default EditProfilePopup = props => {
                   }}
                 />
               </TouchableOpacity>
-              <View style={styles.textInputContainer}>
-                <View style={styles.textInputWrapper}>
-                  <TextInput
-                    value={name}
-                    placeholder="Name"
-                    keyboardType="default"
-                    placeholderTextColor="#8A8A8A"
-                    onChangeText={text => handleNameChange(text)}
-                    style={styles.textInput}
-                  />
+              {focusedInput != 'email' && (
+                <View
+                  style={
+                    focusedInput == 'name'
+                      ? styles.textInputContainer
+                      : styles.textInputContainer
+                  }>
+                  <View style={styles.textInputWrapper}>
+                    <TextInput
+                      value={name}
+                      placeholder="Name"
+                      keyboardType="default"
+                      placeholderTextColor="#8A8A8A"
+                      onChangeText={text => handleNameChange(text)}
+                      style={styles.textInput}
+                      onFocus={() => setFocusedInput('name')}
+                      onBlur={() => setFocusedInput(null)}
+                    />
+                  </View>
+                  <Text style={styles.instructionsText}>
+                    Optional, only if you want listeners to address you by your
+                    name
+                  </Text>
                 </View>
-                <Text style={styles.instructionsText}>
-                  Optional, only if you want listeners to address you by your
-                  name
-                </Text>
-              </View>
+              )}
 
               {/* <View style={styles.textInputContainer}>
                 <View style={styles.textInputWrapper}>
@@ -384,183 +408,198 @@ export default EditProfilePopup = props => {
                 </Text>
               </View> */}
 
-              <View style={styles.textInputContainer}>
-                <TouchableOpacity
-                  onPress={() => setShowDateSelectionPopup(true)}
-                  style={{
-                    height: screenWidth / 8,
-                    width: '100%',
-                    flexDirection: 'row',
-                    justifyContent: 'flex-start',
-                    alignItems: 'center',
-                    alignContent: 'center',
-                    alignSelf: 'center',
-                    borderRadius: 12,
-                    borderWidth: 1,
-                    backgroundColor: Colors.inputBackground,
-                    borderColor: Colors.inputBackground,
-                    marginBottom: 5,
-                    paddingHorizontal: 15,
-                  }}>
-                  {age ? (
-                    <Text
-                      style={{
-                        width: '100%',
-                        fontSize: 16,
-                        color: Colors.primaryBlue950,
-                        fontWeight: '600',
-                      }}>
-                      {age}
-                    </Text>
-                  ) : (
-                    <Text
-                      style={{
-                        width: '100%',
-                        fontSize: 16,
-                        fontWeight: '600',
-                        color: '#8A8A8A',
-                      }}>
-                      Age
-                    </Text>
-                  )}
-                </TouchableOpacity>
-                {ageError ? (
-                  <Text style={GlobalStyle.ErrorText}>
-                    Age must be above 12
-                  </Text>
-                ) : (
-                  <Text style={styles.instructionsText}>
-                    Optional, to help match you with listeners closer to your
-                    age
-                  </Text>
-                )}
-              </View>
-
-              <View style={styles.textInputContainer}>
-                <TouchableOpacity
-                  onPress={() => setShowGenderSelectionPopup(true)}
-                  style={{
-                    height: screenWidth / 8,
-                    width: '100%',
-                    flexDirection: 'row',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    alignContent: 'center',
-                    alignSelf: 'center',
-                    borderRadius: 12,
-                    borderWidth: 1,
-                    backgroundColor: Colors.inputBackground,
-                    borderColor: Colors.inputBackground,
-                    marginBottom: 5,
-                    paddingHorizontal: 15,
-                  }}>
-                  {selectedGender?.length > 0 ? (
-                    <Text
-                      style={{
-                        fontSize: 16,
-                        color: Colors.primaryBlue950,
-                        fontWeight: '600',
-                      }}>
-                      {selectedGender}
-                    </Text>
-                  ) : (
-                    <Text
-                      style={{
-                        fontSize: 16,
-                        fontWeight: '600',
-                        color: '#8A8A8A',
-                      }}>
-                      Gender
-                    </Text>
-                  )}
-                  <Image
-                    source={require('../../assets/dropdownIcon.png')}
+              {focusedInput == null && (
+                <View style={styles.textInputContainer}>
+                  <TouchableOpacity
+                    onPress={() => setShowDateSelectionPopup(true)}
                     style={{
-                      width: 12,
-                      height: 8,
-                    }}
-                  />
-                </TouchableOpacity>
-                <Text style={styles.instructionsText}>
-                  Optional, to help match you with your preferred type of
-                  listener
-                </Text>
-              </View>
-
-              <View style={styles.textInputContainer}>
-                <View style={styles.textInputWrapper}>
-                  <TextInput
-                    value={email}
-                    placeholder="Email"
-                    keyboardType="email-address"
-                    placeholderTextColor="#8A8A8A"
-                    onChangeText={text => handleEmailChange(text)}
-                    style={styles.textInput}
-                  />
+                      height: screenWidth / 8,
+                      width: '100%',
+                      flexDirection: 'row',
+                      justifyContent: 'flex-start',
+                      alignItems: 'center',
+                      alignContent: 'center',
+                      alignSelf: 'center',
+                      borderRadius: 12,
+                      borderWidth: 1,
+                      backgroundColor: Colors.inputBackground,
+                      borderColor: Colors.inputBackground,
+                      marginBottom: 5,
+                      paddingHorizontal: 15,
+                    }}>
+                    {age ? (
+                      <Text
+                        style={{
+                          width: '100%',
+                          fontSize: 16,
+                          color: Colors.primaryBlue950,
+                          fontWeight: '600',
+                        }}>
+                        {age}
+                      </Text>
+                    ) : (
+                      <Text
+                        style={{
+                          width: '100%',
+                          fontSize: 16,
+                          fontWeight: '600',
+                          color: '#8A8A8A',
+                        }}>
+                        Age
+                      </Text>
+                    )}
+                  </TouchableOpacity>
+                  {ageError ? (
+                    <Text style={GlobalStyle.ErrorText}>
+                      Age must be above 12
+                    </Text>
+                  ) : (
+                    <Text style={styles.instructionsText}>
+                      Optional, to help match you with listeners closer to your
+                      age
+                    </Text>
+                  )}
                 </View>
-                {emailError ? (
-                  <Text style={GlobalStyle.ErrorText}>
-                    Invalid Email Address
-                  </Text>
-                ) : (
-                  <Text style={styles.instructionsText}>
-                    Optional, for further communication
-                  </Text>
-                )}
-              </View>
+              )}
 
-              <View style={styles.textInputContainer}>
-                <TouchableOpacity
-                  onPress={() => setShowLocationPopup(true)}
-                  style={{
-                    height: screenWidth / 8,
-                    width: '100%',
-                    flexDirection: 'row',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    alignContent: 'center',
-                    alignSelf: 'center',
-                    borderRadius: 12,
-                    borderWidth: 1,
-                    backgroundColor: Colors.inputBackground,
-                    borderColor: Colors.inputBackground,
-                    marginBottom: 5,
-                    paddingHorizontal: 15,
-                  }}>
-                  {stateId && stateId > 0 ? (
-                    <Text
+              {focusedInput == null && (
+                <View style={styles.textInputContainer}>
+                  <TouchableOpacity
+                    onPress={() => setShowGenderSelectionPopup(true)}
+                    style={{
+                      height: screenWidth / 8,
+                      width: '100%',
+                      flexDirection: 'row',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      alignContent: 'center',
+                      alignSelf: 'center',
+                      borderRadius: 12,
+                      borderWidth: 1,
+                      backgroundColor: Colors.inputBackground,
+                      borderColor: Colors.inputBackground,
+                      marginBottom: 5,
+                      paddingHorizontal: 15,
+                    }}>
+                    {selectedGender?.length > 0 ? (
+                      <Text
+                        style={{
+                          fontSize: 16,
+                          color: Colors.primaryBlue950,
+                          fontWeight: '600',
+                        }}>
+                        {selectedGender}
+                      </Text>
+                    ) : (
+                      <Text
+                        style={{
+                          fontSize: 16,
+                          fontWeight: '600',
+                          color: '#8A8A8A',
+                        }}>
+                        Gender
+                      </Text>
+                    )}
+                    <Image
+                      source={require('../../assets/dropdownIcon.png')}
                       style={{
-                        fontSize: 16,
-                        color: Colors.primaryBlue950,
-                        fontWeight: '600',
-                      }}>
-                      {
-                        stateList.find(item => item.stateId == stateId)
-                          ?.stateName
-                      }
+                        width: 12,
+                        height: 8,
+                      }}
+                    />
+                  </TouchableOpacity>
+                  <Text style={styles.instructionsText}>
+                    Optional, to help match you with your preferred type of
+                    listener
+                  </Text>
+                </View>
+              )}
+
+              {focusedInput != 'name' && (
+                <View
+                  style={
+                    focusedInput == 'email'
+                      ? styles.textInputContainer
+                      : styles.textInputContainer
+                  }>
+                  <View style={styles.textInputWrapper}>
+                    <TextInput
+                      value={email}
+                      placeholder="Email"
+                      keyboardType="email-address"
+                      placeholderTextColor="#8A8A8A"
+                      onChangeText={text => handleEmailChange(text)}
+                      style={styles.textInput}
+                      onFocus={() => setFocusedInput('email')}
+                      onBlur={() => setFocusedInput(null)}
+                    />
+                  </View>
+                  {emailError ? (
+                    <Text style={GlobalStyle.ErrorText}>
+                      Invalid Email Address
                     </Text>
                   ) : (
-                    <Text
-                      style={{
-                        fontSize: 16,
-                        fontWeight: '600',
-                        color: '#8A8A8A',
-                      }}>
-                      Location
+                    <Text style={styles.instructionsText}>
+                      Optional, for further communication
                     </Text>
                   )}
-                  <Image
-                    source={require('../../assets/dropdownIcon.png')}
+                </View>
+              )}
+
+              {focusedInput == null && (
+                <View style={styles.textInputContainer}>
+                  <TouchableOpacity
+                    onPress={() => setShowLocationPopup(true)}
                     style={{
-                      width: 12,
-                      height: 8,
-                    }}
-                  />
-                </TouchableOpacity>
-                <Text style={styles.instructionsText}>
-                  Optional, to help match you with listeners closer to you
-                </Text>
-              </View>
+                      height: screenWidth / 8,
+                      width: '100%',
+                      flexDirection: 'row',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      alignContent: 'center',
+                      alignSelf: 'center',
+                      borderRadius: 12,
+                      borderWidth: 1,
+                      backgroundColor: Colors.inputBackground,
+                      borderColor: Colors.inputBackground,
+                      marginBottom: 5,
+                      paddingHorizontal: 15,
+                    }}>
+                    {stateId && stateId > 0 ? (
+                      <Text
+                        style={{
+                          fontSize: 16,
+                          color: Colors.primaryBlue950,
+                          fontWeight: '600',
+                        }}>
+                        {
+                          stateList.find(item => item.stateId == stateId)
+                            ?.stateName
+                        }
+                      </Text>
+                    ) : (
+                      <Text
+                        style={{
+                          fontSize: 16,
+                          fontWeight: '600',
+                          color: '#8A8A8A',
+                        }}>
+                        Location
+                      </Text>
+                    )}
+                    <Image
+                      source={require('../../assets/dropdownIcon.png')}
+                      style={{
+                        width: 12,
+                        height: 8,
+                      }}
+                    />
+                  </TouchableOpacity>
+                  <Text style={styles.instructionsText}>
+                    Optional, to help match you with listeners closer to you
+                  </Text>
+                </View>
+              )}
 
               <View
                 style={{
@@ -639,6 +678,14 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     paddingLeft: 25,
     paddingRight: 25,
+  },
+  textInputContainerBottom: {
+    width: '100%',
+    bottom: 0,
+    position: 'absolute',
+    padding: 25,
+    zIndex: 1,
+    backgroundColor: 'lightgrey',
   },
   textInputWrapper: {
     height: screenWidth / 8,

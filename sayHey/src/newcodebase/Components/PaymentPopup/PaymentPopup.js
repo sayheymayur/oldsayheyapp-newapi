@@ -10,6 +10,8 @@ import {
   ScrollView,
   TextInput,
   Platform,
+  Pressable,
+  KeyboardAvoidingView,
 } from 'react-native';
 import Colors from '../../Styles/Colors';
 import { useNavigation } from '@react-navigation/native';
@@ -56,6 +58,7 @@ export default PaymentPopup = props => {
       })
       .then(res => {
         console.log('getUserProfile response', res.data);
+        setStateId(res.data.data.userData.stateId);
         setMobileNumber(res.data.data.userData.mobileNo);
         setStateList(res.data.data.stateList);
       })
@@ -236,7 +239,9 @@ export default PaymentPopup = props => {
       transparent={true}
       visible={true}
       onRequestClose={() => props.closePopup()}>
-      <View style={styles.popupBackground}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        style={styles.popupBackground}>
         {showLocationPopup && (
           <LocationPopup
             closePopup={() => setShowLocationPopup(false)}
@@ -250,7 +255,9 @@ export default PaymentPopup = props => {
           style={{ flex: 1 }}>
           {/* A pressable area to close the popup */}
         </TouchableOpacity>
-        <View style={styles.centeredView}>
+        <Pressable
+          onPress={() => Keyboard.dismiss()}
+          style={styles.centeredView}>
           <View style={styles.modalView}>
             <View style={styles.modelContent}>
               <Text style={styles.heading}>Your talktime is running low</Text>
@@ -450,7 +457,7 @@ export default PaymentPopup = props => {
                     marginBottom: 5,
                     paddingHorizontal: 15,
                   }}>
-                  {stateId ? (
+                  {stateId && stateList.length > 0 ? (
                     <Text
                       style={{
                         fontSize: 16,
@@ -508,8 +515,8 @@ export default PaymentPopup = props => {
               </View>
             </View>
           </View>
-        </View>
-      </View>
+        </Pressable>
+      </KeyboardAvoidingView>
     </Modal>
   );
 };

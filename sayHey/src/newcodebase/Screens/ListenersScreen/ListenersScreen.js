@@ -399,7 +399,7 @@ const ListenersScreen = () => {
             <View
               style={GlobalStyle.paddingHorizontal}
               pointerEvents={sessionId ? 'none' : 'auto'}>
-              {index == 0 && (
+              {/* {index == 0 && (
                 <View
                   style={[{ marginTop: 20, marginBottom: 30 }]}
                   pointerEvents={sessionId ? 'none' : 'auto'}>
@@ -450,8 +450,8 @@ const ListenersScreen = () => {
                     </TouchableOpacity>
                   </View>
                 </View>
-              )}
-              {index == 0 && (
+              )} */}
+              {/* {index == 0 && (
                 <View
                   style={[
                     {
@@ -461,7 +461,7 @@ const ListenersScreen = () => {
                       borderColor: '#EEEEEE',
                     },
                   ]}></View>
-              )}
+              )} */}
               {index == 0 && (
                 <View>
                   <Text
@@ -471,7 +471,7 @@ const ListenersScreen = () => {
                       fontSize: 18,
                       color: Colors.black,
                     }}>
-                    Or, choose a listener at just{' '}
+                    Choose a listener at just{' '}
                     <Text style={{ color: '#25A4DA' }}>₹10 / min</Text> for
                     calls and{' '}
                     <Text style={{ color: '#25A4DA' }}>₹10 / min</Text> for
