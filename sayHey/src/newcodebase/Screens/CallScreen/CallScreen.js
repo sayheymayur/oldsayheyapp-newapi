@@ -22,7 +22,6 @@ import CallConnectionLoader from '../../Components/CallConnectionLoader/CallConn
 import { useNavigation } from '@react-navigation/native';
 import Banner from '../../Components/CallWindow/Banner';
 const windowHeight = Dimensions.get('window').height;
-import PipHandler, { usePipModeListener } from 'react-native-pip-android';
 
 export default CallScreen = props => {
   const navigation = useNavigation();

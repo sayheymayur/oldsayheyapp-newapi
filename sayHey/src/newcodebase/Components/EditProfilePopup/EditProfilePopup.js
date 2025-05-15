@@ -4,6 +4,7 @@ import {
   KeyboardAvoidingView,
   Modal,
   Platform,
+  Pressable,
   StyleSheet,
   Text,
   TextInput,
@@ -34,6 +35,7 @@ export default EditProfilePopup = props => {
   const [userData, setUserData] = useState(null);
   const [name, setName] = useState('');
   const [dob, setDob] = useState(null);
+  const [iosDob, setIosDob] = useState(null);
   const [age, setAge] = useState(null);
   const [ageError, setAgeError] = useState(false);
   const [email, setEmail] = useState('');
@@ -222,7 +224,8 @@ export default EditProfilePopup = props => {
   const formateDate = datestring => {
     setAgeError(false);
     console.log('datestring', typeof datestring);
-    setShowDateSelectionPopup(false);
+    if (Platform.OS == 'android') setShowDateSelectionPopup(false);
+    if (Platform.OS == 'ios') setIosDob(datestring);
     let dateObject = datestring;
     const today = new Date();
     const birthDate = dateObject;
@@ -276,12 +279,53 @@ export default EditProfilePopup = props => {
           />
         )}
 
-        {showDateSelectionPopup && (
+        {showDateSelectionPopup && Platform.OS == 'android' && (
           <DateTimePicker
             onChange={(event, value) => formateDate(value)}
             value={new Date()}
           />
         )}
+
+        {showDateSelectionPopup && Platform.OS == 'ios' && (
+          <Pressable
+            onPress={() => setShowDateSelectionPopup(false)}
+            style={{
+              position: 'absolute',
+              flex: 1,
+              width: screenWidth,
+              height: windowHeight,
+              justifyContent: 'center',
+              alignItems: 'center',
+              zIndex: 1,
+              backgroundColor: 'rgba(0,0,0,0.3)',
+            }}>
+            <View
+              style={{
+                backgroundColor: 'white',
+                width: '100%',
+                height: 'auto',
+              }}>
+              <DateTimePicker
+                display="inline"
+                onChange={(event, value) => formateDate(value)}
+                value={iosDob == null ? new Date() : iosDob}
+              />
+              <View
+                style={{
+                  width: '100%',
+                  marginTop: 10,
+                  padding: screenWidth * 0.08,
+                }}>
+                <TouchableOpacity
+                  onPress={() => setShowDateSelectionPopup(false)}
+                  style={GlobalStyle.fullBtn}>
+                  <Text style={GlobalStyle.fullBtnText}>OK</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </Pressable>
+        )}
+
         <TouchableOpacity
           onPress={() => props.closePopup()}
           style={{ flex: 1 }}>

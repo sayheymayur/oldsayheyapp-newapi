@@ -2,6 +2,7 @@ import {
   Dimensions,
   Image,
   Modal,
+  Pressable,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -16,7 +17,9 @@ export default GenderPopup = props => {
       onRequestClose={() => props.closePopup()}
       transparent={true}
       visible={props.visible}>
-      <View style={styles.popupBackground}>
+      <Pressable
+        onPress={() => props.closePopup()}
+        style={styles.popupBackground}>
         <View style={styles.container}>
           <Text style={styles.text}>{props.data.title}</Text>
           {props.data.options.map(item => {
@@ -37,7 +40,7 @@ export default GenderPopup = props => {
             );
           })}
         </View>
-      </View>
+      </Pressable>
     </Modal>
   );
 };
