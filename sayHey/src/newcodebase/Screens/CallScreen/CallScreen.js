@@ -28,7 +28,7 @@ export default CallScreen = props => {
   const [_userToken, _setUserToken] = useState('');
   const [_listenerDetails, _setListenerDetails] = useState(null);
   const [_sessionId, _setSessionId] = useState('');
-  const [_joinCall, _setJoinCall] = useState(false);
+  const [_joinCall, _setJoinCall] = useState('waiting');
   const [displayStatus, setDisplayStatus] = useState('Window');
   const [backgroundMode, setBackgroundMode] = useState(false);
 
@@ -153,7 +153,7 @@ export default CallScreen = props => {
 
   return (
     <>
-      {_joinCall == 'online' ? (
+      {_joinCall == 'online' && (
         <LiveCall
           backgroundMode={backgroundMode}
           displayStatus={displayStatus}
@@ -165,9 +165,10 @@ export default CallScreen = props => {
             topupBalanceAvailable: _listenerDetails?.topupBalanceAvailable,
             sessionId: _sessionId,
           }}
-          closeCall={() => _setJoinCall(false)}
+          closeCall={() => _setJoinCall('closed')}
         />
-      ) : (
+      )}
+      {_joinCall == 'waiting' && (
         <CallConnectionLoader
           displayStatus={displayStatus}
           updateDisplayStatus={status => setDisplayStatus(status)}

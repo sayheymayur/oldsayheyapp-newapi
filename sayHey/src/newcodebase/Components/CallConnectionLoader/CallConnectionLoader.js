@@ -31,8 +31,16 @@ export default CallConnectionLoader = props => {
   const pipHeight = 320;
 
   useEffect(() => {
+    let appStateListener;
     if (Platform.OS == 'android')
-      AppState.addEventListener('change', _handleAppStateChange);
+      appStateListener = AppState.addEventListener(
+        'change',
+        _handleAppStateChange,
+      );
+
+    return () => {
+      if (Platform.OS == 'android') appStateListener.remove();
+    };
   }, []);
 
   const _handleAppStateChange = nextAppState => {
