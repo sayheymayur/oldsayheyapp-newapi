@@ -1,12 +1,22 @@
-import { Dimensions, Image, StyleSheet, Text, View } from 'react-native';
+import {
+  Dimensions,
+  Image,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import Colors from '../../Styles/Colors';
 import { useNavigation } from '@react-navigation/native';
 import { useState } from 'react';
 import moment from 'moment';
+import TransactionInfoPopup from '../TransactionInfoPopup/TransactionInfoPopup';
 const { width, height } = Dimensions.get('window');
 
 export default Transaction = props => {
   const navigation = useNavigation();
+  const [showTransactionInfoPopup, setShowTransactionInfoPopup] =
+    useState(false);
 
   convertDate = chatDateTime => {
     var msDiff = moment(chatDateTime).fromNow();
@@ -20,7 +30,15 @@ export default Transaction = props => {
   };
 
   return (
-    <View style={styles.container}>
+    <Pressable
+      onPress={() => setShowTransactionInfoPopup(true)}
+      style={styles.container}>
+      {showTransactionInfoPopup && (
+        <TransactionInfoPopup
+          data={props.data}
+          closePopup={() => setShowTransactionInfoPopup(false)}
+        />
+      )}
       <View style={styles.headerWrapper}>
         <Image
           source={
@@ -42,7 +60,7 @@ export default Transaction = props => {
           </View>
           <View style={styles.durationWrapper}>
             {props.data.isCredit && (
-              <Text style={styles.durationText}>'Wallet recharge'</Text>
+              <Text style={styles.durationText}>{props.data.description}</Text>
             )}
             {props.data.description == 'User listener Audio Call' && (
               <Text style={styles.durationText}>
@@ -53,7 +71,7 @@ export default Transaction = props => {
           </View>
         </View>
       </View>
-    </View>
+    </Pressable>
   );
 };
 

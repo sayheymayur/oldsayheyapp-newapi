@@ -52,11 +52,7 @@ export default TransactionList = props => {
       )
       .then(async response => {
         if (response.data.success == true) {
-          console.log(
-            'getTransactions api res',
-            index,
-            response.data.data.length,
-          );
+          console.log('getTransactions api res', index, response.data.data);
           const newData = response.data.data;
           setTransactionsList(draft => {
             draft.push(...newData);

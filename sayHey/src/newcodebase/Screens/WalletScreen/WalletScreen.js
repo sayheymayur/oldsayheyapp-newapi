@@ -200,7 +200,7 @@ export default WalletScreen = () => {
           </Text>
         </View>
 
-        <TransactionList />
+        {!showPaymentPopup && <TransactionList />}
       </View>
     </SafeAreaView>
   );
