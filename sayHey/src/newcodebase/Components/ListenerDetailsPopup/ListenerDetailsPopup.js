@@ -150,15 +150,13 @@ export default ListenerDetailsPopup = ({
                   style={[
                     GlobalStyle.smallBtn,
                     {
-                      backgroundColor:
-                        listenerData.availStatus == 1 ||
-                        listenerData.availStatus == 3
-                          ? '#DDF3F6'
-                          : '#e6e6e6',
+                      backgroundColor: '#e6e6e6',
                       width: '48%',
                       borderRadius: Platform.OS == 'ios' ? 70 : 12,
+                      opacity: 0.5,
                     },
-                  ]}>
+                  ]}
+                  disabled={true}>
                   <Image
                     source={require('../../assets/chatIcon1.png')}
                     style={{ width: 16, height: 16 }}

@@ -440,8 +440,11 @@ const ListenersScreen = () => {
                           borderWidth: 0,
                           backgroundColor: Colors.primaryBlue300,
                           borderRadius: Platform.OS == 'ios' ? 70 : 12,
+                          opacity: 0.5,
                         },
-                      ]}>
+                      ]}
+                      disabled={true}
+                    >
                       <Image
                         source={require('../../assets/chatIcon1.png')}
                         style={{ width: 16, height: 16 }}
