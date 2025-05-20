@@ -184,10 +184,10 @@ export default ProfileImageSelectionPopup = props => {
       isAvatar: true,
       profileImage: avatarName,
     };
-    updateProfile(data);
+    updateProfile(data, item.imageName);
   };
 
-  const updateProfile = async data => {
+  const updateProfile = async (data, url) => {
     console.log('Data to be submitted', data);
 
     let userToken = await AsyncStorage.getItem('accessToken');
@@ -203,6 +203,7 @@ export default ProfileImageSelectionPopup = props => {
         console.log('createPost response', res.data);
         if (res.status == 200) {
           alert('Profile updated successfully');
+          setProfilePhoto(url);
         }
       })
       .catch(err => {
