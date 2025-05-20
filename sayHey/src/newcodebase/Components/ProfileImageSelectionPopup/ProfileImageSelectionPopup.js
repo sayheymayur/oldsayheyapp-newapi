@@ -93,12 +93,19 @@ export default ProfileImageSelectionPopup = props => {
         } else if (response.errorMessage) {
           console.log('ImagePicker Error: ', response.errorMessage);
         } else if (response.assets) {
+          setImageUploadLoader(true);
           let imageUri = response?.assets[0]?.uri;
           let imageName = response?.assets[0]?.fileName;
-          let base64 = response?.assets[0]?.base64;
+          let base64 = JSON.stringify(response?.assets[0]?.base64);
+          let extention = response.assets[0].fileName.toString().split('.')[1];
 
-          console.log('ImageData', imageUri, imageName);
-          setImageUploadLoader(true);
+          let data = {
+            profileImage: base64.split('"').join(''),
+            imageExtension: '.' + extention,
+            isAvatar: false,
+          };
+          console.log('ImageData', data);
+          updateProfile(data);
         }
       });
     }
@@ -122,13 +129,18 @@ export default ProfileImageSelectionPopup = props => {
       if (response.didCancel) {
       } else if (response.error) {
       } else {
-        // const source = { uri: response.uri };
+        setImageUploadLoader(true);
         let imageUri = JSON.stringify(response.assets[0].uri);
         let imageName = JSON.stringify(response.assets[0].fileName);
         let base64 = JSON.stringify(response.assets[0].base64);
-
-        console.log('ImageData', imageUri, imageName, base64);
-        setImageUploadLoader(true);
+        let extention = response.assets[0].fileName.toString().split('.')[1];
+        let data = {
+          profileImage: base64.split('"').join(''),
+          imageExtension: '.' + extention,
+          isAvatar: false,
+        };
+        console.log('ImageData gallery', data);
+        updateProfile(data);
       }
     });
   };
@@ -203,7 +215,10 @@ export default ProfileImageSelectionPopup = props => {
         console.log('createPost response', res.data);
         if (res.status == 200) {
           alert('Profile updated successfully');
-          setProfilePhoto(url);
+          if (url) setProfilePhoto(url);
+          else {
+            setProfilePhoto('data:image/jpeg;base64,' + data.profileImage);
+          }
         }
       })
       .catch(err => {
