@@ -214,7 +214,7 @@ export default ProfileImageSelectionPopup = props => {
       .then(res => {
         console.log('createPost response', res.data);
         if (res.status == 200) {
-          alert('Profile updated successfully');
+          // alert('Profile updated successfully');
           if (url) setProfilePhoto(url);
           else {
             setProfilePhoto('data:image/jpeg;base64,' + data.profileImage);

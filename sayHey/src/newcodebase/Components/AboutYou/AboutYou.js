@@ -73,6 +73,11 @@ export default AboutYou = props => {
 
     setAge(age_now);
   };
+
+  const closeProfileImagePopup = async () => {
+    setShowProfileImagePopup(false);
+    getUserProfile();
+  };
   return (
     <View style={styles.container}>
       {showEditProfilePopup && (
@@ -94,7 +99,7 @@ export default AboutYou = props => {
 
       {showProfileImagePopup && (
         <ProfileImageSelectionPopup
-          closePopup={() => setShowProfileImagePopup(false)}
+          closePopup={() => closeProfileImagePopup()}
         />
       )}
 
