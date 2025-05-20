@@ -10,6 +10,7 @@ import { BaseUrl } from '../../Api/Url';
 import moment from 'moment';
 
 export default AboutYou = props => {
+  const [profilePhoto, setProfilePhoto] = useState(null);
   const [showEditProfilePopup, setShowEditProfilePopup] = useState(false);
   const [showPrivacy, setShowPrivacy] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
@@ -33,7 +34,11 @@ export default AboutYou = props => {
         },
       })
       .then(res => {
-        console.log('response at AboutYou', res.data.data.userData);
+        console.log(
+          'response at AboutYou',
+          res.data.data.userData.profilePhoto,
+        );
+        setProfilePhoto(res.data.data.userData.profilePhoto);
         setUserData(res.data.data.userData);
         isValidDDMMYYYY(res.data.data.userData.dob);
       })
@@ -96,7 +101,15 @@ export default AboutYou = props => {
       <TouchableOpacity
         onPress={() => setShowProfileImagePopup(true)}
         style={styles.profileImageWrapper}>
-        <View style={styles.profileImagePlaceholder}></View>
+        {profilePhoto ? (
+          <Image
+            style={styles.profileImagePlaceholder}
+            resizeMode={'contain'}
+            source={{ uri: profilePhoto }}
+          />
+        ) : (
+          <View style={styles.profileImagePlaceholder}></View>
+        )}
         <View
           style={{
             position: 'absolute',

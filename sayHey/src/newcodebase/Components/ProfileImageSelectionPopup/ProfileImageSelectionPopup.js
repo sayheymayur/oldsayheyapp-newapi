@@ -21,14 +21,38 @@ import { BaseUrl } from '../../Api/Url';
 import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
 
 export default ProfileImageSelectionPopup = props => {
+  const [profilePhoto, setProfilePhoto] = useState(null);
   const [activeView, setActiveView] = useState('home');
   const [avatarList, setAvatarList] = useState([]);
   const [emoticonList, setEmoticonList] = useState([]);
   const [imageUploadLoader, setImageUploadLoader] = useState(false);
 
   useEffect(() => {
+    getUserProfile();
     getAvatarEmoticonList();
   }, []);
+
+  const getUserProfile = async () => {
+    let userToken = await AsyncStorage.getItem('accessToken');
+
+    await axios
+      .get(`${BaseUrl}sayhey/getUserProfile`, {
+        headers: {
+          'content-type': 'application/json',
+          Authorization: `Bearer ${userToken}`,
+        },
+      })
+      .then(res => {
+        console.log(
+          'response at ProfileImageSelectionPopup',
+          res.data.data.userData.profilePhoto,
+        );
+        setProfilePhoto(res.data.data.userData.profilePhoto);
+      })
+      .catch(err => {
+        console.log('getUserProfile error at AboutYou', err);
+      });
+  };
 
   const getAvatarEmoticonList = async () => {
     let userToken = await AsyncStorage.getItem('accessToken');
@@ -152,6 +176,40 @@ export default ProfileImageSelectionPopup = props => {
     console.log('selected avatar', item);
     setActiveView('home');
     setImageUploadLoader(true);
+
+    let avatarUrl = item.imageName.split('/');
+    let avatarName = avatarUrl[avatarUrl.length - 1];
+
+    let data = {
+      isAvatar: true,
+      profileImage: avatarName,
+    };
+    updateProfile(data);
+  };
+
+  const updateProfile = async data => {
+    console.log('Data to be submitted', data);
+
+    let userToken = await AsyncStorage.getItem('accessToken');
+
+    await axios
+      .put(`${BaseUrl}sayhey/updateProfile`, data, {
+        headers: {
+          'content-type': 'application/json',
+          Authorization: `Bearer ${userToken}`,
+        },
+      })
+      .then(res => {
+        console.log('createPost response', res.data);
+        if (res.status == 200) {
+          alert('Profile updated successfully');
+        }
+      })
+      .catch(err => {
+        alert('Error updating profile image. Please try again later.');
+        console.log('updateProfile image error', err);
+      });
+    setImageUploadLoader(false);
   };
 
   return (
@@ -176,6 +234,12 @@ export default ProfileImageSelectionPopup = props => {
                 ]}>
                 <ActivityIndicator size="large" color={Colors.black} />
               </View>
+            ) : profilePhoto ? (
+              <Image
+                style={styles.profileImagePlaceholder}
+                resizeMode={'contain'}
+                source={{ uri: profilePhoto }}
+              />
             ) : (
               <View style={styles.profileImagePlaceholder}></View>
             )}
