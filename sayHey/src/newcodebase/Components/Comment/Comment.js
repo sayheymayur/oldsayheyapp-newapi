@@ -15,9 +15,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import { BaseUrl } from '../../Api/Url';
 import { Pressable, TextInput } from 'react-native-gesture-handler';
+import PopupAlert from '../PopupAlert/PopupAlert';
 const { width, height } = Dimensions.get('window');
 
 export default Comment = props => {
+  const [message, setMessage] = useState(null);
   const [reportCommentId, setReportCommentId] = useState(null);
   const navigation = useNavigation();
   const [commentData, setCommentData] = useState(props.data);
@@ -56,7 +58,7 @@ export default Comment = props => {
         }
       })
       .catch(err => {
-        alert('comment like unlike error', err);
+        setMessage('An error occurred. Please try again later.');
         console.log('likeUnLikeComment api error ', err);
       });
   };
@@ -82,7 +84,7 @@ export default Comment = props => {
         }
       })
       .catch(err => {
-        alert('comment like unlike error', err);
+        setMessage('An error occurred. Please try again later.');
         console.log('likeUnLikeComment api error ', err);
       });
   };
@@ -100,14 +102,14 @@ export default Comment = props => {
       })
       .then(res => {
         if (res.data.success === true) {
-          alert('Comment Deleted');
+          setMessage('Comment Deleted!');
           // props.getCommentList(1);
-          props.onRefresh();
+          // props.onRefresh();
         }
       })
       .catch(err => {
         console.log('deleteCommentById api error ', err);
-        alert('Server Error. Please try again later. ', err);
+        setMessage('An error occurred. Please try again later.');
       });
   };
 
@@ -118,6 +120,11 @@ export default Comment = props => {
 
   const commentReport = async () => {
     setReportCommentId(null);
+    setMessage('Comment reported successfully');
+  };
+
+  const closePopupMessage = () => {
+    setMessage(null);
     props.onRefresh();
   };
   return (
@@ -128,6 +135,9 @@ export default Comment = props => {
           closePopup={() => setReportCommentId(null)}
           data={props.data}
         />
+      )}
+      {message && (
+        <PopupAlert message={message} closePopup={() => closePopupMessage()} />
       )}
       <View style={styles.container}>
         <View style={styles.headerWrapper}>

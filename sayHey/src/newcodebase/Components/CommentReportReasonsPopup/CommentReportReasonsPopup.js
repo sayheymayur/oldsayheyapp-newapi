@@ -77,7 +77,6 @@ export default CommentReportReasonsPopup = props => {
       .then(res => {
         if (res.data.success === true) {
           console.log('api response ', res.data);
-          alert('Comment reported successfully');
           props.onReportSuccess();
         }
       })

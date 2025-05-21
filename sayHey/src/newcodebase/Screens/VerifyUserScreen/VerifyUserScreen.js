@@ -35,6 +35,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { appsFlyerLogEvent } from '../../../services/AppsFlyerConfig';
 import BackgroundBlue from '../../Components/Background/BackgroundBlue';
 import AgreementInfo from '../../Components/AgreementInfo/AgreementInfo';
+import PopupAlert from '../../Components/PopupAlert/PopupAlert';
 
 const { width, height } = Dimensions.get('window');
 const screenWidth = Dimensions.get('screen').width;
@@ -44,6 +45,7 @@ let interval;
 const VerifyUserScreen = props => {
   const navigation = useNavigation();
   const [timer, setTimer] = useState(60);
+  const [message, setMessage] = useState(null);
   const [moduleType, setModuleType] = useState(props.route.params.moduleType);
   const [mobileNumber, setMobileNumber] = useState(
     props.route.params.mobileNumber,
@@ -193,12 +195,13 @@ const VerifyUserScreen = props => {
       .catch(err => {
         console.log('register otp verify error', err);
         setShowLoader(false);
-        Alert.alert(
-          'Error',
-          err.response.data.message,
-          [{ text: 'OK', onPress: () => null }],
-          { cancelable: false },
-        );
+        // Alert.alert(
+        //   'Error',
+        //   err.response.data.message,
+        //   [{ text: 'OK', onPress: () => null }],
+        //   { cancelable: false },
+        // );
+        setMessage('Error: ' + err.response.data.message);
       });
   };
 
@@ -234,6 +237,9 @@ const VerifyUserScreen = props => {
         height={height}
         style={{ zIndex: -1, elevation: -1, position: 'absolute' }}
       />
+      {message && (
+        <PopupAlert message={message} closePopup={() => setMessage(null)} />
+      )}
       <KeyboardAvoidingView keyboardVerticalOffset={0} behavior="position">
         <View
           style={[

@@ -178,7 +178,7 @@ export default ProfileImageSelectionPopup = props => {
         return granted === PermissionsAndroid.RESULTS.GRANTED;
       } catch (err) {
         console.warn(err);
-        alert('Android external storage Write permission err', err);
+        props.updateMessage('Android external storage Write permission err');
       }
       return false;
     } else return true;
@@ -222,7 +222,9 @@ export default ProfileImageSelectionPopup = props => {
         }
       })
       .catch(err => {
-        alert('Error updating profile image. Please try again later.');
+        props.updateMessage(
+          'Error updating profile image. Please try again later.',
+        );
         console.log('updateProfile image error', err);
       });
     setImageUploadLoader(false);

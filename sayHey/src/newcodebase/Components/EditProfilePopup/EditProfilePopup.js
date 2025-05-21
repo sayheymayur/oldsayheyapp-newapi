@@ -179,7 +179,7 @@ export default EditProfilePopup = props => {
     let updateRequired = false;
     let data = {};
     if (ageError || emailError) {
-      alert('Please correct the errors before saving.');
+      // alert('Please correct the errors before saving.');
       return;
     }
     if (name != userData.username) {
@@ -222,13 +222,15 @@ export default EditProfilePopup = props => {
         .then(res => {
           console.log('createPost response', res.data);
           if (res.status == 200) {
-            alert('Profile updated successfully');
+            props.updateMessage('Profile updated successfully');
             props.closePopup();
           }
           // navigation.goBack();
         })
         .catch(err => {
-          alert('Error updating profile. Please try again later.');
+          props.updateMessage(
+            'Error updating profile. Please try again later.',
+          );
           console.log('updateProfile error', err);
         });
     }

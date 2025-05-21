@@ -272,11 +272,11 @@ export default PostMenuPopup = props => {
                 </TouchableOpacity>
                 <Text
                   style={{
-                    fontSize: 24,
-                    fontWeight: 800,
-                    color: Colors.black,
+                    fontWeight: '500',
+                    fontSize: 18,
+                    color: Colors.primaryBlue950,
                   }}>
-                  Post Deleted
+                  Post Deleted!
                 </Text>
               </View>
             )}
@@ -480,13 +480,14 @@ const styles = StyleSheet.create({
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'center',
-    justifyContent: 'center',
+    justifyContent: 'flex-start',
     width: '100%',
     backgroundColor: 'white',
     padding: 25,
     paddingTop: 40,
     paddingBottom: 40,
     borderRadius: 15,
+    minHeight: 200,
   },
 
   headerWrapper: {

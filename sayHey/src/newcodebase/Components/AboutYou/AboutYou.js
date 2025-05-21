@@ -8,8 +8,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import { BaseUrl } from '../../Api/Url';
 import moment from 'moment';
+import PopupAlert from '../PopupAlert/PopupAlert';
 
 export default AboutYou = props => {
+  const [message, setMessage] = useState(null);
   const [profilePhoto, setProfilePhoto] = useState(null);
   const [showEditProfilePopup, setShowEditProfilePopup] = useState(false);
   const [showPrivacy, setShowPrivacy] = useState(false);
@@ -78,10 +80,26 @@ export default AboutYou = props => {
     setShowProfileImagePopup(false);
     getUserProfile();
   };
+
+  const updateEditProfileMessage = async msg => {
+    setShowEditProfilePopup(false);
+    setMessage(msg);
+  };
+  const updateProfileImageMessage = async msg => {
+    setShowProfileImagePopup(false);
+    setMessage(msg);
+  };
+
   return (
     <View style={styles.container}>
+      {message && (
+        <PopupAlert message={message} closePopup={() => setMessage(null)} />
+      )}
       {showEditProfilePopup && (
-        <EditProfilePopup closePopup={() => setShowEditProfilePopup(false)} />
+        <EditProfilePopup
+          updateMessage={msg => updateEditProfileMessage(msg)}
+          closePopup={() => setShowEditProfilePopup(false)}
+        />
       )}
       {showPrivacy && (
         <WebviewPopup
@@ -99,6 +117,7 @@ export default AboutYou = props => {
 
       {showProfileImagePopup && (
         <ProfileImageSelectionPopup
+          updateMessage={msg => updateProfileImageMessage(msg)}
           closePopup={() => closeProfileImagePopup()}
         />
       )}

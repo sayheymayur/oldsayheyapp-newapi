@@ -29,13 +29,14 @@ import { appsFlyerLogEvent } from '../../../services/AppsFlyerConfig';
 import { AppEventsLogger } from 'react-native-fbsdk-next';
 import BackgroundBlue from '../../Components/Background/BackgroundBlue';
 import AgreementInfo from '../../Components/AgreementInfo/AgreementInfo';
+import PopupAlert from '../../Components/PopupAlert/PopupAlert';
 
 const { width, height } = Dimensions.get('window');
 const screenWidth = Dimensions.get('screen').width;
 
 const UserRegistrationScreen = props => {
   const navigation = useNavigation();
-
+  const [message, setMessage] = useState(null);
   const [mobileNumber, setMobileNumber] = useState(
     props.route.params.mobileNumber,
   );
@@ -82,12 +83,13 @@ const UserRegistrationScreen = props => {
       .catch(err => {
         setShowLoader(false);
         console.log('user registration error', err, err.response.data.message);
-        Alert.alert(
-          'Error',
-          err.response.data.message,
-          [{ text: 'OK', onPress: () => null }],
-          { cancelable: false },
-        );
+        // Alert.alert(
+        //   'Error',
+        //   err.response.data.message,
+        //   [{ text: 'OK', onPress: () => null }],
+        //   { cancelable: false },
+        // );
+        setMessage('Error: ' + err.response.data.message);
       });
   };
 
@@ -98,6 +100,9 @@ const UserRegistrationScreen = props => {
         height={height}
         style={{ zIndex: -1, elevation: -1, position: 'absolute' }}
       />
+      {message && (
+        <PopupAlert message={message} closePopup={() => setMessage(null)} />
+      )}
       <View style={styles.Container}>
         <View style={styles.section1}>
           <View style={styles.banner}></View>

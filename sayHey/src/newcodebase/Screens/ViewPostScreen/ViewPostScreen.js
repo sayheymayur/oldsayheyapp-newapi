@@ -27,6 +27,8 @@ import { BaseUrl } from '../../../services/ApiUrl';
 import axios from 'axios';
 import { useImmer } from 'use-immer';
 import Comment from '../../Components/Comment/Comment';
+import GlobalStyle from '../../Styles/GlobalStyle';
+import PopupAlert from '../../Components/PopupAlert/PopupAlert';
 const { width, height } = Dimensions.get('window');
 
 export default ViewPostScreen = ({ route }) => {
@@ -35,6 +37,8 @@ export default ViewPostScreen = ({ route }) => {
   const [postDetails, setPostDetails] = useState(null);
   const navigation = useNavigation();
   const [comment, setComment] = useImmer('');
+  const [commentError, setCommentError] = useState(false);
+  const [message, setMessage] = useState(null);
   const [replyComment, setReplyComment] = useState(null);
   const [currentUserId, setCurrentUserId] = useState(null);
   const [commentListData, setCommentListData] = useImmer([]);
@@ -56,6 +60,12 @@ export default ViewPostScreen = ({ route }) => {
       getCommentList(pageIndex);
     }
   }, [pageIndex]);
+
+  useEffect(() => {
+    if (comment.length > 0) {
+      setCommentError(false);
+    }
+  }, [comment]);
 
   const getCommentList = async index => {
     let userToken = await AsyncStorage.getItem('accessToken');
@@ -94,7 +104,8 @@ export default ViewPostScreen = ({ route }) => {
   const postComment = async () => {
     setSendCommentLoading(true);
     if (comment.length < 1) {
-      alert('Enter a valid comment');
+      setCommentError(true);
+      setSendCommentLoading(false);
       return;
     }
 
@@ -138,7 +149,7 @@ export default ViewPostScreen = ({ route }) => {
       })
       .catch(error => {
         console.log('postComment api error', error);
-        alert('Server error in posting comment. Please try again later.');
+        setMessage('Server error in posting comment. Please try again later.');
       });
     setSendCommentLoading(false);
   };
@@ -223,6 +234,9 @@ export default ViewPostScreen = ({ route }) => {
 
             paddingLeft: width * 0.08,
           }}>
+          {message && (
+            <PopupAlert message={message} closePopup={() => setMessage(null)} />
+          )}
           <TouchableOpacity onPress={() => navigation.goBack()}>
             <Image
               source={require('../../assets/goBackIcon.png')}
@@ -368,6 +382,16 @@ export default ViewPostScreen = ({ route }) => {
                   />
                 </TouchableOpacity>
               )}
+            </View>
+          )}
+
+          {commentError && (
+            <View
+              style={{
+                paddingLeft: width * 0.08,
+                paddingBottom: width * 0.08,
+              }}>
+              <Text style={GlobalStyle.ErrorText}>Enter valid comment</Text>
             </View>
           )}
         </KeyboardAvoidingView>

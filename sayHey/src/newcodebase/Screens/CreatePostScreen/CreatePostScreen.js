@@ -20,18 +20,25 @@ import Toggle from 'react-native-toggle-element';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import { BaseUrl } from '../../Api/Url';
+import PopupAlert from '../../Components/PopupAlert/PopupAlert';
+import GlobalStyle from '../../Styles/GlobalStyle';
 const { width, height } = Dimensions.get('window');
 
 export default CreatePostScreen = () => {
+  const [message, setMessage] = useState(null);
   const navigation = useNavigation();
   const [userData, setUserData] = useState(null);
   const [postText, setPostText] = useState('');
   const [allowComments, setAllowComments] = useState(true);
   const [postAnonymously, setPostAnonymously] = useState(false);
-
+  const [postTextError, setPostTextError] = useState(false);
   useEffect(() => {
     getUserProfile();
   }, []);
+
+  useEffect(() => {
+    if (postText.length > 0) setPostTextError(false);
+  }, [postText]);
 
   const getUserProfile = async () => {
     let userToken = await AsyncStorage.getItem('accessToken');
@@ -60,7 +67,7 @@ export default CreatePostScreen = () => {
 
   const handleSubmitPost = async () => {
     if (postText.length == 0) {
-      alert('Please enter a post');
+      setPostTextError(true);
       return;
     }
     let userToken = await AsyncStorage.getItem('accessToken');
@@ -82,19 +89,30 @@ export default CreatePostScreen = () => {
       .then(res => {
         console.log('createPost response', res.data);
         if (res.status == 200) {
-          alert('Post created successfully');
+          setMessage('Post created successfully');
         }
-        navigation.goBack();
+        // navigation.goBack();
       })
       .catch(err => {
-        alert('Error creating post. Please try again later.');
+        setMessage('Error creating post. Please try again later.');
         console.log('createPost error', err);
       });
+  };
+
+  const closePopupMessage = () => {
+    setMessage(null);
+    navigation.goBack();
   };
 
   return (
     <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
       <SafeAreaView style={styles.container}>
+        {message && (
+          <PopupAlert
+            message={message}
+            closePopup={() => closePopupMessage()}
+          />
+        )}
         <View
           style={{
             marginTop: 20,
@@ -167,6 +185,9 @@ export default CreatePostScreen = () => {
             style={styles.textInput}
             showsVerticalScrollIndicator={true} // Enable vertical scroll indicator
           />
+          {postTextError && (
+            <Text style={GlobalStyle.ErrorText}>Please enter valid post</Text>
+          )}
         </View>
 
         <View

@@ -40,7 +40,7 @@ export default PaymentPopup = props => {
   const [stateList, setStateList] = useState([]);
   const [_orderId, _setOrderId] = useState('');
   const [_razorPayKey, _setRazorPayKey] = useState('');
-
+  const [stateError, setStateError] = useState(false);
   useEffect(() => {
     getUserProfile();
   }, []);
@@ -58,7 +58,7 @@ export default PaymentPopup = props => {
       })
       .then(res => {
         console.log('getUserProfile response', res.data);
-        setStateId(res.data.data.userData.stateId);
+        // setStateId(res.data.data.userData.stateId);
         setMobileNumber(res.data.data.userData.mobileNo);
         setStateList(res.data.data.stateList);
       })
@@ -70,6 +70,7 @@ export default PaymentPopup = props => {
   const handleLocationChange = value => {
     setStateId(value);
     setShowLocationPopup(false);
+    setStateError(false);
   };
 
   const calculateGST = baseAmount => {
@@ -224,8 +225,10 @@ export default PaymentPopup = props => {
 
   const onPressMakePayment = () => {
     if (!stateId) {
-      alert('Please select your state');
+      setStateError(true);
       return;
+    } else {
+      setStateError(false);
     }
     // navigation.navigate('PaymentScreen', {
     //   _rechargeAmount: selectedAmount,
@@ -487,6 +490,11 @@ export default PaymentPopup = props => {
                     }}
                   />
                 </TouchableOpacity>
+                {stateError && (
+                  <Text style={GlobalStyle.ErrorText}>
+                    Please select your state
+                  </Text>
+                )}
               </View>
 
               <View style={styles.btnContainer}>
@@ -585,10 +593,11 @@ const styles = StyleSheet.create({
     fontSize: 48,
     color: Colors.black,
     margin: 10,
+    marginTop: 0,
+    marginBottom: 0,
   },
   paymentOptionScrollview: {
     flexDirection: 'row',
-    marginBottom: 20,
   },
   paymentOptionContainer: { margin: 15, marginLeft: 0 },
   paymentOption: {

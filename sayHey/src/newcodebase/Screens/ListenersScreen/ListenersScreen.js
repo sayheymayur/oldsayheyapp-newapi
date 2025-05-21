@@ -37,11 +37,13 @@ import Header from '../../Components/Header/Header';
 import CompleteProfileBanner from '../../Components/CompleteProfileBanner/CompleteProfileBanner';
 import CallWindow from '../../Components/CallWindow/CallWindow';
 import { useImmer } from 'use-immer';
+import PopupAlert from '../../Components/PopupAlert/PopupAlert';
 const { width, height } = Dimensions.get('window');
 
 const ListenersScreen = () => {
   const navigation = useNavigation();
   const isFocused = useIsFocused();
+  const [popupMessage, setPopupMessage] = useState(null);
   const [pageIndex, setPageIndex] = useImmer(1);
   const [refreshing, setRefreshing] = useImmer(false);
   const [
@@ -112,7 +114,7 @@ const ListenersScreen = () => {
         });
       console.log('permissionMessage', message);
       if (message.length > 0) {
-        alert(message + ' Please enable in app settings.');
+        setPopupMessage(message + ' Please enable in app settings.');
       }
     } catch (err) {
       console.warn(err);
@@ -140,7 +142,7 @@ const ListenersScreen = () => {
       }
     });
     if (message.length > 0) {
-      alert(message + ' Please enable in app settings.');
+      setPopupMessage(message + ' Please enable in app settings.');
     }
   };
 
@@ -268,7 +270,9 @@ const ListenersScreen = () => {
           cancellationType,
           userToken,
         );
-        alert('Error in cancelling session. Please try again later.' + error);
+        setPopupMessage(
+          'Error in cancelling session. Please try again later.' + error,
+        );
       });
   };
 
@@ -323,7 +327,12 @@ const ListenersScreen = () => {
       />
       <Header />
       <CompleteProfileBanner />
-
+      {popupMessage && (
+        <PopupAlert
+          message={popupMessage}
+          closePopup={() => setPopupMessage(null)}
+        />
+      )}
       {sessionId && pendingSessionListenerDetails && (
         <CallScreen
           listenerDetails={pendingSessionListenerDetails}

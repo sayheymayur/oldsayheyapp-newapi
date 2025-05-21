@@ -78,7 +78,7 @@ export default ListenerCallWaitingTimerPopup = ({
 
   // ================================== Get User Wallet Balance Function ==================================
   // Get User Wallet Balance Api call Function
-  const GetUserWalletApiCall = async (walletBalance, userId) => {
+  const GetUserWalletApiCall = async (balanceRequired, userId) => {
     let token = await AsyncStorage.getItem('accessToken');
     setUserToken(token);
 
@@ -92,12 +92,12 @@ export default ListenerCallWaitingTimerPopup = ({
       .then(async response => {
         if (response.data.success == true) {
           if (
-            walletBalance <= response.data.data.amount ||
+            balanceRequired <= response.data.data.amount ||
             response.data.data.freeSessionAvailable > 0
           ) {
             // alert('balance available')
             let topupBalanceAvailable =
-              response.data.data.amount / walletBalance;
+              response.data.data.amount / balanceRequired;
             BookListernerApiCall(userId, token, topupBalanceAvailable);
           } else {
             setWalletModelVisibile(true);
