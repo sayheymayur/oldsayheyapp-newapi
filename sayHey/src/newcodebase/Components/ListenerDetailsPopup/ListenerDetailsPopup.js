@@ -101,11 +101,28 @@ export default ListenerDetailsPopup = ({
 
               <Text style={styles.listenerName}>{listenerData.fullName}</Text>
               <View style={styles.listenerDetails}>
-                <Text style={styles.listenerDetailsText}>xxxx, xx years</Text>
-                <Image
-                  source={require('../../assets/dotIcon1.png')}
-                  style={{ width: 4, height: 4, marginLeft: 4, marginRight: 4 }}
-                />
+                {listenerData.gender.length > 0 && (
+                  <Text
+                    style={{
+                      fontSize: 12,
+                      fontWeight: '400',
+                      color: Colors.black,
+                    }}>
+                    {listenerData.gender}, {listenerData.age} years
+                  </Text>
+                )}
+
+                {listenerData.gender.length > 0 && (
+                  <Image
+                    source={require('../../assets/dotIcon1.png')}
+                    style={{
+                      width: 4,
+                      height: 4,
+                      marginLeft: 4,
+                      marginRight: 4,
+                    }}
+                  />
+                )}
                 <Text style={styles.listenerDetailsText}>
                   {listenerData.totalSessions} people helped
                 </Text>

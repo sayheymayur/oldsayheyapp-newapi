@@ -202,11 +202,28 @@ export default CallFeedbackScreen = ({ route }) => {
                 {_userRatingDetails?.fullName}
               </Text>
               <View style={styles.listenerDetails}>
-                <Text style={styles.listenerDetailsText}>xxxx, xx years</Text>
-                <Image
-                  source={require('../../assets/dotIcon1.png')}
-                  style={{ width: 4, height: 4, marginLeft: 4, marginRight: 4 }}
-                />
+                {_userRatingDetails.gender.length > 0 && (
+                  <Text
+                    style={{
+                      fontSize: 12,
+                      fontWeight: '400',
+                      color: Colors.black,
+                    }}>
+                    {_userRatingDetails.gender}, {_userRatingDetails.age} years
+                  </Text>
+                )}
+
+                {_userRatingDetails.gender.length > 0 && (
+                  <Image
+                    source={require('../../assets/dotIcon1.png')}
+                    style={{
+                      width: 4,
+                      height: 4,
+                      marginLeft: 4,
+                      marginRight: 4,
+                    }}
+                  />
+                )}
                 <Text style={styles.listenerDetailsText}>
                   {_userRatingDetails?.totalSessions} people helped
                 </Text>

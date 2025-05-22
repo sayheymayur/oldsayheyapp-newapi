@@ -252,23 +252,28 @@ export default CallConnectionLoader = props => {
                             alignItems: 'center',
                             justifyContent: 'center',
                           }}>
-                          <Text
-                            style={{
-                              fontSize: 12,
-                              fontWeight: '400',
-                              color: Colors.black,
-                            }}>
-                            xxxx, xx years
-                          </Text>
-                          <Image
-                            source={require('../../assets/dotIcon1.png')}
-                            style={{
-                              width: 4,
-                              height: 4,
-                              marginLeft: 4,
-                              marginRight: 4,
-                            }}
-                          />
+                          {props.data.gender.length > 0 && (
+                            <Text
+                              style={{
+                                fontSize: 12,
+                                fontWeight: '400',
+                                color: Colors.black,
+                              }}>
+                              {props.data.gender}, {props.data.age} years
+                            </Text>
+                          )}
+
+                          {props.data.gender.length > 0 && (
+                            <Image
+                              source={require('../../assets/dotIcon1.png')}
+                              style={{
+                                width: 4,
+                                height: 4,
+                                marginLeft: 4,
+                                marginRight: 4,
+                              }}
+                            />
+                          )}
                           <Text
                             style={{
                               fontSize: 12,

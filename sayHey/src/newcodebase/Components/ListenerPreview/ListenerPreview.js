@@ -40,11 +40,29 @@ const ListenerPreview = props => {
             ) : null}
           </View>
           <View style={styles.listenerDetails}>
-            <Text style={styles.listenerDetailsText}>xxxx, xx years</Text>
-            <Image
-              source={require('../../assets/dotIcon1.png')}
-              style={{ width: 4, height: 4, marginLeft: 4, marginRight: 4 }}
-            />
+            {props.listenerDetails.gender.length > 0 && (
+              <Text
+                style={{
+                  fontSize: 12,
+                  fontWeight: '400',
+                  color: Colors.black,
+                }}>
+                {props.listenerDetails.gender}, {props.listenerDetails.age}{' '}
+                years
+              </Text>
+            )}
+
+            {props.listenerDetails.gender.length > 0 && (
+              <Image
+                source={require('../../assets/dotIcon1.png')}
+                style={{
+                  width: 4,
+                  height: 4,
+                  marginLeft: 4,
+                  marginRight: 4,
+                }}
+              />
+            )}
             <Text style={styles.listenerDetailsText}>
               {props.listenerDetails.totalSessions} people helped
             </Text>
