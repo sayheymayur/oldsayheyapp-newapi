@@ -21,6 +21,7 @@ import { db } from '../../../../firebase';
 import CallConnectionLoader from '../../Components/CallConnectionLoader/CallConnectionLoader';
 import { useNavigation } from '@react-navigation/native';
 import Banner from '../../Components/CallWindow/Banner';
+import Toast from 'react-native-toast-message';
 const windowHeight = Dimensions.get('window').height;
 
 export default CallScreen = props => {
@@ -88,9 +89,15 @@ export default CallScreen = props => {
         }
 
         if (doc.data()?.listenerJoinStatus == 'declined') {
-          alert(
-            `${_listenerDetails?.fullName} is busy with another user. Try booking a session with other listeners`,
-          );
+          // alert(
+          //   `${_listenerDetails?.fullName} is busy with another user. Try booking a session with other listeners`,
+          // );
+
+          Toast.show({
+            type: 'error',
+            text1: `${_listenerDetails?.fullName} is busy with another user.`,
+            text2: 'Try booking a session with other listeners',
+          });
           navigation.reset({
             index: 0,
             routes: [{ name: 'BottomNavigation' }],

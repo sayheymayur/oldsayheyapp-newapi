@@ -8,6 +8,7 @@ import axios from 'axios';
 import PopupMessage from '../PopupMessage/PopupMessage';
 import VoiceCall from './VoiceCall';
 import { BaseUrl } from '../../Api/Url';
+import Toast from 'react-native-toast-message';
 
 export default LiveCall = props => {
   const navigation = useNavigation();
@@ -153,7 +154,12 @@ export default LiveCall = props => {
     // AppsFlyerTracking
     // appsFlyerLogEvent({ eventName: 'CallSessionEnded' });
 
-    alert('The Listener has ended the call. Thank You for sharing with us.');
+    // alert('The Listener has ended the call. Thank You for sharing with us.');
+    Toast.show({
+      type: 'info',
+      text1: 'The Listener has ended the call',
+      text2: 'Thank You for sharing with us.',
+    });
     setTimerOn(false);
     console.log('redirect due to listener ends call');
     navigation.navigate('CallFeedbackScreen', {
@@ -167,7 +173,12 @@ export default LiveCall = props => {
     setTimerOn(false);
     await BackgroundTimer.stopBackgroundTimer();
 
-    alert('Unable to start the call due to network issues');
+    // alert('Unable to start the call due to network issues');
+    Toast.show({
+      type: 'error',
+      text1: 'Network connection is poor',
+      text2: 'Unable to start the call due to network issues',
+    });
     navigation.navigate('CallFeedbackScreen', {
       backgroundMode: props.backgroundMode,
     });

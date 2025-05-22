@@ -15,6 +15,7 @@ import axios from 'axios';
 import PaymentPopup from '../PaymentPopup/PaymentPopup';
 import { useNavigation } from '@react-navigation/native';
 import { BaseUrl } from '../../Api/Url';
+import Toast from 'react-native-toast-message';
 
 const windowHeight = Dimensions.get('window').height;
 
@@ -160,12 +161,22 @@ export default ListenerCallWaitingTimerPopup = ({
           });
         } else if (response.data.success == false) {
           alert(response.data.message);
+          Toast.show({
+            type: 'error',
+            text1: 'Unable to book listener session',
+            text2: response.data.message,
+          });
           closeCurrentPopup();
         }
       })
       .catch(error => {
         console.log('Call seassion true----', error);
-        alert('Call booking error : ', error);
+        // alert('Call booking error : ', error);
+        Toast.show({
+          type: 'error',
+          text1: 'Error in booking session',
+          text2: error,
+        });
         closeCurrentPopup();
       });
   };
