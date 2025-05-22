@@ -208,7 +208,7 @@ export default CallFeedbackScreen = ({ route }) => {
                   style={{ width: 4, height: 4, marginLeft: 4, marginRight: 4 }}
                 />
                 <Text style={styles.listenerDetailsText}>
-                  xxx people helped
+                  {_userRatingDetails?.totalSessions} people helped
                 </Text>
               </View>
             </View>

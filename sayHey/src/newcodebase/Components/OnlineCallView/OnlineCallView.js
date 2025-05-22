@@ -275,7 +275,7 @@ const OnlineCallView = props => {
                               fontWeight: '400',
                               color: Colors.black,
                             }}>
-                            xxx people helped
+                            {props.listenerDetails.totalSessions} people helped
                           </Text>
                         </View>
                       </View>

@@ -107,7 +107,7 @@ export default ListenerDetailsPopup = ({
                   style={{ width: 4, height: 4, marginLeft: 4, marginRight: 4 }}
                 />
                 <Text style={styles.listenerDetailsText}>
-                  xxx people helped
+                  {listenerData.totalSessions} people helped
                 </Text>
               </View>
               <Text style={styles.listenerBioText}>

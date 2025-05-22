@@ -275,7 +275,7 @@ export default CallConnectionLoader = props => {
                               fontWeight: '400',
                               color: Colors.black,
                             }}>
-                            xxx people helped
+                            {props.data.totalSessions} people helped
                           </Text>
                         </View>
                       </View>

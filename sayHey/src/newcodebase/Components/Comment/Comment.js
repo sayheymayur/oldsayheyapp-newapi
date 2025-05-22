@@ -165,15 +165,18 @@ export default Comment = props => {
                 <Text style={styles.listenerName}>{props.data.userName}</Text>
                 {props.data.isListener && (
                   <Image
+                    alt="verified"
                     source={require('../../assets/verifiedIcon.png')}
                     style={{ width: 12, height: 12 }}
                   />
                 )}
-                {/* {props.data?.isAIBot == 1 && (
-                <Text style={{ marginLeft: 5, color: 'grey', fontSize: 12 }}>
-                  AiBot
-                </Text>
-              )} */}
+                {props.data?.isAIBot == 1 && (
+                  <Image
+                    alt="Ai Bot"
+                    source={require('../../assets/ai.png')}
+                    style={{ width: 12, height: 12 }}
+                  />
+                )}
               </View>
               <Pressable
                 onPress={() =>
@@ -342,13 +345,18 @@ export default Comment = props => {
                       <Text style={styles.listenerName}>{item.userName}</Text>
                       {item.isListener && (
                         <Image
+                          alt="verified"
                           source={require('../../assets/verifiedIcon.png')}
                           style={{ width: 12, height: 12 }}
                         />
                       )}
-                      {/* {item.isAIBot == 1 && (
-                      <Text style={{ color: 'grey', fontSize: 12 }}>AiBot</Text>
-                    )} */}
+                      {item.isAIBot == 1 && (
+                        <Image
+                          alt="Ai Bot"
+                          source={require('../../assets/ai.png')}
+                          style={{ width: 12, height: 12 }}
+                        />
+                      )}
                     </View>
                     <Pressable
                       onPress={() =>

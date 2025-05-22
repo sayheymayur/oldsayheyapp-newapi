@@ -45,7 +45,9 @@ const ListenerPreview = props => {
               source={require('../../assets/dotIcon1.png')}
               style={{ width: 4, height: 4, marginLeft: 4, marginRight: 4 }}
             />
-            <Text style={styles.listenerDetailsText}>xxx people helped</Text>
+            <Text style={styles.listenerDetailsText}>
+              {props.listenerDetails.totalSessions} people helped
+            </Text>
           </View>
         </View>
         <View style={styles.ratingWrapper}>
