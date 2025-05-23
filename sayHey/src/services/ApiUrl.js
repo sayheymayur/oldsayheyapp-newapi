@@ -1,4 +1,4 @@
-export const BaseUrl = 'https://Staging.sayhey.co.in/api/';
+export const BaseUrl = 'https://staging.sayhey.co.in/api/';
 export const BaseUrlSayhey = 'sayhey/';
 export const BaseUrlDoctor = 'doctor/';
 

@@ -484,10 +484,7 @@ const ListenersScreen = () => {
                       color: Colors.black,
                     }}>
                     Choose a listener at just{' '}
-                    <Text style={{ color: '#25A4DA' }}>₹10 / min</Text> for
-                    calls and{' '}
-                    <Text style={{ color: '#25A4DA' }}>₹10 / min</Text> for
-                    chats
+                    <Text style={{ color: '#25A4DA' }}>₹10 / min</Text>
                   </Text>
                 </View>
               )}

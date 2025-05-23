@@ -599,7 +599,7 @@ const styles = StyleSheet.create({
   paymentOptionScrollview: {
     flexDirection: 'row',
   },
-  paymentOptionContainer: { margin: 15, marginLeft: 0 },
+  paymentOptionContainer: { width: 100, margin: 15, marginLeft: 0 },
   paymentOption: {
     backgroundColor: Colors.primaryBlue200,
     padding: 10,
@@ -609,6 +609,8 @@ const styles = StyleSheet.create({
     borderWidth: 0,
     borderColor: Colors.primaryBlue600,
     borderBottomLeftRadius: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   paymentOptionSelected: {
     backgroundColor: Colors.primaryBlue200,
@@ -619,6 +621,8 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: Colors.primaryBlue600,
     borderBottomLeftRadius: 0,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   paymentOptionAmountText: {
     fontWeight: '500',
