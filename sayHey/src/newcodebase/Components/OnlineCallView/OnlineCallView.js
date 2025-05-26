@@ -27,6 +27,7 @@ InCallManager.start({ media: 'audio' });
 
 const OnlineCallView = props => {
   const navigation = useNavigation();
+  const [showFullBio, setShowFullBio] = useState(false);
   const [showGobackPopup, setShowGobackPopup] = useState(false);
   // const [showPaymentPopup, setShowPaymentPopup] = useState(true);
   const [displayStatus, setDisplayStatus] = useState('Window');
@@ -208,7 +209,11 @@ const OnlineCallView = props => {
                     source={{
                       uri: props.data.profilePhoto,
                     }}
-                    style={styles.profileImage}
+                    style={
+                      showFullBio
+                        ? styles.profileImageSmall
+                        : styles.profileImage
+                    }
                   />
 
                   <View
@@ -221,7 +226,7 @@ const OnlineCallView = props => {
                       flexDirection: 'column',
                       justifyContent: 'space-between',
                       alignItems: 'center',
-                      marginTop: 40,
+                      marginTop: 20,
                     }}>
                     <View
                       style={{
@@ -312,12 +317,14 @@ const OnlineCallView = props => {
                         />
                       </View>
                     </View>
-                    <View
+                    <TouchableOpacity
+                      onPress={() => setShowFullBio(!showFullBio)}
                       style={{
                         width: '100%',
                         flexDirection: 'row',
-                        justifyContent: 'space-between',
+                        justifyContent: 'flex-start',
                         alignItems: 'flex-start',
+                        flexWrap: 'wrap',
                         marginTop: 15,
                       }}>
                       <Text
@@ -326,11 +333,23 @@ const OnlineCallView = props => {
                           fontWeight: '400',
                           fontSize: 12,
                           textAlign: 'start',
-                          width: '100%',
                         }}>
-                        {props.listenerDetails.bio}
+                        {showFullBio
+                          ? props.listenerDetails.bio
+                          : props.listenerDetails.bio.slice(0, 200)}
                       </Text>
-                    </View>
+                      {props.listenerDetails.bio.length > 200 &&
+                        !showFullBio && (
+                          <Text
+                            style={{
+                              fontSize: 14,
+                              fontWeight: '600',
+                              color: '#54A4C7',
+                            }}>
+                            ...read more
+                          </Text>
+                        )}
+                    </TouchableOpacity>
                   </View>
                 </View>
                 <View style={styles.actionButtonWrapper}>
@@ -466,11 +485,20 @@ const styles = StyleSheet.create({
   profileImageWrapper: {
     justifyContent: 'center',
     alignItems: 'center',
+    marginBottom: 20,
   },
   profileImage: {
     width: 190,
     height: 190,
     borderRadius: 190,
+    borderColor: 'white',
+    borderWidth: 2,
+    resizeMode: 'contain',
+  },
+  profileImageSmall: {
+    width: 80,
+    height: 80,
+    borderRadius: 80,
     borderColor: 'white',
     borderWidth: 2,
     resizeMode: 'contain',

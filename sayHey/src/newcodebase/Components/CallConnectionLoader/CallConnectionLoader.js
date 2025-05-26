@@ -19,6 +19,7 @@ import PipHandler, { usePipModeListener } from 'react-native-pip-android';
 const { width, height } = Dimensions.get('window');
 
 export default CallConnectionLoader = props => {
+  const [showFullBio, setShowFullBio] = useState(false);
   const inPipMode = usePipModeListener();
   const navigation = useNavigation();
   const [showGobackPopup, setShowGobackPopup] = useState(false);
@@ -208,7 +209,11 @@ export default CallConnectionLoader = props => {
                     source={{
                       uri: props.data.profilePhoto,
                     }}
-                    style={styles.profileImage}
+                    style={
+                      showFullBio
+                        ? styles.profileImageSmall
+                        : styles.profileImage
+                    }
                   />
 
                   <View
@@ -216,12 +221,11 @@ export default CallConnectionLoader = props => {
                       backgroundColor: '#E9F8FC',
                       borderRadius: 8,
                       padding: 20,
-
                       display: 'flex',
                       flexDirection: 'column',
                       justifyContent: 'space-between',
                       alignItems: 'center',
-                      marginTop: 40,
+                      marginTop: 20,
                     }}>
                     <View
                       style={{
@@ -311,12 +315,14 @@ export default CallConnectionLoader = props => {
                         />
                       </View>
                     </View>
-                    <View
+                    <TouchableOpacity
+                      onPress={() => setShowFullBio(!showFullBio)}
                       style={{
                         width: '100%',
                         flexDirection: 'row',
-                        justifyContent: 'space-between',
+                        justifyContent: 'flex-start',
                         alignItems: 'flex-start',
+                        flexWrap: 'wrap',
                         marginTop: 15,
                       }}>
                       <Text
@@ -327,9 +333,21 @@ export default CallConnectionLoader = props => {
                           textAlign: 'start',
                           width: '100%',
                         }}>
-                        {props.data.bio}
+                        {showFullBio
+                          ? props.data.bio
+                          : props.data.bio.slice(0, 200)}
                       </Text>
-                    </View>
+                      {props.data.bio.length > 200 && !showFullBio && (
+                        <Text
+                          style={{
+                            fontSize: 14,
+                            fontWeight: '600',
+                            color: '#54A4C7',
+                          }}>
+                          ...read more
+                        </Text>
+                      )}
+                    </TouchableOpacity>
                   </View>
                 </View>
                 <View style={styles.actionButtonWrapper}>
@@ -421,6 +439,7 @@ const styles = StyleSheet.create({
   profileImageWrapper: {
     justifyContent: 'center',
     alignItems: 'center',
+    marginBottom: 20,
   },
   profileImage: {
     width: 190,
@@ -430,6 +449,15 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     resizeMode: 'contain',
   },
+  profileImageSmall: {
+    width: 80,
+    height: 80,
+    borderRadius: 80,
+    borderColor: 'white',
+    borderWidth: 2,
+    resizeMode: 'contain',
+  },
+
   actionButtonWrapper: {
     flexDirection: 'row',
     justifyContent: 'space-around',
@@ -459,69 +487,5 @@ const styles = StyleSheet.create({
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  listenerPreview: {
-    container: {
-      marginTop: 20,
-      backgroundColor: '#E9F8FC',
-      borderRadius: 8,
-      padding: 20,
-      marginBottom: 20,
-      display: 'flex',
-      flexDirection: 'column',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-    },
-    headerWrapper: {
-      width: '100%',
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      alignItems: 'flex-start',
-    },
-    avatar: {
-      width: 40,
-      height: 40,
-      backgroundColor: 'black',
-      borderRadius: 20,
-      borderColor: 'black',
-      borderWidth: 2,
-    },
-    listenerDataWrapper: {
-      marginLeft: 10,
-      width: '70%',
-      display: 'flex',
-      flexDirection: 'column',
-      justifyContent: 'flex-start',
-      alignItems: 'flex-start',
-    },
-    listenerName: { fontSize: 16, fontWeight: '500', color: Colors.black },
-    listenerDetails: {
-      marginTop: 2,
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    listenerDetailsText: {
-      fontSize: 12,
-      fontWeight: '400',
-      color: Colors.black,
-    },
-    ratingWrapper: {
-      display: 'flex',
-      flexDirection: 'row',
-      justifyContent: 'center',
-      alignItems: 'center',
-      backgroundColor: '#DDF3F6',
-      padding: 4,
-      paddingLeft: 6,
-      paddingRight: 6,
-      borderRadius: 4,
-    },
-    ratingText: {
-      marginRight: 5,
-      fontSize: 12,
-      fontWeight: '600',
-      color: Colors.primaryBlue950,
-    },
   },
 });

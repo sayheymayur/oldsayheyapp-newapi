@@ -30,7 +30,7 @@ export default CallFeedbackScreen = ({ route }) => {
   );
   const navigation = useNavigation();
   const [userToken, setUserToken] = useState();
-
+  const [showFullBio, setShowFullBio] = useState(false);
   const [_userRatingDetails, _setUserRatingDetails] = useState(null);
   const [_inputReview, _setInputReview] = useState('');
   const [_rating, _setRating] = useState(0);
@@ -228,6 +228,39 @@ export default CallFeedbackScreen = ({ route }) => {
                   {_userRatingDetails?.totalSessions} people helped
                 </Text>
               </View>
+              <TouchableOpacity
+                onPress={() => setShowFullBio(!showFullBio)}
+                style={{
+                  width: '100%',
+                  flexDirection: 'row',
+                  justifyContent: 'flex-start',
+                  alignItems: 'flex-start',
+                  flexWrap: 'wrap',
+                  marginTop: 15,
+                }}>
+                <Text
+                  style={{
+                    color: Colors.black,
+                    fontWeight: '400',
+                    fontSize: 12,
+                    textAlign: 'start',
+                    width: '100%',
+                  }}>
+                  {showFullBio
+                    ? _userRatingDetails?.bio
+                    : _userRatingDetails?.bio.slice(0, 200)}
+                </Text>
+                {_userRatingDetails?.bio.length > 200 && !showFullBio && (
+                  <Text
+                    style={{
+                      fontSize: 14,
+                      fontWeight: '600',
+                      color: '#54A4C7',
+                    }}>
+                    ...read more
+                  </Text>
+                )}
+              </TouchableOpacity>
             </View>
             <View
               style={{

@@ -85,8 +85,20 @@ const ListenerPreview = props => {
           marginBottom: 20,
         }}>
         <Text style={styles.listenerBioText}>
-          {props.listenerDetails.bio?.slice(0, 150)}
+          {props.listenerDetails.bio?.slice(0, 200)}
         </Text>
+        {props.listenerDetails.bio.length > 200 && (
+          <View>
+            <Text
+              style={{
+                fontSize: 14,
+                fontWeight: '600',
+                color: '#54A4C7',
+              }}>
+              ...read more
+            </Text>
+          </View>
+        )}
       </View>
 
       <View
