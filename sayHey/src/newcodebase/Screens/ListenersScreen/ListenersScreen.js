@@ -425,7 +425,10 @@ const ListenersScreen = () => {
             // console.log('index', index);
 
             <View
-              style={GlobalStyle.paddingHorizontal}
+              style={[
+                GlobalStyle.paddingHorizontal,
+                { marginBottom: index == listenerData.length - 1 ? 200 : 0 },
+              ]}
               pointerEvents={sessionId ? 'none' : 'auto'}>
               {/* {index == 0 && (
                 <View
