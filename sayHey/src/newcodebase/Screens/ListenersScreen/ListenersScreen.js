@@ -17,7 +17,7 @@ import {
 import BackgroundBlue from '../../Components/Background/BackgroundBlue';
 import Colors from '../../Styles/Colors';
 import GlobalStyle from '../../Styles/GlobalStyle';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import ListenerPreview from '../../Components/ListenerPreview/ListenerPreview';
 import AvatarGroup from '../../Components/AvatarGroup/AvatarGroup';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
@@ -38,9 +38,12 @@ import CompleteProfileBanner from '../../Components/CompleteProfileBanner/Comple
 import CallWindow from '../../Components/CallWindow/CallWindow';
 import { useImmer } from 'use-immer';
 import PopupAlert from '../../Components/PopupAlert/PopupAlert';
+import { set } from '@react-native-firebase/database';
 const { width, height } = Dimensions.get('window');
 
 const ListenersScreen = () => {
+  const flatListRef = useRef();
+
   const navigation = useNavigation();
   const isFocused = useIsFocused();
   const [popupMessage, setPopupMessage] = useState(null);
@@ -157,12 +160,12 @@ const ListenersScreen = () => {
   }, [appStatus]);
 
   useEffect(() => {
-    getListeners(1);
+    onRefresh();
   }, [refreshRenderCounter]);
 
   useEffect(() => {
     if (isFocused) {
-      getListeners(1);
+      onRefresh();
     }
   }, [isFocused]);
 
@@ -196,57 +199,57 @@ const ListenersScreen = () => {
   };
 
   const getListeners = async index => {
-    if (sessionId == null) {
-      let userToken = await AsyncStorage.getItem('accessToken');
-      axios
-        .get(
-          BaseUrl +
-            `sayhey/GetActiveListenerList?pageIndex=${index}&pageSize=${20}`,
-          {
-            headers: {
-              'content-type': 'application/json',
-              Authorization: `Bearer ${userToken}`,
-            },
+    // if (sessionId == null) {
+    let userToken = await AsyncStorage.getItem('accessToken');
+    axios
+      .get(
+        BaseUrl +
+          `sayhey/GetActiveListenerList?pageIndex=${index}&pageSize=${20}`,
+        {
+          headers: {
+            'content-type': 'application/json',
+            Authorization: `Bearer ${userToken}`,
           },
-        )
-        .then(async response => {
-          if (response.data.success == true) {
-            console.log(
-              'listenersData',
-              response.data.data.length,
-              listenerData.length,
-              index,
-              response.data.data[0],
-            );
-            // let availableListeners = response.data.data.filter(
-            //   i => i.availStatus == 3 || i.availStatus == 1,
-            // );
-            const newData = response.data.data;
-            if (index == 1) {
-              setListenerData(draft => {
-                draft = newData;
-                console.log('listenerData after refresh', draft.length);
-                return draft;
-              });
-            } else {
-              setListenerData(draft => {
-                draft.push(...newData);
-                console.log('listenerData after handlemore', draft.length);
-                return draft;
-              });
-            }
-
-            if (response.data.message != 'success') {
-              setSessionId(response.data.message);
-            } else {
-              setSessionId(null);
-            }
+        },
+      )
+      .then(async response => {
+        if (response.data.success == true) {
+          console.log(
+            'listenersData',
+            response.data.data.length,
+            listenerData.length,
+            index,
+            response.data.data[0],
+          );
+          // let availableListeners = response.data.data.filter(
+          //   i => i.availStatus == 3 || i.availStatus == 1,
+          // );
+          const newData = response.data.data;
+          if (index == 1) {
+            setListenerData(draft => {
+              draft = newData;
+              console.log('listenerData after refresh', draft.length);
+              return draft;
+            });
+          } else {
+            setListenerData(draft => {
+              draft.push(...newData);
+              console.log('listenerData after handlemore', draft.length);
+              return draft;
+            });
           }
-        })
-        .catch(error => {
-          console.log('getListeners api error', error);
-        });
-    }
+
+          if (response.data.message != 'success') {
+            setSessionId(response.data.message);
+          } else {
+            setSessionId(null);
+          }
+        }
+      })
+      .catch(error => {
+        console.log('getListeners api error', error);
+      });
+    // }
     setRefreshing(false);
   };
 
@@ -310,6 +313,7 @@ const ListenersScreen = () => {
   // };
 
   const onRefresh = async () => {
+    flatListRef.current.scrollToOffset({ animated: true, offset: 0 });
     console.log('onRefresh called');
     setRefreshing(true);
     setListenerData([]); // Clear the current list
@@ -344,7 +348,7 @@ const ListenersScreen = () => {
         height={height}
         style={{ zIndex: -1, elevation: -1, position: 'absolute' }}
       />
-      <Header />
+      {isFocused && <Header />}
       <CompleteProfileBanner />
       {popupMessage && (
         <PopupAlert
@@ -419,6 +423,7 @@ const ListenersScreen = () => {
 
       {listenerData && (
         <FlatList
+          ref={flatListRef}
           data={listenerData}
           renderItem={({ item, index }) => (
             // console.log('item', item);
