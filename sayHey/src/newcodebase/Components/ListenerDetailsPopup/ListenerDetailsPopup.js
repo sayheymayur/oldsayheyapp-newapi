@@ -127,7 +127,13 @@ export default ListenerDetailsPopup = ({
                   {listenerData.totalSessions} people helped
                 </Text>
               </View>
-              <Text style={styles.listenerBioText}>{listenerData.bio}</Text>
+              <Text
+                style={[
+                  styles.listenerBioText,
+                  { fontSize: listenerData.bio.length > 500 ? 10 : 12 },
+                ]}>
+                {listenerData.bio}
+              </Text>
 
               <View
                 pointerEvents={

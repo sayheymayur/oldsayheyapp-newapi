@@ -242,7 +242,10 @@ export default CallFeedbackScreen = ({ route }) => {
                   style={{
                     color: Colors.black,
                     fontWeight: '400',
-                    fontSize: 12,
+                    fontSize:
+                      _userRatingDetails?.bio.length > 500 && showFullBio
+                        ? 10
+                        : 12,
                     textAlign: 'start',
                     width: '100%',
                   }}>
