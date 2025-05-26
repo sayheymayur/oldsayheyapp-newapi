@@ -67,6 +67,13 @@ const ListenerPreview = props => {
               {props.listenerDetails.totalSessions} people helped
             </Text>
           </View>
+          {props.listenerDetails.languageKnown.length > 0 && (
+            <View style={styles.listenerDetails}>
+              <Text style={[styles.listenerDetailsText, { fontSize: 10 }]}>
+                {props.listenerDetails.languageKnown.trim()}
+              </Text>
+            </View>
+          )}
         </View>
         <View style={styles.ratingWrapper}>
           <Text style={styles.ratingText}>

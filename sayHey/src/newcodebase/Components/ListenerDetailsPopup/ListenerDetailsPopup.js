@@ -127,6 +127,13 @@ export default ListenerDetailsPopup = ({
                   {listenerData.totalSessions} people helped
                 </Text>
               </View>
+              {listenerData.languageKnown.length > 0 && (
+                <View style={styles.listenerDetails}>
+                  <Text style={[styles.listenerDetailsText, { fontSize: 10 }]}>
+                    {listenerData.languageKnown.trim()}
+                  </Text>
+                </View>
+              )}
               <Text
                 style={[
                   styles.listenerBioText,
@@ -365,7 +372,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 20,
+    marginBottom: 5,
   },
   listenerDetailsText: {
     fontSize: 12,
@@ -378,7 +385,8 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '400',
     color: Colors.black,
-    marginBottom: 20,
+    marginTop: 5,
+    marginBottom: 15,
   },
   buttonsWrapper: {
     display: 'flex',

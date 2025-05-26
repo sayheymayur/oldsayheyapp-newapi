@@ -287,6 +287,17 @@ export default CallConnectionLoader = props => {
                             {props.data.totalSessions} people helped
                           </Text>
                         </View>
+                        {props.data.languageKnown.length > 0 && (
+                          <View style={styles.listenerDetails}>
+                            <Text
+                              style={[
+                                styles.listenerDetailsText,
+                                { fontSize: 10 },
+                              ]}>
+                              {props.data.languageKnown.trim()}
+                            </Text>
+                          </View>
+                        )}
                       </View>
                       <View
                         style={{

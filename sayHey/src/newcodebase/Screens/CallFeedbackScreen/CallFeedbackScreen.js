@@ -228,6 +228,13 @@ export default CallFeedbackScreen = ({ route }) => {
                   {_userRatingDetails?.totalSessions} people helped
                 </Text>
               </View>
+              {_userRatingDetails?.languageKnown.length > 0 && (
+                <View style={styles.listenerDetails}>
+                  <Text style={[styles.listenerDetailsText, { fontSize: 10 }]}>
+                    {_userRatingDetails?.languageKnown.trim()}
+                  </Text>
+                </View>
+              )}
               <TouchableOpacity
                 onPress={() => setShowFullBio(!showFullBio)}
                 style={{
