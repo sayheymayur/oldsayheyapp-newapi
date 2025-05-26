@@ -211,14 +211,30 @@ const ListenersScreen = () => {
         )
         .then(async response => {
           if (response.data.success == true) {
-            // console.log('listenersData', response.data.data.length, pageIndex);
+            console.log(
+              'listenersData',
+              response.data.data.length,
+              listenerData.length,
+              index,
+              response.data.data[0],
+            );
             // let availableListeners = response.data.data.filter(
             //   i => i.availStatus == 3 || i.availStatus == 1,
             // );
             const newData = response.data.data;
-            setListenerData(draft => {
-              draft.push(...newData);
-            });
+            if (index == 1) {
+              setListenerData(draft => {
+                draft = newData;
+                console.log('listenerData after refresh', draft.length);
+                return draft;
+              });
+            } else {
+              setListenerData(draft => {
+                draft.push(...newData);
+                console.log('listenerData after handlemore', draft.length);
+                return draft;
+              });
+            }
 
             if (response.data.message != 'success') {
               setSessionId(response.data.message);
@@ -231,6 +247,7 @@ const ListenersScreen = () => {
           console.log('getListeners api error', error);
         });
     }
+    setRefreshing(false);
   };
 
   const OnClickCancelCallRequest = async cancellationType => {
@@ -296,9 +313,11 @@ const ListenersScreen = () => {
     console.log('onRefresh called');
     setRefreshing(true);
     setListenerData([]); // Clear the current list
-    setPageIndex(1); // Reset to the first page
+    setPageIndex(draft => {
+      draft = 1; // Reset the page index to 1
+      return draft;
+    }); // Reset to the first page
     getListeners(1);
-    setRefreshing(false);
   };
 
   const updateSessionData = data => {
@@ -499,7 +518,7 @@ const ListenersScreen = () => {
           )}
           keyExtractor={(item, index) => index.toString()} // Use a unique key for each item
           onEndReached={handleMore} // Load more data when the end is reached
-          onEndReachedThreshold={0.8} // Trigger `handleMore` when 50% of the list is scrolled
+          onEndReachedThreshold={1} // Trigger `handleMore` when 50% of the list is scrolled
           onMomentumScrollBegin={() =>
             setOnEndReachedCalledDuringMomentum(false)
           } // Reset the flag
