@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   listenerDetailsText: {
-    fontSize: 12,
+    fontSize: 10,
     fontWeight: '400',
     color: Colors.black,
   },

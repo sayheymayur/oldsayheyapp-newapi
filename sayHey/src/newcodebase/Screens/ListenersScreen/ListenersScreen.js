@@ -214,13 +214,13 @@ const ListenersScreen = () => {
       )
       .then(async response => {
         if (response.data.success == true) {
-          console.log(
-            'listenersData',
-            response.data.data.length,
-            listenerData.length,
-            index,
-            response.data.data[0],
-          );
+          // console.log(
+          //   'listenersData',
+          //   response.data.data.length,
+          //   listenerData.length,
+          //   index,
+          //   response.data.data[0],
+          // );
           // let availableListeners = response.data.data.filter(
           //   i => i.availStatus == 3 || i.availStatus == 1,
           // );
@@ -238,11 +238,9 @@ const ListenersScreen = () => {
               return draft;
             });
           }
-
+          console.log('listener list response message', response.data.message);
           if (response.data.message != 'success') {
-            setSessionId(response.data.message);
-          } else {
-            setSessionId(null);
+            if (sessionId == null) setSessionId(response.data.message);
           }
         }
       })

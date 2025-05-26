@@ -1,4 +1,4 @@
-export const BaseUrl = 'https://staging.sayhey.co.in/api/';
+export const BaseUrl = 'https://api.sayhey.co.in/api/';
 
 // Call cancel type
 // 0. Reason unknown

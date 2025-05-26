@@ -329,6 +329,7 @@ const OnlineCallView = props => {
                       }}>
                       <Text
                         style={{
+                          width: '100%',
                           color: Colors.black,
                           fontWeight: '400',
                           fontSize:
@@ -336,7 +337,7 @@ const OnlineCallView = props => {
                             showFullBio
                               ? 10
                               : 12,
-                          textAlign: 'start',
+                          textAlign: 'left',
                         }}>
                         {showFullBio
                           ? props.listenerDetails.bio
