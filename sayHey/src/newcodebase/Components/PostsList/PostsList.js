@@ -14,7 +14,7 @@ import Post from '../Post/Post';
 import { useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { BaseUrl } from '../../../services/ApiUrl';
+import { BaseUrl } from '../../Api/Url';
 
 export default PostsList = props => {
   const [pageIndex, setPageIndex] = useImmer(1);

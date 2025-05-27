@@ -23,7 +23,7 @@ import PostsList from '../../Components/PostsList/PostsList';
 import Post from '../../Components/Post/Post';
 import CommentsList from '../../Components/CommentList/CommentsList';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { BaseUrl } from '../../../services/ApiUrl';
+import { BaseUrl } from '../../Api/Url';
 import axios from 'axios';
 import { useImmer } from 'use-immer';
 import Comment from '../../Components/Comment/Comment';

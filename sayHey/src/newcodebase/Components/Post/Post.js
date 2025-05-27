@@ -13,7 +13,7 @@ import { useNavigation } from '@react-navigation/native';
 import PostMenuPopup from '../PostMenuPopup/PostMenuPopup';
 import { useState } from 'react';
 import moment from 'moment';
-import { BaseUrl } from '../../../services/ApiUrl';
+import { BaseUrl } from '../../Api/Url';
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 const { width, height } = Dimensions.get('window');
