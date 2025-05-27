@@ -13,10 +13,7 @@ import { BaseUrl } from '../../Api/Url';
 import { useImmer } from 'use-immer';
 
 export default NotificationsList = props => {
-  const [notificationsList, setNotificationsList] = useImmer([
-    { type: 'like' },
-    { type: 'comment' },
-  ]);
+  const [notificationsList, setNotificationsList] = useImmer([]);
   const [pageIndex, setPageIndex] = useImmer(1);
   const [refreshing, setRefreshing] = useImmer(false);
   const [
@@ -50,6 +47,7 @@ export default NotificationsList = props => {
       .then(res => {
         if (res.data.success === true) {
           console.log('getNotifications api response', res.data);
+          setNotificationsList(res.data.data);
         }
       })
       .catch(error => {
@@ -73,7 +71,7 @@ export default NotificationsList = props => {
   };
 
   const renderNotificationView = ({ item, index }) => {
-    return <Notification type="like" refresh={() => onRefresh()} data={item} />;
+    return <Notification refresh={() => onRefresh()} data={item} />;
   };
 
   return (

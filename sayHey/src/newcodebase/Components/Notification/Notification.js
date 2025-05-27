@@ -6,13 +6,13 @@ const { width, height } = Dimensions.get('window');
 
 export default Notification = props => {
   const navigation = useNavigation();
-
+  console.log('Notification props', props);
   return (
     <View style={styles.container}>
       <View style={styles.headerWrapper}>
         <Image
           source={
-            props.data.type == 'like'
+            props.data?.type == '1'
               ? require('../../assets/likeFilledIcon.png')
               : require('../../assets/commentFilledIcon.png')
           }
@@ -29,7 +29,10 @@ export default Notification = props => {
             />
           </View>
           <View style={styles.detailsTextWrapper}>
-            <Text style={styles.nameText}>Arun Muttha</Text>
+            {props.data?.userData.length > 0 &&
+              props.data.userData.map((item, index) => {
+                return <Text style={styles.nameText}>{item.userName}</Text>;
+              })}
             <Text style={styles.actionDetailText}>
               {props.type == 'like'
                 ? 'liked your post'
