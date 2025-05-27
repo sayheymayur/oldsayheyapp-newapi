@@ -12,6 +12,25 @@ import database from '@react-native-firebase/database';
 
 const screenWidth = Dimensions.get('screen').width;
 
+const imageBannerData = [
+  {
+    id: 1,
+    img: 'https://api.sayhey.co.in/banner/banner_1.jpeg',
+  },
+  {
+    id: 2,
+    img: 'https://api.sayhey.co.in/banner/banner_2.jpeg',
+  },
+  {
+    id: 3,
+    img: 'https://api.sayhey.co.in/banner/banner_3.jpeg',
+  },
+  {
+    id: 4,
+    img: 'https://api.sayhey.co.in/banner/banner_4.jpeg',
+  },
+];
+
 const InfoBanner = () => {
   const [imagesData, setImagesData] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -54,7 +73,22 @@ const InfoBanner = () => {
 
   return (
     <View style={styles.container}>
-      {loading ? (
+      <ImageSlider
+        data={imageBannerData}
+        autoPlay={true}
+        timer={2000}
+        showIndicator={false}
+        preview={false}
+        caroselImageStyle={{
+          resizeMode: 'cover',
+          borderRadius: 16,
+          height: 100,
+          width: screenWidth / 1.05,
+        }}
+        indicatorContainerStyle={styles.container}
+        onClick={() => Linking.openURL('https://sayhey.co.in/')}
+      />
+      {/* {loading ? (
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color="#0000ff" />
           <Text>Loading...</Text>
@@ -75,7 +109,7 @@ const InfoBanner = () => {
           indicatorContainerStyle={styles.container}
           onClick={() => Linking.openURL('https://sayhey.co.in/')}
         />
-      )}
+      )} */}
     </View>
   );
 };
