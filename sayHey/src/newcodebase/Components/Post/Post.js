@@ -74,7 +74,12 @@ export default Post = props => {
       )}
       <View style={styles.headerWrapper}>
         {props.data.postAnonymously ? (
-          <View style={styles.avatar}></View>
+          <Image
+            source={{
+              uri: 'https://api.sayhey.co.in/imagesupload/avatar/avatar_1565aa1cd8.png',
+            }}
+            style={styles.avatar}
+          />
         ) : (
           <Image
             source={{
@@ -83,6 +88,7 @@ export default Post = props => {
             style={styles.avatar}
           />
         )}
+
         <View style={styles.listenerDataWrapper}>
           <View
             style={{
