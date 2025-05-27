@@ -18,6 +18,24 @@ import GoBackPopup from './GoBackPopup';
 import PipHandler, { usePipModeListener } from 'react-native-pip-android';
 const { width, height } = Dimensions.get('window');
 
+var Sound = require('react-native-sound');
+
+Sound.setCategory('Playback');
+
+var tone = new Sound('tone.mp3', Sound.MAIN_BUNDLE, error => {
+  if (error) {
+    console.log('failed to load the sound', error);
+    return;
+  }
+  // if loaded successfully
+  console.log(
+    'duration in seconds: ' +
+      tone.getDuration() +
+      'number of channels: ' +
+      tone.getNumberOfChannels(),
+  );
+});
+
 export default CallConnectionLoader = props => {
   const [showFullBio, setShowFullBio] = useState(false);
   const inPipMode = usePipModeListener();
@@ -39,10 +57,25 @@ export default CallConnectionLoader = props => {
         _handleAppStateChange,
       );
 
+    tone.setVolume(1);
+    tone.setNumberOfLoops(-1);
+    playPause();
+
     return () => {
+      tone.stop();
       if (Platform.OS == 'android') appStateListener.remove();
     };
   }, []);
+
+  const playPause = () => {
+    tone.play(success => {
+      if (success) {
+        console.log('successfully finished playing');
+      } else {
+        console.log('playback failed due to audio decoding errors');
+      }
+    });
+  };
 
   const _handleAppStateChange = nextAppState => {
     console.log('App state at connection loader:', nextAppState);
