@@ -6,11 +6,7 @@ const { width, height } = Dimensions.get('window');
 
 export default Notification = props => {
   const navigation = useNavigation();
-  console.log(
-    'Notification type, userData',
-    props.data.type,
-    props.data.userData,
-  );
+  console.log('Notification type, data', props.data.type, props.data);
   return (
     <View style={styles.container}>
       <View style={styles.headerWrapper}>
@@ -24,13 +20,34 @@ export default Notification = props => {
         />
 
         <View style={styles.dataWrapper}>
-          <View style={styles.avatarWrapper}>
-            <Image
-              source={{
-                uri: 'https://placehold.co/100x100/lightblue/lightblue.jpg',
-              }}
-              style={styles.avatar}
-            />
+          <View
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'flex-start',
+              alignItems: 'flex-start',
+            }}>
+            {props.data?.userData.length > 0 &&
+              props.data.userData.map((item, index) => {
+                return (
+                  <View>
+                    {item.profilePhoto.length > 20 ? (
+                      <Image
+                        source={{
+                          uri: item.profilePhoto,
+                        }}
+                        style={styles.avatar}
+                      />
+                    ) : (
+                      <Image
+                        source={{
+                          uri: 'https://placehold.co/100x100/lightblue/lightblue.jpg',
+                        }}
+                        style={styles.avatar}
+                      />
+                    )}
+                  </View>
+                );
+              })}
           </View>
           <View style={styles.detailsTextWrapper}>
             {/* {props.data?.userData.length > 0 &&
