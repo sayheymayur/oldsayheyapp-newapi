@@ -6,7 +6,11 @@ const { width, height } = Dimensions.get('window');
 
 export default Notification = props => {
   const navigation = useNavigation();
-  console.log('Notification props', props);
+  console.log(
+    'Notification type, userData',
+    props.data.type,
+    props.data.userData,
+  );
   return (
     <View style={styles.container}>
       <View style={styles.headerWrapper}>
@@ -29,15 +33,16 @@ export default Notification = props => {
             />
           </View>
           <View style={styles.detailsTextWrapper}>
-            {props.data?.userData.length > 0 &&
+            {/* {props.data?.userData.length > 0 &&
               props.data.userData.map((item, index) => {
-                return <Text style={styles.nameText}>{item.userName}</Text>;
-              })}
-            <Text style={styles.actionDetailText}>
-              {props.type == 'like'
-                ? 'liked your post'
-                : 'commented on your post'}
-            </Text>
+                return (
+                  <Text style={styles.nameText}>
+                    {item.username}
+                    {index < props.data.userData.length - 1 ? ', ' : ''}
+                  </Text>
+                );
+              })} */}
+            <Text style={styles.actionDetailText}>{props.data.message}</Text>
           </View>
         </View>
       </View>
@@ -91,6 +96,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
     alignItems: 'center',
     marginTop: 5,
+    flexWrap: 'wrap',
   },
   nameText: {
     marginRight: 5,

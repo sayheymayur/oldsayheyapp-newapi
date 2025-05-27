@@ -12,6 +12,7 @@ import {
   TextInput,
   Keyboard,
   TouchableWithoutFeedback,
+  ActivityIndicator,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import Colors from '../../Styles/Colors';
@@ -25,6 +26,7 @@ import GlobalStyle from '../../Styles/GlobalStyle';
 const { width, height } = Dimensions.get('window');
 
 export default CreatePostScreen = () => {
+  const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState(null);
   const navigation = useNavigation();
   const [userData, setUserData] = useState(null);
@@ -70,6 +72,7 @@ export default CreatePostScreen = () => {
       setPostTextError(true);
       return;
     }
+    setLoading(true);
     let userToken = await AsyncStorage.getItem('accessToken');
     const postData = {
       description: postText,
@@ -97,6 +100,7 @@ export default CreatePostScreen = () => {
         setMessage('Error creating post. Please try again later.');
         console.log('createPost error', err);
       });
+    setLoading(false);
   };
 
   const closePopupMessage = () => {
@@ -132,21 +136,33 @@ export default CreatePostScreen = () => {
             style={{ fontSize: 16, fontWeight: '500', color: Colors.black }}>
             Submit a post
           </Text> */}
-
-          <TouchableOpacity
-            onPress={() => handleSubmitPost()}
-            style={{
-              backgroundColor: Colors.primaryBlue400,
-              flexDirection: 'row',
-              alignItems: 'center',
-              paddingVertical: 12,
-              paddingHorizontal: 16,
-              borderRadius: 12,
-            }}>
-            <Text style={styles.createPostText}>
-              {postAnonymously ? 'Submit anonymously' : 'Submit'}
-            </Text>
-          </TouchableOpacity>
+          {loading ? (
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                paddingVertical: 12,
+                paddingHorizontal: 16,
+                borderRadius: 12,
+              }}>
+              <ActivityIndicator color={Colors.primaryBlue950} size="small" />
+            </View>
+          ) : (
+            <TouchableOpacity
+              onPress={() => handleSubmitPost()}
+              style={{
+                backgroundColor: Colors.primaryBlue400,
+                flexDirection: 'row',
+                alignItems: 'center',
+                paddingVertical: 12,
+                paddingHorizontal: 16,
+                borderRadius: 12,
+              }}>
+              <Text style={styles.createPostText}>
+                {postAnonymously ? 'Submit anonymously' : 'Submit'}
+              </Text>
+            </TouchableOpacity>
+          )}
         </View>
 
         <View

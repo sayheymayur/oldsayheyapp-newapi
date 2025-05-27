@@ -36,7 +36,7 @@ export default NotificationsList = props => {
 
     await axios
       .get(
-        `${BaseUrl}sayhey/getCommunityNotification/?pageIndex=${1}&pageSize=${20}`,
+        `${BaseUrl}sayhey/getCommunityNotification/?pageIndex=${index}&pageSize=${20}`,
         {
           headers: {
             'content-type': 'application/json',
@@ -46,7 +46,11 @@ export default NotificationsList = props => {
       )
       .then(res => {
         if (res.data.success === true) {
-          console.log('getNotifications api response', res.data);
+          console.log(
+            'getNotifications api response',
+            res.data.data.length,
+            index,
+          );
           setNotificationsList(res.data.data);
         }
       })
