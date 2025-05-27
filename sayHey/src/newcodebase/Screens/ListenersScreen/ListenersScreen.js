@@ -39,6 +39,7 @@ import CallWindow from '../../Components/CallWindow/CallWindow';
 import { useImmer } from 'use-immer';
 import PopupAlert from '../../Components/PopupAlert/PopupAlert';
 import { set } from '@react-native-firebase/database';
+import CallScreen from '../CallScreen/CallScreen';
 const { width, height } = Dimensions.get('window');
 
 const ListenersScreen = () => {
@@ -278,6 +279,10 @@ const ListenersScreen = () => {
             userJoinStatus: 'declined',
           });
           getListeners(1);
+          navigation.reset({
+            index: 0,
+            routes: [{ name: 'BottomNavigation' }],
+          });
         }
       })
       .catch(error => {
