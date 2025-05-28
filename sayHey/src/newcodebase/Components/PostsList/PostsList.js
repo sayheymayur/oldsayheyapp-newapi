@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import {
   ActivityIndicator,
   RefreshControl,
@@ -17,6 +17,7 @@ import axios from 'axios';
 import { BaseUrl } from '../../Api/Url';
 
 export default PostsList = props => {
+  const flatListRef = useRef();
   const [pageIndex, setPageIndex] = useImmer(1);
   const [postListData, setPostListData] = useImmer([]);
   const [refreshing, setRefreshing] = useImmer(false);
@@ -60,19 +61,39 @@ export default PostsList = props => {
           setPostListData(draft => {
             draft.push(...newData);
           });
+
+          if (index == 1) {
+            setPostListData(draft => {
+              draft = newData;
+              console.log('postdata after refresh', draft.length);
+              return draft;
+            });
+          } else {
+            setPostListData(draft => {
+              draft.push(...newData);
+              console.log('postdata after handlemore', draft.length);
+              return draft;
+            });
+          }
         }
       })
       .catch(error => {
         console.log('getPosts api error ', error);
       });
+
+    setRefreshing(false);
   };
 
   const onRefresh = async () => {
+    flatListRef.current.scrollToOffset({ animated: true, offset: 0 });
+    console.log('onRefresh called');
     setRefreshing(true);
     setPostListData([]); // Clear the current list
-    setPageIndex(1); // Reset to the first page
+    setPageIndex(draft => {
+      draft = 1; // Reset the page index to 1
+      return draft;
+    }); // Reset to the first page
     getPosts(1);
-    setRefreshing(false);
   };
 
   const handleMore = async () => {
@@ -90,11 +111,12 @@ export default PostsList = props => {
   return (
     <View style={styles.container}>
       <FlatList
+        ref={flatListRef}
         data={postListData}
         renderItem={renderPost}
         keyExtractor={(item, index) => index.toString()} // Use a unique key for each item
         onEndReached={handleMore} // Load more data when the end is reached
-        onEndReachedThreshold={0.8} // Trigger `handleMore` when 50% of the list is scrolled
+        onEndReachedThreshold={1} // Trigger `handleMore` when 50% of the list is scrolled
         onMomentumScrollBegin={() => setOnEndReachedCalledDuringMomentum(false)} // Reset the flag
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />

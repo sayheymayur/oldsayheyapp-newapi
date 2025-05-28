@@ -57,13 +57,13 @@ export default NotificationsList = props => {
           if (index == 1) {
             setNotificationsList(draft => {
               draft = newData;
-              console.log('listenerData after refresh', draft.length);
+              console.log('notification data after refresh', draft.length);
               return draft;
             });
           } else {
             setNotificationsList(draft => {
               draft.push(...newData);
-              console.log('listenerData after handlemore', draft.length);
+              console.log('notification data after handlemore', draft.length);
               return draft;
             });
           }
