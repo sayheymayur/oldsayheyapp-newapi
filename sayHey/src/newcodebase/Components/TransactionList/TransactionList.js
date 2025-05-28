@@ -13,12 +13,13 @@ import Colors from '../../Styles/Colors';
 import Transaction from '../Transaction/Transaction';
 import { BaseUrl } from '../../Api/Url';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 import { useImmer } from 'use-immer';
 const { width, height } = Dimensions.get('window');
 
 export default TransactionList = props => {
+  const flatListRef = useRef();
   const [transactionsList, setTransactionsList] = useImmer([]);
   const [pageIndex, setPageIndex] = useImmer(1);
   const [refreshing, setRefreshing] = useImmer(false);
@@ -54,22 +55,37 @@ export default TransactionList = props => {
         if (response.data.success == true) {
           console.log('getTransactions api res', index, response.data.data);
           const newData = response.data.data;
-          setTransactionsList(draft => {
-            draft.push(...newData);
-          });
+
+          if (index == 1) {
+            setTransactionsList(draft => {
+              draft = newData;
+              console.log('transaction data after refresh', draft.length);
+              return draft;
+            });
+          } else {
+            setTransactionsList(draft => {
+              draft.push(...newData);
+              console.log('transaction data after handlemore', draft.length);
+              return draft;
+            });
+          }
         }
       })
       .catch(error => {
         console.log('getTransactions api error', error);
       });
+    setRefreshing(false);
   };
 
   const onRefresh = async () => {
+    flatListRef.current.scrollToOffset({ animated: true, offset: 0 });
     setRefreshing(true);
     setTransactionsList([]); // Clear the current list
-    setPageIndex(1); // Reset to the first page
+    setPageIndex(draft => {
+      draft = 1; // Reset the page index to 1
+      return draft;
+    }); // Reset to the first page
     getTransactions(1);
-    setRefreshing(false);
   };
 
   const handleMore = async () => {
@@ -106,6 +122,7 @@ export default TransactionList = props => {
     // </View>
     <View style={styles.container}>
       <FlatList
+        ref={flatListRef}
         showsVerticalScrollIndicator={false}
         data={transactionsList}
         renderItem={({ item, index }) => renderTransactionView({ item, index })}

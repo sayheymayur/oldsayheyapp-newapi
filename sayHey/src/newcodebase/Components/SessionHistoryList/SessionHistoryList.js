@@ -3,11 +3,12 @@ import SessionDetails from '../SessionDetails/SessionDetails';
 import Colors from '../../Styles/Colors';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BaseUrl } from '../../Api/Url';
 import { useImmer } from 'use-immer';
 
 export default SessionHistoryList = props => {
+  const flatListRef = useRef();
   const [sessionsList, setSessionsList] = useImmer([]);
   const [pageIndex, setPageIndex] = useImmer(1);
   const [refreshing, setRefreshing] = useImmer(false);
@@ -43,22 +44,40 @@ export default SessionHistoryList = props => {
         if (response.data.success == true) {
           console.log('getSessions api res', index, response.data.data.length);
           const newData = response.data.data;
-          setSessionsList(draft => {
-            draft.push(...newData);
-          });
+
+          if (index == 1) {
+            setSessionsList(draft => {
+              draft = newData;
+              console.log('session history data after refresh', draft.length);
+              return draft;
+            });
+          } else {
+            setSessionsList(draft => {
+              draft.push(...newData);
+              console.log(
+                'session history data after handlemore',
+                draft.length,
+              );
+              return draft;
+            });
+          }
         }
       })
       .catch(error => {
         console.log('getSessions api error', error);
       });
+    setRefreshing(false);
   };
 
   const onRefresh = async () => {
+    flatListRef.current.scrollToOffset({ animated: true, offset: 0 });
     setRefreshing(true);
     setSessionsList([]); // Clear the current list
-    setPageIndex(1); // Reset to the first page
+    setPageIndex(draft => {
+      draft = 1; // Reset the page index to 1
+      return draft;
+    }); // Reset to the first page
     getSessions(1);
-    setRefreshing(false);
   };
 
   const handleMore = async () => {
@@ -101,12 +120,13 @@ export default SessionHistoryList = props => {
       })} */}
 
       <FlatList
+        ref={flatListRef}
         showsVerticalScrollIndicator={false}
         data={sessionsList}
         renderItem={({ item, index }) => renderTransactionView({ item, index })}
         keyExtractor={(item, index) => index.toString()} // Use a unique key for each item
         onEndReached={handleMore} // Load more data when the end is reached
-        onEndReachedThreshold={0.8} // Trigger `handleMore` when 50% of the list is scrolled
+        onEndReachedThreshold={1} // Trigger `handleMore` when 50% of the list is scrolled
         onMomentumScrollBegin={() => setOnEndReachedCalledDuringMomentum(false)} // Reset the flag
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
