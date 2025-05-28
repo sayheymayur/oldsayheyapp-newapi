@@ -10,7 +10,7 @@ import {
   SafeAreaView,
   Image,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 import Colors from '../../Styles/Colors';
 import { useState } from 'react';
 import PostsList from '../../Components/PostsList/PostsList';
@@ -19,10 +19,17 @@ const { width, height } = Dimensions.get('window');
 
 export default CommunityScreen = () => {
   const navigation = useNavigation();
+  const isFocused = useIsFocused();
   const [activeTab, setActiveTab] = useState('forYou');
 
+  // useEffect(() => {
+  //   if (isFocused) {
+  //     onRefresh();
+  //   }
+  // }, [isFocused]);
+
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView key={isFocused} style={styles.container}>
       {/* Fixed Header */}
       <View style={styles.header}>
         <TouchableOpacity

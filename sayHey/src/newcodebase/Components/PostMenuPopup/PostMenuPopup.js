@@ -151,7 +151,12 @@ export default PostMenuPopup = props => {
                 </TouchableOpacity>
                 <View style={styles.headerWrapper}>
                   {props.data.postAnonymously ? (
-                    <View style={styles.avatar}></View>
+                    <Image
+                      source={{
+                        uri: 'https://api.sayhey.co.in/imagesupload/avatar/avatar_1565aa1cd8.png',
+                      }}
+                      style={styles.avatar}
+                    />
                   ) : (
                     <Image
                       source={{

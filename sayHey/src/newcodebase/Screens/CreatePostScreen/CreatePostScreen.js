@@ -173,7 +173,12 @@ export default CreatePostScreen = () => {
             paddingBottom: 20,
           }}>
           {postAnonymously ? (
-            <View style={styles.avatar}></View>
+            <Image
+              source={{
+                uri: 'https://api.sayhey.co.in/imagesupload/avatar/avatar_1565aa1cd8.png',
+              }}
+              style={styles.avatar}
+            />
           ) : (
             <Image
               source={{
