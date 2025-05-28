@@ -6,7 +6,7 @@ const { width, height } = Dimensions.get('window');
 
 export default Notification = props => {
   const navigation = useNavigation();
-  console.log('Notification type, data', props.data.type, props.data);
+  // console.log('Notification type, data', props.data.type, props.data);
   return (
     <View style={styles.container}>
       <View style={styles.headerWrapper}>

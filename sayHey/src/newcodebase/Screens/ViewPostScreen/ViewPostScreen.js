@@ -145,6 +145,10 @@ export default ViewPostScreen = ({ route }) => {
               draft.push(res.data.data);
             });
           setReplyComment(null);
+          setComment(draft => {
+            draft = '';
+            return draft;
+          });
         }
       })
       .catch(error => {
