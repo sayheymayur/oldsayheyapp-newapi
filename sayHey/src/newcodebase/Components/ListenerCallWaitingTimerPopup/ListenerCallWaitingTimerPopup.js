@@ -92,10 +92,7 @@ export default ListenerCallWaitingTimerPopup = ({
       })
       .then(async response => {
         if (response.data.success == true) {
-          if (
-            balanceRequired <= response.data.data.amount ||
-            response.data.data.freeSessionAvailable > 0
-          ) {
+          if (balanceRequired <= response.data.data.amount) {
             // alert('balance available')
             let topupBalanceAvailable =
               response.data.data.amount / balanceRequired;
