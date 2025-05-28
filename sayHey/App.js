@@ -2,6 +2,7 @@ import 'react-native-gesture-handler';
 import React, { useEffect } from 'react';
 import { Platform, Text } from 'react-native';
 import AppContainer from './src/navigations/AppNavigation';
+import messaging from '@react-native-firebase/messaging';
 import PushNotificationService from './src/pushNotification/pushNotification';
 const noti = new PushNotificationService();
 Platform.OS == 'ios' && noti.configure();
@@ -18,6 +19,13 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { initAppsFlyer } from './src/services/AppsFlyerConfig';
 import InCallManager from 'react-native-incall-manager';
 import AppNavigation from './src/newcodebase/Navigations/AppNavigation';
+
+messaging().setBackgroundMessageHandler(async remoteMessage => {
+  console.log('Message handled in the background!!!', remoteMessage);
+});
+messaging().onMessage(async remoteMessage => {
+  console.log('A new FCM message arrived!', remoteMessage);
+});
 
 InCallManager.stopProximitySensor();
 
