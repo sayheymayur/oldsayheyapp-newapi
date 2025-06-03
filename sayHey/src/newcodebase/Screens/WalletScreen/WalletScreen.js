@@ -184,10 +184,20 @@ export default WalletScreen = () => {
             style={{
               height: 50,
               width: 50,
-              backgroundColor: Colors.primaryBlue300,
+
               borderRadius: 8,
               marginRight: 15,
-            }}></View>
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}>
+            <Image
+              style={{
+                width: 40,
+                height: 40,
+              }}
+              source={require('../../assets/offer_illustration.png')}
+            />
+          </View>
           <Text
             style={{
               flex: 1,

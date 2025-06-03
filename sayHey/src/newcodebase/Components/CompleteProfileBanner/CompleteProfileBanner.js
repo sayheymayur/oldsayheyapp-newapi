@@ -17,7 +17,7 @@ import moment from 'moment';
 import InfoBanner from '../InfoBanner/InfoBanner';
 const { width, height } = Dimensions.get('window');
 
-export default CompleteProfileBanner = () => {
+export default CompleteProfileBanner = props => {
   const navigation = useNavigation();
   const [validAge, setValidAge] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -75,9 +75,10 @@ export default CompleteProfileBanner = () => {
 
     console.log('Calculated Age:', age_now);
 
-    if (age_now >= 12) {
+    if (age_now > 12) {
       setValidAge(true);
       setLoading(false);
+      props.updateAgeAbove12(true);
     } else {
       setValidAge(false);
       setLoading(false);

@@ -257,7 +257,7 @@ export default EditProfilePopup = props => {
 
     console.log('Calculated Age:', age_now);
 
-    if (age_now >= 12) {
+    if (age_now > 12) {
       setAge(age_now); // Save the calculated age
       console.log('before setDob', moment(dateObject).format('DD-MM-YYYY'));
       setDob(moment(dateObject).format('DD-MM-YYYY'));

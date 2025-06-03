@@ -14,6 +14,7 @@ import {
   Platform,
   StatusBar,
   Image,
+  ActivityIndicator,
 } from 'react-native';
 import axios from 'axios';
 import { DotIndicator } from 'react-native-indicators';
@@ -161,10 +162,11 @@ const LoginScreen = () => {
               <View
                 style={{
                   height: 280,
-                  flexDirection: 'column',
+                  justifyContent: 'center',
+                  alignItems: 'center',
                   marginTop: 40,
                 }}>
-                <View style={{ flexDirection: 'row' }}>
+                {/* <View style={{ flexDirection: 'row' }}>
                   <Image
                     style={{
                       width: 49,
@@ -205,7 +207,15 @@ const LoginScreen = () => {
                     }}
                     source={require('../../assets/eclipseArt4.png')}
                   />
-                </View>
+                </View> */}
+                <Image
+                  style={{
+                    width: 240,
+                    height: 211,
+                    margin: 30,
+                  }}
+                  source={require('../../assets/landing_illustration.png')}
+                />
               </View>
             )}
           </View>
@@ -254,13 +264,27 @@ const LoginScreen = () => {
           <View
             pointerEvents={showLoader ? 'none' : 'auto'}
             style={styles.section4}>
-            <TouchableOpacity
-              style={GlobalStyle.fullBtn}
-              onPress={() => {
-                validUserLogin();
-              }}>
-              <Text style={GlobalStyle.fullBtnText}>Send me an OTP</Text>
-            </TouchableOpacity>
+            {showLoader ? (
+              <View
+                style={{
+                  flexDirection: 'row',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  paddingVertical: 12,
+                  paddingHorizontal: 16,
+                  borderRadius: 12,
+                }}>
+                <ActivityIndicator color={Colors.primaryBlue950} size="small" />
+              </View>
+            ) : (
+              <TouchableOpacity
+                style={GlobalStyle.fullBtn}
+                onPress={() => {
+                  validUserLogin();
+                }}>
+                <Text style={GlobalStyle.fullBtnText}>Send me an OTP</Text>
+              </TouchableOpacity>
+            )}
             {/* <Text style={GlobalStyle.agreementText}>
               By proceeding, you agree to our super straightforward terms and
               privacy policy.

@@ -410,14 +410,14 @@ export default PostMenuPopup = props => {
                     }}
                   />
                 </TouchableOpacity>
-                <View
+                {/* <View
                   style={{
                     width: '100%',
                     height: 80,
                     backgroundColor: '#E9F8FC',
                     borderRadius: 8,
                     marginBottom: 20,
-                  }}></View>
+                  }}></View> */}
 
                 <Text
                   style={{
