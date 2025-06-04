@@ -17,13 +17,21 @@ export default AboutYou = props => {
   const [showPrivacy, setShowPrivacy] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
   const [showProfileImagePopup, setShowProfileImagePopup] = useState(false);
-
+  const [remoteConfig, setRemoteConfig] = useState(null);
   const [age, setAge] = useState(null);
   const [userData, setUserData] = useState(null);
 
   useEffect(() => {
     getUserProfile();
+    getRemoteConfig();
   }, []);
+
+  const getRemoteConfig = async () => {
+    let config = await AsyncStorage.getItem('remoteconfig');
+    let objConfig = JSON.parse(config);
+    console.log('remoteConfig', objConfig.userContactLink);
+    setRemoteConfig(objConfig);
+  };
 
   const getUserProfile = async () => {
     let userToken = await AsyncStorage.getItem('accessToken');
@@ -104,14 +112,14 @@ export default AboutYou = props => {
       {showPrivacy && (
         <WebviewPopup
           closePopup={() => setShowPrivacy(false)}
-          url={'https://sayhey.co.in/privacy/'}
+          url={remoteConfig.userPrivacyLink}
         />
       )}
 
       {showHelp && (
         <WebviewPopup
           closePopup={() => setShowHelp(false)}
-          url={'https://sayhey.co.in/contact-us/'}
+          url={remoteConfig.userContactLink}
         />
       )}
 

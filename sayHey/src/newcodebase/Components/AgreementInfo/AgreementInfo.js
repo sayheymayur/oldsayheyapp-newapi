@@ -6,11 +6,24 @@ import {
   View,
 } from 'react-native';
 import Colors from '../../Styles/Colors';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import WebviewPopup from '../WebviewPopup/WebviewPopup';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default AgreementInfo = () => {
   const [showWebview, setShowWebview] = useState(null);
+  const [remoteConfig, setRemoteConfig] = useState(null);
+
+  useEffect(() => {
+    getRemoteConfig();
+  }, []);
+
+  const getRemoteConfig = async () => {
+    let config = await AsyncStorage.getItem('remoteconfig');
+    let objConfig = JSON.parse(config);
+    console.log('remoteConfig', objConfig);
+    setRemoteConfig(objConfig);
+  };
 
   return (
     <View style={styles.container}>
@@ -26,16 +39,14 @@ export default AgreementInfo = () => {
         </Text>
       </View>
       <TouchableOpacity
-        // onPress={() => Linking.openURL('https://sayhey.co.in/terms/')}>
-        onPress={() => setShowWebview('https://sayhey.co.in/terms/')}>
+        onPress={() => setShowWebview(remoteConfig.userTermsLink)}>
         <Text style={styles.pressableText}>&nbsp;terms</Text>
       </TouchableOpacity>
       <View>
         <Text style={styles.unpressableText}>&nbsp;and&nbsp;</Text>
       </View>
       <TouchableOpacity
-        // onPress={() => Linking.openURL('https://sayhey.co.in/privacy/')}>
-        onPress={() => setShowWebview('https://sayhey.co.in/privacy/')}>
+        onPress={() => setShowWebview(remoteConfig.userPrivacyLink)}>
         <Text
           style={{
             fontSize: 10,

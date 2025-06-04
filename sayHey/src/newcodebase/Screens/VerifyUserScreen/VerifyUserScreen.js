@@ -310,7 +310,6 @@ const VerifyUserScreen = props => {
                   style={{
                     width: 240,
                     height: 211,
-                    margin: 30,
                   }}
                   source={require('../../assets/landing_illustration.png')}
                 />

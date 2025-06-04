@@ -14,6 +14,7 @@ import {
   Pressable,
   ScrollView,
   KeyboardAvoidingView,
+  Image,
 } from 'react-native';
 import axios from 'axios';
 import { DotIndicator } from 'react-native-indicators';
@@ -105,7 +106,14 @@ const UserRegistrationScreen = props => {
       )}
       <View style={styles.Container}>
         <View style={styles.section1}>
-          <View style={styles.banner}></View>
+          <View style={styles.banner}>
+            <View style={{ flex: 1, alignItems: 'center' }}>
+              <Image
+                source={require('../../assets/sayheyLogo1.png')}
+                style={styles.logo}
+              />
+            </View>
+          </View>
         </View>
 
         {/* <View style={styles.section4}>
@@ -135,7 +143,12 @@ const UserRegistrationScreen = props => {
                 flexDirection: 'row',
                 justifyContent: 'space-between',
               }}>
-              <View style={styles.smalIconContainer}></View>
+              <View style={styles.smalIconContainer}>
+                <Image
+                  source={require('../../assets/welcomeImage2.png')}
+                  style={{ width: '100%', height: 80 }}
+                />
+              </View>
               <View style={styles.infoWrapper}>
                 <Text style={styles.infoHeading}>Listeners who get it</Text>
                 <Text style={styles.infoText}>
@@ -151,7 +164,12 @@ const UserRegistrationScreen = props => {
                 flexDirection: 'row',
                 justifyContent: 'space-between',
               }}>
-              <View style={styles.smalIconContainer}></View>
+              <View style={styles.smalIconContainer}>
+                <Image
+                  source={require('../../assets/welcomeImage1.png')}
+                  style={{ width: '100%', height: 80 }}
+                />
+              </View>
               <View style={styles.infoWrapper}>
                 <Text style={styles.infoHeading}>
                   A community of people like you
@@ -205,6 +223,10 @@ const styles = StyleSheet.create({
     paddingTop: Platform.OS == 'ios' ? width * 0.1 : width * 0.08,
     paddingBottom: Platform.OS == 'ios' ? width * 0.1 : width * 0.08,
   },
+  logo: {
+    width: width * 0.6,
+    height: width * 0.2,
+  },
   section1: {
     height: '10%',
     justifyContent: 'flex-start',
@@ -232,7 +254,6 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   banner: {
-    backgroundColor: '#8DBBCE1A',
     height: 70,
     marginTop: 10,
     borderRadius: 12,
