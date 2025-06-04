@@ -118,7 +118,7 @@ export default LiveCall = props => {
   };
 
   useEffect(() => {
-    if (timer === 600) {
+    if (timer >= 600) {
       BackgroundTimer.stopBackgroundTimer();
 
       endCall();
