@@ -21,10 +21,11 @@ export default ProfileScreen = () => {
   const navigation = useNavigation();
   const [activeTab, setActiveTab] = useState('aboutYou');
 
-  const logoutUser = async () => {
+  const logoutUser = async remoteconfig => {
     let userToken = await AsyncStorage.getItem('accessToken');
     AsyncStorage.clear();
     AsyncStorage.removeItem('accessToken');
+    await AsyncStorage.setItem('remoteconfig', JSON.stringify(remoteconfig));
     navigation.navigate('UserMobileRegister');
     axios
       .get(`${BaseUrl}sayhey/logoutUser`, {
@@ -81,7 +82,7 @@ export default ProfileScreen = () => {
         </TouchableOpacity>
       </View>
       {activeTab == 'aboutYou' ? (
-        <AboutYou logout={() => logoutUser()} />
+        <AboutYou logout={data => logoutUser(data)} />
       ) : activeTab == 'history' ? (
         <SessionHistoryList />
       ) : null}

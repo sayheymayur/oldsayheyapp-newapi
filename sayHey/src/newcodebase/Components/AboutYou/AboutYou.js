@@ -208,7 +208,7 @@ export default AboutYou = props => {
         </Text>
       </TouchableOpacity>
       <TouchableOpacity
-        onPress={() => props.logout()}
+        onPress={() => props.logout(remoteConfig)}
         style={styles.menuItemWrapper}>
         <Text style={styles.menuItemTitleText}>Log Out</Text>
         <Text style={styles.menuItemDescriptionText}>
