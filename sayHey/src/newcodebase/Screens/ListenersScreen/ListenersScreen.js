@@ -352,7 +352,7 @@ const ListenersScreen = () => {
         style={{ zIndex: -1, elevation: -1, position: 'absolute' }}
       />
       {isFocused && <Header />}
-      <CompleteProfileBanner />
+      {isFocused && <CompleteProfileBanner />}
       {popupMessage && (
         <PopupAlert
           message={popupMessage}
