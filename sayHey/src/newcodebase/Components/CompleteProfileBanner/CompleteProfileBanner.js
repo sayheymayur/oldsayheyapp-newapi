@@ -78,7 +78,6 @@ export default CompleteProfileBanner = props => {
     if (age_now > 12) {
       setValidAge(true);
       setLoading(false);
-      props.updateAgeAbove12(true);
     } else {
       setValidAge(false);
       setLoading(false);

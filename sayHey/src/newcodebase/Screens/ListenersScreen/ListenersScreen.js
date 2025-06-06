@@ -66,7 +66,6 @@ const ListenersScreen = () => {
   const [notificationsEnabled, setNotificationsEnabled] = useState(false);
   const [callphoneEnabled, setCallphoneEnabled] = useState(false);
   const [phoneAccountsEnabled, setPhoneAccountsEnabled] = useState(false);
-  const [ageAbove12, setAgeAbove12] = useState(false);
 
   useEffect(() => {
     AppState.addEventListener('change', _handleAppStateChange);
@@ -353,7 +352,7 @@ const ListenersScreen = () => {
         style={{ zIndex: -1, elevation: -1, position: 'absolute' }}
       />
       {isFocused && <Header />}
-      <CompleteProfileBanner updateAgeAbove12={value => setAgeAbove12(value)} />
+      <CompleteProfileBanner />
       {popupMessage && (
         <PopupAlert
           message={popupMessage}
@@ -438,7 +437,7 @@ const ListenersScreen = () => {
                 GlobalStyle.paddingHorizontal,
                 { marginBottom: index == listenerData.length - 1 ? 200 : 0 },
               ]}
-              pointerEvents={!ageAbove12 || sessionId ? 'none' : 'auto'}>
+              pointerEvents={sessionId ? 'none' : 'auto'}>
               {/* {index == 0 && (
                 <View
                   style={[{ marginTop: 20, marginBottom: 30 }]}

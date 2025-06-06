@@ -98,10 +98,15 @@ export default AboutYou = props => {
     setMessage(msg);
   };
 
+  const closeMessageAlert = async () => {
+    setMessage(null);
+    getUserProfile();
+  };
+
   return (
     <View style={styles.container}>
       {message && (
-        <PopupAlert message={message} closePopup={() => setMessage(null)} />
+        <PopupAlert message={message} closePopup={() => closeMessageAlert()} />
       )}
       {showEditProfilePopup && (
         <EditProfilePopup

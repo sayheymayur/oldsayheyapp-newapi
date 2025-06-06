@@ -15,6 +15,7 @@ import {
   ScrollView,
   KeyboardAvoidingView,
   Image,
+  ActivityIndicator,
 } from 'react-native';
 import axios from 'axios';
 import { DotIndicator } from 'react-native-indicators';
@@ -181,16 +182,30 @@ const UserRegistrationScreen = props => {
               </View>
             </View>
           </View>
-          <TouchableOpacity
-            style={[GlobalStyle.fullBtn, { marginTop: 70 }]}
-            onPress={() => {
-              registerUser();
-            }}>
-            <Text style={GlobalStyle.fullBtnText}>Create Account</Text>
-          </TouchableOpacity>
+          {showLoader ? (
+            <View
+              style={{
+                flexDirection: 'row',
+                justifyContent: 'center',
+                alignItems: 'center',
+                paddingVertical: 12,
+                paddingHorizontal: 16,
+                borderRadius: 12,
+              }}>
+              <ActivityIndicator color={Colors.primaryBlue950} size="small" />
+            </View>
+          ) : (
+            <TouchableOpacity
+              style={[GlobalStyle.fullBtn, { marginTop: 70 }]}
+              onPress={() => {
+                registerUser();
+              }}>
+              <Text style={GlobalStyle.fullBtnText}>Create Account</Text>
+            </TouchableOpacity>
+          )}
           <AgreementInfo />
         </View>
-        {showLoader && (
+        {/* {showLoader && (
           <Provider>
             <Portal>
               <Modal
@@ -203,7 +218,7 @@ const UserRegistrationScreen = props => {
               </Modal>
             </Portal>
           </Provider>
-        )}
+        )} */}
       </View>
     </ScrollView>
   );
