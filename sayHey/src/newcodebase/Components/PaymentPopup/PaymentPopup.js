@@ -12,6 +12,7 @@ import {
   Platform,
   Pressable,
   KeyboardAvoidingView,
+  Keyboard
 } from 'react-native';
 import Colors from '../../Styles/Colors';
 import { useNavigation } from '@react-navigation/native';
