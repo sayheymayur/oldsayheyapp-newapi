@@ -152,7 +152,7 @@ const ActiveCallWindow = props => {
   const connectionData = {
     appId: '12d9ef79b2f64664be83b3b86aa884a0',
     channel: props.data.sessionId,
-    tokenUrl: 'https://agora-token-service-production-9363b.up.railway.app',
+    tokenUrl: 'https://tokenserver.sayhey.co.in',
   };
 
   // const stopForegroundService = async () => {

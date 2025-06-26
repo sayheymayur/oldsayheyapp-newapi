@@ -16,7 +16,7 @@ import Toast from 'react-native-toast-message';
 // Define basic information
 const appId = '12d9ef79b2f64664be83b3b86aa884a0';
 const uid = 0; // Local user Uid, no need to modify
-const tokenUrl = 'https://agora-token-service-production-9363b.up.railway.app';
+const tokenUrl = 'https://tokenserver.sayhey.co.in';
 
 const AgoraVoiceCall = props => {
   const agoraEngineRef = useRef(); // IRtcEngine instance
