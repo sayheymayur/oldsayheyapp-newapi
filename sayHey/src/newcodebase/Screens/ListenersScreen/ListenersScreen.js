@@ -29,7 +29,7 @@ import ListenerDetailsPopup from '../../Components/ListenerDetailsPopup/Listener
 import { doc, onSnapshot, updateDoc } from 'firebase/firestore';
 import { db } from '../../../../firebase';
 import ListenerCallback from '../../Components/ListenerCallback/ListenerCallback';
-import { request, requestNotifications } from 'react-native-permissions';
+import { request, requestNotifications, PERMISSIONS } from 'react-native-permissions';
 import PushNotificationIOS from '@react-native-community/push-notification-ios';
 import RNCallKeep from 'react-native-callkeep';
 // import { cancelCallNotification } from '../../../../utils/call';

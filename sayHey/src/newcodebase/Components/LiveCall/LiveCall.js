@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, AsyncStorage } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import BackgroundTimer from 'react-native-background-timer';
 // import { appsFlyerLogEvent } from '../../services/AppsFlyerConfig';
