@@ -79,6 +79,31 @@ const ListenersScreen = () => {
     }
   }, [pageIndex]);
 
+const hasCallPermissions = async () => {
+  if (Platform.OS === 'ios') return true; // Skip if iOS
+  const basePermissions = [
+    PermissionsAndroid.PERMISSIONS.RECORD_AUDIO,
+    PermissionsAndroid.PERMISSIONS.CALL_PHONE,
+  ];
+
+  // Android 14+ needs this additional permission
+  if (Platform.Version >= 34) {
+    basePermissions.push('android.permission.FOREGROUND_SERVICE_MICROPHONE');
+  }
+
+  const granted = await PermissionsAndroid.requestMultiple(basePermissions);
+
+  console.log('permissions', granted);
+
+  const hasMic = granted['android.permission.RECORD_AUDIO'] === 'granted';
+  const hasCall = granted['android.permission.CALL_PHONE'] === 'granted';
+  const hasFGS =
+    Platform.Version < 34 ||
+    granted['android.permission.FOREGROUND_SERVICE_MICROPHONE'] === 'granted';
+
+    return (hasMic && hasCall && hasFGS);
+};
+
   const getPermissions = async () => {
     let message = '';
     try {
@@ -308,6 +333,8 @@ const ListenersScreen = () => {
 
   const onClickCallBtn = async (item, immediateRequest) => {
     console.log('selected listener', item);
+    const hasPerms = await hasCallPermissions();
+    if (!hasPerms) return setPopupMessage('Please enable call & microphone permissions first!');
     setSelectedListenerDetails({ ...item, immediateRequest });
   };
   // const onRefresh = async () => {
