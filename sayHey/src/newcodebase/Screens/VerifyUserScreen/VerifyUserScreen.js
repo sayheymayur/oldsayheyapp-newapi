@@ -37,6 +37,7 @@ import { appsFlyerLogEvent } from '../../../services/AppsFlyerConfig';
 import BackgroundBlue from '../../Components/Background/BackgroundBlue';
 import AgreementInfo from '../../Components/AgreementInfo/AgreementInfo';
 import PopupAlert from '../../Components/PopupAlert/PopupAlert';
+import { getDeviceId } from '../../Utils/device';
 
 const { width, height } = Dimensions.get('window');
 const screenWidth = Dimensions.get('screen').width;
@@ -130,12 +131,20 @@ const VerifyUserScreen = props => {
 
   const loginOTPVerify = async otp => {
     console.log('fcmToken----', fcmToken, otp);
+    const BaseUrl = 'https://paapi.sayhey.co.in/api/'
 
     setShowLoader(true);
-    const params = JSON.stringify({});
+    const params = JSON.stringify({
+      "phone": mobileNumber,
+      "otp": otp,
+      "deviceType": platformName,
+      "fcmToken": fcmToken,
+      "deviceId": await getDeviceId()
+    });
     await axios
-      .get(
-        `${BaseUrl}sayhey/verifyOTPForLogin/${mobileNumber}/${otp}?fcmToken=${fcmToken}&platform=${platformName}`,
+      .post(
+        `${BaseUrl}auth/verify-otp`,
+        params,
         {
           headers: {
             'content-type': 'application/json',
@@ -146,7 +155,7 @@ const VerifyUserScreen = props => {
       .then(res => {
         if (res.data.success === true) {
           console.log('user data', res.data);
-          AsyncStorage.setItem('accessToken', res.data.data);
+          AsyncStorage.setItem('accessToken', res.data.accessToken);
           AsyncStorage.setItem('mobileNumber', mobileNumber);
 
           // AppsFlyerTracking

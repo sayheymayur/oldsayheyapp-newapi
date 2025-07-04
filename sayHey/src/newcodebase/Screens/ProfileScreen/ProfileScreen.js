@@ -27,8 +27,9 @@ export default ProfileScreen = () => {
     AsyncStorage.removeItem('accessToken');
     await AsyncStorage.setItem('remoteconfig', JSON.stringify(remoteconfig));
     navigation.navigate('UserMobileRegister');
+    const BaseUrl = "https://paapi.sayhey.co.in/api/"
     axios
-      .get(`${BaseUrl}sayhey/logoutUser`, {
+      .get(`${BaseUrl}auth/logoutUser`, {
         headers: {
           'content-type': 'application/json',
           Authorization: `Bearer ${userToken}`,

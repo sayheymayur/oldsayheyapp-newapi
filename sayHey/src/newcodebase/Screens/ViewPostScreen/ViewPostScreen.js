@@ -69,12 +69,10 @@ export default ViewPostScreen = ({ route }) => {
 
   const getCommentList = async index => {
     let userToken = await AsyncStorage.getItem('accessToken');
-
+    const BaseUrl = "https://paapi.sayhey.co.in/api/"
     await axios
       .get(
-        `${BaseUrl}sayhey/getPostCommentList/${
-          postData.postId
-        }?pageIndex=${index}&pageSize=${20}`,
+        `${BaseUrl}community/comments/${postData.postId}`,
         {
           headers: {
             'content-type': 'application/json',
@@ -83,9 +81,9 @@ export default ViewPostScreen = ({ route }) => {
         },
       )
       .then(res => {
-        if (res.data.success === true) {
-          console.log('comment list data', res.data.data.length);
-          const newData = res.data.data;
+        if (res.data.success !== true) {
+          console.log('comment list data', res.data.length);
+          const newData = res.data;
           setCommentListData(draft => {
             draft.push(...newData);
           });
@@ -164,18 +162,21 @@ export default ViewPostScreen = ({ route }) => {
     if (userId != null) {
       setCurrentUserId(userId);
     }
+    const BaseUrl = "https://paapi.sayhey.co.in/api/"
 
     await axios
-      .get(`${BaseUrl}sayhey/getPostDetail/${postData.postId}`, {
+      .get(`${BaseUrl}community/posts/post/${postData.postId}`, {
         headers: {
           'content-type': 'application/json',
           Authorization: `Bearer ${userToken}`,
         },
       })
       .then(res => {
-        if (res.data.success === true) {
+        if (res.data.success !== true) {
           console.log('getPostById api response', res.data);
-          setPostDetails(res.data.data);
+          setPostDetails(res.data);
+          setLoading(false);
+
           getCommentList(1);
           setLoading(false);
         }

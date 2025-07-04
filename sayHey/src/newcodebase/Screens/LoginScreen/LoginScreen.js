@@ -82,19 +82,26 @@ const LoginScreen = () => {
   };
 
   const checkExistingUser = async () => {
+    const BaseUrl = 'https://paapi.sayhey.co.in/api/'
+
+    const params = JSON.stringify({
+      "phone": mobileNumber,
+    });
     await axios
-      .get(`${BaseUrl}sayhey/getOTPForLogin/${mobileNumber}`, {
+      .post(
+        `${BaseUrl}auth/send-otp`,
+        params, {
         headers: {
           'content-type': 'application/json',
         },
       })
       .then(res => {
-        if (res.data.success === true) {
-          res.data.message !== 'success'
+        if (res.data.message === "OTP sent") {
+          res.data.message === 'success'
             ? checkValidUser()
             : navigation.navigate('VerifyUser', {
                 mobileNumber: mobileNumber,
-                data: res.data.data,
+                data: res.data.otp,
                 moduleType: 'login',
               });
           setShowLoader(false);
@@ -108,18 +115,24 @@ const LoginScreen = () => {
   };
 
   const checkValidUser = async () => {
-    console.log('checkValidUser');
+    const BaseUrl = 'https://paapi.sayhey.co.in/api/'
+
+    const params = JSON.stringify({
+      "phone": mobileNumber,
+    });
     await axios
-      .get(`${BaseUrl}sayhey/getOTP/${mobileNumber}`, {
+      .post(
+        `${BaseUrl}auth/send-otp`,
+        params, {
         headers: {
           'content-type': 'application/json',
         },
       })
       .then(res => {
-        if (res.data.success === true) {
+        if (res.data.message === 'OTP sent') {
           navigation.navigate('VerifyUser', {
             mobileNumber: mobileNumber,
-            data: res.data.data,
+            data: res.data.otp,
             moduleType: 'register',
           });
           setShowLoader(false);

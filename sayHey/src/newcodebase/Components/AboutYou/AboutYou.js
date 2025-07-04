@@ -35,9 +35,9 @@ export default AboutYou = props => {
 
   const getUserProfile = async () => {
     let userToken = await AsyncStorage.getItem('accessToken');
-
+    const BaseUrl = "https://paapi.sayhey.co.in/api/"
     await axios
-      .get(`${BaseUrl}sayhey/getUserProfile`, {
+      .get(`${BaseUrl}user/getuserprofile`, {
         headers: {
           'content-type': 'application/json',
           Authorization: `Bearer ${userToken}`,
@@ -48,9 +48,9 @@ export default AboutYou = props => {
           'response at AboutYou',
           res.data.data.userData.profilePhoto,
         );
-        setProfilePhoto(res.data.data.userData.profilePhoto);
-        setUserData(res.data.data.userData);
-        isValidDDMMYYYY(res.data.data.userData.dob);
+        setProfilePhoto(res.data.data.profilePhoto);
+        setUserData(res.data.data);
+        isValidDDMMYYYY(res.data.data.dob);
       })
       .catch(err => {
         console.log('getUserProfile error at AboutYou', err);

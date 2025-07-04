@@ -68,9 +68,9 @@ export default EditProfilePopup = props => {
 
   const getUserProfile = async () => {
     let userToken = await AsyncStorage.getItem('accessToken');
-
+    const BaseUrl = "https://paapi.sayhey.co.in/api/"
     await axios
-      .get(`${BaseUrl}sayhey/getUserProfile`, {
+      .get(`${BaseUrl}user/getuserprofile`, {
         headers: {
           'content-type': 'application/json',
           Authorization: `Bearer ${userToken}`,
@@ -78,14 +78,14 @@ export default EditProfilePopup = props => {
       })
       .then(res => {
         console.log('getUserProfile response', res.data.data);
-        setUserData(res.data.data.userData);
-        setName(res.data.data.userData.username);
-        setEmail(res.data.data.userData.emailId);
-        setStateId(res.data.data.userData.stateId);
-        isValidDDMMYYYY(res.data.data.userData.dob);
-        setSelectedGender(res.data.data.userData.gender);
+        setUserData(res.data.data);
+        setName(res.data.data.username);
+        setEmail(res.data.data.emailId);
+        setStateId(res.data.data.stateId);
+        isValidDDMMYYYY(res.data.data.dob);
+        setSelectedGender(res.data.data.gender);
         setStateList(res.data.data.stateList);
-        console.log('dob from database', res.data.data.userData.dob);
+        console.log('dob from database', res.data.data.dob);
         // handleDobChange(res.data.data.userData.dob);
       })
       .catch(err => {
@@ -188,7 +188,7 @@ export default EditProfilePopup = props => {
     }
 
     if (dob != userData.dob) {
-      data.dob = dob;
+      data.DOB = dob;
       updateRequired = true;
     }
 
@@ -198,7 +198,7 @@ export default EditProfilePopup = props => {
     }
 
     if (email != userData.emailId) {
-      data.emailId = email == '' ? null : email;
+      data.email = email == '' ? null : email;
       updateRequired = true;
     }
 
@@ -206,14 +206,15 @@ export default EditProfilePopup = props => {
       data.stateId = stateId;
       updateRequired = true;
     }
+    data.IsDoctor = 0;
 
     console.log('Data to be submitted', data);
 
     let userToken = await AsyncStorage.getItem('accessToken');
-
+    const BaseUrl = "https://paapi.sayhey.co.in/api/"
     if (updateRequired) {
       await axios
-        .put(`${BaseUrl}sayhey/updateProfile`, data, {
+        .post(`${BaseUrl}user/updateprofile`, data, {
           headers: {
             'content-type': 'application/json',
             Authorization: `Bearer ${userToken}`,
@@ -575,7 +576,7 @@ export default EditProfilePopup = props => {
                           fontWeight: '600',
                         }}>
                         {
-                          stateList.find(item => item.stateId == stateId)
+                          stateList?.find(item => item.stateId == stateId)
                             ?.stateName
                         }
                       </Text>

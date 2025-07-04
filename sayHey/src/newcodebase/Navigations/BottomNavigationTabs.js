@@ -29,6 +29,7 @@ import ListenersScreen from '../Screens/ListenersScreen/ListenersScreen';
 import LoaderFullScreen from '../Components/LoaderFullScreen/LoaderFullScreen';
 import ProfileScreen from '../Screens/ProfileScreen/ProfileScreen';
 import CommunityScreen from '../Screens/CommunityScreen/CommunityScreen';
+import { initWebSocket } from '../Utils/ws';
 
 var BottomBar_Icon_height_width = 20;
 
@@ -48,6 +49,8 @@ const BottomNavigationTabs = props => {
   const GetLocalData = async () => {
     try {
       const _userToken = await AsyncStorage.getItem('accessToken');
+          initWebSocket(_userToken)
+
       _setUserToken(await AsyncStorage.getItem(AsynstorageKey.userToken));
     } catch (e) {
       console.log('GetLocalData Error', e);

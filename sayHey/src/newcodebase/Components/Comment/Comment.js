@@ -275,7 +275,7 @@ export default Comment = props => {
                 onPress={() => props.replyComment(props.data)}
                 style={[styles.actionWrapper, { backgroundColor: '#E1F3FD' }]}>
                 <Text style={styles.actionText}>
-                  {commentRepliedList.length}
+                  {commentRepliedList?.length}
                 </Text>
                 <Image
                   source={require('../../assets/replyIcon.png')}
@@ -312,7 +312,7 @@ export default Comment = props => {
       )} */}
 
         {/* Reply to comment */}
-        {commentRepliedList.length > 0 &&
+        {commentRepliedList?.length > 0 &&
           commentRepliedList.map((item, index) => {
             return (
               <View

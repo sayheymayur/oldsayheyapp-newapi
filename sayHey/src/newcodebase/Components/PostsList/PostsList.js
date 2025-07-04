@@ -38,10 +38,11 @@ export default PostsList = props => {
 
   const getPosts = async index => {
     let userToken = await AsyncStorage.getItem('accessToken');
+    const BaseUrl = 'https://paapi.sayhey.co.in/api/'
 
     await axios
       .get(
-        `${BaseUrl}sayhey/getAllPostList?pageIndex=${index}&pageSize=${20}`,
+        `${BaseUrl}community/posts/latest?page=${index}&limit=${20}`,
         // `${BaseUrl}sayhey/getPostForDashboard?pageIndex=${index}&pageSize=${50}`,
         {
           headers: {
@@ -51,11 +52,11 @@ export default PostsList = props => {
         },
       )
       .then(res => {
-        if (res.data.success === true) {
-          const newData = res.data.data;
+        if (res.data.success !== false) {
+          const newData = res.data;
           console.log(
             'getPosts api response1 ',
-            res.data.data.length,
+            res.data.length,
             pageIndex,
           );
           setPostListData(draft => {

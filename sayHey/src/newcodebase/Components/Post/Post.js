@@ -25,7 +25,7 @@ export default Post = props => {
   const [showFullPost, setShowFullPost] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
   const [postLike, setPostLike] = useState(props.data.postLike);
-  const [postLikeCount, setPostLikeCount] = useState(props.data.postLikeCount);
+  const [postLikeCount, setPostLikeCount] = useState(props.data.likeCount);
 
   const likeUnLikePost = async () => {
     let userToken = await AsyncStorage.getItem('accessToken');
@@ -105,7 +105,7 @@ export default Post = props => {
                 marginBottom: 5,
               }}>
               <Text style={styles.listenerName}>
-                {props.data.postAnonymously ? 'Anonymous' : props.data.username}
+                {props.data.postAnonymously ? 'Anonymous' : props.data.user.username || props.data.user.fullName}
               </Text>
               {props.data.isListener && props.data.postAnonymously == false && (
                 <Image
@@ -181,7 +181,7 @@ export default Post = props => {
               ]}>
               {props.data.allowComments && (
                 <Text style={styles.actionText}>
-                  {props.data.postCommentCount}
+                  {props.data.commentCount}
                 </Text>
               )}
               <Image

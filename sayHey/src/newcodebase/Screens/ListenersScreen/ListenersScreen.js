@@ -40,6 +40,7 @@ import { useImmer } from 'use-immer';
 import PopupAlert from '../../Components/PopupAlert/PopupAlert';
 import { set } from '@react-native-firebase/database';
 import CallScreen from '../CallScreen/CallScreen';
+import { sendWSMessage } from '../../Utils/ws';
 const { width, height } = Dimensions.get('window');
 
 const ListenersScreen = () => {
@@ -227,10 +228,11 @@ const hasCallPermissions = async () => {
   const getListeners = async index => {
     // if (sessionId == null) {
     let userToken = await AsyncStorage.getItem('accessToken');
+    const BaseUrl = "https://paapi.sayhey.co.in/api/"
     axios
       .get(
         BaseUrl +
-          `sayhey/GetActiveListenerList?pageIndex=${index}&pageSize=${20}`,
+          `listener/getActiveListenerList?pageIndex=${index}&pageSize=${10}`,
         {
           headers: {
             'content-type': 'application/json',
@@ -265,7 +267,7 @@ const hasCallPermissions = async () => {
             });
           }
           console.log('listener list response message', response.data.message);
-          if (response.data.message != 'success') {
+          if (response.data.message == 'success') {
             if (sessionId == null) setSessionId(response.data.message);
           }
         }
@@ -335,6 +337,7 @@ const hasCallPermissions = async () => {
     console.log('selected listener', item);
     const hasPerms = await hasCallPermissions();
     if (!hasPerms) return setPopupMessage('Please enable call & microphone permissions first!');
+    sendWSMessage(`>call\n/requestsession ${item.userId},1`);
     setSelectedListenerDetails({ ...item, immediateRequest });
   };
   // const onRefresh = async () => {
