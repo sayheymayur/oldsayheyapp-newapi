@@ -81,13 +81,14 @@ const LoginScreen = () => {
     }
   };
 
-  const checkExistingUser = async () => {
+  const checkExistingUser = () => {
     const BaseUrl = 'https://paapi.sayhey.co.in/api/'
-
+console.log('yesttsst')
+console.log(mobileNumber);
     const params = JSON.stringify({
       "phone": mobileNumber,
     });
-    await axios
+     axios
       .post(
         `${BaseUrl}auth/send-otp`,
         params, {
@@ -96,6 +97,8 @@ const LoginScreen = () => {
         },
       })
       .then(res => {
+        console.log('testttt')
+        console.log(res.data);
         if (res.data.message === "OTP sent") {
           res.data.message === 'success'
             ? checkValidUser()
@@ -108,6 +111,8 @@ const LoginScreen = () => {
         }
       })
       .catch(err => {
+        console.log(`EERROORR: ${err.message}`);
+        console.log(err);
         if (err.response.data.message === 'Mobile No. does not exists') {
           checkValidUser();
         }

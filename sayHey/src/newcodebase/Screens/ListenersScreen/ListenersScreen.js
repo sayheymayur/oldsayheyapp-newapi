@@ -336,6 +336,7 @@ const hasCallPermissions = async () => {
   const onClickCallBtn = async (item, immediateRequest) => {
     console.log('selected listener', item);
     const hasPerms = await hasCallPermissions();
+    sendWSMessage(`>call\n/requestsession ${item.userId},1`);
     if (!hasPerms) return setPopupMessage('Please enable call & microphone permissions first!');
     sendWSMessage(`>call\n/requestsession ${item.userId},1`);
     setSelectedListenerDetails({ ...item, immediateRequest });
