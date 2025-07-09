@@ -139,7 +139,8 @@ const VerifyUserScreen = props => {
       "otp": otp,
       "deviceType": platformName,
       "fcmToken": fcmToken,
-      "deviceId": await getDeviceId()
+      "deviceId": await getDeviceId(),
+      "platformName": "android"
     });
     await axios
       .post(

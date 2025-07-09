@@ -33,8 +33,8 @@ const VoiceCall = props => {
 
   useEffect(() => {
     getPermission();
-    generateAgoraToken();
 
+    setupAudioSDKEngine(props.agoraTokenObj.token);
     // Release memory when the App is closed
     return () => {
       leave();
@@ -44,6 +44,7 @@ const VoiceCall = props => {
   }, []);
 
   const generateAgoraToken = async () => {
+    return;
     const channel = props.data.sessionId;
     const UID = 0;
     await fetch(`${tokenUrl}/rtc/${channel}/publisher/uid/${UID}`)
@@ -52,7 +53,6 @@ const VoiceCall = props => {
           console.log('rtcToken', data.rtcToken);
           setToken(data.rtcToken);
           // Initialize the engine when the App starts
-          setupAudioSDKEngine(data.rtcToken);
         });
       })
       .catch(function (err) {
@@ -132,13 +132,13 @@ const VoiceCall = props => {
       return;
     }
     try {
-      if (isHost) {
+      if (!isHost) {
         console.log('AgoraJoinHostInit', agoraToken);
         // Join the channel as a broadcaster
         agoraEngineRef.current?.joinChannel(
           agoraToken,
           props.data.sessionId,
-          uid,
+          props.agoraTokenObj.uid,
           {
             // Set channel profile to live broadcast
             channelProfile: ChannelProfileType.ChannelProfileCommunication,

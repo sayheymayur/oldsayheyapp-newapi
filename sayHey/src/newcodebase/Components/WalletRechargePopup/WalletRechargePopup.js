@@ -151,7 +151,7 @@ export default WalletRechargePopup = props => {
     AppEventsLogger.logEvent('PaymentInitiated');
 
     // let finalAmount = _payableAmount * 100;
-
+console.log(`JSJSNJNICBHHBH)))\n\n\n${stateId}`)
     var options = {
       order_id: orderId,
       description: 'Sayhey',

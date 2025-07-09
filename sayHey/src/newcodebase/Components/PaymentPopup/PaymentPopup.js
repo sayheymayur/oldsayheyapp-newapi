@@ -145,6 +145,7 @@ export default PaymentPopup = props => {
 
     // let finalAmount = _payableAmount * 100;
 
+    console.log(`JSJSJSJffS\n${stateId}`);
     var options = {
       order_id: orderId,
       description: 'Sayhey',

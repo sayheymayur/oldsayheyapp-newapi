@@ -421,7 +421,7 @@ const OnlineCallView = props => {
           </Modal>
         )}
 
-        {!props.timerOn && props.displayStatus == 'Window' && (
+        {!props.timerOn && props.displayStatus !== 'Window' && (
           <CallConnectionLoader
             displayStatus={props.displayStatus}
             updateDisplayStatus={status => props.updateDisplayStatus(status)}

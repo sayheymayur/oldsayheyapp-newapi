@@ -241,6 +241,7 @@ export default LiveCall = props => {
           timerOn={timerOn}
           timer={timer}
           data={props.data}
+          agoraTokenObj={props.agoraTokenObj}
           onEndCall={() => endCall()}
           userNetworkQualityStatus={() => setUserNetworkQualityGood(true)}
           listenerNetworkQualityStatus={() =>

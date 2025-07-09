@@ -64,7 +64,7 @@ export function sendWSMessage(raw) {
   }
 }
 
-export function subscribe(service, callback) {
+export function subscribeWs(service, callback) {
   if (!listeners[service]) {
     listeners[service] = [];
   }
@@ -75,7 +75,7 @@ export function subscribe(service, callback) {
   }
 }
 
-export function unsubscribe(service, callback) {
+export function unsubscribeWs(service, callback) {
   listeners[service] = listeners[service]?.filter(cb => cb !== callback);
 }
 

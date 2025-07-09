@@ -160,31 +160,23 @@ export default CallScreen = props => {
 
   return (
     <>
-      {_joinCall == 'online' && (
+      {props.agoraTokenObj && (
         <LiveCall
           backgroundMode={backgroundMode}
           displayStatus={displayStatus}
           updateDisplayStatus={status => setDisplayStatus(status)}
-          listenerDetails={_listenerDetails}
+          listenerDetails={props.listenerDetails}
+          agoraTokenObj={props.agoraTokenObj}
           data={{
-            profilePhoto: _listenerDetails?.profilePhoto,
-            listenerName: _listenerDetails?.fullName,
-            topupBalanceAvailable: _listenerDetails?.topupBalanceAvailable,
-            sessionId: _sessionId,
+            profilePhoto: props.listenerDetails?.profilePhoto,
+            listenerName: props.listenerDetails?.fullName,
+            topupBalanceAvailable: 123,
+            sessionId: props.sessionId,
           }}
           closeCall={() => _setJoinCall('closed')}
         />
       )}
-      {_joinCall == 'waiting' && (
-        <CallConnectionLoader
-          displayStatus={displayStatus}
-          updateDisplayStatus={status => setDisplayStatus(status)}
-          cancelSessionRequest={reasonCode =>
-            props.cancelSessionRequest(reasonCode)
-          }
-          data={props?.listenerDetails}
-        />
-      )}
+
 
       {/* {displayStatus == 'Banner' &&
         _joinCall != 'online' &&

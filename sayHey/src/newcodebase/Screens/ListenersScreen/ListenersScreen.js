@@ -40,7 +40,8 @@ import { useImmer } from 'use-immer';
 import PopupAlert from '../../Components/PopupAlert/PopupAlert';
 import { set } from '@react-native-firebase/database';
 import CallScreen from '../CallScreen/CallScreen';
-import { sendWSMessage } from '../../Utils/ws';
+import { sendWSMessage, subscribeWs } from '../../Utils/ws';
+import Toast from 'react-native-toast-message';
 const { width, height } = Dimensions.get('window');
 
 const ListenersScreen = () => {
@@ -68,10 +69,60 @@ const ListenersScreen = () => {
   const [callphoneEnabled, setCallphoneEnabled] = useState(false);
   const [phoneAccountsEnabled, setPhoneAccountsEnabled] = useState(false);
 
+  const [agoraTokenObj, setAgoraTokenObj] = useState(null);
+
   useEffect(() => {
     AppState.addEventListener('change', _handleAppStateChange);
     if (Platform.OS == 'android') getPermissions();
     if (Platform.OS == 'ios') getPermissionsIos();
+
+        subscribeWs('callsession', (message) => {
+      console.log("REERDGWEGWGWE")
+         Toast.show({
+      type: 'info',
+      text1: 'Dashboard',
+      text2: message,
+    });
+    const protocol = message.split('|')[2];
+    const args = message.replace(`|callsession|${protocol}|`,'').split('|')
+    switch (protocol) {
+      case 'error': {
+        console.log(`[WS CALLSESSION ERROR]: ${args[0]}`)
+      }
+      break;
+      case 'request': {
+        console.log('New session request');
+        console.log(args.join('|'));
+        _setPendingRequestList([JSON.parse(args.join('|'))]);
+      }
+      break;
+      case 'requestcancel': {
+        const data = JSON.parse(args.join('|'));
+        console.log('Session request cancelled by user');
+        console.log(args.join('|'));
+        _setPendingRequestList([]);
+      }
+      break;
+      case 'sessionstart': {
+        const data = JSON.parse(args.join('|'));
+        console.log('Session started');
+        console.log(args.join('|'));
+        setSessionId(data.session_id);
+        setPendingSessionListenerDetails(data);
+      }
+      break;
+      case 'agoratoken': {
+        const data = JSON.parse(args.join('|'));
+        console.log('My agora token details');
+        console.log(args.join('|'));
+        setAgoraTokenObj(data);
+      }
+      break;
+      default: {
+        console.log(`[WS CALLSESSION] Invalid protocol received: ${protocol}`)
+      }
+    }
+    })
   }, []);
 
   useEffect(() => {
@@ -390,10 +441,11 @@ const hasCallPermissions = async () => {
           closePopup={() => setPopupMessage(null)}
         />
       )}
-      {sessionId && pendingSessionListenerDetails && (
+      {sessionId && pendingSessionListenerDetails && agoraTokenObj && (
         <CallScreen
           listenerDetails={pendingSessionListenerDetails}
           sessionId={sessionId}
+          agoraTokenObj={agoraTokenObj}
           cancelSessionRequest={reasonCode =>
             OnClickCancelCallRequest(reasonCode)
           }
