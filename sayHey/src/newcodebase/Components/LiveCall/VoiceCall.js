@@ -34,7 +34,7 @@ const VoiceCall = props => {
   useEffect(() => {
     getPermission();
 
-    setupAudioSDKEngine(props.agoraTokenObj.token);
+    // setupAudioSDKEngine(props.agoraTokenObj.token);
     // Release memory when the App is closed
     return () => {
       leave();
@@ -132,6 +132,7 @@ const VoiceCall = props => {
       return;
     }
     try {
+      /*
       if (!isHost) {
         console.log('AgoraJoinHostInit', agoraToken);
         // Join the channel as a broadcaster
@@ -169,6 +170,7 @@ const VoiceCall = props => {
           },
         );
       }
+        */
     } catch (e) {
       console.log('agoraJoinError', e);
     }

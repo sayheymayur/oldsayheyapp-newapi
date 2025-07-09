@@ -16,7 +16,10 @@ import Banner from '../CallWindow/Banner';
 import { useEffect, useState } from 'react';
 import GoBackPopup from './GoBackPopup';
 import PipHandler, { usePipModeListener } from 'react-native-pip-android';
+import { subscribeWs } from '../../Utils/ws';
+import Toast from 'react-native-toast-message';
 const { width, height } = Dimensions.get('window');
+
 
 var Sound = require('react-native-sound');
 
@@ -42,6 +45,8 @@ export default CallConnectionLoader = props => {
   const navigation = useNavigation();
   const [showGobackPopup, setShowGobackPopup] = useState(false);
   const [backgroundMode, setBackgroundMode] = useState(false);
+  const agoraEngineRef = useRef(); // IRtcEngine instance
+  
 
   // const pipWidth = Math.round(width * 0.4); // 40% of the screen width
   // const pipHeight = Math.round((pipWidth * 9) / 16); // Maintain a 16:9 aspect ratio
@@ -61,11 +66,186 @@ export default CallConnectionLoader = props => {
     tone.setNumberOfLoops(-1);
     playPause();
 
+            subscribeWs('callsession', (message) => {
+          console.log("REERDGWEGWGWE")
+             Toast.show({
+          type: 'info',
+          text1: 'CallConnectionLoader',
+          text2: message,
+        });
+        const protocol = message.split('|')[2];
+        const args = message.replace(`|callsession|${protocol}|`,'').split('|')
+        console.log(args);
+        switch (protocol) {
+          case 'error': {
+            console.log(`[WS CALLSESSION ERROR]: ${args[0]}`)
+          }
+          break;
+          case 'requestcancel': {
+            const data = JSON.parse(args.join('|'));
+            console.log('Session request cancelled by user');
+            console.log(args.join('|'));
+            _setPendingRequestList([]);
+          }
+          break;
+          case 'sessionstart': {
+            const data = JSON.parse(args.join('|'));
+            console.log('Session started');
+            console.log(args.join('|'));
+            console.log('\n\n SESSION STARTED RECEIVED CALLSCREEN \n')
+
+          }
+          break;
+          case 'agoratoken': {
+            const data = JSON.parse(args.join('|'));
+            console.log('My agora token details');
+            console.log(args.join('|'));
+            setAgoraTokenObj(data);
+              console.log('\n\n AGORA TOKEN OBJJJ RECEIVED CALLSCREEN \n')
+            console.log(agoraTokenObj);
+          }
+          break;
+     default: {
+            console.log(`[WS CALLSESSION 2] Invalid protocol received: ${protocol}`)
+          }
+        }
+        })
+
     return () => {
       tone.stop();
       if (Platform.OS == 'android') appStateListener.remove();
     };
   }, []);
+    useEffect(() => {
+  
+      // setupAudioSDKEngine(props.agoraTokenObj.token);
+      // Release memory when the App is closed
+      return () => {
+        leave();
+        agoraEngineRef.current?.unregisterEventHandler();
+        agoraEngineRef.current?.release();
+      };
+    }, []);
+
+    // Define the setupAudioSDKEngine method called when the App starts
+    const setupAudioSDKEngine = async agoraToken => {
+      try {
+        // Create RtcEngine after obtaining device permissions
+        //   if (Platform.OS === 'android') {
+        //     await getPermission();
+        //   }
+        agoraEngineRef.current = createAgoraRtcEngine();
+        const agoraEngine = agoraEngineRef.current;
+        eventHandler.current = {
+          onJoinChannelSuccess: () => {
+            console.log('Successfully joined channel: ' + props.data.sessionId);
+            setIsJoined(true);
+          },
+          onUserJoined: (_connection, uid) => {
+            console.log('Remote user ' + uid + ' joined');
+            setRemoteUid(uid);
+          },
+          onUserOffline: (_connection, uid) => {
+            console.log('Remote user ' + uid + ' left the channel');
+            setRemoteUid(0);
+          },
+          onNetworkQuality: async (...args) => {
+            console.log('onNetworkQuality', args);
+  
+            if (args[1] == 0 && args[2] != 1)
+              Toast.show({
+                type: 'error',
+                text1: 'Network connection is poor',
+                text2: 'Please check your network connection!',
+              });
+            if (args[1] != 0 && args[2] != 1)
+              Toast.show({
+                type: 'info',
+                text1: 'Listener facing network issues',
+                text2:
+                  'Please stay on the call. Listener will join the call shortly!',
+              });
+  
+            if (args[1] == 0 && args[2] == 1) props.userNetworkQualityStatus();
+            if (args[1] != 0 && args[2] == 1)
+              props.listenerNetworkQualityStatus();
+          },
+        };
+        // Register the event handler
+        agoraEngine.registerEventHandler(eventHandler.current);
+        // Initialize the engine
+        agoraEngine.initialize({
+          appId: appId,
+        });
+        join(agoraToken);
+      } catch (e) {
+        console.log(e);
+      }
+    };
+  
+    // Define the join method called after clicking the join channel button
+    const join = async agoraToken => {
+      if (isJoined) {
+        console.log('Already joined');
+        return;
+      }
+      try {
+        /*
+        if (!isHost) {
+          console.log('AgoraJoinHostInit', agoraToken);
+          // Join the channel as a broadcaster
+          agoraEngineRef.current?.joinChannel(
+            agoraToken,
+            props.data.sessionId,
+            props.agoraTokenObj.uid,
+            {
+              // Set channel profile to live broadcast
+              channelProfile: ChannelProfileType.ChannelProfileCommunication,
+              // Set user role to broadcaster
+              clientRoleType: ClientRoleType.ClientRoleBroadcaster,
+              // Publish audio collected by the microphone
+              publishMicrophoneTrack: true,
+              // Automatically subscribe to all audio streams
+              autoSubscribeAudio: true,
+            },
+          );
+        } else {
+          console.log('AgoraJoinAudienceInit');
+          // Join the channel as an audience
+          agoraEngineRef.current?.joinChannel(
+            agoraToken,
+            props.data.sessionId,
+            uid,
+            {
+              // Set channel profile to live broadcast
+              channelProfile: ChannelProfileType.ChannelProfileCommunication,
+              // Set user role to audience
+              clientRoleType: ClientRoleType.ClientRoleAudience,
+              // Do not publish audio collected by the microphone
+              publishMicrophoneTrack: true,
+              // Automatically subscribe to all audio streams
+              autoSubscribeAudio: true,
+            },
+          );
+        }
+          */
+      } catch (e) {
+        console.log('agoraJoinError', e);
+      }
+    };
+    // Define the leave method called after clicking the leave channel button
+    const leave = () => {
+      try {
+        // Call leaveChannel method to leave the channel
+        agoraEngineRef.current?.leaveChannel();
+        setRemoteUid(0);
+        setIsJoined(false);
+        console.log('Left the channel');
+        props.onEndCall();
+      } catch (e) {
+        console.log(e);
+      }
+    };
 
   const playPause = () => {
     tone.play(success => {
@@ -289,7 +469,7 @@ export default CallConnectionLoader = props => {
                             alignItems: 'center',
                             justifyContent: 'center',
                           }}>
-                          {props.data.gender.length > 0 && (
+                          {props.data.gender?.length > 0 && (
                             <Text
                               style={{
                                 fontSize: 12,
@@ -300,7 +480,7 @@ export default CallConnectionLoader = props => {
                             </Text>
                           )}
 
-                          {props.data.gender.length > 0 && (
+                          {props.data.gender?.length > 0 && (
                             <Image
                               source={require('../../assets/dotIcon1.png')}
                               style={{
@@ -320,14 +500,14 @@ export default CallConnectionLoader = props => {
                             {props.data.totalSessions} people helped
                           </Text>
                         </View>
-                        {props.data.languageKnown.length > 0 && (
+                        {props.data.languageKnown?.length > 0 && (
                           <View style={styles.listenerDetails}>
                             <Text
                               style={[
                                 styles.listenerDetailsText,
                                 { fontSize: 10 },
                               ]}>
-                              {props.data.languageKnown.trim()}
+                              {props.data.languageKnown?.trim()}
                             </Text>
                           </View>
                         )}
@@ -374,7 +554,7 @@ export default CallConnectionLoader = props => {
                           color: Colors.black,
                           fontWeight: '400',
                           fontSize:
-                            props.data.bio.length > 500 && showFullBio
+                            props.data.bio?.length > 500 && showFullBio
                               ? 10
                               : 12,
 
@@ -383,9 +563,9 @@ export default CallConnectionLoader = props => {
                         }}>
                         {showFullBio
                           ? props.data.bio
-                          : props.data.bio.slice(0, 200)}
+                          : props.data.bio?.slice(0, 200)}
                       </Text>
-                      {props.data.bio.length > 200 && !showFullBio && (
+                      {props.data.bio?.length > 200 && !showFullBio && (
                         <Text
                           style={{
                             fontSize: 14,

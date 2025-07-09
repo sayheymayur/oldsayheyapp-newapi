@@ -85,6 +85,7 @@ const ListenersScreen = () => {
     });
     const protocol = message.split('|')[2];
     const args = message.replace(`|callsession|${protocol}|`,'').split('|')
+    console.log(args);
     switch (protocol) {
       case 'error': {
         console.log(`[WS CALLSESSION ERROR]: ${args[0]}`)
@@ -103,23 +104,16 @@ const ListenersScreen = () => {
         _setPendingRequestList([]);
       }
       break;
-      case 'sessionstart': {
+      case 'init': {
         const data = JSON.parse(args.join('|'));
-        console.log('Session started');
         console.log(args.join('|'));
         setSessionId(data.session_id);
+        console.log('\n\n\n INITIATED \n\n\n');
         setPendingSessionListenerDetails(data);
       }
       break;
-      case 'agoratoken': {
-        const data = JSON.parse(args.join('|'));
-        console.log('My agora token details');
-        console.log(args.join('|'));
-        setAgoraTokenObj(data);
-      }
-      break;
-      default: {
-        console.log(`[WS CALLSESSION] Invalid protocol received: ${protocol}`)
+ default: {
+        console.log(`[WS CALLSESSION 2] Invalid protocol received: ${protocol}`)
       }
     }
     })
@@ -441,7 +435,7 @@ const hasCallPermissions = async () => {
           closePopup={() => setPopupMessage(null)}
         />
       )}
-      {sessionId && pendingSessionListenerDetails && agoraTokenObj && (
+      {sessionId && pendingSessionListenerDetails && (
         <CallScreen
           listenerDetails={pendingSessionListenerDetails}
           sessionId={sessionId}

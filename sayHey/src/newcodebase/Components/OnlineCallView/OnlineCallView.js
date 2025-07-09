@@ -65,7 +65,7 @@ const OnlineCallView = props => {
   const handleEndCallPress = () => {
     props.endCall();
   };
-
+console.log(`\n\n\n${props.listenerDetails} \n\n\n t`)
   if (props.backgroundMode) {
     return (
       <Modal>
@@ -421,7 +421,7 @@ const OnlineCallView = props => {
           </Modal>
         )}
 
-        {!props.timerOn && props.displayStatus !== 'Window' && (
+        {props.listenerDetails && (
           <CallConnectionLoader
             displayStatus={props.displayStatus}
             updateDisplayStatus={status => props.updateDisplayStatus(status)}

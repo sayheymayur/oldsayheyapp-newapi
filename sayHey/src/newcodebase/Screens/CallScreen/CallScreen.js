@@ -22,6 +22,7 @@ import CallConnectionLoader from '../../Components/CallConnectionLoader/CallConn
 import { useNavigation } from '@react-navigation/native';
 import Banner from '../../Components/CallWindow/Banner';
 import Toast from 'react-native-toast-message';
+import { subscribeWs } from '../../Utils/ws';
 const windowHeight = Dimensions.get('window').height;
 
 export default CallScreen = props => {
@@ -32,11 +33,55 @@ export default CallScreen = props => {
   const [_joinCall, _setJoinCall] = useState('waiting');
   const [displayStatus, setDisplayStatus] = useState('Window');
   const [backgroundMode, setBackgroundMode] = useState(false);
+  const [agoraTokenObj, setAgoraTokenObj] = useState(null);
 
   useEffect(() => {
     console.log('listenerDetails', props);
     _setListenerDetails(props?.listenerDetails);
     _setSessionId(props?.sessionId);
+
+            subscribeWs('callsession', (message) => {
+          console.log("CALLSCREEN")
+             Toast.show({
+          type: 'info',
+          text1: 'Callscreen',
+          text2: message,
+        });
+        const protocol = message.split('|')[2];
+        const args = message.replace(`|callsession|${protocol}|`,'').split('|')
+        switch (protocol) {
+          case 'error': {
+            console.log(`[WS CALLSESSION ERROR]: ${args[0]}`)
+          }
+          break;
+          case 'requestcancel': {
+            const data = JSON.parse(args.join('|'));
+            console.log('Session request cancelled by user');
+            handleRequestCancel(data);
+          }
+          break;
+          case 'sessionstart': {
+            const data = JSON.parse(args.join('|'));
+            console.log('Session started');
+            console.log(args.join('|'));
+            console.log('\n\n SESSION STARTED RECEIVED CALLSCREEN \n')
+
+          }
+          break;
+          case 'agoratoken': {
+            const data = JSON.parse(args.join('|'));
+            console.log('My agora token details');
+            console.log(args.join('|'));
+            setAgoraTokenObj(data);
+              console.log('\n\n AGORA TOKEN OBJJJ RECEIVED CALLSCREEN \n')
+            console.log(agoraTokenObj);
+          }
+          break;
+          default: {
+            console.log(`[WS CALLSCREEN] Invalid protocol received: ${protocol}`)
+          }
+        }
+        })
 
     const backHandler = BackHandler.addEventListener(
       'hardwareBackPress',
@@ -67,32 +112,7 @@ export default CallScreen = props => {
     } else setBackgroundMode(false);
   };
 
-  useEffect(() => {
-    if (_sessionId?.length > 0) {
-      const unsub = onSnapshot(doc(db, 'calls', _sessionId), doc => {
-        if (
-          doc.data()?.listenerJoinStatus == 'waiting' &&
-          doc.data()?.userJoinStatus != 'declined' &&
-          doc.data()?.userJoinStatus != 'NoResponseFromUser' &&
-          doc.data()?.userJoinStatus != 'online' &&
-          doc.data()?.callCancelledBySystem != true
-        )
-          updateUserStatus();
-
-        if (
-          doc.data()?.listenerJoinStatus == 'online' &&
-          doc.data()?.callStatus != 'started' &&
-          doc.data()?.callEndedByListener != true &&
-          doc.data()?.callEndedByUser != true
-        ) {
-          updateListenerStatus();
-        }
-
-        if (doc.data()?.listenerJoinStatus == 'declined') {
-          // alert(
-          //   `${_listenerDetails?.fullName} is busy with another user. Try booking a session with other listeners`,
-          // );
-
+  const handleRequestCancel = (data) => {
           Toast.show({
             type: 'error',
             text1: `${_listenerDetails?.fullName} is busy with another user.`,
@@ -102,21 +122,32 @@ export default CallScreen = props => {
             index: 0,
             routes: [{ name: 'BottomNavigation' }],
           });
+  }
+
+  useEffect(() => {
+    if (_sessionId?.length > 0) {
+      const unsub = onSnapshot(doc(db, 'calls', _sessionId), doc => {
+          updateUserStatus();
+        if (
+        props.agoraTokenObj
+        ) {
+          updateListenerStatus();
         }
+
       });
     }
   }, [_sessionId]);
 
   const updateUserStatus = () => {
-    updateDoc(doc(db, 'calls', _sessionId), {
+     /*
+     updateDoc(doc(db, 'calls', _sessionId), {
       userJoinStatus: 'online',
     });
+    */
     updateSessionStatus(props?.sessionId);
   };
   const updateListenerStatus = () => {
-    updateDoc(doc(db, 'calls', _sessionId), {
-      callStatus: 'started',
-    });
+
     _setJoinCall('online');
   };
 
@@ -157,16 +188,18 @@ export default CallScreen = props => {
   const stopForegroundService = async () => {
     await VIForegroundService.getInstance().stopService();
   };
+  console.log('AGORA TOKEN OBJJJ 23 \n')
+  console.log(agoraTokenObj);
 
   return (
     <>
-      {props.agoraTokenObj && (
+      {props.sessionId && (
         <LiveCall
           backgroundMode={backgroundMode}
           displayStatus={displayStatus}
           updateDisplayStatus={status => setDisplayStatus(status)}
           listenerDetails={props.listenerDetails}
-          agoraTokenObj={props.agoraTokenObj}
+          agoraTokenObj={agoraTokenObj}
           data={{
             profilePhoto: props.listenerDetails?.profilePhoto,
             listenerName: props.listenerDetails?.fullName,
