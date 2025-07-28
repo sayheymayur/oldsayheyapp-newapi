@@ -40,7 +40,7 @@ export default CallScreen = props => {
     _setListenerDetails(props?.listenerDetails);
     _setSessionId(props?.sessionId);
 
-            subscribeWs('callsession', (message) => {
+            subscribeWs('callsession', 'callscreen', (message) => {
           console.log("CALLSCREEN")
              Toast.show({
           type: 'info',
@@ -57,7 +57,8 @@ export default CallScreen = props => {
           case 'requestcancel': {
             const data = JSON.parse(args.join('|'));
             console.log('Session request cancelled by user');
-            handleRequestCancel(data);
+           // handleRequestCancel(data);
+            props.onListenerCancelRequest('listener triggered');
           }
           break;
           case 'sessionstart': {
@@ -68,15 +69,7 @@ export default CallScreen = props => {
 
           }
           break;
-          case 'agoratoken': {
-            const data = JSON.parse(args.join('|'));
-            console.log('My agora token details');
-            console.log(args.join('|'));
-            setAgoraTokenObj(data);
-              console.log('\n\n AGORA TOKEN OBJJJ RECEIVED CALLSCREEN \n')
-            console.log(agoraTokenObj);
-          }
-          break;
+
           default: {
             console.log(`[WS CALLSCREEN] Invalid protocol received: ${protocol}`)
           }
@@ -125,6 +118,8 @@ export default CallScreen = props => {
   }
 
   useEffect(() => {
+
+    /*
     if (_sessionId?.length > 0) {
       const unsub = onSnapshot(doc(db, 'calls', _sessionId), doc => {
           updateUserStatus();
@@ -136,6 +131,7 @@ export default CallScreen = props => {
 
       });
     }
+      */
   }, [_sessionId]);
 
   const updateUserStatus = () => {
@@ -188,8 +184,6 @@ export default CallScreen = props => {
   const stopForegroundService = async () => {
     await VIForegroundService.getInstance().stopService();
   };
-  console.log('AGORA TOKEN OBJJJ 23 \n')
-  console.log(agoraTokenObj);
 
   return (
     <>
@@ -200,13 +194,17 @@ export default CallScreen = props => {
           updateDisplayStatus={status => setDisplayStatus(status)}
           listenerDetails={props.listenerDetails}
           agoraTokenObj={agoraTokenObj}
+          onListenerCancelRequest={() => { props.onListenerCancelRequest()}}
           data={{
             profilePhoto: props.listenerDetails?.profilePhoto,
             listenerName: props.listenerDetails?.fullName,
             topupBalanceAvailable: 123,
             sessionId: props.sessionId,
           }}
-          closeCall={() => _setJoinCall('closed')}
+          closeCall={() => {
+            _setJoinCall('closed');
+            _setSessionId(null);
+          }}
         />
       )}
 

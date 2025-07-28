@@ -35,23 +35,10 @@ export default LiveCall = props => {
     startConnectingPageTimer();
     console.log('callSessionId', props.data.sessionId);
     let callSessionId = props.data.sessionId;
-    if (callSessionId?.length > 0) {
-      unsub = onSnapshot(doc(db, 'calls', callSessionId), doc => {
-        console.log('Current data: ', doc.data());
 
-        if (doc.data()?.callEndedByListener == true) {
-          endCallByListener();
-        }
-
-        if (doc.data()?.callCancelledByNetworkIssue == true) {
-          if (!callCancelledByNetworkIssue) endCallByNetworkIssue();
-        }
-      });
-    }
 
     return () => {
       BackgroundTimer.stopBackgroundTimer();
-      unsub();
       // if (Platform.OS === 'android') {
       //   stopForegroundService();
       // }
@@ -62,7 +49,6 @@ export default LiveCall = props => {
     const startTime = new Date().getTime();
     await BackgroundTimer.stopBackgroundTimer();
     BackgroundTimer.runBackgroundTimer(() => {
-      console.log('connectingPageTimer Started');
       const endTime = new Date().getTime();
       const diffTime = endTime - startTime;
       const counter = Math.floor(diffTime / 1000);
@@ -71,12 +57,7 @@ export default LiveCall = props => {
   };
 
   useEffect(() => {
-    console.log(
-      'connectingPageTimer',
-      connectingPageTimer,
-      userNetworkQualityGood,
-      listenerNetworkQualityGood,
-    );
+
     if (connectingPageTimer >= 60)
       if (!userNetworkQualityGood || !listenerNetworkQualityGood) {
         console.log('CallClosedDueToNetworkQuality');
@@ -98,7 +79,6 @@ export default LiveCall = props => {
 
     const diff = end - start;
     const seconds = Math.floor(diff / 1000);
-    console.log('seconds...', seconds);
     return seconds;
   };
 
@@ -110,7 +90,6 @@ export default LiveCall = props => {
         if (secs < 600) return differenceInSeconds(startTime);
         else return 600;
       });
-      console.log('timer', timer);
     }, 1000);
 
     // AppsFlyerTracking
@@ -133,10 +112,6 @@ export default LiveCall = props => {
 
   const endCall = () => {
     if (!callEndedByListenerManually) {
-      updateDoc(doc(db, 'calls', props.data.sessionId), {
-        callEndedByUser: true,
-      });
-
       // AppsFlyerTracking
       //   appsFlyerLogEvent({ eventName: 'CallSessionEnded' });
 
@@ -144,6 +119,7 @@ export default LiveCall = props => {
       setTimerOn(false);
       navigation.navigate('CallFeedbackScreen', {
         backgroundMode: props.backgroundMode,
+        listenerData: props.listenerDetails,
       });
     }
   };
@@ -243,6 +219,7 @@ export default LiveCall = props => {
           data={props.data}
           agoraTokenObj={props.agoraTokenObj}
           onEndCall={() => endCall()}
+          onListenerCancelRequest={ () => props.onListenerCancelRequest()}
           userNetworkQualityStatus={() => setUserNetworkQualityGood(true)}
           listenerNetworkQualityStatus={() =>
             setListenerNetworkQualityGood(true)

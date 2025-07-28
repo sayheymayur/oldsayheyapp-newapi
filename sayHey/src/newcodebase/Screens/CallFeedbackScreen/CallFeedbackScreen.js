@@ -28,6 +28,7 @@ export default CallFeedbackScreen = ({ route }) => {
   const [backgroundMode, setBackgroundMode] = useState(
     route.params.backgroundMode,
   );
+  const listenerData = route.params?.listenerData;
   const navigation = useNavigation();
   const [userToken, setUserToken] = useState();
   const [showFullBio, setShowFullBio] = useState(false);
@@ -194,26 +195,26 @@ export default CallFeedbackScreen = ({ route }) => {
 
             <View style={styles.dataContainer}>
               <Image
-                source={{ uri: _userRatingDetails?.profilePhoto }}
+                source={{ uri: listenerData?.profileImage }}
                 style={styles.avatar}
               />
 
               <Text style={styles.listenerName}>
-                {_userRatingDetails?.fullName}
+                {listenerData?.fullName}
               </Text>
               <View style={styles.listenerDetails}>
-                {_userRatingDetails?.gender.length > 0 && (
+                {listenerData?.gender.length > 0 && (
                   <Text
                     style={{
                       fontSize: 12,
                       fontWeight: '400',
                       color: Colors.black,
                     }}>
-                    {_userRatingDetails?.gender}, {_userRatingDetails.age} years
+                    {listenerData?.gender}, {listenerData.age} years
                   </Text>
                 )}
 
-                {_userRatingDetails?.gender.length > 0 && (
+                {listenerData?.gender.length > 0 && (
                   <Image
                     source={require('../../assets/dotIcon1.png')}
                     style={{
@@ -228,10 +229,10 @@ export default CallFeedbackScreen = ({ route }) => {
                   {_userRatingDetails?.totalSessions} people helped
                 </Text>
               </View>
-              {_userRatingDetails?.languageKnown.length > 0 && (
+              {listenerData?.languageKnown.length > 0 && (
                 <View style={styles.listenerDetails}>
                   <Text style={[styles.listenerDetailsText, { fontSize: 10 }]}>
-                    {_userRatingDetails?.languageKnown.trim()}
+                    {listenerData?.languageKnown.trim()}
                   </Text>
                 </View>
               )}

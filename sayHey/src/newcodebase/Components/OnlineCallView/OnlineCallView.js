@@ -62,10 +62,17 @@ const OnlineCallView = props => {
     }
   }, [speakerOn]);
 
+    const toggleMuteAudio = async () => {
+    let muteStatus = await agoraEngineRef.current?.muteLocalAudioStream(
+      !muteAudio,
+    );
+    console.log('muteStatus', muteStatus);
+    setMuteAudio(!muteAudio);
+  };
   const handleEndCallPress = () => {
+    console.log('-----------------------------')
     props.endCall();
   };
-console.log(`\n\n\n${props.listenerDetails} \n\n\n t`)
   if (props.backgroundMode) {
     return (
       <Modal>
@@ -426,6 +433,7 @@ console.log(`\n\n\n${props.listenerDetails} \n\n\n t`)
             displayStatus={props.displayStatus}
             updateDisplayStatus={status => props.updateDisplayStatus(status)}
             data={props.listenerDetails}
+            sessionData={props.data}
           />
         )}
         {props.displayStatus == 'Banner' && (

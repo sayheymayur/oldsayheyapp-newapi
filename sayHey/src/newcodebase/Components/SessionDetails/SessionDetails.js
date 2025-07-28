@@ -33,14 +33,14 @@ export default SessionDetails = props => {
 
         <View style={styles.dataWrapper}>
           <View style={styles.sessionDataWrapper}>
-            <Text style={styles.nameText}>{props.data.fullName}</Text>
+            <Text style={styles.nameText}>{props.data.toUser.fullName || props.data.toUser.fullName}</Text>
             <Text style={styles.dateTimeText}>
-              {convertDate(props.data.createdDateTime)}
+              {convertDate(props.data.created_date_tim)}
             </Text>
           </View>
           <View style={styles.durationWrapper}>
             <Text style={styles.durationText}>
-              {convertTimeDiff(props.data.timeDiff)}
+              {convertTimeDiff(props.data.durationMs)}
             </Text>
           </View>
         </View>

@@ -21,6 +21,8 @@ import axios from 'axios';
 import { BaseUrl } from '../../Api/Url';
 import WalletRechargePopup from '../../Components/WalletRechargePopup/WalletRechargePopup';
 import moment from 'moment';
+import { sendWSMessage, subscribeWs } from '../../Utils/ws';
+import Toast from 'react-native-toast-message';
 const { width, height } = Dimensions.get('window');
 
 export default WalletScreen = () => {
@@ -32,8 +34,59 @@ export default WalletScreen = () => {
   const [showPaymentPopup, setShowPaymentPopup] = useState(false);
 
   useEffect(() => {
-    getUserWalletBalance();
-  }, []);
+      subscribeWs('wallet', 'walletscreen', (message) => {
+      console.log("WalletWSHanlder on WalletScreen");
+
+    const protocol = message.split('|')[2];
+    const args = message.replace(`|wallet|${protocol}|`,'').split('|')
+    console.log(args);
+    switch (protocol) {
+      case 'error': {
+        console.log(`[WS WALLET ERROR]: ${args[0]}`)
+      }
+      break;
+      case 'walletdetails' :
+      case 'walletupdate' : {
+        console.log('Wallet update request');
+        console.log(args.join('|'));
+        const data = JSON.parse(args.join('|'));
+        setBalance(data.amount);
+        console.log(balance);
+      }
+      break;
+      case 'message': {
+                 Toast.show({
+      type: 'info',
+      text1: 'Wallet updated',
+      text2: args,
+    });
+        break;
+      }
+      case 'requestcancel': {
+        const data = JSON.parse(args.join('|'));
+        console.log('Session request cancelled by user');
+        console.log(args.join('|'));
+        _setPendingRequestList([]);
+      }
+      break;
+      case 'init': {
+        const data = JSON.parse(args.join('|'));
+        console.log(args.join('|'));
+        setSessionId(data.session_id);
+        console.log('\n\n\n INITIATED \n\n\n');
+        setPendingSessionListenerDetails(data);
+      }
+      break;
+ default: {
+        console.log(`[WS CALLSESSION 2] Invalid protocol received: ${protocol}`)
+      }
+    }
+    
+    }) 
+  
+      sendWSMessage(`>wallet\n/getwallet`);
+
+}, []);
 
   const getUserWalletBalance = async () => {
     const userToken = await AsyncStorage.getItem('accessToken');

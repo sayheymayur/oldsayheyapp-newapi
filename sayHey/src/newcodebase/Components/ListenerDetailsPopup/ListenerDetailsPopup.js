@@ -28,7 +28,7 @@ export default ListenerDetailsPopup = ({
   closePopup,
   OnRefresh,
 }) => {
-  console.log('listenerData', listenerData);
+  console.log('listenerData DPUP', listenerData);
   const [callBook, setCallBook] = useState(listenerData.immediateRequest);
   const [feedbackData, setFeedbackData] = useState(null);
   useEffect(() => {

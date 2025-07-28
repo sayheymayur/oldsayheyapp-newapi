@@ -1,4 +1,4 @@
-import { FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { Alert, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import SessionDetails from '../SessionDetails/SessionDetails';
 import Colors from '../../Styles/Colors';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -6,6 +6,8 @@ import axios from 'axios';
 import { useEffect, useRef, useState } from 'react';
 import { BaseUrl } from '../../Api/Url';
 import { useImmer } from 'use-immer';
+import { sendWSMessage, subscribeWs } from '../../Utils/ws';
+import Toast from 'react-native-toast-message';
 
 export default SessionHistoryList = props => {
   const flatListRef = useRef();
@@ -17,8 +19,41 @@ export default SessionHistoryList = props => {
     setOnEndReachedCalledDuringMomentum,
   ] = useImmer(false);
 
+   useEffect(() => {
+
+    subscribeWs('callsession', 'historyscreen', (message) => {
+      try {
+        console.log("[WS message]", message);
+        Toast.show({
+          type: 'info',
+          text1: 'HistoryScreen',
+          text2: message,
+        });
+    
+        const protocol = message.split('|')[2];
+        const args = message.replace(`|callsession|${protocol}|`,'').split('|');
+
+            switch (protocol) {
+              case 'sessionhistory':
+                const historyData = JSON.parse(args.join('|'));
+                setSessionsList(historyData);
+                console.log('My session history');
+                setRefreshing(false);
+
+                break;
+              default:
+                console.log(`[WS CALLSESSION] Invalid protocol received: ${protocol}`);
+            }
+          } catch (err) {
+            Alert.alert("[WS ERROR]", err.message);
+            console.error(err)
+          }
+
+    })
+    sendWSMessage(`>call\n/sessionhistory 1, 4`);
+
+  }, []);
   useEffect(() => {
-    getSessions(1);
   }, []);
 
   useEffect(() => {

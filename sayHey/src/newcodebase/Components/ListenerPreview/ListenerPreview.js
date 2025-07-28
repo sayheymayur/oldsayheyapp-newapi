@@ -1,15 +1,24 @@
 import {
+  View,
   Image,
   Pressable,
   StyleSheet,
   Text,
   TouchableOpacity,
-  View,
 } from 'react-native';
 import Colors from '../../Styles/Colors';
 import GlobalStyle from '../../Styles/GlobalStyle';
 
 const ListenerPreview = props => {
+  if (props.listenerDetails === 0) {
+    return (
+      <View>
+        <Text style={{margin: 'auto', marginTop: 160, fontSize: 16, fontWeight: 600}}>
+          No listeners found.
+        </Text>
+      </View>
+    )
+  }
   return (
     <Pressable
       onPress={() => props.onClickCallBtn(props.listenerDetails, false)}
@@ -30,6 +39,7 @@ const ListenerPreview = props => {
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Text style={styles.listenerName}>
               {props.listenerDetails.fullName}
+             
             </Text>
             {props.listenerDetails.availStatus == 1 ||
             props.listenerDetails.availStatus == 3 ? (
@@ -38,9 +48,10 @@ const ListenerPreview = props => {
                 style={{ marginLeft: 5, width: 12, height: 11 }}
               />
             ) : null}
+
           </View>
           <View style={styles.listenerDetails}>
-            {props.listenerDetails.gender.length > 0 && (
+            {props.listenerDetails.gender?.length > 0 && (
               <Text
                 style={{
                   fontSize: 12,
@@ -52,7 +63,7 @@ const ListenerPreview = props => {
               </Text>
             )}
 
-            {props.listenerDetails.gender.length > 0 && (
+            {props.listenerDetails.gender?.length > 0 && (
               <Image
                 source={require('../../assets/dotIcon1.png')}
                 style={{
@@ -67,10 +78,10 @@ const ListenerPreview = props => {
               {props.listenerDetails.totalSessions} people helped
             </Text>
           </View>
-          {props.listenerDetails.languageKnown.length > 0 && (
+          {props.listenerDetails.languageKnown?.length > 0 && (
             <View style={styles.listenerDetails}>
               <Text style={[styles.listenerDetailsText, { fontSize: 10 }]}>
-                {props.listenerDetails.languageKnown.trim()}
+                {props.listenerDetails.languageKnown?.trim()}
               </Text>
             </View>
           )}
@@ -94,7 +105,7 @@ const ListenerPreview = props => {
         <Text style={styles.listenerBioText}>
           {props.listenerDetails.bio?.slice(0, 200)}
         </Text>
-        {props.listenerDetails.bio.length > 200 && (
+        {props.listenerDetails.bio?.length > 200 && (
           <View>
             <Text
               style={{
@@ -130,28 +141,32 @@ const ListenerPreview = props => {
               borderRadius: Platform.OS == 'ios' ? 70 : 12,
             },
           ]}>
+            {props.sessionType === 'chat' ? 
           <Image
-            source={require('../../assets/callIcon2.png')}
+            source={require(`../../assets/chatIcon1.png`)}
             style={{ width: 12, height: 12 }}
-          />
-          <Text style={styles.btnText}>Call</Text>
+          /> : 
+             <Image
+            source={require(`../../assets/callIcon2.png`)}
+            style={{ width: 12, height: 12 }}
+          /> 
+            }
+          <Text style={styles.btnText}>{props.sessionType === 'chat' ? 'Chat' : 'Call'}</Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={[
             GlobalStyle.smallBtn,
             {
-              backgroundColor: '#e6e6e6',
+              backgroundColor: 'transparent',
               width: '48%',
               borderRadius: Platform.OS == 'ios' ? 70 : 12,
-              opacity: 0.5,
+              opacity: 1,
             },
           ]}
           disabled={true}>
-          <Image
-            source={require('../../assets/chatIcon1.png')}
-            style={{ width: 16, height: 16 }}
-          />
-          <Text style={styles.btnText}>Chat</Text>
+          <Text style={[styles.btnText, { fontSize: 18, color:           props.listenerDetails.availStatus == 1 ||
+          props.listenerDetails.availStatus == 3
+            ? 'green' : 'grey'}]}> ₹ {props.sessionType === 'chat' ? props.listenerDetails.chatRate : props.listenerDetails.callRate}/min</Text>
         </TouchableOpacity>
       </View>
     </Pressable>
@@ -242,7 +257,7 @@ const styles = StyleSheet.create({
   },
   btnText: {
     marginLeft: 10,
-    fontSize: 12,
+    fontSize: 16,
     fontWeight: '700',
     color: Colors.primaryBlue950,
   },

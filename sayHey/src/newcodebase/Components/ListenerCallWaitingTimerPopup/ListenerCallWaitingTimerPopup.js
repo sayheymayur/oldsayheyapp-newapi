@@ -40,7 +40,7 @@ export default ListenerCallWaitingTimerPopup = ({
   const [availableUserBalance, setAvailableUserBalance] = useState(null);
 
   useEffect(() => {
-    console.log('listenerData', listenerData);
+    console.log('listenerData CWT', listenerData);
     GetUserWalletApiCall(listenerData?.userRate * 10, listenerData?.userId);
   }, []);
 

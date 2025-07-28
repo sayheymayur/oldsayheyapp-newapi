@@ -13,6 +13,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import { useNavigation } from '@react-navigation/native';
 import GlobalStyle from '../../Styles/GlobalStyle';
+import { sendWSMessage, subscribeWs } from '../../Utils/ws';
+import Toast from 'react-native-toast-message';
 const windowHeight = Dimensions.get('window').height;
 
 export default Header = () => {
@@ -21,8 +23,52 @@ export default Header = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    getUserWalletBalance();
-  }, []);
+      subscribeWs('wallet', 'header', (message) => {
+      console.log("WalletWSHanlder on Header");
+
+    const protocol = message.split('|')[2];
+    const args = message.replace(`|wallet|${protocol}|`,'').split('|')
+    console.log(args);
+    switch (protocol) {
+      case 'error': {
+        console.log(`[WS WALLET ERROR]: ${args[0]}`)
+      }
+      break;
+      case 'walletdetails' :
+      case 'walletupdate' : {
+        console.log('Wallet update request');
+        console.log(args.join('|'));
+        const data = JSON.parse(args.join('|'));
+        setBalance(data.amount);
+        console.log(balance);
+      }
+      break;
+      case 'requestcancel': {
+        const data = JSON.parse(args.join('|'));
+        console.log('Session request cancelled by user');
+        console.log(args.join('|'));
+        _setPendingRequestList([]);
+      }
+      break;
+      case 'init': {
+        const data = JSON.parse(args.join('|'));
+        console.log(args.join('|'));
+        setSessionId(data.session_id);
+        console.log('\n\n\n INITIATED \n\n\n');
+        setPendingSessionListenerDetails(data);
+      }
+      break;
+ default: {
+        console.log(`[WS CALLSESSION 2] Invalid protocol received: ${protocol}`)
+      }
+    }
+    
+    }) 
+  
+      sendWSMessage(`>wallet\n/getwallet`);
+                setLoading(false);
+
+}, []);
 
   const getUserWalletBalance = async () => {
     const userToken = await AsyncStorage.getItem('accessToken');

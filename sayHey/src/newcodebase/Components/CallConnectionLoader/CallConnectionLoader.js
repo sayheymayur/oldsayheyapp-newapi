@@ -8,17 +8,20 @@ import {
   Modal,
   AppState,
   Platform,
+  PermissionsAndroid,
 } from 'react-native';
 import BackgroundBlue from '../Background/BackgroundBlue';
 import Colors from '../../Styles/Colors';
 import { useNavigation } from '@react-navigation/native';
 import Banner from '../CallWindow/Banner';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import GoBackPopup from './GoBackPopup';
 import PipHandler, { usePipModeListener } from 'react-native-pip-android';
-import { subscribeWs } from '../../Utils/ws';
+import { sendWSMessage, subscribeWs } from '../../Utils/ws';
 import Toast from 'react-native-toast-message';
+import createAgoraRtcEngine, { ChannelProfileType, ClientRoleType } from 'react-native-agora';
 const { width, height } = Dimensions.get('window');
+const appId = '12d9ef79b2f64664be83b3b86aa884a0';
 
 
 var Sound = require('react-native-sound');
@@ -46,6 +49,17 @@ export default CallConnectionLoader = props => {
   const [showGobackPopup, setShowGobackPopup] = useState(false);
   const [backgroundMode, setBackgroundMode] = useState(false);
   const agoraEngineRef = useRef(); // IRtcEngine instance
+  const eventHandler = useRef(); // Callback functions
+  const [callInitiated, setCallInitiated] = useState(false);
+  const [muteAudio, setMuteAudio] = useState(false);
+
+
+
+  
+  
+  // const [showPaymentPopup, setShowPaymentPopup] = useState(true);
+  const [displayStatus, setDisplayStatus] = useState('Window');
+  const [speakerOn, setSpeakerOn] = useState(false);
   
 
   // const pipWidth = Math.round(width * 0.4); // 40% of the screen width
@@ -66,7 +80,7 @@ export default CallConnectionLoader = props => {
     tone.setNumberOfLoops(-1);
     playPause();
 
-            subscribeWs('callsession', (message) => {
+            subscribeWs('callsession','callloader', (message) => {
           console.log("REERDGWEGWGWE")
              Toast.show({
           type: 'info',
@@ -85,6 +99,7 @@ export default CallConnectionLoader = props => {
             const data = JSON.parse(args.join('|'));
             console.log('Session request cancelled by user');
             console.log(args.join('|'));
+            leave();
             _setPendingRequestList([]);
           }
           break;
@@ -96,13 +111,23 @@ export default CallConnectionLoader = props => {
 
           }
           break;
+          case 'sessionend': {
+            const data = JSON.parse(args.join('|'));
+            console.log('Session end');
+            console.log(args.join('|'));
+            console.log('\n\n SESSION STARTED RECEIVED CALLSCREEN \n')
+            leave();
+
+          }
+          break;
           case 'agoratoken': {
             const data = JSON.parse(args.join('|'));
-            console.log('My agora token details');
+            console.log('My agora token details CallConnectionLoader');
             console.log(args.join('|'));
-            setAgoraTokenObj(data);
-              console.log('\n\n AGORA TOKEN OBJJJ RECEIVED CALLSCREEN \n')
-            console.log(agoraTokenObj);
+           // setAgoraTokenObj(data);
+             if (!callInitiated) setupAudioSDKEngine(data);
+             if (!callInitiated) console.log('\n\n AGORA TOKEN OBJJJ RECEIVED CallConnectionLoader \n')
+            console.log(data);
           }
           break;
      default: {
@@ -115,100 +140,96 @@ export default CallConnectionLoader = props => {
       tone.stop();
       if (Platform.OS == 'android') appStateListener.remove();
     };
-  }, []);
+  }, [callInitiated]);
+
     useEffect(() => {
-  
       // setupAudioSDKEngine(props.agoraTokenObj.token);
       // Release memory when the App is closed
-      return () => {
-        leave();
+      return async () => {
+        await leave();
         agoraEngineRef.current?.unregisterEventHandler();
         agoraEngineRef.current?.release();
       };
     }, []);
 
+useEffect(() => {
+  if (!callInitiated) return;
+
+  console.log('InCallManager starting');
+  InCallManager.start({ media: 'audio' });
+  InCallManager.startProximitySensor();
+
+  return () => {
+    console.log('InCallManager cleanup');
+    InCallManager.setSpeakerphoneOn(false);
+    InCallManager.stopProximitySensor();
+    InCallManager.stop();
+  };
+}, [callInitiated]); // ✅ add dependency
+
+
+  const toggleMuteAudio = async () => {
+    let muteStatus = await agoraEngineRef.current?.muteLocalAudioStream(
+      !muteAudio,
+    );
+    console.log('muteStatus', muteStatus);
+    setMuteAudio(!muteAudio);
+  };
+
+  const toggleSpeaker = () => {
+    InCallManager.setSpeakerphoneOn(!speakerOn);
+    setSpeakerOn(!speakerOn);
+  };
+
+
     // Define the setupAudioSDKEngine method called when the App starts
-    const setupAudioSDKEngine = async agoraToken => {
+    const setupAudioSDKEngine = async data => {
       try {
-        // Create RtcEngine after obtaining device permissions
-        //   if (Platform.OS === 'android') {
-        //     await getPermission();
-        //   }
-        agoraEngineRef.current = createAgoraRtcEngine();
-        const agoraEngine = agoraEngineRef.current;
-        eventHandler.current = {
-          onJoinChannelSuccess: () => {
-            console.log('Successfully joined channel: ' + props.data.sessionId);
-            setIsJoined(true);
-          },
-          onUserJoined: (_connection, uid) => {
-            console.log('Remote user ' + uid + ' joined');
-            setRemoteUid(uid);
-          },
-          onUserOffline: (_connection, uid) => {
-            console.log('Remote user ' + uid + ' left the channel');
-            setRemoteUid(0);
-          },
-          onNetworkQuality: async (...args) => {
-            console.log('onNetworkQuality', args);
-  
-            if (args[1] == 0 && args[2] != 1)
-              Toast.show({
-                type: 'error',
-                text1: 'Network connection is poor',
-                text2: 'Please check your network connection!',
-              });
-            if (args[1] != 0 && args[2] != 1)
-              Toast.show({
-                type: 'info',
-                text1: 'Listener facing network issues',
-                text2:
-                  'Please stay on the call. Listener will join the call shortly!',
-              });
-  
-            if (args[1] == 0 && args[2] == 1) props.userNetworkQualityStatus();
-            if (args[1] != 0 && args[2] == 1)
-              props.listenerNetworkQualityStatus();
-          },
-        };
-        // Register the event handler
-        agoraEngine.registerEventHandler(eventHandler.current);
-        // Initialize the engine
-        agoraEngine.initialize({
-          appId: appId,
-        });
-        join(agoraToken);
+        
+        console.log(`\n\n Attempting to SETUP SDK \n\n ${JSON.stringify(props)}`)
+agoraEngineRef.current = createAgoraRtcEngine();
+const agoraEngine = agoraEngineRef.current;
+
+await agoraEngine.initialize({ appId });
+await agoraEngine.enableAudio(); // critical on Android
+await agoraEngine.registerEventHandler({
+  onError: (e) => console.log('[Agora] Agora ERROR', e),
+  onJoinChannelSuccess: () => {
+    console.log('[Agora] Join success')},
+  onConnectionStateChanged: (...args) => console.log('[Agora] Conn State', args),
+});
+
+        await join(data);
       } catch (e) {
         console.log(e);
       }
     };
   
     // Define the join method called after clicking the join channel button
-    const join = async agoraToken => {
-      if (isJoined) {
-        console.log('Already joined');
-        return;
-      }
+    const join = async data => {
+      console.log('Running join');
       try {
-        /*
-        if (!isHost) {
-          console.log('AgoraJoinHostInit', agoraToken);
+        
+        if (true) {
+          console.log('AgoraJoinHostInit', data.token);
+          console.log(data.sessionId);
+                    console.log(data.uid);
+
           // Join the channel as a broadcaster
-          agoraEngineRef.current?.joinChannel(
-            agoraToken,
-            props.data.sessionId,
-            props.agoraTokenObj.uid,
-            {
-              // Set channel profile to live broadcast
-              channelProfile: ChannelProfileType.ChannelProfileCommunication,
-              // Set user role to broadcaster
-              clientRoleType: ClientRoleType.ClientRoleBroadcaster,
-              // Publish audio collected by the microphone
-              publishMicrophoneTrack: true,
-              // Automatically subscribe to all audio streams
-              autoSubscribeAudio: true,
-            },
-          );
+          console.log(agoraEngineRef.current);
+              await agoraEngineRef.current?.setChannelProfile(ChannelProfileType.ChannelProfileCommunication);
+    await agoraEngineRef.current?.setClientRole(ClientRoleType.ClientRoleBroadcaster);
+
+         await agoraEngineRef.current?.joinChannel(
+          data.token,
+     data.sessionId,
+      data.uid,
+      {
+        publishMicrophoneTrack: true,
+        autoSubscribeAudio: true,
+      }
+    );
+
         } else {
           console.log('AgoraJoinAudienceInit');
           // Join the channel as an audience
@@ -228,18 +249,17 @@ export default CallConnectionLoader = props => {
             },
           );
         }
-          */
+          
       } catch (e) {
         console.log('agoraJoinError', e);
       }
     };
     // Define the leave method called after clicking the leave channel button
-    const leave = () => {
+    const leave = async () => {
       try {
         // Call leaveChannel method to leave the channel
-        agoraEngineRef.current?.leaveChannel();
-        setRemoteUid(0);
-        setIsJoined(false);
+       await agoraEngineRef.current?.leaveChannel();
+       // setIsJoined(false);
         console.log('Left the channel');
         props.onEndCall();
       } catch (e) {
@@ -256,14 +276,20 @@ export default CallConnectionLoader = props => {
       }
     });
   };
-
+console.log(callInitiated);
   const _handleAppStateChange = nextAppState => {
+    return;
     console.log('App state at connection loader:', nextAppState);
     if (nextAppState === 'background') {
       setBackgroundMode(true);
       PipHandler.enterPipMode(pipWidth, pipHeight); // Enter PiP mode with calculated dimensions
     } else setBackgroundMode(false);
   };
+
+  const handleEndCallPress = () => {
+    console.log('O----------------------------')
+    sendWSMessage(`>call\n/cancelsession ${props.sessionData.sessionId}`)
+  }
 
   const handleGoBackPress = () => {
     setShowGobackPopup(false);
@@ -353,7 +379,294 @@ export default CallConnectionLoader = props => {
   } else
     return (
       <>
-        {props.displayStatus == 'Window' && (
+      {
+        callInitiated && (
+                <Modal
+            onRequestClose={() => setShowGobackPopup(true)}
+            animationType="none"
+            transparent={true}
+            visible={true}>
+            <View style={styles.popupBackground}>
+              {showGobackPopup && (
+                <EndCallPopup
+                  endCallPress={() => handleEndCallPress()}
+                  continueCallPress={() => setShowGobackPopup(false)}
+                />
+              )}
+              {Platform.OS == 'android' && (
+                <TouchableOpacity onPress={() => setShowGobackPopup(true)}>
+                  <Image
+                    source={require('../../assets/closeIcon1.png')}
+                    style={{ width: 16, height: 12, margin: 20 }}
+                  />
+                </TouchableOpacity>
+              )}
+
+              <View style={styles.container}>
+                {Platform.OS == 'ios' && (
+                  <View
+                    style={{
+                      width: width,
+                      position: 'absolute',
+                      backgroundColor: 'white',
+                      height: 100,
+                      justifyContent: 'flex-end',
+                    }}>
+                    <TouchableOpacity onPress={() => setShowGobackPopup(true)}>
+                      <Image
+                        resizeMethod="auto"
+                        source={require('../../assets/backIcon.png')}
+                        style={{ width: 12, height: 17, margin: 20 }}
+                      />
+                    </TouchableOpacity>
+                  </View>
+                )}
+                <BackgroundBlue
+                  width={width}
+                  height={height}
+                  style={{ zIndex: -1, elevation: -1, position: 'absolute' }}
+                />
+                <View style={styles.listenerNameWrapper}>
+                  <Text style={styles.listenerName}>
+                    {props.data.listenerName}
+                  </Text>
+                  <View style={styles.listenerStatusWrapper}>
+                    <Image
+                      source={require('../../assets/onlineIcon.png')}
+                      style={styles.listenerStatusIndicator}
+                    />
+                    <Text style={styles.listenerStatusText}>
+                      Listener status
+                    </Text>
+                  </View>
+
+                  <Text style={styles.callDurationText}>
+                    {!props.timerOn
+                      ? 'Connecting...'
+                      : new Date(props.timer * 1000)
+                          .toISOString()
+                          .substring(14, 19)}
+                  </Text>
+                </View>
+                <View style={styles.profileImageWrapper}>
+                  <Image
+                    source={{
+                      uri: props.data.profilePhoto,
+                    }}
+                    style={
+                      showFullBio
+                        ? styles.profileImageSmall
+                        : styles.profileImage
+                    }
+                  />
+
+                  <View
+                    style={{
+                      backgroundColor: '#E9F8FC',
+                      borderRadius: 8,
+                      padding: 20,
+
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      marginTop: 20,
+                    }}>
+                    <View
+                      style={{
+                        width: '100%',
+                        flexDirection: 'row',
+                        justifyContent: 'space-between',
+                        alignItems: 'flex-start',
+                      }}>
+                      <View
+                        style={{
+                          display: 'flex',
+                          flexDirection: 'column',
+                          justifyContent: 'flex-start',
+                          alignItems: 'flex-start',
+                        }}>
+                        <Text
+                          style={{
+                            fontSize: 16,
+                            fontWeight: '500',
+                            color: Colors.black,
+                          }}>
+                          {props.data.fullName}
+                        </Text>
+                        <View
+                          style={{
+                            marginTop: 2,
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                          }}>
+                          {props.data.gender?.length > 0 && (
+                            <Text
+                              style={{
+                                fontSize: 12,
+                                fontWeight: '400',
+                                color: Colors.black,
+                              }}>
+                              {props.data.gender},{' '}
+                              {props.data.age} years
+                            </Text>
+                          )}
+
+                          {props.data.gender?.length > 0 && (
+                            <Image
+                              source={require('../../assets/dotIcon1.png')}
+                              style={{
+                                width: 4,
+                                height: 4,
+                                marginLeft: 4,
+                                marginRight: 4,
+                              }}
+                            />
+                          )}
+                          <Text
+                            style={{
+                              fontSize: 12,
+                              fontWeight: '400',
+                              color: Colors.black,
+                            }}>
+                            {props.data.totalSessions} people helped
+                          </Text>
+                        </View>
+                        {props.data.languageKnown?.length > 0 && (
+                          <View style={styles.listenerDetails}>
+                            <Text
+                              style={[
+                                styles.listenerDetailsText,
+                                { fontSize: 10 },
+                              ]}>
+                              {props.data.languageKnown?.trim()}
+                            </Text>
+                          </View>
+                        )}
+                      </View>
+                      <View
+                        style={{
+                          display: 'flex',
+                          flexDirection: 'row',
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                          backgroundColor: '#DDF3F6',
+                          padding: 4,
+                          paddingLeft: 6,
+                          paddingRight: 6,
+                          borderRadius: 4,
+                        }}>
+                        <Text
+                          style={{
+                            marginRight: 5,
+                            fontSize: 12,
+                            fontWeight: 600,
+                            color: Colors.primaryBlue950,
+                          }}>
+                          {props.data.userRating}
+                        </Text>
+                        <Image
+                          source={require('../../assets/starIcon.png')}
+                          style={{ width: 12, height: 12 }}
+                        />
+                      </View>
+                    </View>
+                    <TouchableOpacity
+                      onPress={() => setShowFullBio(!showFullBio)}
+                      style={{
+                        width: '100%',
+                        flexDirection: 'row',
+                        justifyContent: 'flex-start',
+                        alignItems: 'flex-start',
+                        flexWrap: 'wrap',
+                        marginTop: 15,
+                      }}>
+                      <Text
+                        style={{
+                          width: '100%',
+                          color: Colors.black,
+                          fontWeight: '400',
+                          fontSize:
+                            props.data.bio.length > 500 &&
+                            showFullBio
+                              ? 10
+                              : 12,
+                          textAlign: 'left',
+                        }}>
+                        {showFullBio
+                          ? props.data.bio
+                          : props.data.bio.slice(0, 200)}
+                      </Text>
+                      {props.data.bio.length > 200 &&
+                        !showFullBio && (
+                          <Text
+                            style={{
+                              fontSize: 14,
+                              fontWeight: '600',
+                              color: '#54A4C7',
+                            }}>
+                            ...read more
+                          </Text>
+                        )}
+                    </TouchableOpacity>
+                  </View>
+                </View>
+                         <View style={styles.actionButtonWrapper}>
+                              <TouchableOpacity
+                                onPress={() => toggleSpeaker()}
+                                style={[
+                                  styles.loudSpeakerBtn,
+                                  {
+                                    backgroundColor: speakerOn
+                                      ? Colors.primaryGreen400
+                                      : '#EBEFED',
+                                  },
+                                ]}>
+                                <Image
+                                  source={
+                                    speakerOn
+                                      ? require('../../assets/speakerOn.png')
+                                      : require('../../assets/speakerOff.png')
+                                  }
+                                  style={{ width: 18, height: 18 }}
+                                />
+                              </TouchableOpacity>
+                              <TouchableOpacity
+                                onPress={() => props.endCall()}
+                                style={styles.endCallBtn}>
+                                <Image
+                                  source={require('../../assets/endCallIcon.png')}
+                                  style={{ width: 24, height: 9 }}
+                                />
+                              </TouchableOpacity>
+                              <TouchableOpacity
+                                onPress={() => toggleMuteAudio()}
+                                style={[
+                                  styles.microphoneBtn,
+                                  {
+                                    backgroundColor: props.muteAudio
+                                      ? '#EBEFED'
+                                      : Colors.primaryGreen400,
+                                  },
+                                ]}>
+                                <Image
+                                  source={
+                                    props.muteAudio
+                                      ? require('../../assets/muteIcon.png')
+                                      : require('../../assets/unmuteIcon.png')
+                                  }
+                                  style={{ width: 24, height: 24 }}
+                                />
+                              </TouchableOpacity>
+                            </View>
+              </View>
+            </View>
+          </Modal>
+        )
+      }
+
+        {props.displayStatus == 'Window' && !callInitiated && (
           <Modal
             onRequestClose={() => setShowGobackPopup(true)}
             animationType="none"

@@ -17,6 +17,8 @@ export function initWebSocket(token) {
     console.log('[WS] Connected');
     isConnected = true;
     reconnectAttempts = 0;
+
+    sendWSMessage(`>wallet\n/getwallet`);
   };
 
   socket.onclose = (e) => {
@@ -45,14 +47,12 @@ export function initWebSocket(token) {
 
     console.log('WebSocket Message Received: ' + raw);
 
-    Toast.show({
-      type: 'info',
-      text1: 'WebSocket Message',
-      text2: raw,
-    });
-
     const service = parseService(raw);
-    listeners[service]?.forEach(cb => cb(raw, parseMessage(raw)));
+    console.log('SERVIEEEEEEECE')
+    console.log(service);
+    if (listeners[service]) Object.keys(listeners[service]).forEach((name) => {
+      listeners[service][name](raw, parseMessage(raw))
+    })
   };
 }
 
@@ -64,15 +64,16 @@ export function sendWSMessage(raw) {
   }
 }
 
-export function subscribeWs(service, callback) {
+export function subscribeWs(service, name, callback) {
+    console.log('SUBSCRIBING TO SERVICE')
+    console.log(service);
   if (!listeners[service]) {
-    listeners[service] = [];
+    listeners[service] = {};
   }
 
   // Prevent duplicate callbacks
-  if (!listeners[service].includes(callback)) {
-    listeners[service].push(callback);
-  }
+        listeners[service][name] = callback
+
 }
 
 export function unsubscribeWs(service, callback) {

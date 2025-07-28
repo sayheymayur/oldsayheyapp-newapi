@@ -16,6 +16,7 @@ import ViewPostScreen from '../Screens/ViewPostScreen/ViewPostScreen';
 import CreatePostScreen from '../Screens/CreatePostScreen/CreatePostScreen';
 import WalletScreen from '../Screens/WalletScreen/WalletScreen';
 import ProfileScreen from '../Screens/ProfileScreen/ProfileScreen';
+import ChatScreen from '../Screens/ChatScreen/ChatScreen';
 
 const Stack = createStackNavigator();
 
@@ -83,6 +84,12 @@ const MainNavigator = () => {
         component={CallScreen}
         options={{ headerShown: false }}
       />
+        <Stack.Screen
+    name="ChatScreen"
+    component={ChatScreen}
+    options={{ headerShown: false, tabBarStyle: { display: 'none' } }}
+  />
+
       <Stack.Screen
         name={'CallFeedbackScreen'}
         component={CallFeedbackScreen}

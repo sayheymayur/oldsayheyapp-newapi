@@ -15,6 +15,7 @@ import Toast from 'react-native-toast-message';
 import OnlineCallView from '../OnlineCallView/OnlineCallView';
 import MatchListenerLoader from '../MatchListenerLoader/MatchListenerLoader';
 import CallConnectionLoader from '../CallConnectionLoader/CallConnectionLoader';
+import { sendWSMessage } from '../../Utils/ws';
 
 // Define basic information
 const appId = '12d9ef79b2f64664be83b3b86aa884a0';
@@ -183,6 +184,7 @@ const VoiceCall = props => {
       setRemoteUid(0);
       setIsJoined(false);
       console.log('Left the channel');
+      sendWSMessage(`>call\n/endsession ${props.sessionId}`)
       props.onEndCall();
     } catch (e) {
       console.log(e);
@@ -217,15 +219,13 @@ const VoiceCall = props => {
       displayStatus={props.displayStatus}
       updateDisplayStatus={status => props.updateDisplayStatus(status)}
       listenerDetails={props.listenerDetails}
-      data={{
-        listenerName: props.data.listenerName,
-        profilePhoto: props.data.profilePhoto,
-      }}
+      data={props.data}
       timer={props.timer}
       timerOn={props.timerOn}
       muteAudio={muteAudio}
       toggleMuteAudio={() => toggleMuteAudio()}
       endCall={() => leave()}
+      onListenerCancelRequest= { () => props.onListenerCancelRequest()}
     />
   );
 };

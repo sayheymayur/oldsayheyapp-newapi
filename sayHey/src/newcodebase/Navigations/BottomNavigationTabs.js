@@ -30,6 +30,8 @@ import LoaderFullScreen from '../Components/LoaderFullScreen/LoaderFullScreen';
 import ProfileScreen from '../Screens/ProfileScreen/ProfileScreen';
 import CommunityScreen from '../Screens/CommunityScreen/CommunityScreen';
 import { initWebSocket } from '../Utils/ws';
+import ChatScreen from '../Screens/ChatScreen/ChatScreen';
+import ListenerChatListScreen from '../Screens/ListenerChatListScreen/ListenerChatListScreen';
 
 var BottomBar_Icon_height_width = 20;
 
@@ -70,23 +72,40 @@ const BottomNavigationTabs = props => {
             height: Platform.OS == 'ios' ? 120 : 80,
           },
         }}>
+
         <Tab.Screen
           name={'ListenerScreen'}
           options={{
             headerShown: false,
-            tabBarLabel: 'Listeners',
+            tabBarLabel: 'Call',
             tabBarIcon: ({ color, size, focused }) => (
               <CustomIcon
                 color={color}
                 icon={Platform.OS == 'ios' ? listenerTabIconIos : listenersIcon}
-                title={'Listeners'}
+                title={'Call'}
                 focused={focused}
               />
             ),
           }}
           component={_userToken == null ? LoginScreen : ListenersScreen}
         />
+        <Tab.Screen
+          name={'ChatListScreen'}
+          options={{
+            headerShown: false,
+            tabBarLabel: 'Chat',
 
+            tabBarIcon: ({ color, size, focused }) => (
+              <CustomIcon
+                color={color}
+                icon={Platform.OS == 'ios' ? listenerTabIconIos : listenersIcon}
+                title={'Chat'}
+                focused={focused}
+              />
+            ),
+          }}
+          component={_userToken == null ? LoginScreen : ListenerChatListScreen}
+        />
         <Tab.Screen
           name={'SayHey'}
           options={{

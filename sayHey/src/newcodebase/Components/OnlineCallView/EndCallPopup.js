@@ -59,7 +59,6 @@ export default EndCallPopup = props => {
                     fontSize: 16,
                     fontWeight: '700',
                   }}>
-                  End Call
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity

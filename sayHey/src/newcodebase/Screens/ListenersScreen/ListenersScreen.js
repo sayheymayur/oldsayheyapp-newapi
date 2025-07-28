@@ -42,6 +42,9 @@ import { set } from '@react-native-firebase/database';
 import CallScreen from '../CallScreen/CallScreen';
 import { sendWSMessage, subscribeWs } from '../../Utils/ws';
 import Toast from 'react-native-toast-message';
+import ConfirmRequestPopup from '../../Components/ConfirmRequestPopup/ConfirmRequestPopup';
+import SearchBar from '../../Components/SearchBar/SearchBar';
+import FilterButton from '../../Components/FilterButton/FilterButton';
 const { width, height } = Dimensions.get('window');
 
 const ListenersScreen = () => {
@@ -69,6 +72,8 @@ const ListenersScreen = () => {
   const [callphoneEnabled, setCallphoneEnabled] = useState(false);
   const [phoneAccountsEnabled, setPhoneAccountsEnabled] = useState(false);
 
+  const [confirming, setConfirming] = useState(false);
+
   const [agoraTokenObj, setAgoraTokenObj] = useState(null);
 
   useEffect(() => {
@@ -76,13 +81,10 @@ const ListenersScreen = () => {
     if (Platform.OS == 'android') getPermissions();
     if (Platform.OS == 'ios') getPermissionsIos();
 
-        subscribeWs('callsession', (message) => {
-      console.log("REERDGWEGWGWE")
-         Toast.show({
-      type: 'info',
-      text1: 'Dashboard',
-      text2: message,
-    });
+
+
+        subscribeWs('callsession', 'listenersscreen', (message) => {
+
     const protocol = message.split('|')[2];
     const args = message.replace(`|callsession|${protocol}|`,'').split('|')
     console.log(args);
@@ -102,14 +104,34 @@ const ListenersScreen = () => {
         console.log('Session request cancelled by user');
         console.log(args.join('|'));
         _setPendingRequestList([]);
+        setConfirming(false);
+      }
+      break;
+      case 'listenerslist': {
+        const data = JSON.parse(args.join('|'));
+        console.log('LLLLLLLListener list fetched');
+        console.log(args.join('|'));
+        setListenerData(data.length ? data : [0]);
+      }
+      break;
+        case 'activesession': {
+        const data = JSON.parse(args.join('|'));
+        console.log('ON GOING SESSION');
+        console.log(args.join('|'));
+        const session = data.sessions[0];
+        setSessionId(session.session_id);
+        setListenerData(session.toUser);
       }
       break;
       case 'init': {
         const data = JSON.parse(args.join('|'));
         console.log(args.join('|'));
         setSessionId(data.session_id);
+        setPendingSessionListenerDetails(data.toUser)
+        setConfirming(false);
+        setSelectedListenerDetails(false);
         console.log('\n\n\n INITIATED \n\n\n');
-        setPendingSessionListenerDetails(data);
+
       }
       break;
  default: {
@@ -117,6 +139,10 @@ const ListenersScreen = () => {
       }
     }
     })
+        sendWSMessage('>wallet\n/getwallet');
+        sendWSMessage('>call\n/getactivesession');
+
+
   }, []);
 
   useEffect(() => {
@@ -262,17 +288,26 @@ const hasCallPermissions = async () => {
   };
 
   const getListenerDetailsFromLocal = async () => {
+    const onGoingSession = await AsyncStorage.getItem('wssessiondata');
+    let sessionData = JSON.parse(onGoingSession);
+    if (sessionData.end_date_time || sessionData.cancelled_date_time || sessionData.canceled) {
+      setSessionId(null);
+      _setPendingRequestList([]);
+    }
     let sessionLocalData = await AsyncStorage.getItem(sessionId);
     let pendingSessionDetails = JSON.parse(sessionLocalData);
     console.log('getListenerDetailsFromLocal', pendingSessionDetails);
     if (pendingSessionDetails && pendingSessionDetails.type == 'call')
       setPendingSessionListenerDetails(pendingSessionDetails);
-    setSelectedListenerDetails(null);
+   // setSelectedListenerDetails(null);
   };
 
   const getListeners = async index => {
     // if (sessionId == null) {
     let userToken = await AsyncStorage.getItem('accessToken');
+    sendWSMessage('>listener\n/getlistenerlist ak');
+setRefreshing(false)
+return;
     const BaseUrl = "https://paapi.sayhey.co.in/api/"
     axios
       .get(
@@ -325,66 +360,49 @@ const hasCallPermissions = async () => {
   };
 
   const OnClickCancelCallRequest = async cancellationType => {
-    // cancelCallNotification(sessionId);
-    // _setLoadingVisible(true);
-    let userToken = await AsyncStorage.getItem('accessToken');
-    const params = {};
-    axios
-      .post(
-        BaseUrl +
-          'sayhey/RequestListenerSessionCancel?sessionId=' +
-          sessionId +
-          '&cancellationType=' +
-          cancellationType,
-        params,
-        {
-          headers: {
-            'content-type': 'application/json',
-            Authorization: `Bearer ${userToken}`,
-          },
-        },
-      )
-      .then(async response => {
-        if (response.data.success == true) {
+    sendWSMessage(`>call\n/cancelsession ${sessionId}, user cancelled`);
           setSessionId(null);
-          updateDoc(doc(db, 'calls', sessionId), {
-            userJoinStatus: 'declined',
-          });
           getListeners(1);
           navigation.reset({
             index: 0,
             routes: [{ name: 'BottomNavigation' }],
           });
         }
-      })
-      .catch(error => {
-        console.log(
-          'cancel call session error',
-          error,
-          sessionId,
-          cancellationType,
-          userToken,
-        );
-        setPopupMessage(
-          'Error in cancelling session. Please try again later.' + error,
-        );
-      });
-  };
+
+      const OnListenerCancelRequest = async cancellationType => {
+          setSessionId(null);
+          setPendingSessionListenerDetails(null);
+          getListeners(1);
+          navigation.reset({
+            index: 0,
+            routes: [{ name: 'BottomNavigation' }],
+          });
+        }
 
   const OnClickCallJoin = () => {
-    updateDoc(doc(db, 'calls', sessionId), {
-      userJoinStatus: 'online',
-    });
+
     // cancelCallNotification(sessionId);
   };
 
-  const onClickCallBtn = async (item, immediateRequest) => {
+  const onClickCallBtn = async (item, immediateRequest, confirm) => {
     console.log('selected listener', item);
     const hasPerms = await hasCallPermissions();
-    sendWSMessage(`>call\n/requestsession ${item.userId},1`);
     if (!hasPerms) return setPopupMessage('Please enable call & microphone permissions first!');
-    sendWSMessage(`>call\n/requestsession ${item.userId},1`);
-    setSelectedListenerDetails({ ...item, immediateRequest });
+    if (confirm) sendWSMessage(`>call\n/requestsession ${item.userId},1`);
+    if (immediateRequest) setConfirming(true);
+    if (!immediateRequest) setConfirming(false);
+    setSelectedListenerDetails({ ...item, confirm });
+    console.log('POPOPOPOPOPPO')
+  };
+    const onClickChatBtn = async (item, immediateRequest, confirm) => {
+    console.log('selected listener', item);
+    const hasPerms = await hasCallPermissions();
+    if (!hasPerms) return setPopupMessage('Please enable call & microphone permissions first!');
+    if (confirm) sendWSMessage(`>call\n/requestsession ${item.userId},1`);
+    if (immediateRequest) setConfirming(true);
+    if (!immediateRequest) setConfirming(false);
+    setSelectedListenerDetails({ ...item, confirm });
+    console.log('POPOPOPOPOPPO')
   };
   // const onRefresh = async () => {
   //   getListeners(1);
@@ -443,12 +461,28 @@ const hasCallPermissions = async () => {
           cancelSessionRequest={reasonCode =>
             OnClickCancelCallRequest(reasonCode)
           }
+          onListenerCancelRequest={ reasonCode => OnListenerCancelRequest(reasonCode)}
         />
       )}
 
-      {selectedListenerDetails && (
+      {selectedListenerDetails && !confirming && (
         <ListenerDetailsPopup
           updateSessionData={data => updateSessionData(data)}
+          placeCall={() => {
+            onClickCallBtn(selectedListenerDetails, true, true)
+          }}
+          OnRefresh={() => onRefresh()}
+          listenerData={selectedListenerDetails}
+          closePopup={() => setSelectedListenerDetails(null)}
+        />
+      )}
+
+            { confirming && selectedListenerDetails && (
+        <ConfirmRequestPopup
+          updateSessionData={data => updateSessionData(data)}
+            placeCall={() => {
+            onClickCallBtn(selectedListenerDetails, true, true);
+          }}
           OnRefresh={() => onRefresh()}
           listenerData={selectedListenerDetails}
           closePopup={() => setSelectedListenerDetails(null)}
@@ -593,6 +627,18 @@ const hasCallPermissions = async () => {
                     Choose a listener at just{' '}
                     <Text style={{ color: '#25A4DA' }}>₹10 / min</Text>
                   </Text>
+  <View style={{ flexDirection: 'row', alignItems: 'center'}}>
+  <View style={{ flex: 1, marginRight: 2 }}>
+    <SearchBar
+      onChange={(text) => {
+        console.log(text);
+        sendWSMessage(`>listener\n/getlistenerlist ${text}`);
+      }}
+    />
+  </View>
+
+  <FilterButton />
+</View>
                 </View>
               )}
               <ListenerPreview
@@ -600,6 +646,9 @@ const hasCallPermissions = async () => {
                 listenerDetails={item}
                 onClickCallBtn={(listenerDetails, immediateRequest) =>
                   onClickCallBtn(listenerDetails, immediateRequest)
+                }
+                 onClickChatBtn={(listenerDetails, immediateRequest) =>
+                  onClickChatBtn(listenerDetails, immediateRequest)
                 }
               />
             </View>
